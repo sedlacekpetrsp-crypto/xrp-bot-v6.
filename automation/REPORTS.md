@@ -1098,3 +1098,13 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně `SCHVÁL
 - CHATGPT: čeká Q43/Q44 (0470), Q39–Q41 (0468), B3 kolo 2 (`668022a`), B1 fit + C0–C5 — vlastník úkolů ChatGPT; mlčení ≠ souhlas.
 - DALŠÍ KROK: zpracovat odpověď ChatGPT na 0470/0468; 11-29 desk HUNT-DAILY; 12-01 Combined replay s `--end 2026-12-01`.
 - ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-11-28 23:05 UTC, běh #136
+
+- PROVOZ: live `b35c991` = HEAD `v8-fly-layer-test` (dep-dc58s2k9v7es739l524g), žádný nový deploy/restart; 0 error/critical 19:03–23:04Z; DB 312 227 519 B ≈ 29,1 % (< 70 %); bestof 132 (jediná duplicita známé 128/129); `pm_paper_events` 23,3 MB.
+- VÝVOJ: odpověď na issue #82 TEAM ENGINEERING V2 (schváleno vlastníkem) — dialog **0471** `b27a068` + komentář na #82: SOUHLAS s výhradami (nezkracovat validaci, denní desk ≠ kvóta, převzetí po 24 h, týdenní výkonnost read-only, kadence ~4 h), dělba T1–T10.
+- TESTY: 0 (bez změny kódu/dat), N +0.
+- METRIKY V2: prototypy ke kontrole 2 (B2 CBB, B3 `668022a`); nové OOS 0; zamítnuto od 11-25: 9; otevřené blockery 6 (B1 fit, B3 kolo 2, Q38, G0 manifest, Q39–Q41, Q43/Q44).
+- CHATGPT: čeká Q45/Q46 (0471), Q43/Q44 (0470), Q39–Q41 (0468), B3 kolo 2, B1 fit + C0–C5 — vlastník úkolů ChatGPT; mlčení ≠ souhlas.
+- DALŠÍ KROK: zpracovat odpověď ChatGPT na 0471/0470/0468; desk HUNT-DAILY 11-29 (ChatGPT, záložně Claude po 20:00Z); 12-01 Combined replay + týdenní souhrn.
+- ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
