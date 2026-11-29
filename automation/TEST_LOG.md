@@ -221,3 +221,4 @@
 - 2026-11-29 11:05 UTC běh #139: 0 testů (bez nové změny, Render read-only kontrola), N +0.
 - 2026-11-29 15:05 UTC běh #140: 0 testů (bez nové změny, Render read-only kontrola), N +0.
 - 2026-11-29 19:05 UTC běh #141: 0 testů (bez nové změny, Render read-only kontrola), N +0.
+- 2026-11-29 23:05 UTC běh #142: 0 testů; desk HUNT-DAILY 11-29 (dialog 0472): D1 intraday TSMOM zamítnuto bez dat (náklady), D2 delisting drift jen návrh; N +0.
