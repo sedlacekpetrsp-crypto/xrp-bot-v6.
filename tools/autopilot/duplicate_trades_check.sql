@@ -20,4 +20,12 @@ UNION ALL SELECT 'news_paper_trades', (SELECT count(*) FROM news_paper_trades), 
   FROM (SELECT 1 FROM news_paper_trades GROUP BY trade->>'symbol', trade->>'side', trade->>'setup', trade->>'opened_at' HAVING count(*) > 1) d
 UNION ALL SELECT 'swing_paper_trades', (SELECT count(*) FROM swing_paper_trades), count(*)
   FROM (SELECT 1 FROM swing_paper_trades GROUP BY strategy, trade->>'symbol', trade->>'side', trade->>'opened_at' HAVING count(*) > 1) d
+-- N3 (dialog 0474, běh #147): Polymarket PAPER události. Klíč ověřen proti schématu 2026-11-30 (sloupce id, kind, row jsonb,
+-- created_at; fills: strategy, slug, side, ts, shares, cost; settlements: strategy, slug, ...). Settlement = 1 na (strategy, slug).
+UNION ALL SELECT 'pm_paper_events:fills', (SELECT count(*) FROM pm_paper_events WHERE kind = 'fills'), count(*)
+  FROM (SELECT 1 FROM pm_paper_events WHERE kind = 'fills'
+        GROUP BY row->>'strategy', row->>'slug', row->>'side', row->>'ts', row->>'shares', row->>'cost' HAVING count(*) > 1) d
+UNION ALL SELECT 'pm_paper_events:settlements', (SELECT count(*) FROM pm_paper_events WHERE kind = 'settlements'), count(*)
+  FROM (SELECT 1 FROM pm_paper_events WHERE kind = 'settlements'
+        GROUP BY row->>'strategy', row->>'slug' HAVING count(*) > 1) d
 ORDER BY 1;

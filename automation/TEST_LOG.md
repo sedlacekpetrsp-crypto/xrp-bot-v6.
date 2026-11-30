@@ -226,3 +226,4 @@
 - 2026-11-30 07:05 UTC běh #144: 0 testů (bez nové změny, Render read-only kontrola), N +0.
 - 2026-11-30 11:05 UTC běh #145: 0 testů (bez nové změny, Render read-only kontrola), N +0.
 - 2026-11-30 15:05 UTC běh #146: 0 testů (bez nové změny, Render read-only kontrola), N +0.
+- 2026-11-30 19:05 UTC běh #147: 0 výkonnostních testů; read-only kontroly: dup SQL (11 skupin tabulek vč. pm_paper_events, jediná dup skupina = bestof 128/129), logy {srv-dang770ae00c73em1sm0, error|critical, 15:04–19:04Z, returned_rows=0; kontrolní bez filtru >0}, forward_staleness rsi2_pullback updated_for=2026-11-29 OK. N +0.

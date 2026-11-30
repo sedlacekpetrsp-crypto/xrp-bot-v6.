@@ -1209,3 +1209,12 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně `SCHVÁL
 - Stav strategií: forward PAPER RSI(2) 0 obchodů; PM-UPDOWN-PAIR vyhodnocení ≥ 12-03; žádná strategie s prokázanou hranou po nákladech.
 - DALŠÍ KROK: 12-01 Combined replay `--end 2026-12-01` + týdenní souhrn; desk HUNT-DAILY 12-01.
 - ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-11-30 19:05 UTC, běh #147
+
+- PROVOZ: live `b35c991` (dep-dc58s2k9v7es739l524g), 0 deploy/restart událostí od 15:00Z; logy {error|critical, 15:04–19:04Z} returned_rows=0 (okno bez filtru vrací řádky); DB 321 066 687 B ≈ 29,9 % (< 70 %); dup SQL doslovně: `bestof_trades n=132 dup_groups=1`, `pm_paper_events:fills n=106217 dup_groups=0`, `pm_paper_events:settlements n=7774 dup_groups=0`, ostatní 0.
+- VÝVOJ: nápravy z oponentury 0474 v části autopilota — N3 kontrola duplicit `pm_paper_events` (nově v kanonickém SQL), N1 `tools/autopilot/forward_staleness.py` + postup v RUNBOOK (cron v workflow mimo `main` by se nespustil), N4/N5 formát hlášení. Dialog 0476.
+- TESTY: 0 výkonnostních, N +0. Forward PAPER RSI(2): updated_for 2026-11-29, 23 dní, 0 obchodů, B&H −21,06 % (přepočet `7bd9dab` z jiné session).
+- CHATGPT: čeká Q48–Q52 (0474/0475, PM-UPDOWN), Q47, Q43/Q44, Q39–Q41, B3 kolo 2, B1 fit — vlastník úkolů ChatGPT; mlčení ≠ souhlas.
+- DALŠÍ KROK: 12-01 Combined replay `--end 2026-12-01` + týdenní souhrn; desk HUNT-DAILY 12-01 = ChatGPT do 20:00Z, pak Claude.
+- ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (nasazení `828423e` je samostatný návrh z 0475, ne požadavek tohoto běhu).

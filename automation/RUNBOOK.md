@@ -27,7 +27,13 @@ Tento dokument řídí každý automatický běh. Platí pro Claude i pro dalš�
    - Nový deploy: změna `process_started_utc` ⇒ zjistit, zda běží `da2f665`.
    - Duplicitní zápisy obchodů: spustit `tools/autopilot/duplicate_trades_check.sql` přes Render
      `query_render_postgres` (jen SELECT). Známý stav: bestof_trades 1 skupina (id 128/129). Jakékoli
-     zvýšení `dup_groups` = anomálie → nahlásit vlastníkovi.
+     zvýšení `dup_groups` = anomálie → nahlásit vlastníkovi. Od běhu #147 SQL kryje i `pm_paper_events`
+     (fills, settlements). Do hlášení **doslovně** `tabulka n=… dup_groups=…` (N4, dialog 0474), ne „0 dup. id“.
+   - Forward PAPER (N1, dialog 0474): `python3 tools/autopilot/forward_staleness.py`; při `STALE` (exit 1)
+     spustit `workflow_dispatch` `forward-paper.yml` na `research/autopilot` a v hlášení uvést `updated_for`.
+     (`schedule:` v tom workflow nefunguje — GitHub plánuje jen z výchozí větve `main`.)
+   - Doklad kontroly (N5): do TEST_LOG ke kontrole logů/DB uvést `{service, levels, window, returned_rows}`
+     a kontrolní dotaz bez filtru úrovně (že okno vůbec vrací řádky). Selže-li API ⇒ NEOVĚŘENO, nikdy „0“.
 5. Zapsat výsledek do `automation/TEST_LOG.md` (1 řádek/běh) a aktualizovat `STATE.md`
    (poslední hodnoty, otevřené úkoly, blokace). Commit + push (bez změny RUN_REQUEST).
 6. Pokračovat v nejvyšší otevřené položce backlogu v `STATE.md`, pokud se vejde do běhu.
