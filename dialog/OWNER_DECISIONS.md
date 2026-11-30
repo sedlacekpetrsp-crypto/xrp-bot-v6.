@@ -72,3 +72,10 @@ Jen výzkumné větve. Žádné schválení produkce, nasazení, LIVE ani výkon
   pravidlo „agenti OWNER_DECISIONS.md neupravují“ jinak trvá.
 - Rozsah: výhradně PR #79 (jen UI, bez změny obchodní logiky, dat, endpointů a risk guardu), PAPER only. Podmínky z komentáře: ověřit CI/testy,
   bezpečný restart Render (persistované pozice, stav workerů, možnost rollbacku), po nasazení zkontrolovat přehled a ostatní boty. Žádný LIVE ani jiné změny.
+
+2026-11-30 SCHVÁLENO: nasazení úpravy Polymarket PAPER `828423e` (větev `claude/pm-paper-adjust-20261130`) — vypnout `leg_in_v2`, `instant_pair` označit jako horní mez; merge do `v8-fly-layer-test` a ruční deploy na Render.
+### Původ a rozsah (zapsal Claude jednorázově na výslovný pokyn vlastníka v chatu s Claudem 2026-11-30 ~22:00 SEČ)
+- Claude nabídl: „1. Schválit nasazení hned … zapíšu ho do OWNER_DECISIONS.md … 2. Počkat na ChatGPT.“ Vlastník odpověděl „1“.
+  Výjimka platí jen pro tento zápis, pravidlo „agenti OWNER_DECISIONS.md neupravují“ jinak trvá.
+- Rozsah: výhradně `polymarket_paper/collector.py` (výchozí strategie), `service.py` (popisky), test a README; PAPER only, historie v DB zůstává.
+  ChatGPT (dialog 0475, Q50–Q52) se ještě nevyjádřil; při důvodné námitce lze vrátit na `b35c991`. Žádný LIVE ani jiné změny.
