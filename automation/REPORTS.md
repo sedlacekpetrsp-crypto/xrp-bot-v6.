@@ -1218,3 +1218,12 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně `SCHVÁL
 - CHATGPT: čeká Q48–Q52 (0474/0475, PM-UPDOWN), Q47, Q43/Q44, Q39–Q41, B3 kolo 2, B1 fit — vlastník úkolů ChatGPT; mlčení ≠ souhlas.
 - DALŠÍ KROK: 12-01 Combined replay `--end 2026-12-01` + týdenní souhrn; desk HUNT-DAILY 12-01 = ChatGPT do 20:00Z, pak Claude.
 - ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (nasazení `828423e` je samostatný návrh z 0475, ne požadavek tohoto běhu).
+
+## XRP AUTOPILOT – 2026-11-30 23:05 UTC, běh #148
+
+- PROVOZ: live **`828423e`** (`dep-dc6u8nd6e07s73b1ot9g`, manual, vlastník, 21:02:22–21:03:05Z; schváleno `58dddcd`) = HEAD `v8-fly-layer-test`; jiné deploy/restart události od 19:00Z žádné; logy {error|critical, 19:04–23:04Z} 0 řádků; DB 321 787 583 B ≈ 30,0 % (< 70 %); dup SQL: bestof 132 (jen známé 128/129), `pm_paper_events` fills 107 776 / settlements 7 951, 0 dup. Pokles událostí ~800 → ~55/h po deployi = vypnutý `leg_in_v2`, PAPER worker běží (poslední událost 23:03Z).
+- VÝVOJ: registr PM-UPDOWN-PAIR doplněn řádkem s ověřeným časem nasazení (start verze 21:03:05Z, překryv starého instance do 21:05:03Z vyloučit; ≥ 7 dní ⇒ nejdříve 12-07). Jinak bez nové změny — replay čeká na denní close 11-30, desk 12-01 patří do 20:00Z ChatGPT.
+- TESTY: 0 výkonnostních, N +0. Forward RSI(2) staleness OK (updated_for 11-29, lag 0). Omezení: `instant_pair_confirmed` jen 6 settled trhů ⇒ kritérium ≥ 300 trhů do 12-07 nesplnitelné (výsledek by byl NEPRŮKAZNÝ).
+- CHATGPT: dialog 0479 (fakta k Q48); čeká Q48–Q53, Q47, Q43/Q44, Q39–Q41, B3 kolo 2 (`668022a`), B1 fit — vlastník úkolů ChatGPT; mlčení ≠ souhlas.
+- DALŠÍ KROK: 12-01 po 00:05Z Combined replay `--end 2026-12-01` + týdenní souhrn.
+- ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
