@@ -182,7 +182,7 @@ def test_instant_pair_confirmed_needs_two_snapshots():
     assert s.on_book(pos, up, dn, 0.0) == []
 
 
-def test_default_strategies_exclude_v1(monkeypatch):
+def test_default_strategies_exclude_leg_in_v1_and_v2(monkeypatch):
     monkeypatch.delenv("PM_STRATEGIES", raising=False)
     names = [s.name for s in Runner(None, fetch=lambda u: []).strategies]
-    assert names == ["instant_pair", "instant_pair_confirmed", "leg_in_v2"]
+    assert names == ["instant_pair", "instant_pair_confirmed"]

@@ -21,7 +21,7 @@ from .core import (DOWN, UP, InstantPair, InstantPairConfirmed, LegIn,
 STRATEGIES = {"instant_pair": InstantPair, "instant_pair_confirmed": InstantPairConfirmed,
               "leg_in": LegIn, "leg_in_v2": LegInV2}
 # leg_in (v1) vypnuta 28. 11. 2026: −9 094 USDC, nespárované nohy téměř vždy prohrály.
-DEFAULT_STRATEGIES = "instant_pair,instant_pair_confirmed,leg_in_v2"
+DEFAULT_STRATEGIES = "instant_pair,instant_pair_confirmed"  # leg_in_v2 vypnuta 30. 11. (dialog 0475)
 
 GAMMA = "https://gamma-api.polymarket.com/events?slug={slug}"
 BOOK = "https://clob.polymarket.com/book?token_id={tid}"

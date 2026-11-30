@@ -151,9 +151,9 @@ def page_html(d: dict) -> str:
     n = b.get("n", 0)
     book = (f"{n} snímků • nejnižší součet UP+DOWN <b>{b.get('min_sum') if b.get('min_sum') is not None else '–'}</b> • "
             f"pod 1,00: <b>{b.get('below_1', 0)}×</b> • pod 0,98: <b>{b.get('below_098', 0)}×</b>") if n else "zatím bez dat"
-    names = {"instant_pair": "Okamžitý pár (čistá arbitráž)",
-             "instant_pair_confirmed": "Okamžitý pár – potvrzený 2 snímky (realističtější)",
-             "leg_in_v2": "Skládání páru v2 (max 1 nespárovaná dávka, prodej do 60 s)",
+    names = {"instant_pair": "Okamžitý pár – horní mez (1 snímek, reálně většinou nesplnitelné)",
+             "instant_pair_confirmed": "Okamžitý pár – potvrzený 2 snímky (hlavní měřítko)",
+             "leg_in_v2": "Skládání páru v2 – VYPNUTO 30. 11. (jen historie)",
              "leg_in": "Skládání páru v1 – VYPNUTO 28. 11. (jen historie)"}
     rows = ""
     for key, label in names.items():

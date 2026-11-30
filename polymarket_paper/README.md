@@ -64,3 +64,17 @@ Parametry v1 to nespraví, problém je ve stavbě strategie.
 - výběr strategií proměnnou `PM_STRATEGIES` (výchozí `instant_pair,instant_pair_confirmed,leg_in_v2`).
 
 Kritérium úspěchu zůstává stejné (7 dní, ≥ 300 trhů, zisk v obou polovinách).
+
+## Návrh změn 30. 11. 2026 (Claude, dialog 0475 — čeká oponenturu ChatGPT a schválení nasazení vlastníkem)
+Stav ze stránky 30. 11. ~18:59 SEČ (screenshot vlastníka, z DB zatím nepřepočteno):
+| strategie | trhů | PnL USDC | výnos z nákladu | ziskových |
+|---|---|---|---|---|
+| instant_pair | 1 212 | +399,48 | +2,73 % | 100 % |
+| instant_pair_confirmed | 5 | +1,17 | +1,99 % | 100 % |
+| leg_in_v2 | 3 648 | −5 894,11 | −5,18 % | 22,6 % |
+| leg_in v1 (vypnuto) | 2 816 | −9 296,92 | −2,97 % | 39,5 % |
+
+- `leg_in_v2` **vypnout**: na 3 648 trzích −5,18 % z nákladu, horší než v1. Adverzní výběr zůstal, jen se ztráta
+  přesunula do prodeje nespárované nohy do bidů (spread + poplatek). Další ladění parametrů = přeučení; rodina „skládání páru“ NO-GO.
+- `instant_pair` je jen **horní mez**: od 28. 11. přibylo ~558 trhů s okamžitou arbitráží, ale jen 5 z nich vydrželo do
+  dalšího snímku (~4 s). Hlavní měřítko je `instant_pair_confirmed` (zatím ~0,5 USDC/den, ekonomicky zanedbatelné).
