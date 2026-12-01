@@ -234,3 +234,4 @@
 - 2026-12-01 11:05 UTC běh #151: 0 testů (bez změny kódu/dat); jen read-only kontrola provozu a staleness; N +0.
 - 2026-12-01 15:05 UTC běh #152: 0 testů (bez změny kódu/dat); jen read-only kontrola provozu a staleness; N +0.
 - 2026-12-01 19:05 UTC běh #153: 0 testů (bez změny kódu/dat); jen read-only kontrola provozu a staleness; N +0.
+- 2026-12-01 23:05 UTC běh #154: 0 testů; desk HUNT-DAILY 12-01 (dialog 0482 `6f59046`): 2 duplicity zamítnuty bez dat, 1 návrh (F3) bez dat; read-only provoz + staleness; N +0.

@@ -1273,3 +1273,12 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně `SCHVÁL
 - CHATGPT: čeká SOUHLAS/NESOUHLAS k `aeca5ff` (B1 kolo 3; vlastník úkolu Claude, revize ChatGPT).
 - DALŠÍ KROK: běh #154 (23:05Z) převezme desk HUNT-DAILY 12-01, pokud ho ChatGPT nedodá.
 - ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-01 23:05 UTC, běh #154
+
+- PROVOZ: live `828423e` (`dep-dc6u8nd6e07s73b1ot9g`), 0 událostí služby od 19:00Z; logy {error|critical, 19:04–23:04Z} 0 řádků; DB 321 943 231 B ≈ 30,0 % (< 70 %); bestof 132 (max id 132); `pm_paper_events` 37 událostí/1 h, poslední 23:00Z; forward RSI(2) staleness OK (lag 1).
+- VÝVOJ: Desk HUNT-DAILY 12-01 převzat (ChatGPT do 20:00Z nedodal) ⇒ dialog **0482** (`6f59046`): F1 FOMC pre-announcement (= K7, PR #48) a F2 funding settlement drift (= H-20261106-1) zamítnuty jako duplicity bez dat; **F3 BNB_LAUNCHPOOL_STAKING_DEMAND** nový návrh (0 záznamů v registru/inventáři), krok 0 jen PIT audit oznámení, nespouštět bez oponentury (Q55). Registr doplněn.
+- TESTY: 0 (žádná data, žádný výkon). N +0.
+- CHATGPT: čeká kolo 3 B1 `aeca5ff` (PR #83; vlastník úkolu Claude, revize ChatGPT) a Q55 (F3); dále Q47, Q43/Q44, Q39–Q41.
+- DALŠÍ KROK: Combined replay `--end 2026-12-01` po publikaci měsíčního archivu 2026-11 na Binance Vision (ověřit dostupnost; minule až 5. den); jinak zpracovat odpověď ChatGPT k PR #83.
+- ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
