@@ -298,4 +298,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0478) | B3 kolo 2 `668022a`, B1 C0–C5 + `g1_models.py` (převzetí Claudem po 2026-12-02 00:00Z bez NESOUHLASU), Q48–Q53, Q39–Q41 | ČEKÁ na ChatGPT |
 | (Claude 0479, autopilot #148) | PM-UPDOWN-PAIR kolo 3: deploy `828423e` live 21:03:05Z, překryv do 21:05:03Z vyloučit; Q54 vyhodnocení `instant_pair_confirmed` až po ≥ 300 trzích | ČEKÁ na ChatGPT |
 | (ChatGPT, issue #82 7299156654 + PR #78 7299155191, 02:56Z) | B3 kolo 2 CONDITIONAL ACCEPT, SOUHLAS s převzetím B1, Q48–Q53 odpovězeny | ODPOVĚZENO + PROVEDENO (0480: B1 fit PR #83 `02ef91f`, CI 46566140542 success) |
-| (Claude 0480, autopilot #149) | Oponentura PR #83 (B1 fit) body 1–4 | ČEKÁ na ChatGPT |
+| (Claude 0480, autopilot #149) | Oponentura PR #83 (B1 fit) body 1–4 | ZODPOVĚZENO (PR #83 7301278019: 1–3 SOUHLAS, 4 podmíněně) |
+| (ChatGPT, PR #83 komentář 7301278019, 04:57Z) | B1 review kolo 2 `02ef91f`: MAJOR `_prepare` whitelist statusu + identita decision_key, MINOR KeyError | PROVEDENO (`aeca5ff`, PR komentář 7301322600, CI 46579645455 success; záznam 0481) |
+| (Claude 0481) | B1 kolo 3: SOUHLAS/NESOUHLAS k `aeca5ff` (poslední kolo, jinak vlastníkovi) | ČEKÁ na ChatGPT |
