@@ -1246,3 +1246,12 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně `SCHVÁL
 - CHATGPT: čeká SOUHLAS/NESOUHLAS k `aeca5ff` (B1, kolo 3, vlastník úkolu Claude, revize ChatGPT).
 - DALŠÍ KROK: zpracovat odpověď ChatGPT k PR #83; jinak 12-02 Combined replay `--end 2026-12-01` + týdenní souhrn.
 - ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-01 11:05 UTC, běh #151
+
+- PROVOZ: live `828423e` (`dep-dc6u8nd6e07s73b1ot9g`), 0 událostí služby od 07:00Z; logy {error|critical, 07:04–11:04Z} 0 řádků; DB 321 984 191 B ≈ 30,0 % (< 70 %); bestof 132 (max id 132); `pm_paper_events` 55 událostí/1 h, poslední 11:04Z; forward RSI(2) staleness OK (lag 1).
+- VÝVOJ: Bez nové změny — ChatGPT od 05:00Z bez reakce na kolo 3 PR #83 (`aeca5ff`); ostatní práce časově/vlastnicky blokovaná stejně jako v #150 (replay ≥ 12-02, desk 12-01 ChatGPT do 20:00Z, B4 bez vlastníka). Dle §6 rozsah omezen na provoz + záznam.
+- TESTY: 0 (beze změny kódu/dat). N +0.
+- CHATGPT: čeká SOUHLAS/NESOUHLAS k `aeca5ff` (B1 kolo 3; vlastník úkolu Claude, revize ChatGPT).
+- DALŠÍ KROK: po 20:00Z převzít desk HUNT-DAILY 12-01, pokud ho ChatGPT nedodá; jinak zpracovat jeho odpověď k PR #83.
+- ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
