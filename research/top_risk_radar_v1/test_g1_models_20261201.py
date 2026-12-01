@@ -72,9 +72,10 @@ def test_purge_embargo_zone_excluded_and_boundary_exact():
             r["features"] = {k: 9.0 for k in r["features"]}
     assert _fit_part(gm.fit_fold(rows, T2024, T2025)) == _fit_part(base)
     # A row exactly at d + 336 h + 14 d == T is eligible; one minute later it is not.
-    edge = [{"decision_key_utc": "x", "decision_at_utc": cutoff.isoformat(), "status": "usable", "y": 1,
+    edge = [{"decision_key_utc": (cutoff - timedelta(minutes=1)).isoformat(), "decision_at_utc": cutoff.isoformat(),
+             "status": "usable", "y": 1,
              "features": {k: 0.0 for k in B3_FEATURES}}]
-    late = [dict(edge[0], decision_at_utc=(cutoff + timedelta(minutes=1)).isoformat())]
+    late = [dict(edge[0], decision_key_utc=cutoff.isoformat(), decision_at_utc=(cutoff + timedelta(minutes=1)).isoformat())]
     prep = gm._prepare(edge + late)
     assert [d for d, _ in gm._eligible(prep, T2024)] == [cutoff]
 
@@ -82,13 +83,14 @@ def test_purge_embargo_zone_excluded_and_boundary_exact():
 def test_fast_positive_with_incomplete_horizon_never_in_train():
     # Block B: a positive that hit early, horizon not complete before T + embargo, must not enter train.
     rows = copy.deepcopy(ROWS)
-    fast = T2024 - timedelta(days=3)
+    fast = T2024 - timedelta(days=3) + timedelta(minutes=6)
     rows = [r for r in rows if _at(r).date() != fast.date()]
-    rows.append({"decision_key_utc": "fast", "decision_at_utc": fast.isoformat(), "status": "usable", "y": 1,
+    rows.append({"decision_key_utc": (fast - timedelta(minutes=1)).isoformat(), "decision_at_utc": fast.isoformat(),
+                 "tag": "fast", "status": "usable", "y": 1,
                  "label_available_at": (fast + timedelta(hours=2)).isoformat(),
                  "features": {k: 25.0 for k in B3_FEATURES}})
     rec = gm.fit_fold(rows, T2024, T2025)
-    clean = gm.fit_fold([r for r in rows if r["decision_key_utc"] != "fast"], T2024, T2025)
+    clean = gm.fit_fold([r for r in rows if r.get("tag") != "fast"], T2024, T2025)
     assert _fit_part(rec) == _fit_part(clean)
 
 
@@ -172,7 +174,7 @@ def test_duplicate_decision_and_invalid_train_label_raise():
 
 
 def test_excluded_rows_ignored():
-    rows = copy.deepcopy(ROWS) + [{"decision_key_utc": "e", "decision_at_utc": "2019-01-01T00:06:00+00:00",
+    rows = copy.deepcopy(ROWS) + [{"decision_key_utc": "2019-01-01T00:05:00+00:00", "decision_at_utc": "2019-01-01T00:06:00+00:00",
                                    "status": "excluded", "reason": "missing_minutes_in_horizon"}]
     rows = [r for r in rows if not (r["status"] == "usable" and r["decision_at_utc"].startswith("2019-01-01"))]
     assert gm.fit_fold(rows, T2024, T2025)["status"] == "fitted"
@@ -184,3 +186,44 @@ def test_all_folds_expanding():
     assert all(r["status"] == "fitted" for r in recs)
     ntr = [r["n_train"] for r in recs]
     assert ntr == sorted(ntr) and len(set(ntr)) == len(ntr)
+
+
+# Review 7301278019 (kolo 2): closed status whitelist, identity by decision_key_utc, KeyError -> G1ModelError.
+@pytest.mark.parametrize("mutate", [
+    lambda r: r.__setitem__("status", "Usable"),
+    lambda r: r.pop("status"),
+    lambda r: r.__setitem__("status", None),
+    lambda r: r.update(status="excluded", reason="made_up"),
+    lambda r: r.update(status="excluded", reason=None),
+    lambda r: r.pop("decision_key_utc"),
+    lambda r: r.pop("decision_at_utc"),
+    lambda r: r.__setitem__("decision_key_utc", 12345),
+    lambda r: r.__setitem__("decision_key_utc", "2020-02-30T00:05:00+00:00"),
+    lambda r: r.__setitem__("decision_key_utc", r["decision_at_utc"]),  # at != key + 1 min
+])
+def test_loader_contract_violations_raise(mutate):
+    rows = copy.deepcopy(ROWS)
+    mutate(rows[100])
+    with pytest.raises(gm.G1ModelError):
+        gm.fit_fold(rows, T2024, T2025)
+
+
+def test_duplicate_key_with_different_status_raises():
+    dup = {"decision_key_utc": ROWS[200]["decision_key_utc"], "decision_at_utc": ROWS[200]["decision_at_utc"],
+           "status": "excluded", "reason": "unmatured"}
+    with pytest.raises(gm.G1ModelError):
+        gm.fit_fold(copy.deepcopy(ROWS) + [dup], T2024, T2025)
+
+
+def test_non_mapping_row_raises():
+    with pytest.raises(gm.G1ModelError):
+        gm.fit_fold(copy.deepcopy(ROWS) + [["not", "a", "row"]], T2024, T2025)
+
+
+def test_all_known_exclusion_reasons_accepted_and_ignored():
+    rows = copy.deepcopy(ROWS)
+    for i, reason in enumerate(gm.EXCLUSION_REASONS):
+        rows[300 + i] = {"decision_key_utc": rows[300 + i]["decision_key_utc"],
+                         "decision_at_utc": rows[300 + i]["decision_at_utc"], "status": "excluded", "reason": reason}
+    rec = gm.fit_fold(rows, T2024, T2025)
+    assert rec["status"] == "fitted" and rec["n_train"] == gm.fit_fold(ROWS, T2024, T2025)["n_train"] - len(gm.EXCLUSION_REASONS)

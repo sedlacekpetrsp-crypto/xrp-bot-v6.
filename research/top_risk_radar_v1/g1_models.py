@@ -43,9 +43,10 @@ from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
 
-from research.top_risk_radar_v1.g1_b3_loader import B1_FEATURES, B2_FEATURES, B3_FEATURES
+from research.top_risk_radar_v1.g1_b3_loader import B1_FEATURES, B2_FEATURES, B3_FEATURES, EXCLUSION_REASONS
 
 UTC = timezone.utc
+MINUTE = timedelta(minutes=1)
 HORIZON = timedelta(hours=336)
 EMBARGO = timedelta(days=14)
 VALIDATION_SPAN = timedelta(days=365)
@@ -61,25 +62,45 @@ class G1ModelError(ValueError):
     """Structural input defect => G1 INVALID_RUN (never a per-fold status)."""
 
 
-def _utc(text: str) -> datetime:
+def _utc(text, field: str = "decision_at_utc") -> datetime:
+    if not isinstance(text, str):
+        raise G1ModelError(f"missing or non-string {field}")
     try:
         value = datetime.fromisoformat(text)
-    except (TypeError, ValueError) as exc:
-        raise G1ModelError(f"bad decision_at_utc {text!r}") from exc
+    except ValueError as exc:
+        raise G1ModelError(f"bad {field} {text!r}") from exc
     if value.utcoffset() != timedelta(0):
-        raise G1ModelError("decision_at_utc must be UTC")
+        raise G1ModelError(f"{field} must be UTC")
     return value.astimezone(UTC)
 
 
 def _prepare(rows: Sequence[Mapping]) -> list[tuple[datetime, Mapping]]:
-    out, seen = [], set()
+    """Validate the loader contract for EVERY row, then return usable rows sorted by decision_at.
+
+    Review 7301278019 (MAJOR): status is a closed whitelist {usable, excluded}; an
+    excluded row needs a known loader reason; identity = decision_key_utc (the
+    output join key) with decision_at_utc == key + 1 min, both unique over all rows.
+    Any violation raises G1ModelError, so a defect can never silently change the cohort.
+    """
+    out, seen_at, seen_key = [], set(), set()
     for row in rows:
-        if row.get("status") != "usable":
+        if not isinstance(row, Mapping):
+            raise G1ModelError("row is not a mapping")
+        key = _utc(row.get("decision_key_utc"), "decision_key_utc")
+        d = _utc(row.get("decision_at_utc"))
+        if d != key + MINUTE:
+            raise G1ModelError(f"decision_at != decision_key + 1 min at {key.isoformat()}")
+        if key in seen_key or d in seen_at:
+            raise G1ModelError(f"duplicate decision {key.isoformat()}")
+        seen_key.add(key)
+        seen_at.add(d)
+        status = row.get("status")
+        if status == "excluded":
+            if row.get("reason") not in EXCLUSION_REASONS:
+                raise G1ModelError(f"unknown exclusion reason at {key.isoformat()}")
             continue  # excluded rows carry no label and never enter a fit
-        d = _utc(row["decision_at_utc"])
-        if d in seen:
-            raise G1ModelError(f"duplicate decision {d.isoformat()}")
-        seen.add(d)
+        if status != "usable":
+            raise G1ModelError(f"unknown status {status!r} at {key.isoformat()}")
         feats = row.get("features")
         if not isinstance(feats, Mapping) or tuple(sorted(feats)) != tuple(sorted(B3_FEATURES)):
             raise G1ModelError(f"feature set mismatch at {d.isoformat()}")
