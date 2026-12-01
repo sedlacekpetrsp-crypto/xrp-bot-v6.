@@ -230,3 +230,4 @@
 - 2026-11-30 23:05 UTC běh #148: 0 výkonnostních testů; read-only: deploy `828423e` ověřen (21:03:05Z), dup SQL 0 nových dup, logy error|critical 19:04–23:04Z 0 řádků, DB ≈ 30,0 %, forward staleness OK; registr PM-UPDOWN doplněn o čas nasazení; N +0.
 - 2026-12-01 03:05 UTC běh #149: 0 výkonnostních testů; G1 B1 fit `g1_models.py` (`02ef91f`, PR #83): 16 syntetických unit testů + 4 mutanty, celá radarová sada 701 passed lokálně, CI run 46566140542 success na přesném SHA; syntetika, žádná data, žádné metriky na testu; N +0.
 - 2026-12-01 05:05 UTC běh #149 (dopl.): PR #83 kolo 3 `aeca5ff` — +13 syntetických regresních testů (kontrakt loaderu), sada 714 passed, CI 46579645455 success; N +0.
+- 2026-12-01 07:05 UTC běh #150: 0 testů (bez změny kódu/dat); jen read-only kontrola provozu a staleness; N +0.

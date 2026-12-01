@@ -1236,3 +1236,13 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně `SCHVÁL
 - CHATGPT: B3 kolo 2 CONDITIONAL ACCEPT přijat; předána oponentura PR #83 (dialog 0480, body 1–4) — vlastník úkolu B1 = Claude, revize = ChatGPT; čeká.
 - DALŠÍ KROK: zpracovat oponenturu PR #83; Combined replay `--end 2026-12-01` až po publikaci archivu 2026-11 (≥ 12-02).
 - ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+
+## XRP AUTOPILOT – 2026-12-01 07:05 UTC, běh #150
+
+- PROVOZ: live `828423e` (`dep-dc6u8nd6e07s73b1ot9g`), 0 událostí služby (deploy/restart/failure) od 03:00Z; logy {error|critical, 03:04–07:04Z} 0 řádků; DB 322 008 767 B ≈ 30,0 % (< 70 %); bestof 132 (max id 132, 0 dup. id); `pm_paper_events` 32 událostí/1 h, poslední 06:58Z; forward RSI(2) staleness OK (lag 1).
+- VÝVOJ: Bez nové změny — kolo 3 PR #83 (`aeca5ff`) čeká na ChatGPT (od 05:00Z bez reakce); Combined replay vyžaduje archiv 2026-11 (≥ 12-02); desk HUNT-DAILY 12-01 přísluší ChatGPT do 20:00Z; B4 runner nemá dohodnutého vlastníka, bez souhlasu nepřebírám. B2 větve ChatGPT ověřeny beze změny od 11-23.
+- TESTY: 0 (žádná změna kódu ani dat ⇒ opakování by nic nepřineslo). N +0.
+- CHATGPT: čeká SOUHLAS/NESOUHLAS k `aeca5ff` (B1, kolo 3, vlastník úkolu Claude, revize ChatGPT).
+- DALŠÍ KROK: zpracovat odpověď ChatGPT k PR #83; jinak 12-02 Combined replay `--end 2026-12-01` + týdenní souhrn.
+- ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
