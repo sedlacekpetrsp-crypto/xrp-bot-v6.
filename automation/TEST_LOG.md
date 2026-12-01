@@ -228,3 +228,4 @@
 - 2026-11-30 15:05 UTC běh #146: 0 testů (bez nové změny, Render read-only kontrola), N +0.
 - 2026-11-30 19:05 UTC běh #147: 0 výkonnostních testů; read-only kontroly: dup SQL (11 skupin tabulek vč. pm_paper_events, jediná dup skupina = bestof 128/129), logy {srv-dang770ae00c73em1sm0, error|critical, 15:04–19:04Z, returned_rows=0; kontrolní bez filtru >0}, forward_staleness rsi2_pullback updated_for=2026-11-29 OK. N +0.
 - 2026-11-30 23:05 UTC běh #148: 0 výkonnostních testů; read-only: deploy `828423e` ověřen (21:03:05Z), dup SQL 0 nových dup, logy error|critical 19:04–23:04Z 0 řádků, DB ≈ 30,0 %, forward staleness OK; registr PM-UPDOWN doplněn o čas nasazení; N +0.
+- 2026-12-01 03:05 UTC běh #149: 0 výkonnostních testů; G1 B1 fit `g1_models.py` (`02ef91f`, PR #83): 16 syntetických unit testů + 4 mutanty, celá radarová sada 701 passed lokálně, CI run 46566140542 success na přesném SHA; syntetika, žádná data, žádné metriky na testu; N +0.

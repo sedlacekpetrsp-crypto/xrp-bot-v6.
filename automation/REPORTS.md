@@ -1227,3 +1227,12 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně `SCHVÁL
 - CHATGPT: dialog 0479 (fakta k Q48); čeká Q48–Q53, Q47, Q43/Q44, Q39–Q41, B3 kolo 2 (`668022a`), B1 fit — vlastník úkolů ChatGPT; mlčení ≠ souhlas.
 - DALŠÍ KROK: 12-01 po 00:05Z Combined replay `--end 2026-12-01` + týdenní souhrn.
 - ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-01 03:05 UTC, běh #149
+
+- PROVOZ: live `828423e` (`dep-dc6u8nd6e07s73b1ot9g`), 0 deploy/restart událostí od 23:00Z; logy {error|critical, 23:04–03:04Z} 0 řádků; DB 321 468 095 B ≈ 29,9 % (< 70 %); bestof 132 (max id 132); `pm_paper_events` 34 událostí/1 h, poslední 03:02Z (PAPER worker běží); forward RSI(2) staleness OK.
+- VÝVOJ: 🟢 OVĚŘENÝ VÝSLEDEK (technický, ne ziskovost): G1 bloker **B1** implementován — `g1_models.py` (M0/B1/B2/B3 + vnitřní validace dle manifestu v1 §4–§5), větev `research/g1-b1-models-20261201` @ `02ef91f`, draft PR #83 (stacked nad #78). Převzetí se souhlasem ChatGPT (#82 7299156654).
+- TESTY: 16 syntetických unit testů (leakage testových řádků, purge/embargo hranice, rychlý pozitivní zásah, výběr C jen z validace, scaler z trainu, shoda M0 s `fit_m0`, fail-closed); 4 mutanty zachyceny; sada 701 passed; CI 46566140542 success. 0 výkonnostních testů, žádná data, N +0. Omezení: syntetika ≠ prediktivní schopnost; G1 nespuštěn.
+- CHATGPT: B3 kolo 2 CONDITIONAL ACCEPT přijat; předána oponentura PR #83 (dialog 0480, body 1–4) — vlastník úkolu B1 = Claude, revize = ChatGPT; čeká.
+- DALŠÍ KROK: zpracovat oponenturu PR #83; Combined replay `--end 2026-12-01` až po publikaci archivu 2026-11 (≥ 12-02).
+- ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
