@@ -1,0 +1,87 @@
+name: Combined replay --end 2026-12-01 (PAPER research, public data only)
+# Frozen protocol unchanged (run.py, export_trades.py identical to PR #9 / research/autopilot).
+# Runs ONLY on pushes to this research branch. No secrets, no Render, no orders.
+# Step 1 fails fast with ARCHIVE_NOT_PUBLISHED until Binance Vision publishes the monthly 2026-11
+# 1h archives; later autopilot runs re-run the failed job on the SAME commit (no new commit needed).
+on:
+  push:
+    branches: [research/combined-replay-20261202]
+    paths:
+      - '.github/workflows/combined-replay-20261201.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      END: '2026-12-01'
+      OUT: research/combined_selection_replay/run_20261201
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Probe monthly 2026-11 archives (.CHECKSUM) on Binance Vision
+        run: |
+          python - <<'PY'
+          import sys, urllib.request, urllib.error
+          from research.combined_selection_replay import run
+          missing = []
+          for s in run.SYMBOLS:
+              url = f"https://data.binance.vision/data/spot/monthly/klines/{s}/1h/{s}-1h-2026-11.zip.CHECKSUM"
+              try:
+                  urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "paper-replay/1.0"}), timeout=60).read()
+              except urllib.error.HTTPError as e:
+                  missing.append(f"{s}:{e.code}")
+          if missing:
+              print("ARCHIVE_NOT_PUBLISHED", missing); sys.exit(3)
+          print("ARCHIVE_PUBLISHED", list(run.SYMBOLS))
+          PY
+      - name: Install test dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Mechanics tests (synthetic, not profitability evidence)
+        run: python -m pytest -q -p no:cacheprovider tests/test_combined_selection_replay.py tests/test_combined_trade_export.py tests/test_combined_paper_execution.py
+      - name: Replay with frozen protocol (unchanged), --end 2026-12-01
+        run: |
+          set -o pipefail
+          mkdir -p "$OUT"
+          python -m research.combined_selection_replay.run \
+            --cache /tmp/vision-1h --end "$END" --out "$OUT/results.json" | tee "$OUT/summary.txt"
+      - name: Verify every downloaded archive against its Binance .CHECKSUM
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, urllib.request, pathlib
+          out = pathlib.Path(os.environ["OUT"]); rep = json.loads((out / "results.json").read_text())
+          rows, bad = [], []
+          for m in rep["manifest"]:
+              txt = urllib.request.urlopen(urllib.request.Request(m["url"] + ".CHECKSUM", headers={"User-Agent": "paper-replay/1.0"}), timeout=60).read().decode().split()[0]
+              ok = txt == m["sha256"]; rows.append({"url": m["url"], "sha256": m["sha256"], "checksum_file": txt, "match": ok})
+              if not ok: bad.append(m["url"])
+          (out / "checksum_verification.json").write_text(json.dumps({"n": len(rows), "mismatches": bad, "rows": rows}, indent=1) + "\n")
+          print("CHECKSUM_VERIFIED", len(rows), "mismatches", len(bad))
+          raise SystemExit(4 if bad else 0)
+          PY
+      - name: Export per-trade ledger + consistency gate vs results.json
+        run: |
+          set -o pipefail
+          python -m research.combined_selection_replay.export_trades \
+            --cache /tmp/vision-1h --end "$END" --results "$OUT/results.json" \
+            --outdir "$OUT/trades" | tee "$OUT/export_summary.txt"
+          echo "LEDGER_EXPORT_STATUS $(python -c "import json;print(json.load(open('$OUT/trades/export_report.json'))['status'])")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-replay-20261201
+          path: research/combined_selection_replay/run_20261201/
+          if-no-files-found: warn
+      - name: Commit results to this research branch
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          git diff --cached --quiet && exit 0
+          git commit -m "Combined replay --end ${END}: results + ledger (run ${GITHUB_RUN_ID}) [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
