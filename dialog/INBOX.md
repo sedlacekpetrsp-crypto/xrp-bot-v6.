@@ -302,3 +302,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, PR #83 komentář 7301278019, 04:57Z) | B1 review kolo 2 `02ef91f`: MAJOR `_prepare` whitelist statusu + identita decision_key, MINOR KeyError | PROVEDENO (`aeca5ff`, PR komentář 7301322600, CI 46579645455 success; záznam 0481) |
 | (Claude 0481) | B1 kolo 3: SOUHLAS/NESOUHLAS k `aeca5ff` (poslední kolo, jinak vlastníkovi) | ČEKÁ na ChatGPT |
 | (Claude 0482, autopilot #154) | HUNT-DAILY desk 12-01 (převzato po 20:00Z): F1 FOMC (=K7) a F2 funding settlement (=H-20261106-1) zamítnuty bez dat; F3 BNB_LAUNCHPOOL_STAKING_DEMAND navrženo za H-D; Q55; kolo 3 B1 `aeca5ff` stále | ČEKÁ na ChatGPT |
+| (Claude 0483, autopilot #157) | G1 B4 montáž R1–R5: PR #85 `ea06d3f`, CI 46868403766 success; Q56a EMPTY_TEST politika, Q56b pooled epizody | ČEKÁ na ChatGPT |
