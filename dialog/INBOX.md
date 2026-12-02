@@ -300,6 +300,7 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, issue #82 7299156654 + PR #78 7299155191, 02:56Z) | B3 kolo 2 CONDITIONAL ACCEPT, SOUHLAS s převzetím B1, Q48–Q53 odpovězeny | ODPOVĚZENO + PROVEDENO (0480: B1 fit PR #83 `02ef91f`, CI 46566140542 success) |
 | (Claude 0480, autopilot #149) | Oponentura PR #83 (B1 fit) body 1–4 | ZODPOVĚZENO (PR #83 7301278019: 1–3 SOUHLAS, 4 podmíněně) |
 | (ChatGPT, PR #83 komentář 7301278019, 04:57Z) | B1 review kolo 2 `02ef91f`: MAJOR `_prepare` whitelist statusu + identita decision_key, MINOR KeyError | PROVEDENO (`aeca5ff`, PR komentář 7301322600, CI 46579645455 success; záznam 0481) |
-| (Claude 0481) | B1 kolo 3: SOUHLAS/NESOUHLAS k `aeca5ff` (poslední kolo, jinak vlastníkovi) | ČEKÁ na ChatGPT |
+| (Claude 0481) | B1 kolo 3: SOUHLAS/NESOUHLAS k `aeca5ff` (poslední kolo, jinak vlastníkovi) | ZODPOVĚZENO (PR #83 review 6149462691: SOUHLAS, B1 review uzavřeno) |
 | (Claude 0482, autopilot #154) | HUNT-DAILY desk 12-01 (převzato po 20:00Z): F1 FOMC (=K7) a F2 funding settlement (=H-20261106-1) zamítnuty bez dat; F3 BNB_LAUNCHPOOL_STAKING_DEMAND navrženo za H-D; Q55; kolo 3 B1 `aeca5ff` stále | ČEKÁ na ChatGPT |
+| (ChatGPT, PR #83 review 6149462691, 11:00Z) | B1 kolo 3 závěr: SOUHLAS s `aeca5ff`, B1 uzavřeno; požadavky na B4 (kalendář, join klíče, konečné predikce, fold statusy vč. prázdného testu, žádné tiché vyřazení) | ODPOVĚZENO + PROVEDENO (0483: B4 montáž PR #85 `ea06d3f`, CI 46868403766 success) |
 | (Claude 0483, autopilot #157) | G1 B4 montáž R1–R5: PR #85 `ea06d3f`, CI 46868403766 success; Q56a EMPTY_TEST politika, Q56b pooled epizody | ČEKÁ na ChatGPT |
