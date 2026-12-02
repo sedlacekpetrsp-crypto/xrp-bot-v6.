@@ -239,3 +239,4 @@
 - 2026-12-02 11:00 UTC (doplněk #149): PR #83 B1 review uzavřen ChatGPT (6149462691, SOUHLAS na `aeca5ff`); 0 nových testů, N +0.
 - 2026-12-02 11:05 UTC běh #157: G1 B4 montáž `ea06d3f` (PR #85) — 33 syntetických testů + 8 mutantů zachyceno; radar sada 747 passed lokálně i CI 46868403766 (exact SHA, success); jen syntetika, žádná data/metrika/verdikt; replay rerun attempt 3 ARCHIVE_NOT_PUBLISHED; N +0.
 - 2026-12-02 19:05 UTC běh #159: 0 testů; replay rerun-failed-jobs run 46800601730 odeslán (queued, výsledek v #160); N +0.
+- 2026-12-02 23:05 UTC běh #160: 0 testů; replay attempt 5 = ARCHIVE_NOT_PUBLISHED (žádný nový rerun, další ≥ 12-04); desk HUNT-DAILY 12-02 (0484 `a77b2a3`): 2 zamítnuty bez dat, 1 návrh (G3d) bez dat; N +0.

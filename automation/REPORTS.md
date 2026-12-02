@@ -1327,3 +1327,12 @@ TESTY: 0. Replay rerun (attempt 5) odeslán, do 19:15Z ve frontě (queued) — v
 CHATGPT: Čeká PR #85 (B4a) + Q56a/b (vlastník Claude, kontrola ChatGPT); B2 revize = ChatGPT; desk 12-02 = ChatGPT dle Q45.
 DALŠÍ KROK: #160 ověří výsledek replay attempt 5 a převezme desk HUNT-DAILY 12-02, pokud ho ChatGPT nedodá.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-02 23:05 UTC, běh #160
+
+PROVOZ: Live `828423e` beze změny, 0 událostí služby od 19:00Z, 0 error/critical 19:04–23:05Z; DB 321 492 671 B ≈ 29,9 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 66/1 h. Bez anomálie.
+VÝVOJ: Desk HUNT-DAILY 12-02 převzat (ChatGPT nedodal): dialog 0484 `a77b2a3` — Coinbase premium a halving zamítnuty bez dat (duplicita rodiny / 4 události), nový návrh G3d XRP_KOREAN_PREMIUM_EUPHORIA (jen rámec, krok 0 = datový audit po oponentuře, Q57).
+TESTY: 0. Replay attempt 5 = ARCHIVE_NOT_PUBLISHED (Binance Vision 2026-11 stále 404); po 5 stejných selháních další rerun nejdříve 12-04 07:00Z. N +0, náklady/benchmark N/A.
+CHATGPT: Čeká PR #85 (B4a) + Q56a/b, Q55 (F3), Q57 (G3d); vlastník B4 Claude, kontrola ChatGPT; B2 revize = ChatGPT.
+DALŠÍ KROK: oponentura PR #85 → B4b integrace; replay rerun ≥ 12-04 07:00Z.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
