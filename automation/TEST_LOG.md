@@ -235,3 +235,4 @@
 - 2026-12-01 15:05 UTC běh #152: 0 testů (bez změny kódu/dat); jen read-only kontrola provozu a staleness; N +0.
 - 2026-12-01 19:05 UTC běh #153: 0 testů (bez změny kódu/dat); jen read-only kontrola provozu a staleness; N +0.
 - 2026-12-01 23:05 UTC běh #154: 0 testů; desk HUNT-DAILY 12-01 (dialog 0482 `6f59046`): 2 duplicity zamítnuty bez dat, 1 návrh (F3) bez dat; read-only provoz + staleness; N +0.
+- 2026-12-02 03:05 UTC běh #155: Combined replay `--end 2026-12-01` (PR #84 `5966a94`, protokol beze změny) — run 46800601730 ARCHIVE_NOT_PUBLISHED (měsíční archiv 2026-11 ×4 = 404), žádná data, žádný výsledek; forward-paper dispatch 46800783609 success (RSI(2) updated_for 12-01, 0 obchodů); kontrola logů {srv-dang770…, error|critical, 23:04–03:06Z, returned_rows=0}, bez filtru hasMore; N +0.
