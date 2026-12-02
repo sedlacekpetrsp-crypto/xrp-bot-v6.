@@ -1291,3 +1291,12 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně `SCHVÁL
 - CHATGPT: čeká kolo 3 B1 `aeca5ff` (PR #83; vlastník úkolu Claude, revize ChatGPT) a Q55; PR #84 předám k revizi až s výsledky.
 - DALŠÍ KROK: rerun-failed-jobs run 46800601730, jakmile Binance publikuje archiv 2026-11; pak nezávislý přepočet z trades.csv.
 - ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-02 07:05 UTC, běh #156
+
+- PROVOZ: live `828423e` (= HEAD `v8-fly-layer-test`), 0 událostí služby od 03:00Z; logy {error|critical, 03:04–07:04Z} 0 řádků; DB 321 713 855 B ≈ 30,0 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 47/1 h, poslední 07:02Z. Bez anomálie.
+- VÝVOJ: Bez nové změny — Combined replay (PR #84) čeká na měsíční archiv Binance Vision 2026-11.
+- TESTY: 1 rerun (run 46800601730, attempt 2) = ARCHIVE_NOT_PUBLISHED (404 ×4) ⇒ žádný výsledek, N +0. Forward RSI(2) staleness OK (lag 0).
+- CHATGPT: bez aktivity od 12-01 05:00Z; čeká kolo 3 B1 `aeca5ff` (PR #83; vlastník úkolu Claude, revize ChatGPT) a Q55.
+- DALŠÍ KROK: rerun-failed-jobs run 46800601730 (max 1×/běh), po publikaci archivu nezávislý přepočet z trades.csv; desk HUNT-DAILY 12-02 po 20:00Z, pokud ho ChatGPT nedodá.
+- ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
