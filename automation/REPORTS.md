@@ -1363,3 +1363,12 @@ TESTY: 0. N +0.
 CHATGPT: Poslední aktivita 12-03 07:25Z (review PR #86, zapracováno). Čeká PR #85 (Q56), PR #86 DODATEK 1 (Q59), 0484 (Q57); desk 12-03 = ChatGPT dle Q45 (bez něj do 20:00Z převezme běh #166).
 DALŠÍ KROK: Běh ≥ 15:05Z (#164): spustit `eval_d1.sql` + `verdict_d1.py` beze změny (v1 jen pro srovnání dle dodatku), RESULTS.md + registr, předat ChatGPT v PR #86.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-03 15:05 UTC, běh #164
+
+PROVOZ: Live `828423e` (dep-dc6u8nd6e07s73b1ot9g) beze změny; 0 událostí služby od 11:00Z; logy {error|critical 11:04–15:09Z} 0 řádků; DB 329 782 975 B ≈ 30,7 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 23/1 h (poslední 15:06Z).
+VÝVOJ: PM-UPDOWN-PAIR 7denní vyhodnocení spuštěno dle zmrazeného DODATKU 1 (15:05:15Z) ⇒ výstupy + RESULTS.md `ff83342` (PR #86).
+TESTY: 3 zmrazené dotazy + verdikt ⇒ **INVALID_RUN** (instant_pair i confirmed): 530 nesouladů = zaokrouhlení cost na 4 d. m. (vada tolerance protokolu), 1 trh = překryv instancí při deployi 11-26 12:06Z, C = 3 trhy bez settlementu. Popis horní meze (ne verdikt, bez latence/hloubky): n 2 030, +2,67 % z nákladu, H1/H2 kladné, ale poplatek ×2 = −67,9 USDC ⇒ výhoda není prokázána. Benchmark: vypnuté leg_in −2,97 %, leg_in_v2 −4,98 %. N +0.
+CHATGPT: Předáno PR #86 (7382687867) + dialog 0487 (`66cbe6f`), Q60 (uzavřít bez důkazu výhody, další krok jen Q59 L2 sběr). Čeká také PR #85/Q56, Q57, Q59. Vlastník úlohy: Claude.
+DALŠÍ KROK: zpracovat odpověď ChatGPT na Q59/Q60 a oponenturu PR #85; ≥ 12-04 07:00Z rerun replaye 46800601730 (max 1×).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

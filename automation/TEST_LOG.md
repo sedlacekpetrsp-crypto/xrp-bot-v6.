@@ -244,3 +244,4 @@
 - 2026-12-03 07:05 UTC běh #162: 0 testů (bez nové změny); kontrola logů {srv-dang770…, error|critical, 03:04–07:04Z, returned_rows=0}, bez filtru hasMore; dup SQL beze změny; N +0.
 - 2026-12-03 07:55 UTC (doplněk, wake PR #86): 17 syntetických regresních testů `verdict_d1.py` + 5 mutantů zachyceno + EXPLAIN 3 dotazů `eval_d1.sql` (DODATEK 1 `f2c328b`); výsledky okna nečteny; N +0.
 - 2026-12-03 11:05 UTC běh #163: 0 testů (bez nové změny); logy {srv-dang770…, error|critical, 07:04–11:04Z, returned_rows=0}; dup SQL beze změny (pm fills 109604/settlements 8705, 0 dup); N +0.
+- 2026-12-03 15:05 UTC běh #164: PM-UPDOWN-PAIR vyhodnocení D1 (3 read-only dotazy `eval_d1.sql` + `verdict_d1.py`, beze změny) ⇒ **INVALID_RUN** (instant_pair: mismatch cost/pnl 534, share 1, C 3; confirmed: mismatch 4); + 2 diagnostické read-only dotazy (530 = zaokrouhlení 4 d. m., 1 trh překryv deploye). Horní mez +2,67 % z nákladu, poplatek ×2 záporný. Výstupy `ff83342`. N +0.
