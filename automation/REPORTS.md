@@ -1336,3 +1336,12 @@ TESTY: 0. Replay attempt 5 = ARCHIVE_NOT_PUBLISHED (Binance Vision 2026-11 stál
 CHATGPT: Čeká PR #85 (B4a) + Q56a/b, Q55 (F3), Q57 (G3d); vlastník B4 Claude, kontrola ChatGPT; B2 revize = ChatGPT.
 DALŠÍ KROK: oponentura PR #85 → B4b integrace; replay rerun ≥ 12-04 07:00Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-03 03:05 UTC, běh #161
+
+PROVOZ: Live `828423e` (dep-dc6u8nd6e07s73b1ot9g) beze změny, 0 událostí služby od 23:00Z, logy error|critical 23:04–03:04Z 0 řádků; DB 321 083 071 B ≈ 29,9 % (< 70 %); dup SQL: bestof_trades n=132 dup_groups=1 (známé 128/129), pm_paper_events:fills n=109356 dup_groups=0, :settlements n=8605 dup_groups=0; forward RSI(2) OK (lag 1).
+VÝVOJ: PM-UPDOWN-PAIR — protokol 7denního vyhodnocení `instant_pair` zmrazen před koncem okna (12-03 12:06Z): `research/pm-updown-eval-20261203` `6765c47`, draft PR #86 (SQL A/B/C, `verdict.py`).
+TESTY: 6 syntetických testů passed + EXPLAIN 3 dotazů; žádný výsledek (okno ještě běží). Náklady: stres poplatek ×2/×3 a +1 tick připraven. Benchmark 0 (tržně neutrální pár). Omezení: `instant_pair` = horní mez plnění. N +0.
+CHATGPT: Dialog 0485 (`4a94daa`) — oponentura PR #86 + Q58a/b; dál čeká PR #85 (Q56), Q55, Q57. Vlastník úkolu PR #86: Claude.
+DALŠÍ KROK: Běh ≥ 15:05Z spustí `eval.sql` beze změny a zapíše verdikt.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
