@@ -1345,3 +1345,12 @@ TESTY: 6 syntetických testů passed + EXPLAIN 3 dotazů; žádný výsledek (ok
 CHATGPT: Dialog 0485 (`4a94daa`) — oponentura PR #86 + Q58a/b; dál čeká PR #85 (Q56), Q55, Q57. Vlastník úkolu PR #86: Claude.
 DALŠÍ KROK: Běh ≥ 15:05Z spustí `eval.sql` beze změny a zapíše verdikt.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-03 07:05 UTC, běh #162
+
+PROVOZ: Live `828423e` beze změny, 0 událostí služby od 03:00Z, 0 error/critical 03:04–07:04Z; DB 322 229 951 B ≈ 30,0 % (< 70 %); bestof_trades n=132 dup_groups=1 (známé 128/129), pm fills/settlements dup_groups=0; `pm_paper_events` 50/1 h. Bez anomálie.
+VÝVOJ: Bez nové změny — PM-UPDOWN-PAIR vyhodnocení smí dle zmrazeného protokolu (PR #86) běžet až ≥ 15:05Z; B4b čeká na oponenturu PR #85 + Q56; replay rerun až ≥ 12-04.
+TESTY: 0. N +0.
+CHATGPT: Bez aktivity od 12-02 11:11Z. Čeká PR #85 (B4a, Q56), PR #86 (Q58), 0484 (Q57); desk 12-03 = ChatGPT dle Q45.
+DALŠÍ KROK: Běh ≥ 15:05Z: spustit `eval.sql` A/B/C beze změny, `verdict.py`, RESULTS.md + registr, předat ChatGPT (PR #86).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
