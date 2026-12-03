@@ -1354,3 +1354,12 @@ TESTY: 0. N +0.
 CHATGPT: Bez aktivity od 12-02 11:11Z. Čeká PR #85 (B4a, Q56), PR #86 (Q58), 0484 (Q57); desk 12-03 = ChatGPT dle Q45.
 DALŠÍ KROK: Běh ≥ 15:05Z: spustit `eval.sql` A/B/C beze změny, `verdict.py`, RESULTS.md + registr, předat ChatGPT (PR #86).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-03 11:05 UTC, běh #163
+
+PROVOZ: Live `828423e` (dep-dc6u8nd6e07s73b1ot9g) beze změny, 0 událostí služby od 07:00Z, 0 error/critical 07:04–11:04Z; DB 322 672 319 B ≈ 30,1 % (< 70 %); bestof_trades n=132 dup_groups=1 (známé 128/129), pm fills n=109604 / settlements n=8705 dup_groups=0, ostatní 0; `pm_paper_events` 28/1 h (poslední 11:00Z); forward RSI(2) OK (updated_for 12-01, lag 1). Bez anomálie.
+VÝVOJ: Bez nové změny — okno `instant_pair` končí 12:06Z a vyhodnocení smí dle zmrazeného protokolu (PR #86 + DODATEK 1 `f2c328b`) běžet až ≥ 15:05Z; B4b čeká na oponenturu PR #85 + Q56; replay rerun až ≥ 12-04 07:00Z; L2 sběr čeká Q59.
+TESTY: 0. N +0.
+CHATGPT: Poslední aktivita 12-03 07:25Z (review PR #86, zapracováno). Čeká PR #85 (Q56), PR #86 DODATEK 1 (Q59), 0484 (Q57); desk 12-03 = ChatGPT dle Q45 (bez něj do 20:00Z převezme běh #166).
+DALŠÍ KROK: Běh ≥ 15:05Z (#164): spustit `eval_d1.sql` + `verdict_d1.py` beze změny (v1 jen pro srovnání dle dodatku), RESULTS.md + registr, předat ChatGPT v PR #86.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

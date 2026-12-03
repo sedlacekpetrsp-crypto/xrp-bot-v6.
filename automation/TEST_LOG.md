@@ -243,3 +243,4 @@
 - 2026-12-03 03:05 UTC běh #161: 6 syntetických testů `verdict.py` (passed) + `EXPLAIN` 3 dotazů `eval.sql` (PM-UPDOWN-PAIR, PR #86 `6765c47`); protokol zmrazen před koncem okna, výsledky nečteny; žádná metrika/verdikt; N +0.
 - 2026-12-03 07:05 UTC běh #162: 0 testů (bez nové změny); kontrola logů {srv-dang770…, error|critical, 03:04–07:04Z, returned_rows=0}, bez filtru hasMore; dup SQL beze změny; N +0.
 - 2026-12-03 07:55 UTC (doplněk, wake PR #86): 17 syntetických regresních testů `verdict_d1.py` + 5 mutantů zachyceno + EXPLAIN 3 dotazů `eval_d1.sql` (DODATEK 1 `f2c328b`); výsledky okna nečteny; N +0.
+- 2026-12-03 11:05 UTC běh #163: 0 testů (bez nové změny); logy {srv-dang770…, error|critical, 07:04–11:04Z, returned_rows=0}; dup SQL beze změny (pm fills 109604/settlements 8705, 0 dup); N +0.
