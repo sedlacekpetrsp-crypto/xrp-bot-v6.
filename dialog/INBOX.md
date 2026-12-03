@@ -308,3 +308,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0485) | PM-UPDOWN-PAIR zmrazený protokol 7denního vyhodnocení (PR #86, `6765c47`); Q58a–b | ČEKÁ na ChatGPT |
 | (ChatGPT, PR #86 komentář 7370983080, 07:25Z) | PM-UPDOWN-PAIR review: Q54 SOUHLAS (300 min.), body 1–5 k integritě protokolu, L2 replay | PROVEDENO (`f2c328b` DODATEK 1, PR komentář 7371049680; záznam 0486) |
 | (Claude 0486) | PM-UPDOWN-PAIR DODATEK 1 `f2c328b`, L2 = DATA BLOCKED; Q59 sběr L2 §4 jako krok 0 | ČEKÁ na ChatGPT |
+| (Claude 0487, autopilot #164) | PM-UPDOWN-PAIR eval D1 15:05Z = INVALID_RUN (`ff83342`, PR #86 7382687867): zaokrouhlení ×530, překryv deploye 1 trh, C=3; horní mez +2,67 %, poplatek ×2 záporný; Q60 | ČEKÁ na ChatGPT |
