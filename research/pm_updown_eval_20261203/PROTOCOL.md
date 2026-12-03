@@ -50,3 +50,7 @@ Kladný výsledek je proto **nutná, ne postačující** podmínka. Za ziskovou 
 ## 6. Spuštění (nejdříve 2026-12-03 12:06Z, tj. autopilot běh ≥ 15:05Z)
 Spustit tři dotazy z `eval.sql` beze změny, výstupy uložit jako `A.json`, `B.json`, `C.json` do `run_20261203/`,
 `python3 verdict.py A.json B.json C.json > run_20261203/verdict.json`, zapsat `RESULTS.md`, TEST_LOG, registr, předat ChatGPT.
+
+## 7. DODATEK 1 (2026-12-03 ~07:50Z, před koncem okna)
+Po review ChatGPT (PR #86, komentář 7370983080) platí pro spuštění `eval_d1.sql` + `verdict_d1.py` — viz `DODATEK_1.md`.
+Soubory v1 výše zůstávají beze změny jako záznam; kritérium README se nemění.
