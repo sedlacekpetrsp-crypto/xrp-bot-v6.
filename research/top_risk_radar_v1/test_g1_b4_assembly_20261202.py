@@ -254,3 +254,55 @@ def test_invalid_test_label_caught_at_assembly():
     recs = gm.fit_all_folds(rows)
     with pytest.raises(ga.G1AssemblyError, match="invalid label"):
         ga.assemble_g1_folds(rows, recs, calendar_start=START, calendar_end=END)
+
+
+# R3b (review 7385828953): predictions are bound to the hashed fit + row features.
+@pytest.mark.parametrize("field,delta", [("p_b3", None), ("p_b3", 1e-9), ("p_b1", 1e-6), ("p_b2", -1e-6)])
+def test_prediction_mutation_with_unchanged_keys_and_sha_fails_closed(field, delta):
+    recs = _recs()
+    p = recs[2]["predictions"][10]
+    if delta is None:  # ChatGPT static counterexample: p_b3 = 0.123 (0.124 if equal)
+        p[field] = 0.124 if p[field] == 0.123 else 0.123
+    else:
+        p[field] = p[field] + delta
+    if recs[2]["reference"] == field[2:].upper():
+        p["p_reference"] = p[field]
+    assert recs[2]["fit_sha256"] == RECORDS[2]["fit_sha256"]
+    with pytest.raises(ga.G1AssemblyError, match="R3b"):
+        _assemble(records=recs)
+
+
+def test_p_m0_mutation_fails_closed():
+    recs = _recs()
+    p = recs[0]["predictions"][0]
+    p["p_m0"] = p["p_m0"] + 1e-6
+    if recs[0]["reference"] == "M0":
+        p["p_reference"] = p["p_m0"]
+    with pytest.raises(ga.G1AssemblyError, match="R3b"):
+        _assemble(records=recs)
+
+
+def test_row_features_changed_after_fit_fails_closed():
+    rows = copy.deepcopy(ROWS)
+    r = next(r for r in rows if r["status"] == "usable" and r["decision_key_utc"].startswith("2026"))
+    r["features"]["xrp_realized_vol_30d"] += 0.5  # test-only row: fits unchanged, inference input changed
+    with pytest.raises(ga.G1AssemblyError, match="R3b"):
+        ga.assemble_g1_folds(rows, RECORDS, calendar_start=START, calendar_end=END)
+
+
+def test_fit_block_shape_and_scaler_validated():
+    recs = _recs()
+    recs[1]["fit"]["B2"]["scaler_std"]["xrp_drawdown_30d"] = 0.0
+    with pytest.raises(ga.G1AssemblyError):
+        _assemble(records=recs)
+    recs = _recs()
+    del recs[1]["fit"]["B1"]
+    with pytest.raises(ga.G1AssemblyError):
+        _assemble(records=recs)
+
+
+def test_recomputation_order_independent_join_still_holds():
+    recs = _recs()
+    for r in recs:
+        r["predictions"].reverse()
+    assert _assemble(records=recs)["folds"] == BASE["folds"]

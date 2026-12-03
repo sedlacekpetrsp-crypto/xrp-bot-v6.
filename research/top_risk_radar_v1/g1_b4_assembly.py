@@ -15,6 +15,14 @@ review 6149462691 (PR #83, ChatGPT, 2026-12-02) requires B4 to check:
                             fold exactly (no missing, no extra, no duplicate).
   R3 finite predictions  -- every p_* is a finite real; candidate in [0, 1],
                             reference in (0, 1); p_reference == p_<reference>.
+  R3b recomputed preds   -- (review 7385828953, ChatGPT 2026-12-03) every
+                            p_b1/p_b2/p_b3 is recomputed from the hashed fit
+                            (intercept, standardised coef, scaler) and the
+                            row's features; |stored - recomputed| <= 1e-12,
+                            p_m0 == m0_probability exactly. A prediction can
+                            therefore only be what the fit_sha256-bound model
+                            implies for these features (hash alone is not
+                            proof of inference).
   R4 all fold statuses   -- one record per frozen calendar fold (g1_folds), in
                             order, bounds and MODELS_VERSION identical; status
                             is a closed whitelist; fit_sha256 recomputes.
@@ -53,6 +61,7 @@ PRED_FIELDS = ("p_m0", "p_b1", "p_b2", "p_b3", "p_reference")
 _FIXED_STATUSES = {"fitted"} | {f"insufficient_class_support_{n}" for n in ("inner_train", "validation", "train")}
 _PREFIX_STATUSES = ("constant_feature_inner_train_", "constant_feature_train_", "not_converged_train_")
 _MODELS = ("B1", "B2", "B3")
+RECOMPUTE_ABS_TOL = 1e-12
 
 
 class G1AssemblyError(ValueError):
@@ -96,6 +105,43 @@ def _finite(x, label: str) -> float:
 def _fit_sha(rec: Mapping) -> str:
     part = {k: rec[k] for k in ("validation_log_loss_grid", "chosen_C", "reference", "m0_probability", "fit")}
     return hashlib.sha256(json.dumps(part, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _recompute_models(rec: Mapping, name: str) -> dict:
+    """Validate the hashed fit block and return {model: (features, intercept, coef, mean, std)}."""
+    from research.top_risk_radar_v1.g1_models import MODEL_FEATURES
+    fit = rec.get("fit")
+    if not isinstance(fit, Mapping) or set(fit) != set(_MODELS):
+        raise G1AssemblyError(f"{name}: fit block must contain exactly {_MODELS} (R3b)")
+    out = {}
+    for m in _MODELS:
+        feats = MODEL_FEATURES[m]
+        blk = fit[m]
+        parts = []
+        for part in ("coef_standardised", "scaler_mean", "scaler_std"):
+            d = blk.get(part) if isinstance(blk, Mapping) else None
+            if not isinstance(d, Mapping) or set(d) != set(feats):
+                raise G1AssemblyError(f"{name}: fit {m}.{part} feature set mismatch (R3b)")
+            parts.append([_finite(d[k], f"{name} fit {m}.{part}.{k}") for k in feats])
+        if any(v <= 0.0 for v in parts[2]):
+            raise G1AssemblyError(f"{name}: fit {m} scaler_std must be > 0 (R3b)")
+        out[m] = (feats, _finite(blk.get("intercept"), f"{name} fit {m}.intercept"), *parts)
+    return out
+
+
+def _sigmoid(z: float) -> float:
+    if z >= 0:
+        return 1.0 / (1.0 + math.exp(-z))
+    e = math.exp(z)
+    return e / (1.0 + e)
+
+
+def _recompute(models: dict, features: Mapping) -> dict:
+    out = {}
+    for m, (feats, b0, coef, mean, std) in models.items():
+        z = math.fsum([b0] + [c * (float(features[k]) - mu) / sd for k, c, mu, sd in zip(feats, coef, mean, std)])
+        out[f"p_{m.lower()}"] = _sigmoid(z)
+    return out
 
 
 def _check_calendar(rows: Sequence[Mapping], start: datetime, end: datetime) -> dict:
@@ -164,6 +210,8 @@ def assemble_g1_folds(rows: Sequence[Mapping], records: Sequence[Mapping], *,
             raise G1AssemblyError(f"{name}: fit record incomplete ({exc})") from exc
         if not sha_ok:
             raise G1AssemblyError(f"{name}: fit_sha256 mismatch (record altered after selection)")
+        models = _recompute_models(rec, name)
+        p_m0 = _finite(rec.get("m0_probability"), f"{name} m0_probability")
         # R2: canonical join on decision_key_utc.
         joined = {}
         for p in preds:
@@ -186,6 +234,14 @@ def assemble_g1_folds(rows: Sequence[Mapping], records: Sequence[Mapping], *,
         if set(joined) != want:
             miss, extra = sorted(want - set(joined)), sorted(set(joined) - want)
             raise G1AssemblyError(f"{name}: join mismatch, missing={len(miss)} extra={len(extra)} (R2)")
+        # R3b: each stored prediction must equal the hashed model applied to the row's own features.
+        for k, r in usable:
+            vals = joined[k]
+            if vals["p_m0"] != p_m0:
+                raise G1AssemblyError(f"{name}: p_m0 != m0_probability at {k.isoformat()} (R3b)")
+            for f, v in _recompute(models, r["features"]).items():
+                if abs(vals[f] - v) > RECOMPUTE_ABS_TOL:
+                    raise G1AssemblyError(f"{name}: {f} differs from recomputation at {k.isoformat()} (R3b)")
         y = []
         for k, r in usable:
             v = r.get("y")
