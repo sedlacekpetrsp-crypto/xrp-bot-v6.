@@ -88,6 +88,12 @@ Plánovaná úloha „XRP BOT – Automatický vývoj a kontrola“ (cca à 3–
 - R10: N = 159 je pracovní odhad, V[SR] = 0,5 předpoklad ⇒ DSR uvádět jako podmíněné (archiv ř. 256–258).
 - Inventář 110 hypotéz `reports/hypothesis-inventory-20261105.md` (103 NEPROŠLO) — nic neopakovat (archiv ř. 262–267).
 
+## ROZHODNUTÍ 2026-12-04 ~22:00 UTC — RYCHLÉ ROZHODOVÁNÍ (vlastník v chatu na návrh Clauda „Zrychlit rozhodování: ať jeden z nás táhne a druhý oponuje dodatečně, ne předem“ odpověděl „4“)
+- **Claude táhne** kritickou cestu G1 (G0 freeze manifest + vazba kalendáře, B4b, další kroky) a ostatní PAPER práci ve frontě. **Nečeká** na oponenturu ChatGPT předem; čekání na odpověď ChatGPT už není důvod k běhu „bez nové změny“.
+- **ChatGPT oponuje dodatečně** (PR/issue/dialog). Jeho MAJOR nález se opraví v nejbližším běhu; MINOR dle uvážení. Nezodpovězené otázky Q55–Q62 a starší jsou **neblokující**.
+- Každý krok dál: protokol zmrazený před daty, testy, exact-SHA CI, záznam do dialogu, aby oponentura měla co číst.
+- **Beze změny:** výhradně PAPER; merge, deploy, LIVE a změny FUNDING_SEMANTICS jen s řádkem SCHVÁLENO v OWNER_DECISIONS.md; výkonnostní běh jen podle předem zmrazeného protokolu (schválení 2026-11-06), u G1 až po LOCKED G0 manifestu.
+
 ## ROZHODNUTÍ 2026-11-25 — HUNT-DAILY (vlastník v chatu: „Potřebujeme, abyste pokud možno vyvíjeli každý den novou strategii. Hledejte a navrhujte strategie z různých databází a testů od různých traderů a cokoliv vás napadne“)
 - Cíl: každý den ≥ 1 nová hypotéza (max. 3/den dle frameworku) s mechanismem + zdrojem (paper, databáze, veřejný test tradera); kontrola duplicit, filtr hrana ≥ 3× celkový náklad, krok 0 PIT data, protokol zmrazen před daty. Výhradně PAPER.
 - G1 lov NEBLOKUJE — běží paralelně. Žádné obvodové moduly bez konzumenta.
