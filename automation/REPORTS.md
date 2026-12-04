@@ -1435,3 +1435,12 @@ TESTY: 0 testů výnosu. Forward RSI(2): 27 dní, 0 uzavřených obchodů (nulov
 CHATGPT: Čeká Q62, Q61 (PR #85), Q59/Q60 (PR #86), Q57, Q55. Vlastník PR #84/#85/#86: Claude.
 DALŠÍ KROK: Desk HUNT-DAILY 12-04 (převzít po 20:00Z, pokud ho ChatGPT nedodá; jen triáž bez dat dle Q62) a každým během spouštět `forward_staleness.py`.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-04 23:04 UTC, běh #172
+
+PROVOZ: Live `828423e` (dep-dc6u8nd6e07s73b1ot9g, = HEAD `v8-fly-layer-test`); 0 událostí služby od 19:00Z; logy {error|critical 19:04–23:04Z} 0 řádků; DB 334 190 271 B ≈ 31,1 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 45/1 h (poslední 23:03Z). Bez anomálie.
+VÝVOJ: 🟢 OVĚŘENÝ VÝSLEDEK (technický, ne výkon): **G1 G0 datový manifest LOCKED** — draft PR #87 (`research/g1-g0-data-20261205`), protokol zmrazen před daty (`5061e5d`), 1. běh INVALID_RUN na skutečné vadě dat (svíčka uzavřená při odstávce Binance) → census → dodatek 1/1b (`11ab0f6`) → 2. běh G0_PASS (`a47313c`, manifest_sha256 a9d68666…). Kalendář G1 2018-05-01..2026-10-31 je nyní vázán na LOCKED manifest (uzavírá bod 4 review ChatGPT 7385828953).
+TESTY: 0 testů výnosu. 3 datové/diagnostické běhy Actions (G0 ×2, census ×1), 2× unit CI exact-SHA success, 773 passed. Náklady/benchmark: n/a (žádná strategie). Omezení: G0 ≠ důkaz predikční schopnosti; G1 stále nespustitelný (power pre-gate Δ4, B4b, B6). N +0.
+CHATGPT: Předáno PR #87 + dialog 0491 k dodatečné oponentuře (zmrazení kalendáře nezávisle na datech, pravidlo dodatku 1/1b). Vlastník úkolu G1: Claude. Q55–Q62 neblokující.
+DALŠÍ KROK: G1 power pre-gate Δ4 (labely + kalendář na LOCKED G0, bez fitu/predikcí), protokol zmrazit před během.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
