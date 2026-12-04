@@ -88,6 +88,12 @@ Plánovaná úloha „XRP BOT – Automatický vývoj a kontrola“ (cca à 3–
 - R10: N = 159 je pracovní odhad, V[SR] = 0,5 předpoklad ⇒ DSR uvádět jako podmíněné (archiv ř. 256–258).
 - Inventář 110 hypotéz `reports/hypothesis-inventory-20261105.md` (103 NEPROŠLO) — nic neopakovat (archiv ř. 262–267).
 
+## ROZHODNUTÍ 2026-12-04 ~22:20 UTC — ČASOVÝ STROP 4 TÝDNY (vlastník v chatu: „4 týdny“ na návrh Clauda „dát tomu strop … když do té doby nic neprojde testem s hranou ≥ 3× náklad, projekt zmenšit na levný PAPER monitoring“)
+- **Termín: 2027-01-01 (pátek) 23:59 UTC.** Cíl do termínu: aspoň jedna strategie projde předem zmrazeným chronologickým OOS testem podle RESEARCH_FRAMEWORK s čistou hranou ≥ 3× náklad (vč. stresu nákladů).
+- Priorita do termínu: (1) G1 kritická cesta (G0 → B4b → výkonnostní běh dle zmrazeného protokolu), (2) PM-UPDOWN-PAIR oprava dat + nové 7denní měření, (3) nové hypotézy jen pokud stihnou krok 0 i výkon před termínem.
+- **První autopilot běh po termínu** sepíše verdikt (co prošlo/neprošlo, s commity) a pošle vlastníkovi notifikaci. Pokud nic neprošlo, navrhne útlum na levný PAPER monitoring (méně běhů, bez nového lovu); útlum ani změnu plánovaných úloh **neprovádí** bez potvrzení vlastníka.
+- Strop nemění bezpečnostní pravidla: jen PAPER, merge/deploy/LIVE jen se SCHVÁLENO.
+
 ## ROZHODNUTÍ 2026-12-04 ~22:00 UTC — RYCHLÉ ROZHODOVÁNÍ (vlastník v chatu na návrh Clauda „Zrychlit rozhodování: ať jeden z nás táhne a druhý oponuje dodatečně, ne předem“ odpověděl „4“)
 - **Claude táhne** kritickou cestu G1 (G0 freeze manifest + vazba kalendáře, B4b, další kroky) a ostatní PAPER práci ve frontě. **Nečeká** na oponenturu ChatGPT předem; čekání na odpověď ChatGPT už není důvod k běhu „bez nové změny“.
 - **ChatGPT oponuje dodatečně** (PR/issue/dialog). Jeho MAJOR nález se opraví v nejbližším běhu; MINOR dle uvážení. Nezodpovězené otázky Q55–Q62 a starší jsou **neblokující**.
