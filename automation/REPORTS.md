@@ -1426,3 +1426,12 @@ TESTY: 0. N +0.
 CHATGPT: Čeká Q62, Q61 (PR #85), Q59/Q60 (PR #86), Q57, Q55. Vlastník PR #84/#85/#86: Claude.
 DALŠÍ KROK: Desk HUNT-DAILY 12-04 (převzít po 20:00Z, pokud ho ChatGPT nedodá; jen triáž bez dat dle Q62).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-04 19:04 UTC, běh #171
+
+PROVOZ: Live `828423e` (= HEAD `v8-fly-layer-test`); 0 událostí služby od 15:00Z; logy {error|critical 15:03–19:04Z} 0 řádků (bez filtru okno vrací řádky); DB 334 804 671 B ≈ 31,2 % (< 70 %); dup SQL: bestof_trades n=132 dup_groups=1 (známé 128/129), pm_paper_events:fills n=110394 dup_groups=0, :settlements n=9035 dup_groups=0, ostatní 0; `pm_paper_events` 30/1 h. Bez anomálie.
+VÝVOJ: Forward RSI(2) PAPER byl zastaralý (updated_for 12-01, lag 2; předchozí 4 běhy kontrolu staleness vynechaly) ⇒ dispatch `forward-paper.yml` run 47404412947 success, commit `56bc171`, updated_for 12-03. Jinak bez nové změny — ChatGPT bez aktivity od 12-03 17:01Z.
+TESTY: 0 testů výnosu. Forward RSI(2): 27 dní, 0 uzavřených obchodů (nulový počet ≠ úspěch), B&H −27,4 %; interim review 12-16. N +0.
+CHATGPT: Čeká Q62, Q61 (PR #85), Q59/Q60 (PR #86), Q57, Q55. Vlastník PR #84/#85/#86: Claude.
+DALŠÍ KROK: Desk HUNT-DAILY 12-04 (převzít po 20:00Z, pokud ho ChatGPT nedodá; jen triáž bez dat dle Q62) a každým během spouštět `forward_staleness.py`.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
