@@ -1,0 +1,3696 @@
+{
+ "version": "g1-g0-anomaly-census-v1",
+ "archives": [
+  {
+   "archive": "XRPUSDT-1m-2018-05.zip",
+   "sha256": "9df66c853a09575e87c440552ef0f86e4af261438f663fc79a7836bef80dd64b",
+   "rows": 39829,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2018-05.zip",
+   "sha256": "80c181ac104619d0a89209a2b38831aa91147140b728f736b356853555c78dfd",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2018-06.zip",
+   "sha256": "0fb3c092b55325815fe7e14ea47ecb57e6003cf3225c306f082d54be2ec88043",
+   "rows": 42495,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2018-06.zip",
+   "sha256": "37645243b11525adb1fb04c64cfd03ba64407d488640a9c94aadac145b1e2c85",
+   "rows": 42495,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2018-07.zip",
+   "sha256": "caef08e0df4843608b507e834442f6f76ce8b4353a958831421b7e4f12ec60ff",
+   "rows": 44183,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 4343,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1530663720000,0.48215000,0.48217000,0.48214000,0.48214000,16895.80000000,1530663748667,8146.20768200,11,16895.80000000,8146.20768200,0",
+     "open_utc": "2018-07-04T00:22:00+00:00",
+     "close_utc": "2018-07-04T00:22:28.667000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "BTCUSDT-1m-2018-07.zip",
+   "sha256": "84e642279217d5577111c0ea8800a9a14439582c2c9860369f1adcdcb7a5f83e",
+   "rows": 44183,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 4343,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1530663720000,6485.97000000,6490.00000000,6477.67000000,6481.69000000,11.47507200,1530663745551,74421.26122335,51,9.69943600,62904.38403940,0",
+     "open_utc": "2018-07-04T00:22:00+00:00",
+     "close_utc": "2018-07-04T00:22:25.551000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2018-08.zip",
+   "sha256": "d1ed24d18eb9678cff83621350306da1ed8c85742f6e28a9f7b6ab584627e765",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2018-08.zip",
+   "sha256": "9590e63677c5db65d02a698543087fa38a51084369ccceaa7251fe107a8db080",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2018-09.zip",
+   "sha256": "816cc0a4616b3b600856d59794ed91ce6f675595aab691aa8b2911e92c35e4ea",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2018-09.zip",
+   "sha256": "487853790000fb2be2a45588d9ffe69c9877e3a982d674c9831aaa3b8ffe83f3",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2018-10.zip",
+   "sha256": "ffc9b60f82032c114fb459bd0772861c389fa581244a959e68df05ce4606964d",
+   "rows": 44430,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2018-10.zip",
+   "sha256": "566429da1b107e73e18af6c865bf23c8ae9dd049d24be36b45da3d36874366e0",
+   "rows": 44430,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2018-11.zip",
+   "sha256": "f92f90982f6d98ca2da86c6700029c6dda6647a9568657eccdb1dc5ce3105db8",
+   "rows": 42780,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2018-11.zip",
+   "sha256": "930aa36136ca5f814fcd16765feb637d6e56f16c080f32291a207d0ae66b6572",
+   "rows": 42780,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2018-12.zip",
+   "sha256": "3e82cff09c04777eda56cb8a41817a7cd8bf9431b7156305f19d99b7bc68778a",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2018-12.zip",
+   "sha256": "9000ed4af64f13ad7c13020fda026154c57006de99f6d4c91ea7fc35b1978903",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-01.zip",
+   "sha256": "42a1dbfc7307378de4d77bd062a73a8da51413adf4299367490ed61984b2a6ee",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-01.zip",
+   "sha256": "08dd2f7306258d1b9fd0b9fc00ee807c1c96e9803c74c78c00a0072bfc826728",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-02.zip",
+   "sha256": "6f90aa5eb4ce86f05772bef4a30570da511017aa542e04932fe1b3ed6a97113d",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-02.zip",
+   "sha256": "5ef0c96cb6f7cadb70cdceeb190ac350bf605dcde3930cdb3cc8942dc0ac98bc",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-03.zip",
+   "sha256": "a8ea9fb2d7d5f5490b5c366296d310c16eac9c0be89dd89c6c043de4c8bfc684",
+   "rows": 44280,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-03.zip",
+   "sha256": "30f0b1d9a47950ced20f62045291669f984a55552181769ff3f1df8433a93e09",
+   "rows": 44280,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-04.zip",
+   "sha256": "449c971bd80ddef61e514d7d16abee43fb29f6dd0f9f74be4b34e19e3fc26687",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-04.zip",
+   "sha256": "617647d93837bc5a9a4866c089b87b21f9780d479dece0f623e8354be36216fe",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-05.zip",
+   "sha256": "a7dcde6c903278dd3b746656937694f891200215d96dd8dfade5808f8aa553e3",
+   "rows": 44040,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-05.zip",
+   "sha256": "7a32f26d7f878332384dc61dde639e49c5007c2b45d6bc360b0bec37817baa08",
+   "rows": 44040,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-06.zip",
+   "sha256": "272278a12abaefac6873663331d738feff2ebe27cb6cddd3e65a13eb3d7f593a",
+   "rows": 43139,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 9914,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1559941980000,0.42062000,0.42062000,0.42062000,0.42062000,0.00000000,1559941997331,0.00000000,0,0.00000000,0.00000000,0",
+     "open_utc": "2019-06-07T21:13:00+00:00",
+     "close_utc": "2019-06-07T21:13:17.331000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-06.zip",
+   "sha256": "8c7acbfa0d71c87f6ba965e8d62ec83b258b4a3aaab9a8c17f708ece35214a1a",
+   "rows": 43139,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 9914,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1559941980000,7930.85000000,7930.85000000,7930.85000000,7930.85000000,0.00000000,1559941993524,0.00000000,0,0.00000000,0.00000000,0",
+     "open_utc": "2019-06-07T21:13:00+00:00",
+     "close_utc": "2019-06-07T21:13:13.524000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-07.zip",
+   "sha256": "d3c518093b4d7f849c1ae54dc8bc68b75170e41e4e5def327d37bdb086abf292",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-07.zip",
+   "sha256": "f907354d0d2ce079c828d1654093729b4e571b4e1134159bf8f9a023ba955739",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-08.zip",
+   "sha256": "e468b2b7890e824464cf8f5aeb81b85fa6908b164b2594e93a0963f464af3108",
+   "rows": 44160,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-08.zip",
+   "sha256": "367c5ece72129de80347c34bbd24e6f5f868711ce66b0a830c6945c4259e7d33",
+   "rows": 44160,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-09.zip",
+   "sha256": "4483361b531f3eced8914f29c630ef6c7b6290eb852c39dc320da54f0d766da1",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-09.zip",
+   "sha256": "6bed8bcf250caedf243cd890cdffd93b6266e7f3007a8bb7e6d13b95a15645f1",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-10.zip",
+   "sha256": "f86da16d470c87bc13fd22f4f6619b9038e5bb02077a17eacfa8f3a63dc1eb63",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-10.zip",
+   "sha256": "11c16f00ee0a568336fae0929f758416be94e78bd250ea31b60d083d1cb6494b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-11.zip",
+   "sha256": "4001d9e9a001dfe2a562a6deff88266092f58e0e82211189e38a20ad4f1c18f6",
+   "rows": 42937,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-11.zip",
+   "sha256": "6a896c7a603a2c8deb12233e53c3f8fbc2676b8c0b7b85fcf53a3b57fad021d7",
+   "rows": 42937,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2019-12.zip",
+   "sha256": "7eacc827fd71cc7168f6637241a592f2619d30a83f56045da8ec36d6326f3508",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2019-12.zip",
+   "sha256": "bb30eef0f17336dccac395b3ff60df077160548485a3230c6fe62387f48fc79a",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-01.zip",
+   "sha256": "f5b5a7c25b482d37f72cc3958da314bc5b0cc10cd7ab005f66fd5af0fcb81090",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-01.zip",
+   "sha256": "02df6da44ed8145fbb9ed819858185d9e2f15eb025c5bec8a4ea2d8738cd0d19",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-02.zip",
+   "sha256": "0814ef265b082c7991aa170414349936b7148c70417ab154a11dee6148920cca",
+   "rows": 41346,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 26556,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1582112100000,0.29541000,0.29570000,0.29523000,0.29569000,393480.40000000,1582112135062,116186.16722400,112,305378.00000000,90167.99534600,0",
+     "open_utc": "2020-02-19T11:35:00+00:00",
+     "close_utc": "2020-02-19T11:35:35.062000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-02.zip",
+   "sha256": "05aedf91c80f579da396951b1d9e84587d02c9684352e1ff17d4468f556c674e",
+   "rows": 41346,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 26556,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1582112100000,10150.00000000,10150.00000000,10147.51000000,10148.93000000,2.70658300,1582112132286,27468.11354286,65,1.06532700,10812.94997016,0",
+     "open_utc": "2020-02-19T11:35:00+00:00",
+     "close_utc": "2020-02-19T11:35:32.286000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-03.zip",
+   "sha256": "a9f638f06662821192c3f69f99afcab9994803b94cc27d36c8235a6d906fb9d9",
+   "rows": 44512,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 4882,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1583313660000,0.23648000,0.23672000,0.23610000,0.23610000,34000.10000000,1583313708203,8035.39367500,21,4293.20000000,1015.89773200,0",
+     "open_utc": "2020-03-04T09:21:00+00:00",
+     "close_utc": "2020-03-04T09:21:48.203000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-03.zip",
+   "sha256": "ee5d21ec0f3c5bdef1da330d8b74d8571779fe757bb7e9f272847d36b95a71a2",
+   "rows": 44512,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 4882,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1583313660000,8805.72000000,8806.78000000,8795.06000000,8795.06000000,0.79908400,1583313706694,7036.49608454,32,0.11469800,1010.11888339,0",
+     "open_utc": "2020-03-04T09:21:00+00:00",
+     "close_utc": "2020-03-04T09:21:46.694000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-04.zip",
+   "sha256": "bcc12bd6e27aee34ebfec2278abb3715fe91238ae333ce2aad50d5613129be4f",
+   "rows": 43050,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-04.zip",
+   "sha256": "83e052ee74ede21aa617830c121ce052e5f29b735710fe65159fc594b2028301",
+   "rows": 43050,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-05.zip",
+   "sha256": "e8e60ac9fbe44276d636fc0d479d645b96ad8930680c48ff6fc813bda8c4d912",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-05.zip",
+   "sha256": "3a38ca9123ab0c44063561faed5e90c3e716c93ea42c3e67a968be505b677ba0",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-06.zip",
+   "sha256": "2eb7cbce219b6b4864b9793ae85e1667217f12a35cdef870dbbe3c56ef3e86f4",
+   "rows": 42990,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-06.zip",
+   "sha256": "4f7a6721f2b9f0a74d66ce7818c73dad002a454e11a5280485e3c123d27f7698",
+   "rows": 42990,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-07.zip",
+   "sha256": "96e8d64ca897c60a8bb91ae8268468b058401cabef4b644ce8fd0cdfbf2ff927",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-07.zip",
+   "sha256": "003bcab2ea8d5d0268f7f627a117022d4fa4826aa85bdb82bcae98dd4f24f2a2",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-08.zip",
+   "sha256": "be9b6604aa95052d6c292ee9fa29f42df4906f93450d2e1ac5c75c040e240902",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-08.zip",
+   "sha256": "661b02c77ad1baac0d649e658dc5fb8434b6acc15560b767301e7981bdbe0c66",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-09.zip",
+   "sha256": "6ec9d10a8684269dbf9391b74487e45533c5649bf426a62f5b7e373ae816ebc3",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-09.zip",
+   "sha256": "a60c06861b59893bb2f06813b7f181cba970b5dac9d38fcf5db8e2c13fbd27f7",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-10.zip",
+   "sha256": "4086136a23b8cc3049bd0076145cdf4e3d40ff73017a24befee76b4fd1323da6",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-10.zip",
+   "sha256": "d7b0fc63c86b2d54f4391fd4ed69e0fd12497108061ca4006d9f709e653cfe40",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-11.zip",
+   "sha256": "2657626520da268dbc1ac4d099d0f2a489df2ef21851fb0112bb6f7cc3c0f5de",
+   "rows": 43140,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-11.zip",
+   "sha256": "07ff8e3aa21d340a9e25c32644a4cd6c15e4280879d39815159eb5c858895488",
+   "rows": 43140,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2020-12.zip",
+   "sha256": "43355aa84f6e24831e7f791eaa7870473074589735c590ebfb131569c39fd972",
+   "rows": 44349,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 29649,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1608559680000,0.52115000,0.52115000,0.52115000,0.52115000,0.00000000,1608558441656,0.00000000,0,0.00000000,0.00000000,0",
+     "open_utc": "2020-12-21T14:08:00+00:00",
+     "close_utc": "2020-12-21T13:47:21.656000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "BTCUSDT-1m-2020-12.zip",
+   "sha256": "a53a9352fd808d10981f68191138b39ef142e15ca88e03a061309f1699419749",
+   "rows": 44350,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 29650,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1608559740000,22646.53000000,22646.53000000,22646.53000000,22646.53000000,0.00000000,1608558440521,0.00000000,0,0.00000000,0.00000000,0",
+     "open_utc": "2020-12-21T14:09:00+00:00",
+     "close_utc": "2020-12-21T13:47:20.521000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-01.zip",
+   "sha256": "73af2ae8e9c2ed6290a4e0e89320344aff0f9e0dbc4cb6ca99732ad55ac6831d",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-01.zip",
+   "sha256": "9364a063efa0604d5b9d2536fb68f922da5afa3d8f94a26a527471a1e2f87801",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-02.zip",
+   "sha256": "73b959d3af743840fc5fe693c447aeff46e23c94ce96ec4ea673dd2d85e78e6e",
+   "rows": 40241,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 14621,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1613014800000,0.51156000,0.51156000,0.51156000,0.51156000,0.00000000,1613014859081,0.00000000,0,0.00000000,0.00000000,0",
+     "open_utc": "2021-02-11T03:40:00+00:00",
+     "close_utc": "2021-02-11T03:40:59.081000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-02.zip",
+   "sha256": "21723e4951ba30037cb8417278b7cf4a38d47c625b1cb5ac97864d539ae6d407",
+   "rows": 40241,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 14621,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1613014800000,44582.07000000,44582.07000000,44582.07000000,44582.07000000,0.00000000,1613014854773,0.00000000,0,0.00000000,0.00000000,0",
+     "open_utc": "2021-02-11T03:40:00+00:00",
+     "close_utc": "2021-02-11T03:40:54.773000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-03.zip",
+   "sha256": "b7f508eeaa0a34989e2a7baa9da6c41aac118fda7b9aebb133aecd2a13205919",
+   "rows": 44550,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-03.zip",
+   "sha256": "54387ec23e27440b220c693b94e97c21dbb3a82d3b7606fd8cfe9f40a69cc85b",
+   "rows": 44550,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-04.zip",
+   "sha256": "e7a2d790416579579959f8910cf59bafce8e03da0fe242bc5042ffe0a1bb0a4d",
+   "rows": 42767,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 34652,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1619323260000,1.04572000,1.04572000,1.04538000,1.04567000,766.70000000,1619323262802,801.65941400,6,491.70000000,514.15593900,0",
+     "open_utc": "2021-04-25T04:01:00+00:00",
+     "close_utc": "2021-04-25T04:01:02.802000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-04.zip",
+   "sha256": "016ea34ee7e52c4783c1e03ec65c710361c1ccf228d3a4c0b44a4d0baa859641",
+   "rows": 42766,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 34651,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1619323200000,49626.76000000,49705.04000000,49600.24000000,49683.94000000,5.88703400,1619323258146,292226.01345715,224,4.22924500,209956.01047409,0",
+     "open_utc": "2021-04-25T04:00:00+00:00",
+     "close_utc": "2021-04-25T04:00:58.146000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-05.zip",
+   "sha256": "35186f99f8cfe0093967b0f63c00245235b0ea28f7c71cab9743642ff8ec59fb",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-05.zip",
+   "sha256": "afed5ec95ede42509edb5ffce2d64c4af0916cac9878df99b8bb15c8e7d1488a",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-06.zip",
+   "sha256": "2c4f932554177aec5f236ff0c65511e23be27f24ad2e18ea7852921e2826d88f",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-06.zip",
+   "sha256": "29ff5a78be8701d67376d480041f93957f5d26b3435c9feb48001a77ac973c62",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-07.zip",
+   "sha256": "3bb5b14f18cd369260bb1a06bec9a48551e222c2e8d5dfcbce713fc1350112d2",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-07.zip",
+   "sha256": "b7befce6203924e3c782ad19859bbe7d4fe38a2bd2d525101235cc6fc6fc10a8",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-08.zip",
+   "sha256": "7e5dab7bdaeec266cf58ff7e4809d49dad1959f379e32a381bae476a6560e09e",
+   "rows": 44370,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 17400,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1628819940000,0.97780000,0.97830000,0.97720000,0.97830000,77554.07000000,1628819999000,75826.57925000,92,51704.23000000,50552.88232300,0",
+     "open_utc": "2021-08-13T01:59:00+00:00",
+     "close_utc": "2021-08-13T01:59:59+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-08.zip",
+   "sha256": "8e886c3aeb7eb625493e875bfaf181eeb5a316dad424c86d042ad2c73cad563b",
+   "rows": 44370,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 17400,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1628819940000,44815.87000000,44847.27000000,44814.36000000,44847.26000000,5.59026800,1628819999000,250551.61865762,946,4.42414700,198288.46717550,0",
+     "open_utc": "2021-08-13T01:59:00+00:00",
+     "close_utc": "2021-08-13T01:59:59+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-09.zip",
+   "sha256": "beaa16e73e57586ac20975c930d1d74f2ab44534169222f52eaffeda270a6006",
+   "rows": 43080,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-09.zip",
+   "sha256": "27edb4a4623701ba3c5b3f6d4de1848964abb31188036236827fd28cf9bdb853",
+   "rows": 43080,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-10.zip",
+   "sha256": "3faea6db1a4ac956339ad13c993bc43e148ea1bfcca3f18746c88a9ec9581a2d",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-10.zip",
+   "sha256": "aad7e2fa6d48c33098b61ac5f7dbbbb4d4234222b5a5ebb4e9b1bbced7670f3f",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-11.zip",
+   "sha256": "7a6fc1719ccbec99aa8b0495916bbd9e46c73c7d59a17bc115674bf4735c3e20",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-11.zip",
+   "sha256": "cb4cf36e1590663a803b28261189a719fd00bc1d8eef672378df02a934862df2",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2021-12.zip",
+   "sha256": "6e6ad14bebcc3403069b37cf1c3105e8792f8a49be4bab0b1d2cdffd6859545b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2021-12.zip",
+   "sha256": "2b6c79547da2d87e6735d29fcb2d75f0e15c9cbfcec6396c8d8f20b3632d8e0b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 33420,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1640321940000,50951.62000000,50951.62000000,50926.58000000,50951.47000000,16.24421000,1640321994362,827543.10873700,1124,6.83894000,348443.71326310,0",
+     "open_utc": "2021-12-24T04:59:00+00:00",
+     "close_utc": "2021-12-24T04:59:54.362000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-01.zip",
+   "sha256": "777f7fd0cc255c95ac43c18b7b7cb202e474af86b29e02898d189d296f010d02",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-01.zip",
+   "sha256": "ce0e16e834331e70b3041677c7f409818d5904bb59cb7b880695e4cacd34fc09",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-02.zip",
+   "sha256": "83c7caeff6cbf0ac8f505b98be6ed1d07995c838f47cf65c499df6e7bc2da1c5",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-02.zip",
+   "sha256": "748844587c78902e4c35886620197053ee39f3e7104fbdcbfde00fe829bbfd1a",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-03.zip",
+   "sha256": "8ffb1bcfe11c568ede421226fa1e86d477b2fcbb0446b61edf67e29feb9a72ab",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-03.zip",
+   "sha256": "f8a05f6657cb7f8ac41c047bae65bff74703f058f56517dca28a817d390b82d3",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-04.zip",
+   "sha256": "acd3c0fecc5af5bcf7581a00098a041fed5895b2a3e7f65e9377f218e5ac5e3b",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-04.zip",
+   "sha256": "6e840c81076ac25e6acdbfe4aaeb7aa8b1895a70d8111a3c2908c5134072f097",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-05.zip",
+   "sha256": "d74ec0797f62afb0455d9cb886ca5e72cb4e83ea191ac0032bc0b7aeef63da20",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-05.zip",
+   "sha256": "154311f08aa264e233b0c7b472aa490c8cfd1b6083ba86cf6c18134e50536b89",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-06.zip",
+   "sha256": "ebe36cdf629a85bbd4437cb6ccc8de4c00e5ebb674c669fbfe9793a40ec13194",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-06.zip",
+   "sha256": "0ced8899e9c3b2c098e1c5fc4993250bac22d8684d2d38404310351f35e32c0c",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-07.zip",
+   "sha256": "c5d16ce8ad34cf0c4cde151e6706b82bcb0591b227a30027878957849ca4449f",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-07.zip",
+   "sha256": "b7b9100066d75037063d0798b91fab91d62c348a21888ace2363a75a6089e7cc",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-08.zip",
+   "sha256": "2065bb2f4de9812adb2c701e91775ece3c5c81f1fb00d1236e9c32f7da3a0739",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-08.zip",
+   "sha256": "7517a604803c40cd38b29fb490d7bce83d01e1e4ac9e9ae2bcd52adaea55a291",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-09.zip",
+   "sha256": "a529d48a7826f5adac1f8a6f06549718d04fdf463783db7ead7134ae6a69bb04",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-09.zip",
+   "sha256": "72b22ae8bbb91342c672c2915680729ce2e7223d21386de08d4af906e6bb0713",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-10.zip",
+   "sha256": "ecde9ced9ad0d05c7501d3ac9183a7fab73d2c855df4e49241dd81cdf8f0383a",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-10.zip",
+   "sha256": "5c9497d81e565c88256b1b17e86bc7257fc1f4a133ec50109c6a5a9bbd180f3f",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-11.zip",
+   "sha256": "838ef0f8a41d44484e2df9077607b0af33aa7d25263a1beeb1ffcbd471dfb6b9",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-11.zip",
+   "sha256": "7b7463638505f303ea91ababadff27bbb46c6d448428f99288f5faf790250a71",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2022-12.zip",
+   "sha256": "59621d1076e485e617c232eedddbddf1c4f930687bf5a254bfa45acb09961f9e",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2022-12.zip",
+   "sha256": "38f93ad56a5f13491094b0ef965f03cea2d6097cc72b7179489b7d60d5fd446b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-01.zip",
+   "sha256": "1fcd000025f1e7ba233de4b38463cb23017530813ea8db412ea81a878f0567aa",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-01.zip",
+   "sha256": "664116c2f33465d191684887f0d4834c02eb0a2635ada43eca855a99e6b6b0c5",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-02.zip",
+   "sha256": "798acb01ce8d43ca4ab94d6aa059ca15498af96088aac985a202ec1dc6c35a24",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-02.zip",
+   "sha256": "bff03104aa247f791a12a122336cb8c928e19fea5b74276d83a248878b9a619a",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-03.zip",
+   "sha256": "2b203759453af143ae3f26dca22237cb1a4db6f6423e009ce5e5f459859a7f70",
+   "rows": 44560,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 33880,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1679661540000,0.42920000,0.42920000,0.42920000,0.42920000,0.00000000,1679661588301,0.00000000,0,0.00000000,0.00000000,0",
+     "open_utc": "2023-03-24T12:39:00+00:00",
+     "close_utc": "2023-03-24T12:39:48.301000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-03.zip",
+   "sha256": "5591171a15f210af647a2fb68ab8cbad45a3a595cfe9a0eec9d06e5e84928bec",
+   "rows": 44560,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 1,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": [
+    {
+     "row": 33880,
+     "kinds": [
+      "close_time"
+     ],
+     "raw": "1679661540000,28080.00000000,28080.00000000,28080.00000000,28080.00000000,0.00000000,1679661581646,0.00000000,0,0.00000000,0.00000000,0",
+     "open_utc": "2023-03-24T12:39:00+00:00",
+     "close_utc": "2023-03-24T12:39:41.646000+00:00"
+    }
+   ]
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-04.zip",
+   "sha256": "4752b4942e1785a429d8c240a33fcc4ff4af0fd741970c7f1b909e8cb22145bc",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-04.zip",
+   "sha256": "c71baedea84f9fc1a0ad297b383505b1cb84c0a7fc111caa149aa6fb2defa5da",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-05.zip",
+   "sha256": "489e1e0b89b5755369671fdb87b6be87bd427df2104f8731d71a139cac00e72d",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-05.zip",
+   "sha256": "c83bd079dc67b9e542d07fe9491f8b1bf513185d6d7cc4ce17710f21c8d0037b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-06.zip",
+   "sha256": "5dc441b17babf643b45db165b2d9fc93e5866223d8d6bbe2281e1f65ac618bcd",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-06.zip",
+   "sha256": "d8cf5d1817fa1d8cba8eaf4d189614cf05b15d7233e9e29a0156d2dee2cfaad1",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-07.zip",
+   "sha256": "ab2751fcc117167350081ee0601f4a846b329ce7bbcb543da925e5e16bf798a6",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-07.zip",
+   "sha256": "8f32a4ef47bd758b33bfaf680a71792f8d97ca4d89ae55ff3d2272cc3974560c",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-08.zip",
+   "sha256": "89153a1bdc14c620a81463b88cd256c99857ff38cf188bc187e4df3fd6a2cbd2",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-08.zip",
+   "sha256": "b4d775d24d905660d8ad00bfa1fc0157ec83c4b4f0c4aacca8818dad5d17c6c6",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-09.zip",
+   "sha256": "732f498075b74cb5d491760106fd2e1318746b132b03c1caeb1d36f196173e8f",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-09.zip",
+   "sha256": "22333eaa3f971ad0686c02532b7b23d02e5e32c298d9bf4fa55894fbb755da99",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-10.zip",
+   "sha256": "7c218aa5e4c666a0b2141d9af055a40ce1b32ee40bff1a1a1c341035deae0d0b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-10.zip",
+   "sha256": "9e854972545806398d124571916348238ce39961072730c200cca3c2e0bd50a3",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-11.zip",
+   "sha256": "97e3332c1f2c98409e461aed034a06a67c61a1b9226e05a8c004725c776c71fd",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-11.zip",
+   "sha256": "4b1462878f31fd736385b761f6bb0a3f525936a6ae9f5f52c3e3b95ee2df35b4",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2023-12.zip",
+   "sha256": "133af64d455ff9030fb87b5fe2030a8d4e9b1d26f0ceecb5c19afae93d23763c",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2023-12.zip",
+   "sha256": "c8b684a66b5ddbb58bf116251359c2dd83a07ce46791f4caa16dd4301eb17636",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-01.zip",
+   "sha256": "7307c945202ff1ca4c7253cafd0eb32c7fb386f6affc626b05085dcca8bc6ab1",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-01.zip",
+   "sha256": "40b78258091a468f8756843f207f5913eafc1d6e756c40a78711320d93fa5e75",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-02.zip",
+   "sha256": "bb09ee2826c57f65cbbe01910e8ee87865e3e2c0e61bfa53bde2d85052361c03",
+   "rows": 41760,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-02.zip",
+   "sha256": "431132e0db8b9fe6e5c93c8e9ba3ae37dbcfa0edcdd57618b1b78ac18d14be79",
+   "rows": 41760,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-03.zip",
+   "sha256": "67b6cc9a7a95f742598c2e322aa3575150ca72f0ce97c8d2d35fc7b02c6a0875",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-03.zip",
+   "sha256": "a9af86295eae839f1d072643c67eed7fcc47bb1d82c12ef312d041eec9511e7b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-04.zip",
+   "sha256": "7723a19e8e732ebac38bfd602772b5bc35866d878c02d37da8e4fd6892010c6e",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-04.zip",
+   "sha256": "753040cbfaa72bf9b1fdc6253a3b521a9a174a664dfd0929a556be327b016bc6",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-05.zip",
+   "sha256": "a1231fd035be7bab1094c652de47a5943fc6dbd1055e3ae41c61f96134aece73",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-05.zip",
+   "sha256": "0f709143f66a09acc430d24a5f27f9accd52689c23ce10f2c0b6ea26997bfa8a",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-06.zip",
+   "sha256": "21cbc69db10fe45a7ec09983332dc6d6421ff84518d9fa6ef4f4943b67e6eb40",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-06.zip",
+   "sha256": "90f4fc3f55918787848c71f4cd0f2f1a5851bbffaf6392e76e9ab555b7479d2b",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-07.zip",
+   "sha256": "08c29b28bc0408777ee9b3e5d4ad083972ca494f1d9f9611909d5130df8e67a6",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-07.zip",
+   "sha256": "9cfd749fd2027a0c6f261bed607b49dd1256369fb41b784934544a3676f8162e",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-08.zip",
+   "sha256": "4c59e3ea764bdd93aea41c1431aa9fb6279ccf652ddfac58a4e5271317defdb6",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-08.zip",
+   "sha256": "6a1cac2a5482132dc5a030534aa028e2becc560877f2b93b7add90194f576c42",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-09.zip",
+   "sha256": "bc5dc9b1f099dbf7abf37234badb0ace9a0dd9d72883be63cd3dac540d5eee1e",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-09.zip",
+   "sha256": "1e30f6091b05eeb7b0449735d749354b81ab429ab1449bae82a21e316db8eac3",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-10.zip",
+   "sha256": "00d72539d3a2e6759b460e2f969ec446bfb23ada4a3cd2df081c0e61253a6a0a",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-10.zip",
+   "sha256": "13f7f9f9bed652fd152422246cfbcaefa6223692c5c37fb3ca4e72f45501e607",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-11.zip",
+   "sha256": "95b32d9b9b25a3c214f2eb225897e786c2469f7f9c759774b5d7ab87ce3de97c",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-11.zip",
+   "sha256": "c30a63bd0e8a77f2d18a2a019272b907f29a84fd5378796cf9333b041edcb12b",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2024-12.zip",
+   "sha256": "1772d2484aade02a23777136c98ac3dad2373cc3418a356f6d9fe70d88bfb83e",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2024-12.zip",
+   "sha256": "58fef0b7c7abce7a0201efd04ed3732f236f607f3fcecf228fb8384cad1ae2c1",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-01.zip",
+   "sha256": "adb07ea7b299df986e8a74fa9525ad5522c795bfacc682526c903bfd17d5de8c",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-01.zip",
+   "sha256": "8d028b2f91aad57d6b693d44449c93f9c4b7044f55f298c8a3ac40ab676dafac",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-02.zip",
+   "sha256": "2f3a926688aa36a940e2052fcc55464ea7f034cc9ee62552e4210639fe0153c1",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-02.zip",
+   "sha256": "26b3795072983a66bdbe8327e0d5e71069bdd5ca831d4da3850ba68ef7a991ef",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-03.zip",
+   "sha256": "46d8e32361471192470a749d45b3fb167b4329e45a4b15d22110ceec1618f151",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-03.zip",
+   "sha256": "e333601b6c721434f3cdd6670ffde2371bef7946572864c49ba6431a690ab1ca",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-04.zip",
+   "sha256": "a36194224399ccb1a53e19610de4c2a0dd8be4cf0d85893005b1893c37b28590",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-04.zip",
+   "sha256": "4103d48887f9f5ec04144b190314ec31db9e3094674e5d53a3436b338854848f",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-05.zip",
+   "sha256": "0e17b5a7e1d0e8598e694a8c763d0224f730fbf82970719f4dc1cb2b4e48b48d",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-05.zip",
+   "sha256": "7f95bf97e3ccfbb55cd002f124a54dc1726ced7cfd54e6fd200e59845ca95d5c",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-06.zip",
+   "sha256": "f54e89eb4911d54c17143d32f223cf892113cc1db7c0e482fde3a2ef4941d75c",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-06.zip",
+   "sha256": "f95f6169e253d38fb321c87984c827878634250cdcc3ff84fc3507f036bcabbd",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-07.zip",
+   "sha256": "93036a494c26e7296cc96070a1ae2aecc1839a992f05fd40191b35775a13991b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-07.zip",
+   "sha256": "3377e023fe252418cfaf46c9e23b3f0d1e56fb2fd89b4191fc66262b947a0ee2",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-08.zip",
+   "sha256": "3525f0f8100e0943d2791022b2739b8f8a67f9bbe3b6a0e98e4c80ebcb111884",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-08.zip",
+   "sha256": "11da1c7db8949cbdcbb757531756eda55f2a3d663cfac671c5d1a8a87911318f",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-09.zip",
+   "sha256": "ccbf9cbff5114b17730d636736a0cf43d10890c47fd717c570acd855ed0eca65",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-09.zip",
+   "sha256": "52bb4a4a52afbcc0af77e3eb92c114bf810982ca63bf02f8fe15062e59c5f44b",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-10.zip",
+   "sha256": "62d243fdd90cfaabc9ddaf9f18b92c20cae0961904e03aaedbe6a611452ddc83",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-10.zip",
+   "sha256": "985d878cacbfdde85c9e0da2e8830ab913fe01bfdcde6e488563d8194df11f6b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-11.zip",
+   "sha256": "057714b020871ce17c7161cd24c844bacc8191fc6051b4e65103619f26934453",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-11.zip",
+   "sha256": "c54159d1216ab07f040a96d6678748e8746ac4200cba373fb6b758f2cdd1e5e5",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2025-12.zip",
+   "sha256": "1135342ebc45fd42a1d344882e08a44b2e8ad08f21f07a937ad48b5e313a932d",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2025-12.zip",
+   "sha256": "7b47647352b01356dcd678a1438efb8baac03ed798785ed2179d428aab0cca9b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-01.zip",
+   "sha256": "5e8ad6e007bd823daac2e5749cf3360dfe3e01b63a62613c5baf7874cf549bd2",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-01.zip",
+   "sha256": "d28b369da32a6ea84ba0af517b1847ab67b2fcc1e0e111c1b24d56ae07240cb9",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-02.zip",
+   "sha256": "27f418db27fdca46f507a6bc1e79f4613309aaa43327f554ed8d753c8120bc12",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-02.zip",
+   "sha256": "cee2e913ed07e02834e2387c65ca430fe3576f620588bad8a02229238f385407",
+   "rows": 40320,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-03.zip",
+   "sha256": "abce895ac39184541f9d91000570680503f95c076c7b5a2647060ccc72e176dc",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-03.zip",
+   "sha256": "a2c1e689d39aa7877e218f436f15162e9a4436778a377d32e9d9b81b081381cd",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-04.zip",
+   "sha256": "fa1bc3a2dabaabd5e5fed3deff698ad92dcf3524c3b0297dec2f8b5d890d7b2c",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-04.zip",
+   "sha256": "318afd4f5acfbcfbb40fbe727a77eee8e9e7b54d8941589c78a32283d90b4a01",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-05.zip",
+   "sha256": "56908ba1323042af99a041e6862e57bf6ea2615f163984d6f94bebe7f72f962b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-05.zip",
+   "sha256": "62983d93c35e26ec6c29116c629e443b7ddfe3d301aca83331ff58112199d8d0",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-06.zip",
+   "sha256": "90cecd3b80ace2abbe3382e12f1ab7fc8c368f16a64860a74a8f74abf3f838d4",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-06.zip",
+   "sha256": "c8e1d5e70b766dd2312fc9cd7085785bb25708e27e75c21a5a5aaba61a6d07f5",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-07.zip",
+   "sha256": "835f0da43f23c0d43431c81f9f5976794484b95c21b075b8de3a38c5b29eed16",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-07.zip",
+   "sha256": "3ef15c84353da48e1c7c5fd99b9751cb036bf8986ed47f7cd1be63359c0d4f6b",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-08.zip",
+   "sha256": "c2d64e7fccc79a915659e4453b6423f49d9fbec2cf3ce8b4fcb33852c2c1f5cf",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-08.zip",
+   "sha256": "acab442e02745177063031d402929703ae983715010064b40cf811c4beb843d4",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-09.zip",
+   "sha256": "70f33c0a260df972a5e4179ad052880c944b4bb1a84136c193a3ea4d946ac52e",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-09.zip",
+   "sha256": "7a021fb5981cfdb1a56457d68fa81360ab27350c981ddfe63112b2322df44b56",
+   "rows": 43200,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "XRPUSDT-1m-2026-10.zip",
+   "sha256": "49d0fb5a11005f46ec0ec246db7a41a14bc617779b4d109763d4baf35ba8507e",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  },
+  {
+   "archive": "BTCUSDT-1m-2026-10.zip",
+   "sha256": "17168f260306752e39177a6c038bb8952f52bf08ff20e36d8da6068732621f1c",
+   "rows": 44640,
+   "counts": {
+    "columns": 0,
+    "unit": 0,
+    "non_minute_open": 0,
+    "close_time": 0,
+    "ohlc": 0,
+    "price": 0,
+    "trades": 0,
+    "dup_or_disorder": 0,
+    "outside_month": 0
+   },
+   "samples": []
+  }
+ ],
+ "total": {
+  "columns": 0,
+  "unit": 0,
+  "non_minute_open": 0,
+  "close_time": 19,
+  "ohlc": 0,
+  "price": 0,
+  "trades": 0,
+  "dup_or_disorder": 0,
+  "outside_month": 0
+ },
+ "affected_archives": [
+  "XRPUSDT-1m-2018-07.zip",
+  "BTCUSDT-1m-2018-07.zip",
+  "XRPUSDT-1m-2019-06.zip",
+  "BTCUSDT-1m-2019-06.zip",
+  "XRPUSDT-1m-2020-02.zip",
+  "BTCUSDT-1m-2020-02.zip",
+  "XRPUSDT-1m-2020-03.zip",
+  "BTCUSDT-1m-2020-03.zip",
+  "XRPUSDT-1m-2020-12.zip",
+  "BTCUSDT-1m-2020-12.zip",
+  "XRPUSDT-1m-2021-02.zip",
+  "BTCUSDT-1m-2021-02.zip",
+  "XRPUSDT-1m-2021-04.zip",
+  "BTCUSDT-1m-2021-04.zip",
+  "XRPUSDT-1m-2021-08.zip",
+  "BTCUSDT-1m-2021-08.zip",
+  "BTCUSDT-1m-2021-12.zip",
+  "XRPUSDT-1m-2023-03.zip",
+  "BTCUSDT-1m-2023-03.zip"
+ ],
+ "note": "Structure only: no label, feature, model or metric."
+}
