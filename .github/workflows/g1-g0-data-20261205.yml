@@ -1,0 +1,56 @@
+name: G1 G0 data run 2026-12-05 (PAPER research, public data only, no model)
+# Protocol: research/top_risk_radar_v1/G0_PROTOCOL_20261205.md (frozen before data).
+# Download + .CHECKSUM + minute QA of XRPUSDT/BTCUSDT 1m monthly archives 2018-05..2026-10.
+# No secrets, no Render, no orders, no model, no labels vs predictions, no metric.
+on:
+  push:
+    branches: [research/g1-g0-data-20261205]
+    paths:
+      - '.github/workflows/g1-g0-data-20261205.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: g1-g0-data-20261205
+  cancel-in-progress: false
+jobs:
+  g0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OUT: research/top_risk_radar_v1/g0_run_20261205
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Refuse a second G0 run on this branch
+        run: |
+          if [ -f "$OUT/data_manifest.json" ]; then echo "G0_ALREADY_RUN"; exit 6; fi
+      - name: Synthetic G0 tests (no network)
+        run: |
+          python -m pip install pytest==8.3.3
+          python -m pytest -q -p no:cacheprovider research/top_risk_radar_v1/test_g1_g0_data_20261205.py
+      - name: G0 data run
+        id: g0
+        run: |
+          set +e
+          python -m research.top_risk_radar_v1.g1_g0_data --out "$OUT" --commit "$GITHUB_SHA" | tee g0_stdout.txt
+          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g1-g0-data-20261205
+          path: research/top_risk_radar_v1/g0_run_20261205/
+          if-no-files-found: warn
+      - name: Commit G0 outputs to this research branch
+        if: always()
+        run: |
+          [ -f "$OUT/data_manifest.json" ] || exit 0
+          git config user.name "g0-data-bot"
+          git config user.email "g0-data-bot@users.noreply.github.com"
+          git add "$OUT"
+          git commit -m "G1 G0 data run: $(cut -c1-120 g0_stdout.txt | tail -1) [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
+      - name: Fail job unless G0_PASS
+        run: test "${{ steps.g0.outputs.rc }}" = "0"
