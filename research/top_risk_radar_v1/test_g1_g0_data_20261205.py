@@ -226,3 +226,16 @@ def test_build_manifest_rejects_inconsistent_verdict():
 def test_render_qa_md_runs(small_grid):
     md = g0.render_qa_md(g0.run_g0(_fetcher(_store()), {}))
     assert "G0_PASS" in md and "No model" in md
+
+
+def test_anomaly_census_classifies_all_rows_without_stopping():
+    from research.top_risk_radar_v1 import g1_g0_anomaly_census as cen
+    ym = (2026, 10)
+    lines = _lines(ym)[:10]
+    p = lines[3].split(",")
+    p[6] = str(int(p[6]) + 3_600_000)  # close_time one hour late
+    lines[3] = ",".join(p)
+    lines.insert(6, lines[5])  # duplicate
+    counts, samples, n = cen.classify(lines, ym)
+    assert n == 11 and counts["close_time"] == 1 and counts["dup_or_disorder"] == 1
+    assert sum(counts.values()) == 2 and len(samples) == 2
