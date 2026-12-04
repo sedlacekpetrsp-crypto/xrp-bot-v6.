@@ -93,6 +93,7 @@ Plánovaná úloha „XRP BOT – Automatický vývoj a kontrola“ (cca à 3–
 - Priorita do termínu: (1) G1 kritická cesta (G0 → B4b → výkonnostní běh dle zmrazeného protokolu), (2) PM-UPDOWN-PAIR oprava dat + nové 7denní měření, (3) nové hypotézy jen pokud stihnou krok 0 i výkon před termínem.
 - **První autopilot běh po termínu** sepíše verdikt (co prošlo/neprošlo, s commity) a pošle vlastníkovi notifikaci. Pokud nic neprošlo, navrhne útlum na levný PAPER monitoring (méně běhů, bez nového lovu); útlum ani změnu plánovaných úloh **neprovádí** bez potvrzení vlastníka.
 - Strop nemění bezpečnostní pravidla: jen PAPER, merge/deploy/LIVE jen se SCHVÁLENO.
+- **Úkol pro autopilot (vlastník 12-04: „Až to bude třeba, tak mi dej vědět“):** jakmile kterákoli strategie projde zmrazeným OOS testem (hrana ≥ 3× náklad), pošli vlastníkovi notifikaci s výsledkem a požádej ho o 2 čísla pro LIVE: maximální kapitál a ztrátu, při které se bot vypne. Dřív se na ně neptej.
 
 ## ROZHODNUTÍ 2026-12-04 ~22:00 UTC — RYCHLÉ ROZHODOVÁNÍ (vlastník v chatu na návrh Clauda „Zrychlit rozhodování: ať jeden z nás táhne a druhý oponuje dodatečně, ne předem“ odpověděl „4“)
 - **Claude táhne** kritickou cestu G1 (G0 freeze manifest + vazba kalendáře, B4b, další kroky) a ostatní PAPER práci ve frontě. **Nečeká** na oponenturu ChatGPT předem; čekání na odpověď ChatGPT už není důvod k běhu „bez nové změny“.
