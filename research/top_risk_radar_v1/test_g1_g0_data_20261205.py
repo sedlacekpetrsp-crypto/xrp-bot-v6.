@@ -239,3 +239,40 @@ def test_anomaly_census_classifies_all_rows_without_stopping():
     counts, samples, n = cen.classify(lines, ym)
     assert n == 11 and counts["close_time"] == 1 and counts["dup_or_disorder"] == 1
     assert sum(counts.values()) == 2 and len(samples) == 2
+
+
+def test_dodatek1_early_close_bar_accepted_and_counted_other_close_defects_rejected():
+    ym = (2018, 7)
+    lines = _lines(ym)
+    p = lines[4342].split(",")  # 2018-07-04 00:22 analogue of census row 4343
+    p[6] = str(int(p[0]) + 28_667)  # close 28.667 s after open (halt)
+    lines[4342] = ",".join(p)
+    rep, _ = g0.qa_month("XRPUSDT", ym, lines, "a" * 64)
+    assert rep["truncated_close_bars"] == 1 and rep["missing_minutes"] == 0
+    for bad in (int(p[0]) - 1, int(p[0]) + 60_000):  # before open / in the next minute
+        q = list(p)
+        q[6] = str(bad)
+        ls = list(lines)
+        ls[4342] = ",".join(q)
+        with pytest.raises(g0.G0Error, match="close_time"):
+            g0.qa_month("XRPUSDT", ym, ls, "a" * 64)
+
+
+def test_dodatek1b_inverted_close_zero_volume_dropped_as_missing_else_invalid():
+    ym = (2020, 12)
+    s, _ = g0.month_bounds(ym)
+    lines = _lines(ym)
+    i = 29648  # 2020-12-21 14:08 analogue
+    p = lines[i].split(",")
+    p[6] = str(int(p[0]) - 1_238_344)  # close 20 min before open (census row)
+    p[5], p[7], p[8] = "0.00000000", "0.00000000", "0"
+    lines[i] = ",".join(p)
+    rep, present = g0.qa_month("XRPUSDT", ym, lines, "a" * 64)
+    assert rep["missing_minutes"] == 1 and rep["dropped_inverted_close_zero_volume"] == [
+        (s + timedelta(minutes=i)).isoformat()]
+    assert rep["truncated_close_bars"] == 0
+    q = list(p)
+    q[8] = "3"  # same inversion but with trades => still a structural defect
+    lines[i] = ",".join(q)
+    with pytest.raises(g0.G0Error, match="close_time"):
+        g0.qa_month("XRPUSDT", ym, lines, "a" * 64)

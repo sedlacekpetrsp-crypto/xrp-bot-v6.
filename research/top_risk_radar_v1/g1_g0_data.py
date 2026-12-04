@@ -38,11 +38,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Mapping, Sequence
 
-from research.top_risk_radar_v1.g1_b3_loader import LoaderError, parse_klines_1m
+from research.top_risk_radar_v1.g1_b3_loader import LoaderError, parse_klines_1m_with_report
 
 UTC = timezone.utc
 MINUTE = timedelta(minutes=1)
-G0_VERSION = "g1-g0-data-v1"
+G0_VERSION = "g1-g0-data-v1.1"  # dodatek 1: early-close accepted, inverted zero-volume dropped
 SYMBOLS = ("XRPUSDT", "BTCUSDT")
 FIRST_MONTH = (2018, 5)
 LAST_MONTH = (2026, 10)
@@ -127,18 +127,22 @@ def qa_month(symbol: str, ym: tuple[int, int], lines: Sequence[str], sha: str,
     """One symbol x month. Returns (report, set of minute open times)."""
     name = archive_name(symbol, ym)
     try:
-        bars = parse_klines_1m(lines, sha)
+        bars, dropped = parse_klines_1m_with_report(lines, sha)
     except LoaderError as exc:
         raise G0Error(f"{name}: {exc}") from exc
     if not bars:
         raise G0Error(f"{name}: empty archive")
     units: dict[str, int] = {}
+    truncated = 0
     for row in lines:
-        first = row.split(",", 1)[0]
+        parts = row.split(",")
+        first = parts[0]
         if not first.strip() or not first.strip().isdigit():
             continue
         u = _unit(first)
         units[u] = units.get(u, 0) + 1
+        nominal = int(first) + (59_999 if u == "ms" else 59_999_999)
+        truncated += int(first) <= int(parts[6]) < nominal  # dodatek 1: early close at a trading halt
     if "unknown" in units:
         raise G0Error(f"{name}: unknown timestamp unit")
     start, end = month_bounds(ym)
@@ -157,6 +161,8 @@ def qa_month(symbol: str, ym: tuple[int, int], lines: Sequence[str], sha: str,
         "span_start": span_start.isoformat(), "expected_minutes": expected,
         "missing_minutes": missing, "missing_pct": round(pct, 6),
         "zero_trade_minutes": sum(1 for b in bars if b.trades == 0),
+        "truncated_close_bars": truncated,
+        "dropped_inverted_close_zero_volume": dropped,
         "timestamp_units": dict(sorted(units.items())),
         "flagged_missing_gt_0_5pct": pct > MISSING_FLAG_PCT,
     }
@@ -199,7 +205,8 @@ def build_manifest(reports: Sequence[Mapping], cross: Sequence[Mapping], *, verd
         "flagged_months": [f"{r['symbol']}:{r['month']}" for r in reports if r["flagged_missing_gt_0_5pct"]],
         "totals": {s: {"bars": sum(r["bars"] for r in reports if r["symbol"] == s),
                        "missing_minutes": sum(r["missing_minutes"] for r in reports if r["symbol"] == s),
-                       "zero_trade_minutes": sum(r["zero_trade_minutes"] for r in reports if r["symbol"] == s)}
+                       "zero_trade_minutes": sum(r["zero_trade_minutes"] for r in reports if r["symbol"] == s),
+                       "truncated_close_bars": sum(r["truncated_close_bars"] for r in reports if r["symbol"] == s)}
                    for s in SYMBOLS},
         "run": dict(run_meta),
         "note": "G0 data QA only: no model, no prediction, no metric, no verdict on G1.",
@@ -287,7 +294,8 @@ def render_qa_md(m: Mapping) -> str:
     if m["invalid_reason"]:
         lines += [f"**INVALID_RUN:** {m['invalid_reason']}", ""]
     for s, t in m["totals"].items():
-        lines.append(f"- {s}: bars {t['bars']}, missing {t['missing_minutes']}, zero-trade {t['zero_trade_minutes']}")
+        lines.append(f"- {s}: bars {t['bars']}, missing {t['missing_minutes']}, zero-trade {t['zero_trade_minutes']}, "
+                     f"early-close {t['truncated_close_bars']}")
     lines += ["", f"Flagged months (> {m['missing_flag_pct']} % missing): "
               + (", ".join(m["flagged_months"]) or "none"), "",
               "| symbol | month | bars | missing | missing % | zero-trade | units | sha256 |",

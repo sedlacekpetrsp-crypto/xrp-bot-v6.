@@ -1,4 +1,4 @@
-name: G1 G0 data run 2026-12-05 (PAPER research, public data only, no model)
+name: G1 G0 data run 2026-12-05b dodatek 1 (PAPER research, public data only, no model)
 # Protocol: research/top_risk_radar_v1/G0_PROTOCOL_20261205.md (frozen before data).
 # Download + .CHECKSUM + minute QA of XRPUSDT/BTCUSDT 1m monthly archives 2018-05..2026-10.
 # No secrets, no Render, no orders, no model, no labels vs predictions, no metric.
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      OUT: research/top_risk_radar_v1/g0_run_20261205
+      OUT: research/top_risk_radar_v1/g0_run_20261205b
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,8 +40,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: g1-g0-data-20261205
-          path: research/top_risk_radar_v1/g0_run_20261205/
+          name: g1-g0-data-20261205b
+          path: research/top_risk_radar_v1/g0_run_20261205b/
           if-no-files-found: warn
       - name: Commit G0 outputs to this research branch
         if: always()

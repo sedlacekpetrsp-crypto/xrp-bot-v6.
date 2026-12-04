@@ -96,6 +96,11 @@ def _price(text: str, where: str) -> float:
 
 
 def parse_klines_1m(lines: Iterable[str], archive_sha256: str) -> list[Bar]:
+    """Bars only; see ``parse_klines_1m_with_report``."""
+    return parse_klines_1m_with_report(lines, archive_sha256)[0]
+
+
+def parse_klines_1m_with_report(lines: Iterable[str], archive_sha256: str) -> tuple[list[Bar], list[str]]:
     """Binance Vision 1m kline CSV (12 columns) -> bars; fail closed on any defect.
 
     ms (< 2025) and us (>= 2025) timestamps are both accepted via the shared
@@ -105,6 +110,7 @@ def parse_klines_1m(lines: Iterable[str], archive_sha256: str) -> list[Bar]:
     if not isinstance(archive_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", archive_sha256):
         raise LoaderError("archive_sha256 must be 64 lowercase hex")
     bars: list[Bar] = []
+    dropped: list[str] = []
     for n, row in enumerate(csv.reader(lines), 1):
         if not row:
             continue
@@ -120,7 +126,20 @@ def parse_klines_1m(lines: Iterable[str], archive_sha256: str) -> list[Bar]:
             raise LoaderError(f"{where}: {exc}") from exc
         if t.second or t.microsecond:
             raise LoaderError(f"{where}: open_time not on a minute boundary")
-        if not (t + MINUTE - timedelta(milliseconds=1) <= close_t < t + MINUTE):
+        # G0 dodatek 1 (2026-12-05, census 47445251960): Binance closes the kline early
+        # when trading halts for maintenance (19 bars 2018-2023). Such a bar is a true
+        # subset of its minute (close_time earlier than nominal => no look-ahead), so it is
+        # accepted; close_time before open_time or in the next minute stays a defect.
+        # G0 dodatek 1b: close_time BEFORE open_time with zero volume and zero trades
+        # (2020-12-21 halt) carries no observation => dropped = missing minute, reported.
+        try:
+            volume = float(row[5])
+        except ValueError as exc:
+            raise LoaderError(f"{where}: non-numeric volume") from exc
+        if close_t < t and row[8].strip() == "0" and volume == 0.0:
+            dropped.append(t.isoformat())
+            continue
+        if not (t <= close_t < t + MINUTE):
             raise LoaderError(f"{where}: close_time inconsistent with 1m bar")
         o, h, lo, c = (_price(row[i], where) for i in (1, 2, 3, 4))
         if lo > min(o, c) or h < max(o, c) or lo > h:
@@ -130,7 +149,7 @@ def parse_klines_1m(lines: Iterable[str], archive_sha256: str) -> list[Bar]:
         if bars and t <= bars[-1].open_time:
             raise LoaderError(f"{where}: duplicate or out-of-order minute")
         bars.append(Bar(t, o, h, lo, c, int(row[8]), archive_sha256))
-    return bars
+    return bars, dropped
 
 
 class MinuteSeries:
