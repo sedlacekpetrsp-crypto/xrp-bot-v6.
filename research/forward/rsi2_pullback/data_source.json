@@ -181,6 +181,14 @@
 "sha256": "40b16092d07e1dd2f157670ff87b3b1df6a4a37504b0c324bbcd6dccbb254ac4"
 },
 {
+"url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1d/BTCUSDT-1d-2026-12-02.zip",
+"sha256": "4f4347f53939650d3bad191a90f5852c49db3325f86466df6ccfa79691e15170"
+},
+{
+"url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1d/BTCUSDT-1d-2026-12-03.zip",
+"sha256": "b2a332b5fca252853e506dcb3768674c7b9974d140f10a82c8a331cd7116ee57"
+},
+{
 "url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/1d/ETHUSDT-1d-2025-09.zip",
 "sha256": "2362f78fe5ef79628fe7a16fcd720ba5e2490bd05806943d092d0c2bbc025403"
 },
@@ -359,6 +367,14 @@
 {
 "url": "https://data.binance.vision/data/spot/daily/klines/ETHUSDT/1d/ETHUSDT-1d-2026-12-01.zip",
 "sha256": "f4819337bcafcb1c80810b6528cd84c1e506f0b96aeba7c51a1adb31aeb30dad"
+},
+{
+"url": "https://data.binance.vision/data/spot/daily/klines/ETHUSDT/1d/ETHUSDT-1d-2026-12-02.zip",
+"sha256": "a53cb265bee248e276cc92da7ea7fa0a60dae7f2f28119c58108515043f0c19a"
+},
+{
+"url": "https://data.binance.vision/data/spot/daily/klines/ETHUSDT/1d/ETHUSDT-1d-2026-12-03.zip",
+"sha256": "7e9b967c4b31ca00fd25a7e9824b2ac3d1a891dc3498a8ab8770dd4ee2e0f729"
 },
 {
 "url": "https://data.binance.vision/data/spot/monthly/klines/XRPUSDT/1d/XRPUSDT-1d-2025-09.zip",
@@ -541,6 +557,14 @@
 "sha256": "0c1d73c2c81b59ff8400f18979641219c517536d1e4bba8c44a61855f77a7ce6"
 },
 {
+"url": "https://data.binance.vision/data/spot/daily/klines/XRPUSDT/1d/XRPUSDT-1d-2026-12-02.zip",
+"sha256": "d6c655365f2b44ab24b3efb80bddcb34001346ec3f63a5396ce87b5961be8482"
+},
+{
+"url": "https://data.binance.vision/data/spot/daily/klines/XRPUSDT/1d/XRPUSDT-1d-2026-12-03.zip",
+"sha256": "a645d1669dabb9c5ca7fae72c186f55d3ebbf562fe341512ae56600bb5e1ac45"
+},
+{
 "url": "https://data.binance.vision/data/spot/monthly/klines/LTCUSDT/1d/LTCUSDT-1d-2025-09.zip",
 "sha256": "02c6b7e02f37f9a94a65752672fb7e92236571a1331c2a0e6c19feb4fa436039"
 },
@@ -719,6 +743,14 @@
 {
 "url": "https://data.binance.vision/data/spot/daily/klines/LTCUSDT/1d/LTCUSDT-1d-2026-12-01.zip",
 "sha256": "30e7b0d12c642f2d7a131500d119c3c3a379ce6329f31b6e64625460843343ec"
+},
+{
+"url": "https://data.binance.vision/data/spot/daily/klines/LTCUSDT/1d/LTCUSDT-1d-2026-12-02.zip",
+"sha256": "ba670e632af000737314d256416eed3356810d941c2942a8de2347f283dc20d6"
+},
+{
+"url": "https://data.binance.vision/data/spot/daily/klines/LTCUSDT/1d/LTCUSDT-1d-2026-12-03.zip",
+"sha256": "eee85f8a91525d0299124b725deed91e7404cf27ba1a74f8e3514545692796a2"
 }
 ]
 }
