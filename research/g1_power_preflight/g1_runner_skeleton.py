@@ -26,6 +26,7 @@ from research.g1_power_preflight.g1_block_bootstrap import percentile_interval
 from research.g1_power_preflight.g1_stratified_cbb import _finite_fsum, stratified_paired_bss
 
 FROZEN_BLOCKS = (14, 28)
+GO_ONLY_BLOCKS = (91,)           # freeze manifest v4 D3 (R3): extra GO-only condition, never used for NO-GO
 FROZEN_REPLICATES = 2000
 FROZEN_SEED = 20261112
 MIN_EPISODES_PER_EVALUABLE_FOLD = 3
@@ -147,15 +148,19 @@ def calibration_slope(y: Sequence[int], p: Sequence[float], *, eps: float = 1e-6
 
 def evaluate_g1(folds: Sequence[Mapping], *, g0_ok: bool, pregate_status: str,
                 blocks: tuple[int, ...] = FROZEN_BLOCKS,
-                replicates: int = FROZEN_REPLICATES, seed: int = FROZEN_SEED) -> dict:
+                replicates: int = FROZEN_REPLICATES, seed: int = FROZEN_SEED,
+                go_only_blocks: tuple[int, ...] = GO_ONLY_BLOCKS,
+                run_status: str = "SYNTHETIC_ONLY") -> dict:
     """Return a result dict with ``verdict`` in the frozen v1 par. 6 order.
 
     ``pregate_status`` is the output of the Delta4 POWER pre-gate (PR #77); anything
     other than ``"PASS"`` stops the runner before any metric is computed.
     """
     frozen = (tuple(blocks) == FROZEN_BLOCKS and replicates == FROZEN_REPLICATES
-              and seed == FROZEN_SEED)
-    base = {"status": "SYNTHETIC_ONLY", "frozen_config": frozen, "flags": [],
+              and seed == FROZEN_SEED and tuple(go_only_blocks) == GO_ONLY_BLOCKS)
+    if run_status not in ("SYNTHETIC_ONLY", "ONE_SHOT_REAL_DATA"):
+        raise ValueError(f"unknown run_status {run_status!r}")
+    base = {"status": run_status, "frozen_config": frozen, "flags": [],
             "label": "EXPLORATORY_SCREEN"}
     # Step 1: INVALID_RUN
     try:
@@ -219,6 +224,27 @@ def evaluate_g1(folds: Sequence[Mapping], *, g0_ok: bool, pregate_status: str,
         result["flags"].append("CI_POINT_CONFLICT")
     if pooled <= 0 or any(hi < NO_GO_MAX_CI_UPPER for _, hi in cis.values()):
         return {**result, "verdict": "NO-GO"}
+    # D3 (manifest v4 R3): GO additionally needs lower CI bound > 0 for every GO-only block
+    # (91 d keeps grouped episodes of up to ~45 d intact). Computed only after NO-GO is ruled out;
+    # it can only block GO, never cause NO-GO or INVALID_RUN.
+    go_only_ok = True
+    go_only_ci = {}
+    for blk in go_only_blocks:
+        try:
+            if any(f["n"] < 2 * blk for f in clean):
+                raise ValueError(f"a fold has < 2*{blk} paired days")
+            reps = stratified_paired_bss([(f["loss_c"], f["loss_r"]) for f in clean],
+                                         block_days=blk, replicates=replicates, seed=seed)
+            if len(reps) != replicates:
+                raise ValueError("missing replicates")
+            go_only_ci[str(blk)] = percentile_interval(reps, alpha=0.05)
+            if not go_only_ci[str(blk)][0] > 0:
+                go_only_ok = False
+        except ValueError:
+            go_only_ok = False
+            go_only_ci[str(blk)] = None
+            result["flags"].append(f"GO_ONLY_CI_NOT_COMPUTABLE_{blk}")
+    result["ci95_go_only"] = go_only_ci
     # Step 4: GO
     k = len(evaluable)
     positive_folds = sum(1 for pf in per_fold if pf["evaluable"] and pf["bss"] > 0)
@@ -226,7 +252,7 @@ def evaluate_g1(folds: Sequence[Mapping], *, g0_ok: bool, pregate_status: str,
     result["positive_evaluable_folds"] = positive_folds
     result["required_positive_folds"] = need
     if (pooled >= GO_MIN_BSS and all(lo > 0 for lo, _ in cis.values())
-            and positive_folds >= need
+            and positive_folds >= need and go_only_ok
             and slope is not None and CAL_SLOPE_RANGE[0] <= slope <= CAL_SLOPE_RANGE[1]):
         return {**result, "verdict": "GO"}
     # Step 5

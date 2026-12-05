@@ -92,7 +92,7 @@ C ∈ {0,01; 0,1; 1; 10} pro každý model podle vnitřní validační **log los
 | B1 fit + vnitřní validace | **hotovo** (v2 po D1) | PR #83 + `28fdb18`; testy `test_g1_models_20261201.py` |
 | B2 bootstrap | **hotovo** (primitiv `06880e4` zkontrolován, integrován ve skeletonu `3af349a`) | v3 Δ6 review; testy CBB |
 | B3 loader s PIT | **hotovo** | PR #78; pre-gate běh 47471496649 na reálných datech (jen labely) |
-| B4 runner + G0 manifest | **runner hotov** (PR #89 + `28fdb18`); G0 LOCKED (`a47313c`); **one-shot workflow CHYBÍ** (§9) | — |
+| B4 runner + G0 manifest | **runner v3 + one-shot workflow implementovány** (běh #176, §13); G0 LOCKED (`a47313c`) | větev `research/g1-oneshot-20261205` |
 | B5 schválení vlastníka | **splněno** (OWNER_DECISIONS ř. 49, 2026-11-12, jeden běh) | — |
 | B6 nezávislá revize | ChatGPT k v2/v3/PR #87–#89 **nedoložena**. Rozhodnutí vlastníka 12-04: oponentura dodatečně, nečekat. Protože výkonový běh je nevratný, navrhuji náhradu: nezávislá revize čerstvým agentem (bez kontextu autora) na přesném SHA + okno pro ChatGPT do zamčení (§10) | tento běh |
 | B7 syntetické PIT/maturity testy | **hotovo** (P2/P3 + B3 testy, lokálně 892 passed) | CI exact-SHA `28fdb18` run 47513116871 success (Python 3.11, sklearn 1.5.2) |
@@ -145,3 +145,45 @@ MINOR (opravit před zamčením, pokud je to levné): přepočet pre-gate počt�
 chybějící `calendar` v pre-gate artefaktu = fail-closed; `status: SYNTHETIC_ONLY` ve skeletonu nahradit skutečným labelem
 pro one-shot; one-shot cesta povinně s výchozím evaluátorem a `one_shot ≠ None`. Známé omezení (bez změny, labely zmrazeny):
 výluka `missing_minutes_in_horizon` i po zásahu bariéry (319 řádků, převážně train) může zkreslit trénink proti pozitivům.
+
+## 13. Běh #176 (2026-12-05 ~15:30 UTC): implementace §9 + R1/R2/D3 + MINOR — stále **NEZAMČENO**
+Větev `research/g1-oneshot-20261205` (stacked nad PR #91; zároveň budoucí one-shot větev). Vše jen synteticky, bez sítě,
+bez reálných dat, bez fitu na reálných datech.
+- **R1 (guard):** varianta `G1_LOCK.json` (`g1_oneshot_run.check_lock`). Lock soubor (verze `g1-lock-v1`) nese `locked_sha`
+  (commit se zamčeným manifestem a kódem), `confirm` = `G1-ONE-SHOT-<locked_sha>` a SHA-256 tří zmrazených souborů
+  (tento manifest, G0 `data_manifest.json`, `power_pregate.json`). Guard (před stažením dat) vyžaduje: ref = one-shot větev;
+  `GITHUB_SHA` = aktuální remote head; `locked_sha` je předek a `GITHUB_SHA ≠ locked_sha`; `git diff --name-only
+  locked..GITHUB_SHA` = **přesně** `G1_LOCK.json`; SHA-256 zmrazených souborů = lock. `locked_sha` není vstup workflow.
+- **R2 (2. běh):** marker `g1_oneshot_run/CONSUMED.json` se commitne a pushne hookem `before_fit` **těsně před prvním fitem**
+  (runner v3, stage `consume`). Selhání hooku (např. non-fast-forward) ⇒ `INVALID_RUN`, `consumed=false`. Vše před hookem
+  (guard, stažení, SHA archivů, kalendář, vazba pre-gate, LOW_N) běh nespotřebuje; od hooku je spotřebován, i když následně
+  selže (konečný `INVALID_RUN`). Guard odmítne běh, pokud remote větev (fetch `refs/remotes/origin/…`, ne checkout) obsahuje
+  marker nebo `result.json` (`ONE_SHOT_ALREADY_CONSUMED`). Výsledky se commitují jen při existujícím markeru.
+- **D3 (návrh R3 ⇒ implementováno):** `GO_ONLY_BLOCKS = (91,)` v `evaluate_g1`. Počítá se až po vyloučení NO-GO; GO navíc
+  vyžaduje dolní mez 95% CI > 0 pro 91 d. Fold < 2 × 91 dní nebo nevypočitatelný interval ⇒ jen blokuje GO (příznak
+  `GO_ONLY_CI_NOT_COMPUTABLE_91`), nikdy NO-GO ani `INVALID_RUN`. NO-GO dál jen podle 14/28 d. `frozen_config` zahrnuje 91 d.
+  Reálné foldy mají 290–366 test. dní ⇒ 91 d je vypočitatelný. Stanoveno bez jakéhokoli výstupu modelu.
+- **D4 (odchylka od §9, k oponentuře):** §9 předepisoval jen `workflow_dispatch`. GitHub ale umí dispatch jen workflow
+  přítomného na výchozí větvi a push do `main` je zakázán. Spouštěč proto = **`push` na one-shot větev, filtr cesty jen
+  `G1_LOCK.json`** (+ `workflow_dispatch` s tokenem, pokud by workflow bylo registrováno). Commit lock souboru = potvrzení;
+  guard v Pythonu odmítne jakýkoli jiný stav (viz R1). Žádný `schedule`, `pull_request`, `workflow_run`; `concurrency` bez
+  rušení; timeout 60 min; piny §1; `fetch-depth: 0`; žádné secrets kromě `GITHUB_TOKEN` pro push výsledků.
+- **D4b (sekundární metriky, bez vlivu na verdikt; definice zmrazeny v `g1_secondary_metrics.py` v1):** log loss (clip 1e-15),
+  reliability 10 stejně širokých košů, PR-AUC = average precision (shody = jeden práh); rozpočet alarmu = 90. percentil
+  (`numpy.quantile`, `linear`) B3 predikcí na outer train téhož foldu přepočtených z hashovaného fit bloku; alert den =
+  p_B3 ≥ práh; epizody alertů i pozitiv seskupeny pravidlem > 14 d; precision = alertní epizody s ≥ 1 pozitivním dnem /
+  alertní epizody (0 ⇒ `UNDEFINED`), recall = pozitivní epizody s ≥ 1 alertem / pozitivní epizody. Selhání sekundárních
+  metrik ⇒ jen příznak `SECONDARY_FAILED`.
+- **Nezávislý přepočet (§9):** `independent_bss_recount` z textu `predictions.csv` (jiný kód: jen CSV + `math.fsum`) per fold
+  i pooled; odchylka > 1e-9 ⇒ verdikt `INVALID_RUN` + `BSS_RECOUNT_MISMATCH`. Přepočet CI jiným kódem zůstává povinným
+  krokem **po** běhu, před interpretací.
+- **MINOR z §12:** pre-gate `calendar` povinný (fail-closed); runner přepočte pre-gate počty (`g1_power_pregate` na vázaných
+  řádcích) a porovná per-fold, pooled a verdikt s artefaktem; pooled musí být `int`; one-shot jen s výchozím `evaluate_g1`;
+  výsledek one-shot nese `status: ONE_SHOT_REAL_DATA` (ne `SYNTHETIC_ONLY`).
+- Artefakty: `result.json`, `predictions.csv`, `folds.json`, `episodes.csv`, `metrics_by_fold.csv`, `ci.json`,
+  `command_log.txt`, `SHA256SUMS` (+ `CONSUMED.json`).
+- Testy: `test_g1_oneshot_run_20261205.py` (syntetický dry-run, 15 variant guardu, audit spouštěčů, sekundární metriky),
+  rozšířené testy runneru a evaluátoru; lokálně **917 passed** (sklearn 1.9.1 — není důkaz, rozhoduje CI s piny);
+  9/9 mutantů zachyceno.
+- **Zbývá do zamčení (§10):** exact-SHA CI tohoto stromu; nezávislá revize čerstvým agentem na tomto SHA (bez BLOCKER/MAJOR);
+  okno pro ChatGPT (0494 + nová zpráva k D3/D4); pak commit `LOCKED` (první řádek) → následný commit `G1_LOCK.json` = start běhu.

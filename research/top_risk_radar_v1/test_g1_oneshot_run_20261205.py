@@ -1,0 +1,200 @@
+"""Synthetic dry-run tests for the G1 one-shot run (manifest v4 par. 9, R1/R2, D4).
+
+No network, no market data, no git. Every verdict here is on synthetic rows and is NOT a G1 result.
+"""
+from __future__ import annotations
+
+import copy
+import csv
+import hashlib
+import io
+import json
+import re
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from research.top_risk_radar_v1 import g1_oneshot_run as os1
+from research.top_risk_radar_v1 import g1_secondary_metrics as sm
+from research.top_risk_radar_v1.test_g1_b4b_runner_20261205 import BASE, MANIFEST, PREGATE, ROWS
+
+LOCKED = "c" * 40
+HEAD = "d" * 40
+SHAS = {"freeze_manifest": "1" * 64, "g0_manifest": "2" * 64, "pregate": "3" * 64}
+LOCK = {"version": os1.LOCK_VERSION, "locked_sha": LOCKED, "confirm": f"G1-ONE-SHOT-{LOCKED}", "files_sha256": SHAS}
+
+
+def facts(**kw):
+    f = {"github_sha": HEAD, "github_ref": f"refs/heads/{os1.ONESHOT_BRANCH}", "event": "push",
+         "confirm_input": None, "remote_head_sha": HEAD, "remote_paths_present": [],
+         "locked_is_ancestor": True, "changed_paths": [os1.LOCK_PATH],
+         "file_sha256": {os1.FROZEN_PATHS[k]: v for k, v in SHAS.items()}}
+    f.update(kw)
+    return f
+
+
+def run(lock=LOCK, fx=None, hook=None, calls=None):
+    calls = [] if calls is None else calls
+
+    def rows():
+        calls.append("rows")
+        return ROWS
+    return os1.run_oneshot(lock, fx or facts(), manifest=MANIFEST, pregate=PREGATE, build_rows=rows,
+                           before_fit=hook or (lambda: calls.append("hook")), meta={"run_id": "synthetic"})
+
+
+RESULT, FILES = run()
+BODY = json.loads(FILES["result.json"])
+
+
+def test_dry_run_reaches_verdict_identical_to_offline_runner():
+    assert BODY["verdict"] == BASE["verdict"] and BODY["consumed"] is True
+    assert BODY["evaluation"]["status"] == "ONE_SHOT_REAL_DATA" and BODY["label"] == "ONE_SHOT_GUARDED"
+    assert BODY["evaluation"]["pooled_bss"] == pytest.approx(BASE["evaluation"]["pooled_bss"], abs=0)
+    assert BODY["oneshot"]["locked_sha"] == LOCKED and BODY["oneshot"]["github_sha"] == HEAD
+
+
+def test_all_par9_artefacts_and_sha256sums():
+    want = {"result.json", "predictions.csv", "folds.json", "episodes.csv", "metrics_by_fold.csv",
+            "ci.json", "command_log.txt", "SHA256SUMS"}
+    assert set(FILES) == want
+    sums = dict(reversed(line.split("  ")) for line in FILES["SHA256SUMS"].splitlines())
+    assert set(sums) == want - {"SHA256SUMS"}
+    for n, h in sums.items():
+        assert hashlib.sha256(FILES[n].encode()).hexdigest() == h
+
+
+def test_independent_recount_matches_and_is_separate_code():
+    rc = BODY["independent_bss_recount"]
+    assert rc["status"] == "MATCH" and rc["problems"] == []
+    assert abs(rc["pooled"] - BODY["evaluation"]["pooled_bss"]) < 1e-12
+    src = Path(os1.__file__).read_text()
+    body = src[src.index("def independent_bss_recount"):src.index("def compare_recount")]
+    assert "evaluate_g1" not in body and "stratified" not in body and "_bss(" not in body
+
+
+def test_recount_mismatch_turns_verdict_invalid(monkeypatch):
+    real = os1.independent_bss_recount
+
+    def off(text):
+        rc = real(text)
+        rc["pooled"] += 1e-6
+        return rc
+    monkeypatch.setattr(os1, "independent_bss_recount", off)
+    _, files = run()
+    body = json.loads(files["result.json"])
+    assert body["verdict"] == "INVALID_RUN" and "BSS_RECOUNT_MISMATCH" in body["flags"]
+    assert body["verdict_before_recount"] == BASE["verdict"]
+
+
+def test_predictions_csv_rows_match_assembly_and_records():
+    rd = list(csv.DictReader(io.StringIO(FILES["predictions.csv"])))
+    asm = RESULT["_assembly"]
+    assert len(rd) == sum(len(f["y"]) for f in asm["folds"])
+    for row in rd:
+        assert row["p_candidate"] == row["p_b3"]
+        assert row["p_reference"] == row["p_" + row["reference_name"].lower()]
+
+
+def test_folds_json_carries_selection_and_fit_sha():
+    fj = json.loads(FILES["folds.json"])
+    assert len(fj) == 5 and all("fit_sha256" in f and "chosen_C" in f and "reference" in f for f in fj)
+    assert all("predictions" not in f for f in fj)
+
+
+def test_secondary_metrics_present_and_not_in_verdict():
+    sec = BODY["secondary"]
+    assert sec["affects_verdict"] is False and len(sec["per_fold"]) == len(RESULT["_assembly"]["folds"])
+    for pf in sec["per_fold"]:
+        assert pf["n_train_predictions"] > 0 and 0 < pf["alarm_threshold_p90_train"] < 1
+    assert sum(b["n"] for b in sec["reliability_candidate_pooled"]) == sec["pooled"]["n"]
+
+
+@pytest.mark.parametrize("lock_mut,fx_kw,needle", [
+    ({"version": "x"}, {}, "version"),
+    ({"locked_sha": "C" * 40}, {}, "40-hex"),
+    ({"confirm": "G1-ONE-SHOT-" + "e" * 40}, {}, "token"),
+    ({}, {"event": "workflow_dispatch", "confirm_input": "nope"}, "dispatch"),
+    ({}, {"event": "schedule"}, "not allowed"),
+    ({}, {"github_ref": "refs/tags/x"}, "branch"),
+    ({}, {"github_ref": "refs/heads/main"}, "branch"),
+    ({}, {"remote_paths_present": [os1.MARKER_PATH]}, "ALREADY_CONSUMED"),
+    ({}, {"remote_paths_present": [os1.RESULT_PATH]}, "ALREADY_CONSUMED"),
+    ({}, {"remote_head_sha": "e" * 40}, "remote head"),
+    ({}, {"github_sha": LOCKED, "remote_head_sha": LOCKED}, "committed after"),
+    ({}, {"locked_is_ancestor": False}, "ancestor"),
+    ({}, {"changed_paths": [os1.LOCK_PATH, "research/top_risk_radar_v1/g1_models.py"]}, "exactly"),
+    ({}, {"changed_paths": []}, "exactly"),
+    ({"files_sha256": {**SHAS, "pregate": "9" * 64}}, {}, "SHA-256"),
+])
+def test_guard_fails_closed_before_download_and_hook(lock_mut, fx_kw, needle):
+    calls = []
+    with pytest.raises(os1.GuardError, match=needle):
+        run(lock={**LOCK, **lock_mut}, fx=facts(**fx_kw), calls=calls)
+    assert calls == []
+
+
+def test_missing_lock_file_is_guard_failure():
+    with pytest.raises(os1.GuardError):
+        run(lock={})
+
+
+def test_dispatch_with_correct_token_is_accepted():
+    _, files = run(fx=facts(event="workflow_dispatch", confirm_input=LOCK["confirm"]))
+    assert json.loads(files["result.json"])["consumed"] is True
+
+
+def test_hook_failure_is_not_consumed_and_produces_no_metrics():
+    def boom():
+        raise RuntimeError("non-fast-forward")
+    res, files = run(hook=boom)
+    body = json.loads(files["result.json"])
+    assert (body["verdict"], body["stage"], body["consumed"]) == ("INVALID_RUN", "consume", False)
+    assert "predictions.csv" not in files and "secondary" not in body
+
+
+# --- workflow trigger audit (B8 for the new workflow) ---
+
+WF = (Path(__file__).resolve().parents[2] / ".github/workflows/g1-performance-oneshot.yml").read_text()
+
+
+def test_workflow_triggers_are_lock_push_and_dispatch_only():
+    on = WF[WF.index("\non:"):WF.index("\npermissions:")]
+    assert re.findall(r"^  (\w+):", on, re.M) == ["push", "workflow_dispatch"]
+    assert "schedule" not in on and "pull_request" not in on and "workflow_run" not in on
+    assert f"branches: [{os1.ONESHOT_BRANCH}]" in on
+    assert re.findall(r"- '([^']+)'", on) == [os1.LOCK_PATH]
+
+
+def test_workflow_limits_and_pins():
+    assert "cancel-in-progress: false" in WF and "timeout-minutes: 60" in WF
+    assert "pytest==8.3.3 numpy==2.1.3 scikit-learn==1.5.2" in WF and "python-version: '3.11'" in WF
+    assert "fetch-depth: 0" in WF and "secrets." not in WF
+    assert "${{ github.event.inputs.confirm }}" not in WF.split("run: |", 1)[1].split("env:", 1)[0]
+    assert "CONSUMED.json" in WF and "--force" not in WF and "-f " not in WF.replace("-f \"", "")
+
+
+# --- secondary metric units ---
+
+def test_average_precision_known_values():
+    assert sm.average_precision([1, 0, 1, 0], [0.9, 0.8, 0.7, 0.1]) == pytest.approx((1 + 2 / 3) / 2)
+    assert sm.average_precision([0, 0], [0.5, 0.4]) is None
+    assert sm.average_precision([1, 0], [0.5, 0.5]) == pytest.approx(0.5)
+
+
+def test_episode_precision_recall_and_undefined():
+    d0 = datetime(2024, 1, 1)
+    keys = [d0 + timedelta(days=i) for i in range(60)]
+    y = [1 if i in (5, 6, 40) else 0 for i in range(60)]
+    alert = [i in (6, 25) for i in range(60)]
+    c = sm.episode_counts(keys, y, alert)
+    assert (c["positive_episodes"], c["positive_episodes_hit"], c["alert_episodes"], c["alert_episodes_true"]) == (2, 1, 2, 1)
+    r = sm._ratios(sm.episode_counts(keys, y, [False] * 60))
+    assert r["episode_precision"] == "UNDEFINED" and r["episode_recall"] == 0.0
+
+
+def test_log_loss_and_reliability():
+    assert sm.log_loss([1, 0], [0.5, 0.5]) == pytest.approx(0.6931471805599453)
+    rel = sm.reliability([1, 0, 1], [0.05, 0.95, 1.0])
+    assert rel[0]["n"] == 1 and rel[9]["n"] == 2 and rel[9]["observed"] == 0.5

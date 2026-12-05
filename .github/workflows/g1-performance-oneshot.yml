@@ -1,0 +1,73 @@
+name: G1 performance one-shot (PAPER research, public data only, runs ONCE after LOCK)
+# Freeze manifest: research/top_risk_radar_v1/G1_FREEZE_MANIFEST_V4_20261205.md par. 9 + R1/R2 (D4: trigger).
+# Runs only when research/top_risk_radar_v1/G1_LOCK.json is pushed to the one-shot branch (or dispatched
+# with the lock's confirm token). The Python guard refuses everything else BEFORE any download:
+# lock file + token, branch head == GITHUB_SHA, diff locked..GITHUB_SHA == only G1_LOCK.json,
+# frozen file SHA-256, no CONSUMED/result on the remote branch. No secrets, no Render, no orders.
+on:
+  push:
+    branches: [research/g1-oneshot-20261205]
+    paths:
+      - 'research/top_risk_radar_v1/G1_LOCK.json'
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'G1-ONE-SHOT-<40hex locked SHA> (must equal G1_LOCK.json confirm)'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: g1-performance-oneshot
+  cancel-in-progress: false
+jobs:
+  oneshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OUT: research/top_risk_radar_v1/g1_oneshot_run
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Pinned dependencies (manifest par. 1)
+        run: python -m pip install pytest==8.3.3 numpy==2.1.3 scikit-learn==1.5.2
+      - name: Synthetic tests (no network, no real data)
+        run: |
+          python -m pytest -q -p no:cacheprovider \
+            research/top_risk_radar_v1/test_g1_oneshot_run_20261205.py \
+            research/top_risk_radar_v1/test_g1_b4b_runner_20261205.py \
+            research/top_risk_radar_v1/test_g1_b4_assembly_20261202.py \
+            tests/test_g1_runner_skeleton.py
+      - name: One-shot run (guard first)
+        id: run
+        env:
+          CONFIRM: ${{ github.event.inputs.confirm }}
+        run: |
+          set +e
+          python -m research.top_risk_radar_v1.g1_oneshot_run --github-sha "$GITHUB_SHA" \
+            --github-ref "$GITHUB_REF" --event "$GITHUB_EVENT_NAME" --confirm "$CONFIRM" \
+            --run-id "$GITHUB_RUN_ID" | tee oneshot_stdout.txt
+          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g1-performance-oneshot
+          path: |
+            research/top_risk_radar_v1/g1_oneshot_run/
+            oneshot_stdout.txt
+          if-no-files-found: warn
+      - name: Commit results (only if the run was consumed)
+        if: always()
+        run: |
+          [ -f "$OUT/CONSUMED.json" ] || { echo "not consumed: nothing committed"; exit 0; }
+          [ -f "$OUT/result.json" ] || { echo "consumed without result (technical failure after fit start)"; exit 0; }
+          git config user.name "g1-oneshot-bot"
+          git config user.email "g1-oneshot-bot@users.noreply.github.com"
+          git add "$OUT"
+          git commit -m "G1 one-shot result: $(cut -c1-140 oneshot_stdout.txt | tail -1) [skip ci]"
+          git push origin HEAD:refs/heads/research/g1-oneshot-20261205
+      - name: Fail job unless a consumed run produced a result
+        run: test "${{ steps.run.outputs.rc }}" = "0"

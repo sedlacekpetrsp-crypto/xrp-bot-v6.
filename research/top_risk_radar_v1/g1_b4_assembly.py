@@ -272,7 +272,14 @@ def assemble_g1_folds(rows: Sequence[Mapping], records: Sequence[Mapping], *,
             "note": "Assembly only: no metric, no verdict. Evaluation = g1_runner_skeleton.evaluate_g1."}
 
 
-def fit_and_assemble(rows: Sequence[Mapping], *, calendar_start: datetime, calendar_end: datetime) -> dict:
-    """Single B4 entry: the calendar is checked BEFORE any fit, then B1 fits, then assembly."""
+def fit_and_assemble(rows: Sequence[Mapping], *, calendar_start: datetime, calendar_end: datetime,
+                     records_out: list | None = None) -> dict:
+    """Single B4 entry: the calendar is checked BEFORE any fit, then B1 fits, then assembly.
+
+    ``records_out`` (optional) receives the B1 fold records (for one-shot artefacts / secondary metrics).
+    """
     _check_calendar(rows, calendar_start, calendar_end)
-    return assemble_g1_folds(rows, fit_all_folds(rows), calendar_start=calendar_start, calendar_end=calendar_end)
+    records = fit_all_folds(rows)
+    if records_out is not None:
+        records_out.extend(records)
+    return assemble_g1_folds(rows, records, calendar_start=calendar_start, calendar_end=calendar_end)
