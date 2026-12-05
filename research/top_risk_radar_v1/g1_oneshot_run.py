@@ -325,9 +325,10 @@ def classify_previous_runs(runs_jobs: Sequence[tuple]) -> list:
     """Review #177 m2 (fail-closed): ids of earlier runs/attempts that MAY have consumed the one-shot.
 
     runs_jobs: [(label, [job dicts from the Actions jobs API, filter=all])]. A job is CLEARED only if it
-    never started the run step (run step absent/skipped and the job has steps, or the job never ran:
-    no steps and conclusion in {None, "skipped"}), or the NOT_CONSUMED step concluded "success".
-    Everything else (failure/cancelled/timed_out after the run step, lost runner, missing step data,
+    never started the run step (the step named RUN_STEP_NAME is PRESENT with conclusion "skipped", or the
+    job never ran: no steps, conclusion in {None, "skipped"} and no started_at), or the NOT_CONSUMED step
+    concluded "success". Everything else (renamed/missing run step, a job cancelled/failed with no step data
+    even before start, failure/cancelled/timed_out after the run step, lost runner,
     a consumed success) counts as possibly consumed, independent of the tag/marker on the branch.
     """
     bad = []
@@ -432,7 +433,9 @@ def push_marker(meta: Mapping, *, remote: Optional[str] = None) -> Callable[[], 
     """Commit CONSUMED.json and push it atomically with CONSUMED_TAG (no force).
 
     Review #176 MAJOR 2: if the push fails, the local marker commit and file are removed, so a failed
-    hook never leaves a marker that a later step could commit.
+    hook never leaves a marker that a later step could commit — review #178: ONLY when ``git ls-remote``
+    succeeds and shows CONSUMED_TAG absent; otherwise (tag landed, or remote state unknown) the marker is
+    kept and the run is consumed (main() writes a consumed INVALID_RUN result).
     """
     def hook():
         Path(OUT_DIR).mkdir(parents=True, exist_ok=True)

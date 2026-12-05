@@ -267,3 +267,8 @@ bez reálných dat, bez fitu na reálných datech.
   Ponecháno (vědomě, false-positive = trvalá blokace, ne dvojí běh): job selhaný před 1. krokem (alokace runneru) a
   `run_attempt` chybějící v API; obnova jen novým protokolem. Kontrola před zamčením: workflow má 1 dřívější běh
   (47558765318, 0 jobů) ⇒ čistý; žádný ruční dispatch.
+- **2. revize čerstvým agentem na `4147bfc`: 0 BLOCKER, 0 MAJOR, 3 MINOR** (2× docstring — opraveno; job zrušený před
+  startem bez kroků, např. nahrazený ve frontě `concurrency`, se počítá jako možná spotřebovaný ⇒ **očekávané chování**
+  fail-closed: případný legitimní opakovaný pokus by guard odmítl, obnova jen novým protokolem). Ověřeno: selhání API
+  helperů ⇒ „not consumed“ rc 8; ponechaný marker ⇒ consumed INVALID_RUN, další běh blokován soubory/tagem/API.
+  Exact-SHA CI 47581003074 (`4147bfc`) success.
