@@ -1462,3 +1462,12 @@ TESTY: 19 syntetických testů, 6 mutantů zachyceno, lokálně 861 passed, CI e
 CHATGPT: Dialog 0493 — dodatečná oponentura PR #89 + Q65a/b (báze LOW_N: součet po foldech 22 vs pooled 21). Vlastník úkolu B4b: Claude. Revize PR #87/#88 (Q63/Q64) stále čeká.
 DALŠÍ KROK: Návrh LOCKED freeze manifestu G1 (báze LOW_N, one-shot workflow) a inventura zbývajících blokerů B2/B5/B6.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-05 11:03 UTC, běh #175
+
+PROVOZ: Live `aa003a9` (= HEAD `v8-fly-layer-test`, RSI(2) PAPER `/rsi2`, ruční deploy vlastníka 07:15Z); 0 událostí od 07:16Z; 0 error/critical logů 07:24–11:04Z; DB 334 509 759 B ≈ 31,2 % (< 70 %); bestof 132 (max 132), dup_groups beze změny (1 známá); `pm_paper_events` 31/1 h; forward RSI(2) OK (lag 1). Bez anomálií.
+VÝVOJ: 🟢 OVĚŘENÝ VÝSLEDEK (technický, ne ziskovost): draft PR #91 — konsolidovaný **G1 freeze manifest v4** (NEZAMČENO) + v kódu D1 (reference podle validační Brier dle Δ7; kód měl log loss) a D2 (LOW_N na pooled epizodách pre-gate, před fitem; řeší Q65).
+TESTY: 0 testů výnosu, žádná tržní data. Lokálně 892 passed, 5/5 mutantů zachyceno, CI exact-SHA 47513116871 success. Nezávislá revize čerstvým agentem: 0 BLOCKER, 0 leakage, 3 MAJOR ⇒ podmínky zamčení R1 (guard SHA), R2 (2. běh vs. opakování), R3/D3 (91d blok jako podmínka GO — epizody až 45 d). N +0.
+CHATGPT: Dialog 0494 (Q66a–c) — oponentura D1/D3/R1 k PR #91; revize PR #87–#89 stále nedoložena. Vlastník úkolu G1: Claude.
+DALŠÍ KROK: Implementovat §9 one-shot workflow + D3 + R1/R2 (syntetický dry-run, exact-SHA CI); zamčení až po §10.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
