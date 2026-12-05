@@ -58,6 +58,8 @@ BSS_RECOUNT_TOL = 1e-9
 CI_WORKFLOW_FILE = "xrp-radar-unit-tests.yml"      # exact-SHA CI that must be green on the locked commit (par. 10/2)
 LOCKED_MARK = "**LOCKED"                            # review #177 M1: manifest line 1 at the locked commit
 UNLOCKED_WORDS = ("NEZAMČENO", "NÁVRH")
+RUN_STEP_NAME = "One-shot run (guard first)"        # review #177 m2: step names are part of the guard contract
+NOT_CONSUMED_STEP_NAME = "Not consumed (guard or pre-fit stop)"
 
 
 class GuardError(ValueError):
@@ -120,6 +122,10 @@ def check_lock(lock: Mapping, facts: Mapping) -> str:
     prev = facts.get("previous_successful_runs")
     if not isinstance(prev, list) or prev:
         raise GuardError(f"ONE_SHOT_ALREADY_CONSUMED: earlier successful runs {prev!r} (or API not checked)")
+    pcons = facts.get("previous_consuming_runs")
+    if not isinstance(pcons, list) or pcons:
+        raise GuardError(f"ONE_SHOT_ALREADY_CONSUMED: earlier runs/attempts that may have consumed {pcons!r} "
+                         "(or API not checked)")
     if facts.get("remote_head_sha") != gsha:
         raise GuardError("GITHUB_SHA is not the current remote head of the one-shot branch")
     if gsha == locked:
@@ -251,6 +257,9 @@ def build_outputs(result: Mapping, rows: Sequence[Mapping], meta: Mapping) -> di
             sec = {"status": "SECONDARY_FAILED", "reason": f"{type(exc).__name__}: {exc}"}
             body["flags"] = list(body.get("flags", [])) + ["SECONDARY_FAILED"]
         body["secondary"] = sec
+        # review #177 m5: CI is not recounted automatically => no interpretation before an independent recount.
+        body["ci_recount"] = "PENDING_MANUAL"
+        body["interpretation"] = "BLOCKED_UNTIL_INDEPENDENT_CI_RECOUNT (different code, same predictions.csv)"
         files["metrics_by_fold.csv"] = metrics_by_fold_csv(ev, sec if "per_fold" in sec else None)
         files["ci.json"] = json.dumps({"ci95": ev.get("ci95"), "ci95_go_only": ev.get("ci95_go_only"),
                                        "frozen_config": ev.get("frozen_config")}, sort_keys=True, indent=2) + "\n"
@@ -312,6 +321,58 @@ def previous_successful_runs(current_run_id: str) -> list:
     return [x for x in out.split() if x and x != str(current_run_id)]
 
 
+def classify_previous_runs(runs_jobs: Sequence[tuple]) -> list:
+    """Review #177 m2 (fail-closed): ids of earlier runs/attempts that MAY have consumed the one-shot.
+
+    runs_jobs: [(label, [job dicts from the Actions jobs API, filter=all])]. A job is CLEARED only if it
+    never started the run step (run step absent/skipped and the job has steps, or the job never ran:
+    no steps and conclusion in {None, "skipped"}), or the NOT_CONSUMED step concluded "success".
+    Everything else (failure/cancelled/timed_out after the run step, lost runner, missing step data,
+    a consumed success) counts as possibly consumed, independent of the tag/marker on the branch.
+    """
+    bad = []
+    for label, jobs in runs_jobs:
+        for j in jobs or []:
+            steps = j.get("steps") or []
+            if not steps:
+                if j.get("conclusion") in (None, "skipped") and j.get("started_at") in (None, ""):
+                    continue
+                bad.append(label)
+                break
+            ran = any(st.get("name") == RUN_STEP_NAME and st.get("conclusion") != "skipped"
+                      and st.get("status") in ("in_progress", "completed") for st in steps)
+            cleared = any(st.get("name") == NOT_CONSUMED_STEP_NAME and st.get("conclusion") == "success"
+                          for st in steps)
+            if ran and not cleared:
+                bad.append(label)
+                break
+    return bad
+
+
+def _gh_json(path: str) -> dict:
+    out = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def previous_consuming_runs(current_run_id: str, current_attempt: str) -> list:
+    """Actions API (read-only), review #177 m2: every earlier run of WORKFLOW_FILE (any status/conclusion)
+    and every earlier attempt of the current run, classified fail-closed by ``classify_previous_runs``."""
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    data = _gh_json(f"repos/{repo}/actions/workflows/{WORKFLOW_FILE}/runs?per_page=100")
+    runs = data.get("workflow_runs") or []
+    if int(data.get("total_count", 0)) > len(runs):
+        return ["TOO_MANY_RUNS_UNCHECKED"]
+    pairs = []
+    for r in runs:
+        rid = str(r["id"])
+        jobs = _gh_json(f"repos/{repo}/actions/runs/{rid}/jobs?filter=all&per_page=100").get("jobs") or []
+        if rid == str(current_run_id):
+            jobs = [j for j in jobs if str(j.get("run_attempt")) != str(current_attempt)]
+            rid = f"{rid}/earlier-attempt"
+        pairs.append((rid, jobs))
+    return classify_previous_runs(pairs)
+
+
 def locked_ci_success(locked: str) -> bool:
     """Actions API (read-only): a successful exact-SHA CI run on the locked commit (par. 10/2)."""
     repo = os.environ.get("GITHUB_REPOSITORY")
@@ -347,7 +408,8 @@ def collect_facts(github_sha: str, github_ref: str, event: str, confirm_input: O
     shas = {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in FROZEN_PATHS.values() if Path(p).exists()}
     return {"github_sha": github_sha, "github_ref": github_ref, "event": event, "confirm_input": confirm_input,
             "remote_head_sha": head, "remote_paths_present": present, "history_paths_touched": touched,
-            "consumed_tag_present": tag, "previous_successful_runs": runs(), "locked_is_ancestor": anc,
+            "consumed_tag_present": tag, "previous_successful_runs": runs(), "previous_consuming_runs": None,
+            "locked_is_ancestor": anc,
             "parents_of_github_sha": parents, "changed_paths": changed, "file_sha256": shas,
             "freeze_first_line": first, "locked_commit_paths": lpaths, "locked_ci_success": None}
 
@@ -394,6 +456,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     ap.add_argument("--event", required=True)
     ap.add_argument("--confirm", default=None)
     ap.add_argument("--run-id", default="unknown")
+    ap.add_argument("--run-attempt", default="1")
     a = ap.parse_args(list(argv) if argv is not None else None)
     lock = json.loads(Path(LOCK_PATH).read_text()) if Path(LOCK_PATH).exists() else {}
     meta = {"run_id": a.run_id, "started_utc": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -402,7 +465,8 @@ def main(argv: Iterable[str] | None = None) -> int:
         facts = collect_facts(a.github_sha, a.github_ref, a.event, a.confirm, lock)
         manifest = json.loads(Path(G0_MANIFEST_PATH).read_text())
         pregate = json.loads(Path(PREGATE_PATH).read_text())
-        facts = {**facts, "previous_successful_runs": previous_successful_runs(a.run_id)}
+        facts = {**facts, "previous_successful_runs": previous_successful_runs(a.run_id),
+                 "previous_consuming_runs": previous_consuming_runs(a.run_id, a.run_attempt)}
         if _hex40(lock.get("locked_sha")):
             facts["locked_ci_success"] = locked_ci_success(lock["locked_sha"])
         result, files = run_oneshot(lock, facts, manifest=manifest, pregate=pregate,

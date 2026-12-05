@@ -30,6 +30,7 @@ def facts(**kw):
          "confirm_input": None, "remote_head_sha": HEAD, "remote_paths_present": [],
          "locked_is_ancestor": True, "changed_paths": [os1.LOCK_PATH], "parents_of_github_sha": [LOCKED],
          "history_paths_touched": [], "consumed_tag_present": False, "previous_successful_runs": [],
+         "previous_consuming_runs": [],
          "file_sha256": {os1.FROZEN_PATHS[k]: v for k, v in SHAS.items()},
          "freeze_first_line": "# Top Risk Radar V1 — G1 freeze manifest v4 — **LOCKED**",
          "locked_commit_paths": [os1.FREEZE_PATH], "locked_ci_success": True}
@@ -136,6 +137,9 @@ def test_secondary_metrics_present_and_not_in_verdict():
     ({}, {"consumed_tag_present": None}, "ALREADY_CONSUMED"),
     ({}, {"previous_successful_runs": ["123"]}, "ALREADY_CONSUMED"),
     ({}, {"previous_successful_runs": None}, "ALREADY_CONSUMED"),
+    # review #177 m2: earlier failed/cancelled/timed-out run (or earlier attempt) that may have consumed
+    ({}, {"previous_consuming_runs": ["456"]}, "ALREADY_CONSUMED"),
+    ({}, {"previous_consuming_runs": None}, "ALREADY_CONSUMED"),
     ({"files_sha256": {**SHAS, "pregate": "9" * 64}}, {}, "SHA-256"),
     # review #177 M1: the locked commit must really be LOCKED, lock-only, with green exact-SHA CI
     ({}, {"freeze_first_line": "# G1 freeze manifest v4 — **NÁVRH, NEZAMČENO, NESPUŠTĚNO**"}, "NOT_LOCKED"),
@@ -219,6 +223,67 @@ def test_workflow_limits_and_pins():
         assert "${{ github.event" not in block
     assert "CONSUMED.json" in WF and "--force" not in WF and "persist-credentials: false" in WF
     assert "'consumed') is True" in WF                     # commit only a consumed result
+
+
+# --- review #177 m2: classification of earlier runs/attempts (fail-closed) ---
+
+def _st(name, conclusion, status="completed"):
+    return {"name": name, "status": status, "conclusion": conclusion}
+
+
+def _job(*steps, conclusion="failure", started="2026-12-06T00:00:00Z"):
+    return {"steps": list(steps), "conclusion": conclusion, "started_at": started}
+
+
+R, NC = os1.RUN_STEP_NAME, os1.NOT_CONSUMED_STEP_NAME
+
+
+@pytest.mark.parametrize("jobs,bad", [
+    ([], False),                                                       # 0 jobs (invalid YAML runs of #177)
+    ([_job(conclusion=None, started=None)], False),                    # queued, never ran
+    ([_job(_st("Set up job", "success"), _st(R, "skipped"), _st(NC, "skipped"))], False),  # pip/tests failed
+    ([_job(_st(R, "success"), _st(NC, "success"))], False),            # guard refused / POWER_NO_GO before fit
+    ([_job(_st(R, "success"), _st(NC, "skipped"), conclusion="success")], True),  # consumed success
+    ([_job(_st(R, "success"), _st(NC, "skipped"))], True),             # consumed then failed
+    ([_job(_st(R, "cancelled"), _st(NC, "skipped"), conclusion="cancelled")], True),
+    ([_job(_st(R, None, status="in_progress"))], True),                # lost runner / timed out mid-step
+    ([_job(conclusion="timed_out")], True),                            # ran but no step data => fail-closed
+    ([_job(_st(R, "success"), _st(NC, "failure"))], True),
+    ([_job(_st(R, "success"), _st(NC, "success")), _job(_st(R, "success"), _st(NC, "skipped"))], True),
+])
+def test_classify_previous_runs_fail_closed(jobs, bad):
+    assert os1.classify_previous_runs([("42", jobs)]) == (["42"] if bad else [])
+
+
+def test_previous_consuming_runs_includes_earlier_attempts_of_current_run(monkeypatch):
+    consumed = _job(_st(R, "success"), _st(NC, "skipped"), conclusion="success")
+    consumed["run_attempt"] = 1
+    current = _job(_st(R, None, status="in_progress"), conclusion=None)
+    current["run_attempt"] = 2
+    api = {"runs?per_page=100": {"total_count": 1, "workflow_runs": [{"id": 77}]},
+           "77/jobs": {"jobs": [consumed, current]}}
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setattr(os1, "_gh_json", lambda path: next(v for k, v in api.items() if path.endswith(k) or k in path))
+    assert os1.previous_consuming_runs("77", "2") == ["77/earlier-attempt"]
+    api["77/jobs"] = {"jobs": [current]}
+    assert os1.previous_consuming_runs("77", "2") == []
+    api["runs?per_page=100"] = {"total_count": 101, "workflow_runs": [{"id": 77}]}
+    assert os1.previous_consuming_runs("77", "2") == ["TOO_MANY_RUNS_UNCHECKED"]
+
+
+def test_workflow_step_names_match_guard_contract():
+    # no PyYAML in the pinned set (g1_requirements_lock.txt) => plain-text checks on the step list
+    blocks = re.split(r"\n      - ", WF[WF.index("    steps:"):])
+    names = [m.group(1) if (m := re.match(r"name: (.+)", b)) else None for b in blocks]
+    i, j = names.index(os1.RUN_STEP_NAME), names.index(os1.NOT_CONSUMED_STEP_NAME)
+    assert j == i + 1 and "\n        id: run\n" in blocks[i]
+    assert "\n        if: always() && steps.run.outputs.consumed == 'false'\n" in blocks[j]
+    assert 'echo "consumed=false"' in blocks[i] and '--run-attempt "$GITHUB_RUN_ATTEMPT"' in blocks[i]
+
+
+def test_m5_ci_recount_pending_manual_blocks_interpretation():
+    assert BODY["ci_recount"] == "PENDING_MANUAL"
+    assert BODY["interpretation"].startswith("BLOCKED_UNTIL_INDEPENDENT_CI_RECOUNT")
 
 
 # --- secondary metric units ---

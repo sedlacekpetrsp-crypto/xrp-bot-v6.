@@ -54,8 +54,14 @@ jobs:
           set +e
           python -m research.top_risk_radar_v1.g1_oneshot_run --github-sha "$GITHUB_SHA" \
             --github-ref "$GITHUB_REF" --event "$GITHUB_EVENT_NAME" --confirm "$CONFIRM" \
-            --run-id "$GITHUB_RUN_ID" | tee oneshot_stdout.txt
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" | tee oneshot_stdout.txt
           echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          if [ -f "$OUT/CONSUMED.json" ]; then echo "consumed=true"; else echo "consumed=false"; fi >> "$GITHUB_OUTPUT"
+      # review #177 m2: the guard of later runs treats every run/attempt whose run step started as CONSUMED
+      # unless THIS step (exact name) concluded success. Do not rename either step.
+      - name: Not consumed (guard or pre-fit stop)
+        if: always() && steps.run.outputs.consumed == 'false'
+        run: echo "no CONSUMED marker in this run"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

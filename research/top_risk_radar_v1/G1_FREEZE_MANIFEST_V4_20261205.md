@@ -242,3 +242,20 @@ bez reálných dat, bez fitu na reálných datech.
 - Poznámka revize: pokud atomický push markeru na remote projde, ale git ohlásí chybu, běh je lokálně „nespotřebován“, na
   remote spotřebován ⇒ jediný běh ztracen bez výsledku (fail-safe, ne opakovatelný). Obnova jen novým protokolem.
 - Lokálně 938 passed (Python 3.13/sklearn 1.9.1 — není důkaz), mutanty M1 ×3 + redakce zachyceny; rozhoduje exact-SHA CI.
+
+## 16. Běh #178 (2026-12-05 ~23:30 UTC): m2 + m5 implementováno — stále **NEZAMČENO**
+
+- **m2 (implementováno, fail-closed):** nový fakt guardu `previous_consuming_runs` (Actions API read-only):
+  *všechny* dřívější běhy `g1-performance-oneshot.yml` (jakýkoli status/conclusion, `jobs?filter=all`) **a dřívější
+  pokusy (`run_attempt`) téhož běhu** (re-run). Job je „čistý“ jen tehdy, když krok `One-shot run (guard first)` nezačal
+  (skipped / job neběžel), nebo když krok `Not consumed (guard or pre-fit stop)` skončil `success`; ten běží jen při
+  `steps.run.outputs.consumed == 'false'` (po skončení Python kroku bez `CONSUMED.json`). Vše ostatní (spotřebovaný
+  success, failure/cancelled/timed_out po startu kroku, ztracený runner, chybějící data kroků, > 100 běhů) ⇒
+  `ONE_SHOT_ALREADY_CONSUMED`, nezávisle na tagu a markeru ⇒ smazání tagu + force-push zpět už nestačí. Běhy s 0 joby
+  (nevalidní YAML `0b71430`) neblokují. Názvy obou kroků jsou součást kontraktu (test). Zbytková mez: kdo má práva
+  zapisovat workflow/historii Actions, může guard obejít — ochrana proti chybě, ne proti správci repa.
+- **m5 (implementováno):** `result.json` při vyhodnocení nese `ci_recount: PENDING_MANUAL` a
+  `interpretation: BLOCKED_UNTIL_INDEPENDENT_CI_RECOUNT …`; verdikt se nereportuje jako výsledek před nezávislým
+  přepočtem CI jiným kódem nad `predictions.csv`.
+- PyYAML není v pinované sadě ⇒ testy workflow jen textově. Lokálně 954 passed (není důkaz), mutanty m2 ×2 zachyceny;
+  rozhoduje exact-SHA CI. Další: krátká revize čerstvým agentem jen na diff #178, pak zamčení dle §10/§15.
