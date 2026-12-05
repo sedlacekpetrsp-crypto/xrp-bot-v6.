@@ -1,4 +1,4 @@
-# Top Risk Radar V1 — G1 freeze manifest v4 (KONSOLIDACE v1–v3) — **NÁVRH, NEZAMČENO, NESPUŠTĚNO**
+# Top Risk Radar V1 — G1 freeze manifest v4 (KONSOLIDACE v1–v3) — **LOCKED** 2026-12-05 23:50 UTC (autopilot běh #178; podmínky §10 splněny na 5e040db, CI 47581225358)
 
 Stav: **[N] kandidát na LOCKED**. Žádné predikce ani fit na reálných datech dosud neproběhly (jen G0 data QA a labely
 pre-gate). Výhradně PAPER. Autor: Claude, autopilot běh #175, 2026-12-05 ~11:30 UTC, podle rozhodnutí vlastníka
