@@ -1453,3 +1453,12 @@ TESTY: 0 testů výnosu. 1 běh Actions (labely only), 15 syntetických testů, 
 CHATGPT: Předáno PR #88 + dialog 0492 (Q64a–c) k dodatečné oponentuře. Vlastník úkolu G1: Claude. Q55–Q63 neblokující.
 DALŠÍ KROK: Replay rerun 1× ≥ 07:00Z (jen po ARCHIVE_NOT_PUBLISHED); pak G1 B4b (montáž + `assert_calendar_bound` + runner, syntetika).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-05 07:03 UTC, běh #174
+
+PROVOZ: Live `828423e` (= HEAD `v8-fly-layer-test`), 0 událostí služby od 03:00Z, 0 error/critical logů 03:04–07:04Z; DB 335 959 743 B ≈ 31,3 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 29/1 h; forward RSI(2) OK (lag 1). Bez anomálií.
+VÝVOJ: 🟢 OVĚŘENÝ VÝSLEDEK (technický, ne ziskovost): G1 B4b offline runner — draft PR #89 `1ab725d` (stacked nad #88): LOCKED G0 → vazba pre-gate (G0 SHA + labels_sha256) → fit+montáž → kalendář → sesouhlasení epizod → evaluate_g1.
+TESTY: 19 syntetických testů, 6 mutantů zachyceno, lokálně 861 passed, CI exact-SHA 47492625526 success. Žádný test výnosu, žádná tržní data, N +0. Replay rerun attempt 7 = ARCHIVE_NOT_PUBLISHED (Binance Vision 2026-11 nevyšel).
+CHATGPT: Dialog 0493 — dodatečná oponentura PR #89 + Q65a/b (báze LOW_N: součet po foldech 22 vs pooled 21). Vlastník úkolu B4b: Claude. Revize PR #87/#88 (Q63/Q64) stále čeká.
+DALŠÍ KROK: Návrh LOCKED freeze manifestu G1 (báze LOW_N, one-shot workflow) a inventura zbývajících blokerů B2/B5/B6.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
