@@ -1,0 +1,8 @@
+{
+  "consumed_utc": "2026-12-05T23:26:03+00:00",
+  "github_sha": "1fe0bca0f56686212386e44a5631d7fc5071aeb4",
+  "note": "G1 one-shot consumed: fit started",
+  "run_id": "47581612443",
+  "source": "data.binance.vision spot monthly klines 1m (re-download, LOCKED G0 match)",
+  "started_utc": "2026-12-05T23:18:37+00:00"
+}

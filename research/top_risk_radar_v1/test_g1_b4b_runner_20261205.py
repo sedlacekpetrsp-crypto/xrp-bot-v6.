@@ -123,11 +123,26 @@ def test_pregate_binding_fails_closed_before_fit(monkeypatch, field, value, matc
 def test_bound_power_no_go_stops_before_fit(monkeypatch):
     called = []
     monkeypatch.setattr(rn, "fit_and_assemble", lambda *a, **k: called.append(1))
+    # v3: a genuine POWER_NO_GO (recomputed from rows), not a tampered verdict.
+    rows = copy.deepcopy(ROWS)
+    for r in rows:
+        if r["status"] == "usable":
+            r["y"] = 0
+    p = synth_pregate(rows, MANIFEST)
+    assert p["verdict"] == "POWER_NO_GO"
+    out = _run(rows=rows, pregate=p)
+    assert (out["verdict"], out["stage"]) == ("POWER_NO_GO", "pregate_binding")
+    assert called == [] and "evaluation" not in out
+
+
+def test_tampered_pregate_verdict_fails_recount_before_fit(monkeypatch):
+    called = []
+    monkeypatch.setattr(rn, "fit_and_assemble", lambda *a, **k: called.append(1))
     p = copy.deepcopy(PREGATE)
     p["verdict"] = "POWER_NO_GO"
     out = _run(pregate=p)
-    assert (out["verdict"], out["stage"]) == ("POWER_NO_GO", "pregate_binding")
-    assert called == [] and "evaluation" not in out
+    assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "pregate_binding")
+    assert "recount" in out["reason"] and called == []
 
 
 def test_flipped_single_label_breaks_binding():
@@ -162,10 +177,22 @@ def test_calendar_bound_enforced(monkeypatch):
     assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "calendar_bound")
 
 
-def test_episode_mismatch_with_pregate_is_invalid():
+def test_tampered_pregate_fold_count_fails_recount():
     p = copy.deepcopy(PREGATE)
     p["folds"][0]["grouped_positive_episodes"] += 1
     out = _run(pregate=p)
+    assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "pregate_binding")
+
+
+def test_episode_mismatch_between_assembly_and_pregate_is_invalid(monkeypatch):
+    real = rn.fit_and_assemble
+
+    def bumped(*a, **k):
+        asm = real(*a, **k)
+        asm["folds"][0]["grouped_positive_episodes"] += 1
+        return asm
+    monkeypatch.setattr(rn, "fit_and_assemble", bumped)
+    out = _run()
     assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "episode_reconciliation")
 
 
@@ -175,8 +202,8 @@ def test_episode_basis_flag_recorded_when_pooled_differs_from_fold_sum():
     assert flagged == (fold_sum != PREGATE["pooled_grouped_positive_episodes"])
     p = copy.deepcopy(PREGATE)
     p["pooled_grouped_positive_episodes"] = sk.MIN_TOTAL_EPISODES - 1
-    out = _run(pregate=p)
-    assert "LOW_N_PASSES_ONLY_ON_FOLD_SUM" in out["flags"] or fold_sum < sk.MIN_TOTAL_EPISODES
+    out = _run(pregate=p)                               # v3: tampered pooled count never reaches LOW_N
+    assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "pregate_binding")
 
 
 def test_one_shot_guard_wrong_sha_is_invalid_and_right_sha_labels_run():
@@ -230,4 +257,61 @@ def test_invalid_pooled_count_is_invalid_run(value):
     pg = copy.deepcopy(PREGATE)
     pg["pooled_grouped_positive_episodes"] = value
     out = _run(pregate=pg)
-    assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "low_n_pooled")
+    assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "pregate_binding")   # v3 recount first
+
+
+# --- Runner v3 (freeze manifest v4 par. 12 MINOR, R1/R2) ---
+
+def test_missing_pregate_calendar_is_fail_closed():
+    p = copy.deepcopy(PREGATE)
+    del p["calendar"]
+    out = _run(pregate=p)
+    assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "pregate_binding") and "calendar" in out["reason"]
+
+
+def test_one_shot_requires_frozen_evaluator():
+    sha = "a" * 40
+    out = _run(one_shot={"github_sha": sha, "locked_sha": sha, "confirm": f"G1-ONE-SHOT-{sha}"},
+               evaluate=lambda folds, **kw: {"verdict": "GO"})
+    assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "one_shot_guard")
+
+
+def test_one_shot_result_is_labelled_real_data_not_synthetic():
+    sha = "a" * 40
+    out = _run(one_shot={"github_sha": sha, "locked_sha": sha, "confirm": f"G1-ONE-SHOT-{sha}"})
+    assert out["evaluation"]["status"] == "ONE_SHOT_REAL_DATA"
+    assert BASE["evaluation"]["status"] == "SYNTHETIC_ONLY"
+
+
+def test_before_fit_hook_failure_stops_before_fit_and_does_not_consume(monkeypatch):
+    called = []
+    monkeypatch.setattr(rn, "fit_and_assemble", lambda *a, **k: called.append(1))
+
+    def boom():
+        raise RuntimeError("push rejected")
+    out = _run(before_fit=boom)
+    assert (out["verdict"], out["stage"], out["consumed"]) == ("INVALID_RUN", "consume", False)
+    assert called == []
+
+
+def test_before_fit_hook_runs_once_then_run_is_consumed():
+    calls = []
+    out = _run(before_fit=lambda: calls.append(1))
+    assert calls == [1] and out["consumed"] is True and out["stage"] == "evaluate"
+    assert len(out["_records"]) == 5 and out["verdict"] == BASE["verdict"]
+
+
+def test_failure_after_hook_is_consumed(monkeypatch):
+    def broken(*a, **k):
+        raise ValueError("deterministic fit failure")
+    monkeypatch.setattr(rn, "fit_and_assemble", broken)
+    out = _run(before_fit=lambda: None)
+    assert (out["verdict"], out["stage"], out["consumed"]) == ("INVALID_RUN", "fit_and_assemble", True)
+
+
+def test_low_n_stops_before_hook(monkeypatch):
+    rows = synth_rows(seed=11, signal=1.6)
+    pg = synth_pregate(rows, MANIFEST)
+    calls = []
+    out = _run(rows=rows, pregate=pg, before_fit=lambda: calls.append(1))
+    assert out["verdict"] == "INCONCLUSIVE_LOW_N" and calls == [] and out["consumed"] is False

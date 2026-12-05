@@ -172,3 +172,49 @@ def test_separating_candidate_cannot_go_without_slope():
     res = _run(fs)
     assert res["pooled_bss"] > 0.05 and res["verdict"] == "INCONCLUSIVE"
     assert "CAL_SLOPE_UNDEFINED" in res["flags"]
+
+
+# --- Freeze manifest v4 D3 (R3): 91 d block is an extra GO-only CI condition ---
+
+def test_go_reports_91d_interval_and_requires_it():
+    res = _run(_folds(2.0))
+    assert res["verdict"] == "GO" and set(res["ci95_go_only"]) == {"91"}
+    assert res["ci95_go_only"]["91"][0] > 0
+    assert set(res["ci95"]) == {"14", "28"}           # NO-GO blocks unchanged
+
+
+def test_folds_too_short_for_91d_block_cannot_go_but_are_not_invalid():
+    res = _run(_folds(2.0, n=150))                    # 150 >= 56 (14/28 d) but < 182 (91 d)
+    assert res["verdict"] == "INCONCLUSIVE", res
+    assert "GO_ONLY_CI_NOT_COMPUTABLE_91" in res["flags"] and res["ci95_go_only"]["91"] is None
+
+
+def test_91d_lower_bound_not_positive_blocks_go(monkeypatch):
+    real = r.percentile_interval
+    calls = []
+
+    def fake(reps, alpha):
+        calls.append(1)
+        lo, hi = real(reps, alpha=alpha)
+        return (-0.01, hi) if len(calls) == 3 else (lo, hi)   # 3rd interval = 91 d block
+    monkeypatch.setattr(r, "percentile_interval", fake)
+    res = _run(_folds(2.0))
+    assert res["verdict"] == "INCONCLUSIVE" and res["ci95_go_only"]["91"][0] == -0.01
+
+
+def test_91d_never_turns_result_into_no_go_or_invalid():
+    res = _run(_folds(0.0))
+    assert res["verdict"] in {"NO-GO", "INCONCLUSIVE"}
+    if res["verdict"] == "NO-GO":                     # NO-GO decided on 14/28 d before any 91 d work
+        assert "ci95_go_only" not in res
+
+
+def test_non_default_go_only_blocks_mark_config_non_frozen():
+    res = r.evaluate_g1(_folds(2.0), g0_ok=True, pregate_status="PASS", go_only_blocks=())
+    assert res["frozen_config"] is False and "NON_FROZEN_CONFIG" in res["flags"]
+
+
+def test_run_status_label_is_validated():
+    assert _run(_folds(2.0), run_status="ONE_SHOT_REAL_DATA")["status"] == "ONE_SHOT_REAL_DATA"
+    with pytest.raises(ValueError):
+        _run(_folds(2.0), run_status="LIVE")

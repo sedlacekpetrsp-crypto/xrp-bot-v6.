@@ -16,13 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
       - name: Compile Python modules
         run: python -m compileall -q research/top_risk_radar_v1 research/early_growth_radar_v1 research/g1_power_preflight
-      - name: Install pinned test runner + G1 B1 model deps
-        run: python -m pip install pytest==8.3.3 numpy==2.1.3 scikit-learn==1.5.2
+      - name: Install exact pinned set (G1 manifest par. 14)
+        run: |
+          python -m pip install --no-deps --only-binary=:all: -r research/top_risk_radar_v1/g1_requirements_lock.txt && python -m pip check && python -m pip freeze
       - name: Run deterministic unit tests (no network, no trading)
         run: python -m pytest -q research/top_risk_radar_v1 research/early_growth_radar_v1 tests/test_g1_runner_skeleton.py tests/test_g1_stratified_cbb.py tests/test_g1_block_bootstrap.py

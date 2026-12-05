@@ -33,9 +33,13 @@ from research.g1_power_preflight.g1_runner_skeleton import (
 )
 from research.top_risk_radar_v1 import g1_g0_data as g0
 from research.top_risk_radar_v1.g1_b4_assembly import G1AssemblyError, fit_and_assemble
-from research.top_risk_radar_v1.g1_power_pregate import PREGATE_VERSION, labels_fingerprint
+from research.top_risk_radar_v1.g1_power_pregate import PREGATE_VERSION, g1_power_pregate, labels_fingerprint
 
-RUNNER_VERSION = "g1-b4b-runner-v2"  # v2: LOW_N on pooled pre-gate episodes before fit (D2)
+# v2: LOW_N on pooled pre-gate episodes before fit (D2).
+# v3 (manifest v4 par. 12 MINOR + R1/R2): pre-gate calendar mandatory; pre-gate counts recomputed
+# from the bound rows; one-shot path only with the default evaluator; ``before_fit`` hook marks the
+# point after which the one-shot run is consumed; fold records kept for artefacts.
+RUNNER_VERSION = "g1-b4b-runner-v3"
 PREGATE_PASS = "POWER_OK"          # pre-gate artefact verdict that maps to evaluate_g1(pregate_status="PASS")
 
 
@@ -61,7 +65,8 @@ def labels_from_rows(rows: Sequence[Mapping]) -> tuple[list[datetime], list[Opti
     return [k for k, _ in out], [lab for _, lab in out]
 
 
-def bind_pregate(pregate: Mapping, manifest: Mapping, rows: Sequence[Mapping]) -> dict:
+def bind_pregate(pregate: Mapping, manifest: Mapping, rows: Sequence[Mapping],
+                 as_of: Optional[datetime] = None) -> dict:
     """Fail closed unless the pre-gate artefact was computed on exactly this G0 manifest and these labels."""
     if not isinstance(pregate, Mapping):
         raise G1RunnerError("pre-gate artefact missing")
@@ -74,7 +79,9 @@ def bind_pregate(pregate: Mapping, manifest: Mapping, rows: Sequence[Mapping]) -
     if pregate.get("as_of") != manifest["calendar"]["as_of"]:
         raise G1RunnerError("pre-gate as_of differs from LOCKED G0 as_of")
     cal = pregate.get("calendar")
-    if cal is not None and dict(cal) != dict(manifest["calendar"]):
+    if not isinstance(cal, Mapping):
+        raise G1RunnerError("pre-gate artefact has no calendar (fail closed, v4 par. 12)")
+    if dict(cal) != dict(manifest["calendar"]):
         raise G1RunnerError("pre-gate calendar differs from LOCKED G0 calendar")
     keys, labels = labels_from_rows(rows)
     try:
@@ -88,6 +95,21 @@ def bind_pregate(pregate: Mapping, manifest: Mapping, rows: Sequence[Mapping]) -
         per_year[str(f["test_year"])] = f["grouped_positive_episodes"]
     if not per_year:
         raise G1RunnerError("pre-gate artefact has no folds")
+    pooled_raw = pregate.get("pooled_grouped_positive_episodes")
+    if as_of is not None and type(pooled_raw) is not int:
+        raise G1RunnerError(f"pre-gate pooled episodes {pooled_raw!r} is not an int")
+    if as_of is not None:
+        # v4 par. 12 MINOR: recompute the pre-gate counts from the bound rows (same frozen code), so the
+        # pooled count that decides LOW_N (21 vs 20) is not taken on trust from the artefact.
+        try:
+            re = g1_power_pregate(keys, labels, as_of=as_of)
+        except ValueError as exc:
+            raise G1RunnerError(f"pre-gate recount: {exc}") from exc
+        re_year = {str(f["test_year"]): f["grouped_positive_episodes"] for f in re["folds"]}
+        if (re_year != per_year or re["pooled_grouped_positive_episodes"] != pregate.get("pooled_grouped_positive_episodes")
+                or re["verdict"] != pregate["verdict"]):
+            raise G1RunnerError(f"pre-gate recount from rows differs: per-fold {re_year} pooled "
+                                f"{re['pooled_grouped_positive_episodes']} verdict {re['verdict']}")
     return {"verdict": pregate["verdict"], "labels_sha256": fp, "per_fold_episodes": per_year,
             "pooled_grouped_positive_episodes": pregate.get("pooled_grouped_positive_episodes")}
 
@@ -99,25 +121,36 @@ def _sha(obj) -> str:
 
 def run_g1_offline(rows: Sequence[Mapping], *, manifest: Mapping, pregate: Mapping,
                    one_shot: Optional[Mapping] = None,
-                   evaluate: Callable = evaluate_g1) -> dict:
-    """Compose the G1 pipeline. Never raises: every defect before evaluation is INVALID_RUN."""
+                   evaluate: Callable = evaluate_g1,
+                   before_fit: Optional[Callable[[], None]] = None) -> dict:
+    """Compose the G1 pipeline. Never raises: every defect before evaluation is INVALID_RUN.
+
+    ``one_shot`` (real-data path) = {"github_sha": <SHA whose *content* runs>, "locked_sha", "confirm"};
+    the caller proves content identity (R1: diff vs the locked commit is only G1_LOCK.json) and passes
+    the locked SHA as ``github_sha``. ``before_fit`` is called once, right before the first fit; if it
+    raises, the run stops as INVALID_RUN with ``consumed`` False (R2: failures before fit do not consume).
+    ``consumed`` is True once the hook returned, whatever happens afterwards.
+    """
     base = {"runner_version": RUNNER_VERSION,
             "label": "DRY_RUN_NOT_A_RESULT" if one_shot is None else "ONE_SHOT_GUARDED",
             "g0_manifest_sha256": manifest.get("manifest_sha256") if isinstance(manifest, Mapping) else None,
-            "flags": []}
+            "flags": [], "consumed": False}
     stage = "init"
+    records: list = []
     try:
         stage = "one_shot_guard"
         if one_shot is not None:
+            if evaluate is not evaluate_g1:
+                raise G1RunnerError("one-shot path requires the frozen evaluate_g1")
             try:
                 check_one_shot_guard(one_shot.get("github_sha"), one_shot.get("locked_sha"),
                                      one_shot.get("confirm"))
             except InvalidRun as exc:
                 raise G1RunnerError(str(exc)) from exc
         stage = "g0_locked"
-        start, end, _ = g0.verify_locked_manifest(manifest)
+        start, end, as_of = g0.verify_locked_manifest(manifest)
         stage = "pregate_binding"
-        bound = bind_pregate(pregate, manifest, rows)
+        bound = bind_pregate(pregate, manifest, rows, as_of=as_of)
         base["labels_sha256"] = bound["labels_sha256"]
         if bound["verdict"] != PREGATE_PASS:
             # A correctly bound POWER_NO_GO stops before any fit or metric (manifest v2 Delta4).
@@ -140,8 +173,15 @@ def run_g1_offline(rows: Sequence[Mapping], *, manifest: Mapping, pregate: Mappi
                 base["flags"].append("LOW_N_PASSES_ONLY_ON_FOLD_SUM")
             return {**base, "verdict": "INCONCLUSIVE_LOW_N", "stage": stage,
                     "reason": f"pooled grouped episodes {pooled} < {MIN_TOTAL_EPISODES} (D2)"}
+        stage = "consume"
+        if before_fit is not None:
+            try:
+                before_fit()
+            except Exception as exc:  # noqa: BLE001 - any hook failure stops before fit, not consumed
+                raise G1RunnerError(f"before_fit hook failed: {type(exc).__name__}: {exc}") from exc
+            base["consumed"] = True
         stage = "fit_and_assemble"
-        assembly = fit_and_assemble(rows, calendar_start=start, calendar_end=end)
+        assembly = fit_and_assemble(rows, calendar_start=start, calendar_end=end, records_out=records)
         stage = "calendar_bound"
         g0.assert_calendar_bound(assembly, manifest)
         stage = "episode_reconciliation"
@@ -153,7 +193,14 @@ def run_g1_offline(rows: Sequence[Mapping], *, manifest: Mapping, pregate: Mappi
     except (G1RunnerError, G1AssemblyError, g0.G0Error, KeyError, TypeError, ValueError) as exc:
         return {**base, "verdict": "INVALID_RUN", "stage": stage, "reason": f"{type(exc).__name__}: {exc}"}
     stage = "evaluate"
-    result = evaluate(assembly["folds"], g0_ok=True, pregate_status="PASS")
+    if one_shot is not None:
+        result = evaluate(assembly["folds"], g0_ok=True, pregate_status="PASS", run_status="ONE_SHOT_REAL_DATA")
+        if result.get("frozen_config") is not True:     # review #176 MINOR: never a non-frozen one-shot
+            result = {**result, "verdict_before_frozen_check": result.get("verdict"), "verdict": "INVALID_RUN",
+                      "reason": "one-shot evaluation with non-frozen config"}
+    else:
+        result = evaluate(assembly["folds"], g0_ok=True, pregate_status="PASS")
     return {**base, "stage": stage, "verdict": result["verdict"],
             "rows_sha256": assembly["rows_sha256"], "assembly_sha256": _sha(assembly),
-            "fold_audit": assembly["fold_audit"], "evaluation": result}
+            "fold_audit": assembly["fold_audit"], "evaluation": result,
+            "_assembly": assembly, "_records": records}
