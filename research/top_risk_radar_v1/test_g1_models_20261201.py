@@ -100,8 +100,11 @@ def test_c_selected_by_validation_only_and_reference_rule():
         grid = rec["validation_log_loss_grid"][m]
         assert grid[repr(c)] == min(grid.values())
     vl = rec["validation_log_loss"]
+    vb = rec["validation_brier"]
     assert rec["reference"] in gm.REFERENCE_CANDIDATES  # B3 is never the reference
-    assert vl[rec["reference"]] == min(vl[m] for m in gm.REFERENCE_CANDIDATES)
+    # Delta7 / freeze v4 D1: reference = argmin inner-validation Brier (ties -> M0, B1, B2)
+    assert rec["reference_rule"] == "argmin_validation_brier_delta7"
+    assert vb[rec["reference"]] == min(vb[m] for m in gm.REFERENCE_CANDIDATES)
     # Perturbing ONLY inner-train-excluded validation labels changes selection inputs (validation is used) ...
     val_start, val_end = (datetime.fromisoformat(x) for x in rec["validation_window"])
     rows = copy.deepcopy(ROWS)
@@ -227,3 +230,27 @@ def test_all_known_exclusion_reasons_accepted_and_ignored():
                          "decision_at_utc": rows[300 + i]["decision_at_utc"], "status": "excluded", "reason": reason}
     rec = gm.fit_fold(rows, T2024, T2025)
     assert rec["status"] == "fitted" and rec["n_train"] == gm.fit_fold(ROWS, T2024, T2025)["n_train"] - len(gm.EXCLUSION_REASONS)
+
+
+
+def test_reference_brier_is_recomputable_and_tie_prefers_simpler(monkeypatch):
+    # D1: validation_brier[m] is the mean squared error of the chosen-C model on validation rows.
+    rec = gm.fit_fold(ROWS, T2024, T2025)
+    assert set(rec["validation_brier"]) == {"M0", "B1", "B2", "B3"}
+    assert all(0.0 < v < 1.0 for v in rec["validation_brier"].values())
+    # Tie: force identical Brier for all candidates -> M0 (simplest) must be chosen.
+    monkeypatch.setattr(gm, "_brier", lambda y, p: 0.25)
+    assert gm.fit_fold(ROWS, T2024, T2025)["reference"] == "M0"
+
+
+def test_reference_follows_brier_not_log_loss(monkeypatch):
+    # Mutant guard: if selection used log loss, making B2 best on Brier only would not select B2.
+    real = gm._brier
+    calls = {"n": 0}
+
+    def fake(y, p):
+        calls["n"] += 1
+        # order of calls: M0, then chosen-C B1, B2, B3 -> make B2 (3rd call) strictly best
+        return 0.0001 if calls["n"] == 3 else real(y, p) + 0.5
+    monkeypatch.setattr(gm, "_brier", fake)
+    assert gm.fit_fold(ROWS, T2024, T2025)["reference"] == "B2"

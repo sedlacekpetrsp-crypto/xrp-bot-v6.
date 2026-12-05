@@ -18,8 +18,10 @@ Frozen contract (manifest v1 par. 4-5, review 7116398159 on PR #77):
     rule against the validation start. The window is defined by T only, never
     by data.
   * C in {0.01, 0.1, 1, 10} per model by inner-validation log loss; ties -> the
-    smaller C (stronger regularisation). Reference = argmin inner-validation log
-    loss over M0/B1/B2 (ties -> M0, B1, B2 order); B3 is never a reference.
+    smaller C (stronger regularisation). Reference = argmin inner-validation mean
+    BRIER loss over M0/B1/B2 at their chosen C (manifest v3 Delta7; ties -> M0, B1,
+    B2 order, i.e. the simpler model); B3 is never a reference. (v1 par. 5 said log
+    loss; Delta7 replaced it before any real-data fit -- freeze manifest v4 D1.)
   * Test rows (T <= decision_at < test_end): only features are read; y is never
     touched, so test outcomes cannot influence scaler, C, coefficients or the
     reference. The verdict/metrics belong to the G1 runner (bloker B4), not here.
@@ -55,7 +57,7 @@ MAX_ITER = 1000
 MODEL_FEATURES = {"B1": B1_FEATURES, "B2": B2_FEATURES, "B3": B3_FEATURES}
 REFERENCE_CANDIDATES = ("M0", "B1", "B2")
 TEST_YEARS = (2022, 2023, 2024, 2025, 2026)
-MODELS_VERSION = "g1-b1-models-v1"
+MODELS_VERSION = "g1-b1-models-v2"  # v2: reference by validation Brier (Delta7, D1)
 
 
 class G1ModelError(ValueError):
@@ -155,6 +157,10 @@ def _ll(y, p) -> float:
     return float(log_loss(y, p, labels=[0, 1]))
 
 
+def _brier(y, p) -> float:
+    return float(np.mean((np.asarray(p, dtype=float) - y) ** 2))
+
+
 def _both_classes(y) -> bool:
     return y is not None and len(y) > 0 and 0 < int(y.sum()) < len(y)
 
@@ -192,8 +198,10 @@ def fit_fold(rows: Sequence[Mapping], test_start: datetime, test_end: datetime) 
 
     # Inner validation: M0 + C grid per model (validation labels only, never test).
     p_m0_inner = float(y_in.mean())
-    val_ll = {"M0": _ll(y_val, np.full(len(y_val), p_m0_inner))}
-    grid, chosen = {}, {}
+    p_val_m0 = np.full(len(y_val), p_m0_inner)
+    val_ll = {"M0": _ll(y_val, p_val_m0)}
+    val_brier = {"M0": _brier(y_val, p_val_m0)}
+    grid, chosen, val_pred = {}, {}, {}
     for m, feats in MODEL_FEATURES.items():
         grid[m] = {}
         for c in C_GRID:
@@ -204,12 +212,16 @@ def fit_fold(rows: Sequence[Mapping], test_start: datetime, test_end: datetime) 
             if not fit["converged"]:
                 rec["status"] = f"not_converged_inner_{m}_C{c}"
                 return rec
-            grid[m][repr(c)] = _ll(y_val, _predict(fit, cols(x_val_all, feats)))
+            p_val = _predict(fit, cols(x_val_all, feats))
+            grid[m][repr(c)] = _ll(y_val, p_val)
+            val_pred.setdefault(m, {})[repr(c)] = p_val
         best = min(C_GRID, key=lambda c: (grid[m][repr(c)], c))
         chosen[m] = best
         val_ll[m] = grid[m][repr(best)]
-    reference = min(REFERENCE_CANDIDATES, key=lambda m: (val_ll[m], REFERENCE_CANDIDATES.index(m)))
-    rec.update(validation_log_loss_grid=grid, validation_log_loss=val_ll, chosen_C=chosen, reference=reference)
+        val_brier[m] = _brier(y_val, val_pred[m][repr(best)])
+    reference = min(REFERENCE_CANDIDATES, key=lambda m: (val_brier[m], REFERENCE_CANDIDATES.index(m)))
+    rec.update(validation_log_loss_grid=grid, validation_log_loss=val_ll, validation_brier=val_brier,
+               chosen_C=chosen, reference=reference, reference_rule="argmin_validation_brier_delta7")
 
     # Final refit on the full outer train with the chosen C; scaler from outer train only.
     p_m0 = float(y_tr.mean())
@@ -229,7 +241,8 @@ def fit_fold(rows: Sequence[Mapping], test_start: datetime, test_end: datetime) 
                     "scaler_std": dict(zip(feats, map(float, fit["std"])))}
     rec.update(m0_probability=p_m0, fit=coefs)
     rec["fit_sha256"] = hashlib.sha256(json.dumps(
-        {k: rec[k] for k in ("validation_log_loss_grid", "chosen_C", "reference", "m0_probability", "fit")},
+        {k: rec[k] for k in ("validation_log_loss_grid", "validation_brier", "chosen_C", "reference",
+                             "m0_probability", "fit")},
         sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
     if test:

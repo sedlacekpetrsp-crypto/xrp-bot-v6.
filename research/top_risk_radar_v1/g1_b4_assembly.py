@@ -103,7 +103,8 @@ def _finite(x, label: str) -> float:
 
 
 def _fit_sha(rec: Mapping) -> str:
-    part = {k: rec[k] for k in ("validation_log_loss_grid", "chosen_C", "reference", "m0_probability", "fit")}
+    part = {k: rec[k] for k in ("validation_log_loss_grid", "validation_brier", "chosen_C", "reference",
+                                "m0_probability", "fit")}
     return hashlib.sha256(json.dumps(part, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -210,6 +211,13 @@ def assemble_g1_folds(rows: Sequence[Mapping], records: Sequence[Mapping], *,
             raise G1AssemblyError(f"{name}: fit record incomplete ({exc})") from exc
         if not sha_ok:
             raise G1AssemblyError(f"{name}: fit_sha256 mismatch (record altered after selection)")
+        vb = rec.get("validation_brier")
+        if not isinstance(vb, Mapping) or any(m not in vb for m in REFERENCE_CANDIDATES):
+            raise G1AssemblyError(f"{name}: validation_brier missing for reference candidates (D1)")
+        rule_ref = min(REFERENCE_CANDIDATES,
+                       key=lambda m: (_finite(vb[m], f"{name} validation_brier {m}"), REFERENCE_CANDIDATES.index(m)))
+        if ref != rule_ref:
+            raise G1AssemblyError(f"{name}: reference {ref} != argmin validation Brier {rule_ref} (Delta7/D1)")
         models = _recompute_models(rec, name)
         p_m0 = _finite(rec.get("m0_probability"), f"{name} m0_probability")
         # R2: canonical join on decision_key_utc.
