@@ -79,3 +79,11 @@ Jen výzkumné větve. Žádné schválení produkce, nasazení, LIVE ani výkon
   Výjimka platí jen pro tento zápis, pravidlo „agenti OWNER_DECISIONS.md neupravují“ jinak trvá.
 - Rozsah: výhradně `polymarket_paper/collector.py` (výchozí strategie), `service.py` (popisky), test a README; PAPER only, historie v DB zůstává.
   ChatGPT (dialog 0475, Q50–Q52) se ještě nevyjádřil; při důvodné námitce lze vrátit na `b35c991`. Žádný LIVE ani jiné změny.
+
+2026-12-05 SCHVÁLENO: sloučení PR #90 (`claude/rsi2-paper-render-20261205`, `c538b3c`) — forward PAPER bot RSI(2) pullback na přehledu `/rsi2` (bez objednávek, bez zápisů do DB); merge do `v8-fly-layer-test`, ruční deploy na Renderu provede vlastník.
+### Původ a rozsah (zapsal Claude jednorázově na výslovný pokyn vlastníka v chatu s Claudem 2026-12-05 ~04:00 UTC)
+- Vlastník: „Vyber dalšího nejlepšího bota co jste dosud vytvořili a vložte ho do live paper tam kde máme už boty!!!“ Claude připravil PR #90 a položil otázku
+  „Schvalujete sloučení PR #90 do v8-fly-layer-test?“ s volbou „Schvaluji sloučení — sloučím PR #90 a zapíšu schválení do OWNER_DECISIONS“; vlastník zvolil tuto volbu.
+  Výjimka platí jen pro tento zápis, pravidlo „agenti OWNER_DECISIONS.md neupravují“ jinak trvá.
+- Rozsah: výhradně `research/rsi2_forward_bot.py`, `tests/test_rsi2_forward_bot.py` a instalace + odkaz v `app_v8_fly.py`. PAPER only, pravidla RSI(2) beze změny (post-hoc výjimka 2026-11-06),
+  žádná změna ostatních botů, obchodní logiky, DB ani risk guardu. Není to důkaz ziskovosti. Žádný LIVE.
