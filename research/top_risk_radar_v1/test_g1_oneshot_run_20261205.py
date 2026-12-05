@@ -30,7 +30,9 @@ def facts(**kw):
          "confirm_input": None, "remote_head_sha": HEAD, "remote_paths_present": [],
          "locked_is_ancestor": True, "changed_paths": [os1.LOCK_PATH], "parents_of_github_sha": [LOCKED],
          "history_paths_touched": [], "consumed_tag_present": False, "previous_successful_runs": [],
-         "file_sha256": {os1.FROZEN_PATHS[k]: v for k, v in SHAS.items()}}
+         "file_sha256": {os1.FROZEN_PATHS[k]: v for k, v in SHAS.items()},
+         "freeze_first_line": "# Top Risk Radar V1 — G1 freeze manifest v4 — **LOCKED**",
+         "locked_commit_paths": [os1.FREEZE_PATH], "locked_ci_success": True}
     f.update(kw)
     return f
 
@@ -135,6 +137,14 @@ def test_secondary_metrics_present_and_not_in_verdict():
     ({}, {"previous_successful_runs": ["123"]}, "ALREADY_CONSUMED"),
     ({}, {"previous_successful_runs": None}, "ALREADY_CONSUMED"),
     ({"files_sha256": {**SHAS, "pregate": "9" * 64}}, {}, "SHA-256"),
+    # review #177 M1: the locked commit must really be LOCKED, lock-only, with green exact-SHA CI
+    ({}, {"freeze_first_line": "# G1 freeze manifest v4 — **NÁVRH, NEZAMČENO, NESPUŠTĚNO**"}, "NOT_LOCKED"),
+    ({}, {"freeze_first_line": "# G1 freeze manifest v4 — **LOCKED** (NEZAMČENO)"}, "NOT_LOCKED"),
+    ({}, {"freeze_first_line": None}, "NOT_LOCKED"),
+    ({}, {"locked_commit_paths": [os1.FREEZE_PATH, "research/top_risk_radar_v1/g1_models.py"]}, "NOT_LOCKED"),
+    ({}, {"locked_commit_paths": None}, "NOT_LOCKED"),
+    ({}, {"locked_ci_success": None}, "NOT_LOCKED"),
+    ({}, {"locked_ci_success": False}, "NOT_LOCKED"),
 ])
 def test_guard_fails_closed_before_download_and_hook(lock_mut, fx_kw, needle):
     calls = []
@@ -189,7 +199,7 @@ def test_workflow_limits_and_pins():
     assert "cancel-in-progress: false" in WF and "timeout-minutes: 60" in WF
     assert "python-version: '3.11'" in WF
     # Q67d: exact package set without resolver + actions pinned to full commit SHA
-    assert "pip install --no-deps -r research/top_risk_radar_v1/g1_requirements_lock.txt && python -m pip check" in WF
+    assert "pip install --no-deps --only-binary=:all: -r research/top_risk_radar_v1/g1_requirements_lock.txt && python -m pip check && python -m pip freeze" in WF
     lock = (Path(__file__).resolve().parent / "g1_requirements_lock.txt").read_text()
     pins = dict(re.findall(r"^([a-z0-9_-]+)==(\S+)$", lock, re.M))
     assert {k: pins.get(k) for k in ("numpy", "scikit-learn", "pytest", "scipy", "joblib", "threadpoolctl")} == {
@@ -305,7 +315,27 @@ def test_force_push_back_to_lock_commit_still_refused_by_tag(repo):
 def test_failed_marker_push_rolls_back_local_marker(repo):
     work, bare, locked = repo
     head = _g(work, "rev-parse", "HEAD")
-    with pytest.raises(subprocess.CalledProcessError):
+    with pytest.raises(os1.GitError):
         os1.push_marker({"run_id": "1"}, remote=str(work / "does-not-exist.git"))()
     assert _g(work, "rev-parse", "HEAD") == head and not (work / os1.MARKER_PATH).exists()
     assert _g(work, "tag", "-l") == "" and _g(work, "status", "--porcelain") == ""
+
+
+def test_git_error_redacts_token(repo, monkeypatch):
+    work, bare, locked = repo
+    monkeypatch.setenv("PUSH_TOKEN", "ghs_SECRET123")
+    url = "https://x-access-token:ghs_SECRET123@127.0.0.1:9/none.git"
+    with pytest.raises(os1.GitError) as ei:
+        os1._git("push", url, "HEAD:refs/heads/x")
+    assert "ghs_SECRET123" not in str(ei.value) and "***" in str(ei.value)
+    assert "SECRET" not in os1._redact("x-access-token:SECRETX@github.com")       # URL form, any token
+    assert "SECRET" not in os1._redact("fatal: bad token ghs_SECRET123 in header")  # bare env token
+
+
+def test_git_facts_locked_commit_paths_and_first_line(repo):
+    work, bare, locked = repo
+    f = _facts(work, bare, locked)
+    # fixture's locked commit adds all frozen files (not a lock-only commit) => guard would refuse
+    assert sorted(f["locked_commit_paths"] or []) != [os1.FREEZE_PATH] or f["locked_commit_paths"] is None
+    assert f["freeze_first_line"] == "frozen " + os1.FREEZE_PATH and f["locked_ci_success"] is None
+

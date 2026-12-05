@@ -27,6 +27,7 @@ import io
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -54,10 +55,25 @@ FREEZE_PATH = f"{RADAR}/G1_FREEZE_MANIFEST_V4_20261205.md"
 FROZEN_FILES = ("freeze_manifest", "g0_manifest", "pregate")
 FROZEN_PATHS = {"freeze_manifest": FREEZE_PATH, "g0_manifest": G0_MANIFEST_PATH, "pregate": PREGATE_PATH}
 BSS_RECOUNT_TOL = 1e-9
+CI_WORKFLOW_FILE = "xrp-radar-unit-tests.yml"      # exact-SHA CI that must be green on the locked commit (par. 10/2)
+LOCKED_MARK = "**LOCKED"                            # review #177 M1: manifest line 1 at the locked commit
+UNLOCKED_WORDS = ("NEZAMČENO", "NÁVRH")
 
 
 class GuardError(ValueError):
     """Guard failure before any download or fit (run NOT consumed)."""
+
+
+class GitError(RuntimeError):
+    """git failure with the push token redacted (review #177 m1: no token in result.json / stdout artefacts)."""
+
+
+def _redact(text: str) -> str:
+    tok = os.environ.get("PUSH_TOKEN")
+    text = str(text)
+    if tok:
+        text = text.replace(tok, "***")
+    return re.sub(r"x-access-token:[^@\s'\"]+@", "x-access-token:***@", text)
 
 
 def _hex40(x) -> bool:
@@ -75,6 +91,9 @@ def check_lock(lock: Mapping, facts: Mapping) -> str:
     consumed_tag_present (bool, remote tag CONSUMED_TAG), previous_successful_runs (ids of earlier
     successful runs of this workflow, Actions API), file_sha256 {path: sha256 at github_sha}.
     Review #176 BLOCKER 1: GITHUB_SHA must be the DIRECT single-parent child of the locked commit.
+    Review #177 M1: freeze_first_line (manifest line 1 at GITHUB_SHA == locked tree) must be LOCKED,
+    locked_commit_paths (``git diff --name-only locked^ locked``) must be exactly the manifest, and
+    locked_ci_success (Actions API: successful CI_WORKFLOW_FILE run with head_sha == locked) must be True.
     """
     if not isinstance(lock, Mapping) or lock.get("version") != LOCK_VERSION:
         raise GuardError(f"lock file missing or version != {LOCK_VERSION}")
@@ -111,6 +130,13 @@ def check_lock(lock: Mapping, facts: Mapping) -> str:
         raise GuardError("GITHUB_SHA must be the direct single-parent child of the locked commit")
     if sorted(facts.get("changed_paths") or ()) != [LOCK_PATH]:
         raise GuardError(f"diff locked..GITHUB_SHA must be exactly {LOCK_PATH}, got {sorted(facts.get('changed_paths') or ())}")
+    first = facts.get("freeze_first_line")
+    if not isinstance(first, str) or LOCKED_MARK not in first or any(w in first for w in UNLOCKED_WORDS):
+        raise GuardError("NOT_LOCKED: freeze manifest line 1 at the locked commit is not LOCKED")
+    if facts.get("locked_commit_paths") != [FREEZE_PATH]:
+        raise GuardError(f"NOT_LOCKED: the locked commit must change exactly {FREEZE_PATH}")
+    if facts.get("locked_ci_success") is not True:
+        raise GuardError("NOT_LOCKED: no successful exact-SHA CI run on the locked commit (or API not checked)")
     shas = facts.get("file_sha256") or {}
     for key in FROZEN_FILES:
         want = (lock.get("files_sha256") or {}).get(key)
@@ -266,7 +292,10 @@ def run_oneshot(lock: Mapping, facts: Mapping, *, manifest: Mapping, pregate: Ma
 # ---------------------------------------------------------------- real wiring (CI only)
 
 def _git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=check)
+    cp = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+    if check and cp.returncode != 0:
+        raise GitError(_redact(f"git {' '.join(args)} failed rc={cp.returncode}: {cp.stderr.strip()[:500]}"))
+    return cp
 
 
 def _remote() -> str:
@@ -281,6 +310,15 @@ def previous_successful_runs(current_run_id: str) -> list:
     out = subprocess.run(["gh", "api", f"repos/{repo}/actions/workflows/{WORKFLOW_FILE}/runs?status=success&per_page=100",
                           "--jq", ".workflow_runs[].id"], capture_output=True, text=True, check=True).stdout
     return [x for x in out.split() if x and x != str(current_run_id)]
+
+
+def locked_ci_success(locked: str) -> bool:
+    """Actions API (read-only): a successful exact-SHA CI run on the locked commit (par. 10/2)."""
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    out = subprocess.run(["gh", "api", f"repos/{repo}/actions/workflows/{CI_WORKFLOW_FILE}/runs?head_sha={locked}"
+                          "&status=success&per_page=100", "--jq", ".workflow_runs[].head_sha"],
+                         capture_output=True, text=True, check=True).stdout
+    return locked in out.split()
 
 
 def collect_facts(github_sha: str, github_ref: str, event: str, confirm_input: Optional[str],
@@ -300,11 +338,18 @@ def collect_facts(github_sha: str, github_ref: str, event: str, confirm_input: O
         anc = _git("merge-base", "--is-ancestor", locked, github_sha, check=False).returncode == 0
         if anc:
             changed = [x for x in _git("diff", "--no-renames", "--name-only", locked, github_sha).stdout.splitlines() if x]
+    lpaths = None
+    if _hex40(locked) and _git("cat-file", "-e", f"{locked}^", check=False).returncode == 0:
+        lpaths = [x for x in _git("diff", "--no-renames", "--name-only", f"{locked}^", locked).stdout.splitlines() if x]
+    first = None
+    if Path(FREEZE_PATH).exists():
+        first = (Path(FREEZE_PATH).read_text(encoding="utf-8").splitlines() or [""])[0]
     shas = {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in FROZEN_PATHS.values() if Path(p).exists()}
     return {"github_sha": github_sha, "github_ref": github_ref, "event": event, "confirm_input": confirm_input,
             "remote_head_sha": head, "remote_paths_present": present, "history_paths_touched": touched,
             "consumed_tag_present": tag, "previous_successful_runs": runs(), "locked_is_ancestor": anc,
-            "parents_of_github_sha": parents, "changed_paths": changed, "file_sha256": shas}
+            "parents_of_github_sha": parents, "changed_paths": changed, "file_sha256": shas,
+            "freeze_first_line": first, "locked_commit_paths": lpaths, "locked_ci_success": None}
 
 
 def real_build_rows(manifest: Mapping) -> Callable[[], list]:
@@ -358,20 +403,22 @@ def main(argv: Iterable[str] | None = None) -> int:
         manifest = json.loads(Path(G0_MANIFEST_PATH).read_text())
         pregate = json.loads(Path(PREGATE_PATH).read_text())
         facts = {**facts, "previous_successful_runs": previous_successful_runs(a.run_id)}
+        if _hex40(lock.get("locked_sha")):
+            facts["locked_ci_success"] = locked_ci_success(lock["locked_sha"])
         result, files = run_oneshot(lock, facts, manifest=manifest, pregate=pregate,
                                     build_rows=real_build_rows(manifest),
                                     before_fit=push_marker({**meta, "github_sha": a.github_sha}), meta=meta)
     except GuardError as exc:
-        print("G1_ONESHOT_GUARD_FAIL (not consumed):", exc)
+        print("G1_ONESHOT_GUARD_FAIL (not consumed):", _redact(exc))
         return 7
     except Exception as exc:  # noqa: BLE001 - before the hook nothing is consumed; marker decides
         consumed = Path(MARKER_PATH).exists()
-        print("G1_ONESHOT_ERROR", "(consumed)" if consumed else "(not consumed)", f"{type(exc).__name__}: {exc}")
+        print("G1_ONESHOT_ERROR", "(consumed)" if consumed else "(not consumed)", _redact(f"{type(exc).__name__}: {exc}"))
         if not consumed:
             return 8
         # R2: consumed then crashed => final INVALID_RUN result (review #176 MINOR).
         files = build_outputs({"verdict": "INVALID_RUN", "stage": "after_consume", "consumed": True, "flags": [],
-                               "reason": f"{type(exc).__name__}: {exc}"}, [], {**meta, "github_sha": a.github_sha})
+                               "reason": _redact(f"{type(exc).__name__}: {exc}")}, [], {**meta, "github_sha": a.github_sha})
     out = Path(OUT_DIR)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():

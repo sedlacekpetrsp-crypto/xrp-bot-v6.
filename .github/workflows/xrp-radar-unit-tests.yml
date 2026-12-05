@@ -23,6 +23,6 @@ jobs:
       - name: Compile Python modules
         run: python -m compileall -q research/top_risk_radar_v1 research/early_growth_radar_v1 research/g1_power_preflight
       - name: Install exact pinned set (G1 manifest par. 14)
-        run: python -m pip install --no-deps -r research/top_risk_radar_v1/g1_requirements_lock.txt && python -m pip check
+        run: python -m pip install --no-deps --only-binary=:all: -r research/top_risk_radar_v1/g1_requirements_lock.txt && python -m pip check && python -m pip freeze
       - name: Run deterministic unit tests (no network, no trading)
         run: python -m pytest -q research/top_risk_radar_v1 research/early_growth_radar_v1 tests/test_g1_runner_skeleton.py tests/test_g1_stratified_cbb.py tests/test_g1_block_bootstrap.py

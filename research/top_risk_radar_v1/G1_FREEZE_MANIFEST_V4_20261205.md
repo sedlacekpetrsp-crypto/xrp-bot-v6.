@@ -21,8 +21,9 @@ Zdroje (beze změny, jen konsolidovány):
 | Power pre-gate Δ4 | `g1_power_pregate.py`, `g1_pregate_run.py` | `baf4926` |
 | B1 fit M0/B1/B2/B3 + vnitřní validace | `g1_models.py` (**v2**, D1) | `28fdb18` |
 | B4 montáž R1–R5 | `g1_b4_assembly.py` (+ kontrola D1) | `28fdb18` |
-| B4b runner | `g1_b4b_runner.py` (**v2**, D2) | `28fdb18` |
-| Evaluace, CBB, intervaly | `g1_power_preflight/{g1_runner_skeleton,g1_stratified_cbb,g1_block_bootstrap}.py` | `3af349a` (beze změny) |
+| B4b runner | `g1_b4b_runner.py` (**v3**: D2 + R2 hook `before_fit`, přepočet pre-gate, §13) | `28fdb18` + `f8df693`/`7c5da0b` |
+| Evaluace, CBB, intervaly | `g1_power_preflight/{g1_runner_skeleton,g1_stratified_cbb,g1_block_bootstrap}.py` | `3af349a`; `g1_runner_skeleton.py` změněn v `f8df693` (D3 91 d GO-only, `run_status`) |
+| One-shot | `g1_oneshot_run.py`, `g1_secondary_metrics.py`, `.github/workflows/g1-performance-oneshot.yml` | `f8df693` + `7c5da0b` + §14/§15 |
 | Závislosti | Python 3.11, přesná sada `g1_requirements_lock.txt` (§14: `numpy==2.1.3`, `scikit-learn==1.5.2`, `scipy==1.17.1`, `joblib==1.6.0`, `threadpoolctl==3.8.0`, `pytest==8.3.3` + 4 tranzitivní), `pip install --no-deps` + `pip check`; stejně v CI `xrp-radar-unit-tests.yml` i one-shot | běh #177 |
 
 Výkonový běh smí používat **jen** tyto soubory na zamčeném SHA (§11). Lokální běhy s jinou verzí sklearn (např. 1.9.1)
@@ -71,7 +72,8 @@ C ∈ {0,01; 0,1; 1; 10} pro každý model podle vnitřní validační **log los
   3. **NO-GO**: BSS ≤ 0 **nebo** horní mez 95% CI < 0,02 u kteréhokoli bloku (přednost před GO; BSS ≤ 0 při dolní
      mezi > 0 ⇒ příznak `CI_POINT_CONFLICT`).
   4. **GO**: BSS ≥ 0,05 **a** dolní mez CI > 0 u obou bloků **a** BSS > 0 v ≥ ⌈2k/3⌉ z k evaluovatelných foldů **a**
-     kalibrační sklon OOS ∈ [0,5; 2,0] (nedefinovaný sklon blokuje jen GO).
+     kalibrační sklon OOS ∈ [0,5; 2,0] (nedefinovaný sklon blokuje jen GO) **a** (D3, §13) dolní mez 95% CI > 0 i pro
+     blok **91 d** (počítá se až po vyloučení NO-GO; nevypočitatelný ⇒ jen blokuje GO, příznak `GO_ONLY_CI_NOT_COMPUTABLE_91`).
   5. Jinak **INCONCLUSIVE**.
 - Sekundární, bez vlivu na verdikt (Δ1, Δ3): log loss, reliability, PR-AUC, epizodní precision/recall při rozpočtu alarmu
   = 90. percentil B3 predikcí trainu téhož foldu; 0 alertních epizod ⇒ precision `UNDEFINED`.
@@ -100,7 +102,8 @@ C ∈ {0,01; 0,1; 1; 10} pro každý model podle vnitřní validační **log los
 
 ## 9. Výkonový běh (one-shot) — specifikace workflow (implementovat před zamčením)
 - Soubor `.github/workflows/g1-performance-oneshot.yml` na izolované větvi `research/g1-oneshot-<datum>`;
-  **jen `workflow_dispatch`** (žádný `push`, `pull_request`, `schedule`), `concurrency` bez paralelních běhů, bez retry,
+  ~~jen `workflow_dispatch`~~ **změněno D4 (§13):** spouštěč = `push` souboru `G1_LOCK.json` na one-shot větev (+ dispatch s tokenem),
+  žádný `pull_request`, `schedule`, `workflow_run`, `concurrency` bez paralelních běhů, bez retry,
   timeout 60 min, Python 3.11 a piny z §1, GitHub Actions free.
 - Vstup `confirm` = `G1-ONE-SHOT-<40hex SHA zamčeného commitu>`; `check_one_shot_guard(GITHUB_SHA, locked_sha, confirm)`.
 - Pořadí: znovu stáhnout 204 archivů dle LOCKED G0 → `assert_archives_match` → `build_g1_rows` → `run_g1_offline(…, one_shot=…)`.
@@ -120,8 +123,9 @@ C ∈ {0,01; 0,1; 1; 10} pro každý model podle vnitřní validační **log los
 5. Žádná změna prahů, foldů, featur, modelů ani metrik po zamčení. Žádný „diagnostický“ fit na reálných datech před ním.
 
 ## 11. Zamčený strom
-(doplní se **následným** commitem po zamčení: SHA zamčeného commitu, SHA-256 tohoto souboru, CI run id; plné 64hex SHA-256
-labelů, `power_pregate.json` a `data_manifest.json` místo zkrácených v §3.)
+(**opraveno v běhu #177, m3:** tento soubor se po zamčení **už nemění** — jakákoli změna rozbije guard. SHA zamčeného commitu,
+SHA-256 tohoto souboru, `power_pregate.json` a `data_manifest.json` a id exact-SHA CI běhu se zapisují **jen do
+`G1_LOCK.json`** (jediný soubor commitu, který spouští běh). Zamykací commit mění **jen tento soubor** (první řádek `**LOCKED**`).)
 
 ## 12. Nezávislá revize čerstvým agentem (běh #175, 28fdb18 + tento soubor) a podmínky, které z ní plynou
 Výsledek: **0 BLOCKER, 0 únik dat**; ověřeno: hranice foldů/purge/embargo, testové labely nečtené před montáží,
@@ -216,3 +220,25 @@ bez reálných dat, bez fitu na reálných datech.
   patch z `setup-python` nejsou připnuty — vliv na BSS přes BLAS/float jen v řádu zaokrouhlení, výsledek ověří nezávislý
   přepočet z `predictions.csv`. Test `test_workflow_limits_and_pins` vynucuje přesné piny a 40hex SHA u každého `uses:`.
 - Žádná změna prahů, foldů, featur, modelů ani metrik. Zamčení dál vyžaduje novou revizi čerstvým agentem na tomto SHA (§10/3).
+
+## 15. Běh #177: nezávislá revize čerstvým agentem na `d866a09` — 0 BLOCKER, 1 MAJOR, 6 MINOR ⇒ opravy (NEZAMČENO)
+- **M1 (MAJOR, opraveno):** guard neověřoval, že `locked_sha` je skutečně zamčený (lock soubor dokládal jen sám sebe; push
+  `G1_LOCK.json` nad návrhem by spotřeboval běh na nezamčeném stromu). Nyní `check_lock` vyžaduje: řádek 1 manifestu na
+  zamčeném stromu obsahuje `**LOCKED` a ne „NEZAMČENO“/„NÁVRH“; `git diff --name-only locked^ locked` = **přesně** tento
+  manifest; Actions API (read-only) dokládá úspěšný běh `xrp-radar-unit-tests.yml` s `head_sha == locked_sha`. Jinak
+  `NOT_LOCKED` (guard, nespotřebováno). Postup zamčení: (1) commit jen s 1. řádkem `**LOCKED**` → (2) exact-SHA CI na něm
+  zelené → (3) commit jen `G1_LOCK.json` = start.
+- **m1 (opraveno):** chyby gitu (`GitError`) a výpisy/`result.json` redigují token (`x-access-token:***@`, hodnota
+  `PUSH_TOKEN` ⇒ `***`); dříve mohl `CalledProcessError` s URL skončit v nahraném artefaktu.
+- **m3/m4 (opraveno):** §11 (data zámku jen v `G1_LOCK.json`), §1 tabulka (runner v3, evaluátor změněn, one-shot soubory),
+  §6 GO doplněn o D3 91 d, §9 výslovně odkazuje na D4.
+- **m6 (opraveno):** `--only-binary=:all:` + `pip freeze` do logu v obou workflow.
+- **m2 (otevřeno, podmínka zamčení):** API kontrola počítá jen *úspěšné* předchozí běhy; běh spotřebovaný a pak spadlý
+  (timeout/ztráta runneru) by po smazání tagu a force-push zpět prošel. Ochrana: tag + větev nelze bez práv vlastníka
+  chránit z autopilota ⇒ návrh: guard odmítne i jakýkoli dřívější běh tohoto workflow s `conclusion ∈ {failure, cancelled,
+  timed_out}`, jehož log/artefakt obsahuje `CONSUMED` (implementace v dalším běhu), nebo vlastník zapne ochranu větve/tagu.
+- **m5 (otevřeno, podmínka zamčení):** automatický přepočet pokrývá BSS, ne CI; návrh: `result.json` ponese
+  `ci_recount: PENDING_MANUAL` a verdikt se nebude interpretovat před nezávislým přepočtem CI jiným kódem.
+- Poznámka revize: pokud atomický push markeru na remote projde, ale git ohlásí chybu, běh je lokálně „nespotřebován“, na
+  remote spotřebován ⇒ jediný běh ztracen bez výsledku (fail-safe, ne opakovatelný). Obnova jen novým protokolem.
+- Lokálně 938 passed (Python 3.13/sklearn 1.9.1 — není důkaz), mutanty M1 ×3 + redakce zachyceny; rozhoduje exact-SHA CI.
