@@ -1,0 +1,19 @@
+{
+  "by": "Claude autopilot run #178 (manifest v4 par. 10/15; owner decisions 2026-12-04)",
+  "confirm": "G1-ONE-SHOT-f87ee9b302a7c19b23a12a73519368e966ecc2ac",
+  "files_paths": {
+    "freeze_manifest": "research/top_risk_radar_v1/G1_FREEZE_MANIFEST_V4_20261205.md",
+    "g0_manifest": "research/top_risk_radar_v1/g0_run_20261205b/data_manifest.json",
+    "pregate": "research/top_risk_radar_v1/pregate_run_20261205/power_pregate.json"
+  },
+  "files_sha256": {
+    "freeze_manifest": "74aba5d13a05afc4ea626f18423a3361882521d716d8c9f007fd9f38d5108152",
+    "g0_manifest": "c7772922cc1645dba13f347390254eb65f6bb82f9f32c368b6c58c8bdd802446",
+    "pregate": "7c5721a4966583ed2c9d62c2342832ecae6136f4b71860121623400b90661466"
+  },
+  "locked_ci_run_id": 47581362194,
+  "locked_sha": "f87ee9b302a7c19b23a12a73519368e966ecc2ac",
+  "locked_utc": "2026-12-05T23:55Z",
+  "note": "PAPER research only. One-shot historical G1 screen; result is EXPLORATORY_SCREEN, not profitability.",
+  "version": "g1-lock-v1"
+}
