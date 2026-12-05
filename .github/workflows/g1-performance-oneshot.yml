@@ -35,7 +35,8 @@ jobs:
         with:
           python-version: '3.11'
       - name: Pinned dependencies (manifest par. 1 + par. 14, exact set, no resolver)
-        run: python -m pip install --no-deps --only-binary=:all: -r research/top_risk_radar_v1/g1_requirements_lock.txt && python -m pip check && python -m pip freeze
+        run: |
+          python -m pip install --no-deps --only-binary=:all: -r research/top_risk_radar_v1/g1_requirements_lock.txt && python -m pip check && python -m pip freeze
       - name: Synthetic tests (no network, no real data)
         run: |
           python -m pytest -q -p no:cacheprovider \

@@ -209,6 +209,10 @@ def test_workflow_limits_and_pins():
                for ln in lock.splitlines())                 # only exact pins, no ranges/extra options
     uses = re.findall(r"uses: (\S+)", WF)
     assert uses and all(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", u) for u in uses)
+    # run #177: a plain-scalar `run:` containing ": " is invalid YAML (workflow silently never runs) => block scalars only
+    root = Path(__file__).resolve().parents[2] / ".github/workflows"
+    for wf in (WF, (root / "xrp-radar-unit-tests.yml").read_text()):
+        assert not re.search(r"^\s*run: (?!\|).*: ", wf, re.M)
     assert "fetch-depth: 0" in WF and "secrets." not in WF
     # no ${{ }} expression inside any run: block (script injection); inputs only via env
     for block in re.findall(r"run: \|\n((?:          .*\n?)+)", WF):
