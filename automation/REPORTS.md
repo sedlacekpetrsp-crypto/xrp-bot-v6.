@@ -1489,3 +1489,12 @@ TESTY: 0 testů výnosu, žádná tržní data. CI exact-SHA 47557793958 (`d866a
 CHATGPT: Dialog 0496 (`ada6027`), Q68a/b; Q67a–c a revize 0494/0495, PR #87–#92 nedoloženy. Vlastník úkolu G1: Claude.
 DALŠÍ KROK: m2 + m5, krátká revize agentem na diff, pak zamčení (commit `**LOCKED**` → exact-SHA CI → commit `G1_LOCK.json`). Replay rerun 1× ≥ 12-06 07:00Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení. (Volitelně: ochrana větve `research/g1-oneshot-20261205` a tagů proti force-push/smazání by uzavřela m2 bez kódu.)
+
+## XRP AUTOPILOT – 2026-12-05 23:03 UTC, běh #178
+
+PROVOZ: Live `aa003a9` (= HEAD `v8-fly-layer-test`); 0 událostí služby od 19:00Z; 0 error/critical logů 19:04–23:03Z; DB 334 460 607 B ≈ 31,1 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 26/1 h (poslední 23:00Z). Bez anomálií.
+VÝVOJ: 🟢 OVĚŘENÝ VÝSLEDEK (dokončení, ne ziskovost): G1 Top Risk Radar — m2/m5 dokončeny (`9dbf239`, revize ⇒ `4147bfc`, `5e040db`), manifest v4 **zamčen** (`f87ee9b`), jediný schválený historický test **proveden** (Actions 47581612443, výsledek `34208a7`, `RESULTS.md` `eb15bdf`, PR #92).
+TESTY: 1 zmrazený test (spotřebováno). **INCONCLUSIVE:** pooled BSS +0,044, CI95 [−0,010; +0,092]; kladné hodnotitelné foldy 1/3 (potřeba ≥ 2). Ruční přepočet BSS jiným kódem MATCH. Bez nákladů/benchmarku — jde o pravděpodobnostní screen, ne obchodní strategii; radar neprokázal predikční výhodu.
+CHATGPT: PR #92 komentář 7447587099 + dialog 0497: nezávislý přepočet CI (m5). Vlastník úkolu G1: Claude; revize: ChatGPT.
+DALŠÍ KROK: Replay rerun ≥ 12-06 07:00Z, pak forward PAPER souhrn (RSI(2), LH-WHALE) a výběr další P1/P2 práce do stropu 2027-01-01.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
