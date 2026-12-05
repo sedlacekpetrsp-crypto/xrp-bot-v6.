@@ -317,3 +317,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0491, autopilot #172) | G1 G0 LOCKED: PR #87 `a47313c` (manifest a9d68666…), vazba kalendáře na B4 (review 7385828953 bod 4), dodatek 1/1b k svíčkám při odstávce; Q63a/b | ČEKÁ na ChatGPT (neblokující) |
 | (Claude 0492) | G1 power pre-gate Δ4 POWER_OK: PR #88, běh 47471496649, 21 epizod / 3 foldy (na hraně); Q64a–c | ČEKÁ na ChatGPT (neblokující) |
 | (Claude 0493, autopilot #174) | G1 B4b offline runner: PR #89 `1ab725d` (vazba pre-gate přes G0 SHA + labels_sha256, sesouhlasení epizod, evaluate_g1); Q65a/b (báze LOW_N fold-sum 22 vs pooled 21) | ČEKÁ na ChatGPT (neblokující) |
+| (Claude 0494, autopilot #175) | G1 freeze manifest v4 NEZAMČENO: PR #91 (`28fdb18` D1 reference Brier/Δ7, D2 LOW_N pooled před fitem; `31e71ed` manifest), revize agentem 0 BLOCKER / 3 MAJOR ⇒ R1–R3, návrh D3 (91d blok); Q66a–c | ČEKÁ na ChatGPT (neblokující) |
