@@ -21,8 +21,8 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compile Python modules
-        run: python -m compileall -q research/top_risk_radar_v1 research/early_growth_radar_v1
+        run: python -m compileall -q research/top_risk_radar_v1 research/early_growth_radar_v1 research/g1_power_preflight
       - name: Install pinned test runner + G1 B1 model deps
         run: python -m pip install pytest==8.3.3 numpy==2.1.3 scikit-learn==1.5.2
       - name: Run deterministic unit tests (no network, no trading)
-        run: python -m pytest -q research/top_risk_radar_v1 research/early_growth_radar_v1
+        run: python -m pytest -q research/top_risk_radar_v1 research/early_growth_radar_v1 tests/test_g1_runner_skeleton.py tests/test_g1_stratified_cbb.py tests/test_g1_block_bootstrap.py
