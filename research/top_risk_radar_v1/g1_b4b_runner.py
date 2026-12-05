@@ -35,7 +35,7 @@ from research.top_risk_radar_v1 import g1_g0_data as g0
 from research.top_risk_radar_v1.g1_b4_assembly import G1AssemblyError, fit_and_assemble
 from research.top_risk_radar_v1.g1_power_pregate import PREGATE_VERSION, labels_fingerprint
 
-RUNNER_VERSION = "g1-b4b-runner-v1"
+RUNNER_VERSION = "g1-b4b-runner-v2"  # v2: LOW_N on pooled pre-gate episodes before fit (D2)
 PREGATE_PASS = "POWER_OK"          # pre-gate artefact verdict that maps to evaluate_g1(pregate_status="PASS")
 
 
@@ -122,6 +122,24 @@ def run_g1_offline(rows: Sequence[Mapping], *, manifest: Mapping, pregate: Mappi
         if bound["verdict"] != PREGATE_PASS:
             # A correctly bound POWER_NO_GO stops before any fit or metric (manifest v2 Delta4).
             return {**base, "verdict": "POWER_NO_GO", "stage": stage, "reason": "pre-gate POWER_NO_GO"}
+        stage = "low_n_pooled"
+        pg_fold_sum = sum(bound["per_fold_episodes"].values())
+        pooled = bound["pooled_grouped_positive_episodes"]
+        if isinstance(pooled, bool) or not isinstance(pooled, int) or not 0 <= pooled <= pg_fold_sum:
+            raise G1RunnerError(f"pre-gate pooled episodes {pooled!r} invalid (must be int in [0, {pg_fold_sum}])")
+        base["low_n_basis"] = "pooled"
+        base["low_n_episodes"] = pooled
+        if pooled != pg_fold_sum:
+            # An episode spanning a fold boundary counts in both folds of the per-fold sum but once pooled.
+            base["flags"].append(f"EPISODE_COUNT_BASIS_DIFFERS:fold_sum_{pg_fold_sum}_pooled_{pooled}")
+        if pooled < MIN_TOTAL_EPISODES:
+            # Freeze manifest v4 D2 (Q65a): canonical LOW_N basis = pooled grouped OOS episodes of the
+            # bound pre-gate; checked BEFORE any fit (v1 par. 7). pooled <= fold sum, so evaluate_g1's
+            # fold-sum LOW_N check can never be the binding one afterwards.
+            if pg_fold_sum >= MIN_TOTAL_EPISODES:
+                base["flags"].append("LOW_N_PASSES_ONLY_ON_FOLD_SUM")
+            return {**base, "verdict": "INCONCLUSIVE_LOW_N", "stage": stage,
+                    "reason": f"pooled grouped episodes {pooled} < {MIN_TOTAL_EPISODES} (D2)"}
         stage = "fit_and_assemble"
         assembly = fit_and_assemble(rows, calendar_start=start, calendar_end=end)
         stage = "calendar_bound"
@@ -132,14 +150,6 @@ def run_g1_offline(rows: Sequence[Mapping], *, manifest: Mapping, pregate: Mappi
             asm_eps.setdefault(a["name"], 0)          # EMPTY_TEST folds have 0 scored episodes
         if asm_eps != bound["per_fold_episodes"]:
             raise G1RunnerError(f"per-fold episodes assembly {asm_eps} != pre-gate {bound['per_fold_episodes']}")
-        fold_sum = sum(asm_eps.values())
-        pooled = bound["pooled_grouped_positive_episodes"]
-        if pooled != fold_sum:
-            # evaluate_g1 LOW_N uses the per-fold sum; an episode spanning a fold boundary is
-            # counted in both folds there but once pooled in the pre-gate. Recorded, not changed.
-            base["flags"].append(f"EPISODE_COUNT_BASIS_DIFFERS:fold_sum_{fold_sum}_pooled_{pooled}")
-        if isinstance(pooled, int) and pooled < MIN_TOTAL_EPISODES <= fold_sum:
-            base["flags"].append("LOW_N_PASSES_ONLY_ON_FOLD_SUM")
     except (G1RunnerError, G1AssemblyError, g0.G0Error, KeyError, TypeError, ValueError) as exc:
         return {**base, "verdict": "INVALID_RUN", "stage": stage, "reason": f"{type(exc).__name__}: {exc}"}
     stage = "evaluate"

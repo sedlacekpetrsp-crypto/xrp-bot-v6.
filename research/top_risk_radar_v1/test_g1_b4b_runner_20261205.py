@@ -81,7 +81,7 @@ def test_deterministic():
 
 def test_strong_synthetic_signal_is_go_and_noise_is_not_go():
     # Sanity of the composed pipeline on synthetic data only (not a G1 result).
-    strong = synth_rows(seed=11, signal=1.6)
+    strong = synth_rows(seed=19, signal=1.6)          # pooled 22 >= 20 (D2 basis)
     out = _run(rows=strong, pregate=synth_pregate(strong, MANIFEST))
     assert out["verdict"] == "GO", out.get("reason") or out["evaluation"]
     noise = synth_rows(seed=5, signal=0.0)
@@ -203,3 +203,31 @@ def test_unknown_row_status_is_invalid():
     rows = copy.deepcopy(ROWS)
     rows[10]["status"] = "maybe"
     assert _run(rows=rows)["verdict"] == "INVALID_RUN"
+
+
+# --- Freeze manifest v4 D2 (Q65a): canonical LOW_N basis = pooled pre-gate episodes, before any fit ---
+
+def test_low_n_on_pooled_stops_before_fit_even_if_fold_sum_passes(monkeypatch):
+    rows = synth_rows(seed=11, signal=1.6)            # pre-gate: pooled 17, fold sum 21
+    pg = synth_pregate(rows, MANIFEST)
+    fold_sum = sum(f["grouped_positive_episodes"] for f in pg["folds"])
+    assert pg["verdict"] == "POWER_OK" and pg["pooled_grouped_positive_episodes"] < sk.MIN_TOTAL_EPISODES <= fold_sum
+    called = []
+    monkeypatch.setattr(rn, "fit_and_assemble", lambda *a, **k: called.append(1))
+    out = _run(rows=rows, pregate=pg)
+    assert (out["verdict"], out["stage"]) == ("INCONCLUSIVE_LOW_N", "low_n_pooled")
+    assert "LOW_N_PASSES_ONLY_ON_FOLD_SUM" in out["flags"] and out["low_n_basis"] == "pooled"
+    assert called == [] and "evaluation" not in out
+
+
+def test_low_n_pooled_passes_records_basis():
+    assert BASE["low_n_basis"] == "pooled"
+    assert BASE["low_n_episodes"] == PREGATE["pooled_grouped_positive_episodes"] >= sk.MIN_TOTAL_EPISODES
+
+
+@pytest.mark.parametrize("value", [None, True, 21.0, -1, 10_000])
+def test_invalid_pooled_count_is_invalid_run(value):
+    pg = copy.deepcopy(PREGATE)
+    pg["pooled_grouped_positive_episodes"] = value
+    out = _run(pregate=pg)
+    assert (out["verdict"], out["stage"]) == ("INVALID_RUN", "low_n_pooled")

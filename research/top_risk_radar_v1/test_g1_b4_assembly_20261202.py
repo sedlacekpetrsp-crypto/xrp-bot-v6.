@@ -202,6 +202,26 @@ def test_tampered_reference_detected_by_fit_sha():
         _assemble(records=recs)
 
 
+def test_reference_not_argmin_validation_brier_fails_even_with_resealed_sha():
+    # Freeze v4 D1 (Delta7): a record whose reference is not argmin validation Brier is rejected,
+    # even if the fit hash was recomputed after the change.
+    recs = _recs()
+    other = next(m for m in gm.REFERENCE_CANDIDATES if m != recs[0]["reference"])
+    recs[0]["reference"] = other
+    for p in recs[0]["predictions"]:
+        p["p_reference"] = p[f"p_{other.lower()}"]
+    recs[0]["fit_sha256"] = ga._fit_sha(recs[0])
+    with pytest.raises(ga.G1AssemblyError, match="argmin validation Brier"):
+        _assemble(records=recs)
+
+
+def test_missing_validation_brier_fails_closed():
+    recs = _recs()
+    del recs[0]["validation_brier"]
+    with pytest.raises(ga.G1AssemblyError, match="fit record incomplete"):
+        _assemble(records=recs)
+
+
 def test_n_test_mismatch_fails_closed():
     recs = _recs()
     recs[4]["n_test"] += 1

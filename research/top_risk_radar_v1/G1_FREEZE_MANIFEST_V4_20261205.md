@@ -1,0 +1,147 @@
+# Top Risk Radar V1 — G1 freeze manifest v4 (KONSOLIDACE v1–v3) — **NÁVRH, NEZAMČENO, NESPUŠTĚNO**
+
+Stav: **[N] kandidát na LOCKED**. Žádné predikce ani fit na reálných datech dosud neproběhly (jen G0 data QA a labely
+pre-gate). Výhradně PAPER. Autor: Claude, autopilot běh #175, 2026-12-05 ~11:30 UTC, podle rozhodnutí vlastníka
+2026-12-04 („Claude táhne, ChatGPT oponuje dodatečně“). Tento soubor **nahrazuje** čtení v1 + v2 + v3 dohromady;
+kde se liší, platí v4 a rozdíl je pojmenován (D1–D3). Zamčení = samostatný commit, který změní první řádek na
+`LOCKED`; nic jiného se při zamčení nemění. Commit nemůže obsahovat vlastní SHA, proto se SHA zamčeného commitu zapisuje
+až do **následného** commitu (§11) a one-shot běh se spouští na zamčeném SHA (viz R1).
+
+Zdroje (beze změny, jen konsolidovány):
+- v1 `G1_FREEZE_MANIFEST_DRAFT_20261112.md` @ `a27831b` (větev `claude/radar-g1-freeze-20261112`), revize ChatGPT 0326 A–F.
+- v2 `G1_FREEZE_MANIFEST_DRAFT_V2_20261122.md` @ `265a2ba` (Δ1–Δ5).
+- v3 `G1_FREEZE_MANIFEST_DRAFT_V3_DELTA_20261123.md` (Δ6–Δ7; shoda 0449/0450).
+- Q65 (dialog 0493) — báze LOW_N.
+
+## 1. Kód (vše na větvi `research/g1-freeze-manifest-20261205`)
+| Část | Soubor | Commit |
+|---|---|---|
+| G0 data + LOCKED manifest + vazba kalendáře | `g1_g0_data.py` | `5061e5d` + dodatek `11ab0f6` |
+| B3 loader 1m→denní, labely, výluky | `g1_b3_loader.py` | (PR #78, beze změny od pre-gate) |
+| Power pre-gate Δ4 | `g1_power_pregate.py`, `g1_pregate_run.py` | `baf4926` |
+| B1 fit M0/B1/B2/B3 + vnitřní validace | `g1_models.py` (**v2**, D1) | `28fdb18` |
+| B4 montáž R1–R5 | `g1_b4_assembly.py` (+ kontrola D1) | `28fdb18` |
+| B4b runner | `g1_b4b_runner.py` (**v2**, D2) | `28fdb18` |
+| Evaluace, CBB, intervaly | `g1_power_preflight/{g1_runner_skeleton,g1_stratified_cbb,g1_block_bootstrap}.py` | `3af349a` (beze změny) |
+| Závislosti | Python 3.11, `numpy==2.1.3`, `scikit-learn==1.5.2`, `pytest==8.3.3` (jako CI `xrp-radar-unit-tests.yml`) | — |
+
+Výkonový běh smí používat **jen** tyto soubory na zamčeném SHA (§11). Lokální běhy s jinou verzí sklearn (např. 1.9.1)
+nejsou důkazem a nepočítají se.
+
+## 2. Data (LOCKED G0 — hotovo)
+- Binance Vision spot monthly 1m `XRPUSDT`, `BTCUSDT`, 2018-05..2026-10, 204 archivů, každý ověřen `.CHECKSUM`.
+- G0 běh 47446499012 ⇒ **G0_PASS, LOCKED**, commit `a47313c`, `manifest_sha256` `a9d68666b4699c7136b67b1b4b62ee52a0423d774562ac0298d0a6988375fa1a`,
+  soubor `g0_run_20261205b/data_manifest.json` SHA-256 `c7772922cc1645dba13f347390254eb65f6bb82f9f32c368b6c58c8bdd802446`.
+- Kalendář: 1 rozhodnutí/den 00:05 UTC, 2018-05-01..2026-10-31 (3 106 dní), `as_of` 2026-11-01T00:00Z.
+- Výkonový běh data **stáhne znovu** a volá `assert_archives_match`; jakákoli odchylka SHA ⇒ `INVALID_RUN`.
+- Pravidla G0 včetně dodatku 1/1b (svíčky uzavřené při odstávce Binance) beze změny (`G0_PROTOCOL_20261205.md`).
+
+## 3. Label a PIT (v1 §3 beze změny)
+decision_at 00:06:00 UTC; P(t) = CLOSE 1m svíčky 00:05 s `trades > 0`; pozitivní = min LOW ≤ 0,8·P(t) v [00:06, +336 h);
+chybějící minuta v horizontu ⇒ výluka (nikdy nedoplňovat); featury jen z dat před 00:00 UTC + 60 s.
+Labely jsou již spočteny a zapečetěny pre-gate během 47471496649: `labels_sha256` `4fe23557…cd88b1`
+(`pregate_run_20261205/labels.csv` SHA-256 `61458a70…98a47`, `power_pregate.json` SHA-256 `7c5721a4…61466`).
+Runner ověří, že řádky výkonového běhu dávají **týž** `labels_sha256` (vazba pre-gate), jinak `INVALID_RUN`.
+
+## 4. Foldy, purge, embargo (v1 §4 beze změny)
+Expanding train od 2018-05; testovací roky 2022, 2023, 2024, 2025, 2026 (kalendářní rok; nezralé řádky vyloučí loader).
+Train řádek d jen pokud d + 336 h + 14 d ≤ test_start. Vnitřní validace = posledních 365 dní přípustného trainu se stejným
+pravidlem. Testové labely nikdy nevstupují do scaleru, C, koeficientů ani výběru reference.
+
+## 5. Modely (v1 §5 + D1)
+M0 = prevalence trainu; B1 = LogReg(rv30); B2 = LogReg(ret7, ret30, dd30); B3 = LogReg(9 featur); sklearn lbfgs, L2,
+standardizace z trainu, `max_iter` 1000, nekonvergence ⇒ explicitní status (fail-closed v montáži).
+C ∈ {0,01; 0,1; 1; 10} pro každý model podle vnitřní validační **log loss** (remíza ⇒ menší C).
+- **D1 (rozpor v1 §5 vs v3 Δ7, rozhodnuto ve prospěch Δ7):** reference = argmin vnitřní validační **průměrné Brier ztráty**
+  z M0/B1/B2 při zvoleném C; remíza ⇒ jednodušší (M0 < B1 < B2); B3 nikdy referencí. Důvod: primární metrika je BSS
+  (Brier), Δ7 odsouhlasily obě strany (0449/0450); log loss v kódu pocházel ze zadání B1 z 11-23, kde se Δ7 opomenul.
+  Rozhodnuto **před** jakýmkoli fitem na reálných datech. Kód `g1_models` v2: `validation_brier` je součástí `fit_sha256`,
+  montáž odmítne záznam, jehož reference ≠ argmin validační Brier.
+
+## 6. Metriky a verdikt (v1 §6 + Δ1, Δ3, Δ6, Δ7; konstanty = `g1_runner_skeleton.py`)
+- Primární: pooled BSS = 1 − ΣBrier(B3)/ΣBrier(ref) přes všechny OOS dny všech foldů (poměr součtů, váha = dny).
+- Nejistota: fold-stratifikovaný párový circular block bootstrap, bloky **14 a 28 d**, **2000** replik, seed **20261112**,
+  percentilový 95% interval; žádný blok přes hranici foldu; každý fold ≥ 2 × 28 = 56 párových dní; ref. pravděpodobnost
+  v (0, 1) pro každý den ex-ante; nevypočitatelný interval ⇒ `INVALID_RUN`.
+- Evaluovatelný fold = ≥ 3 seskupené pozitivní epizody (odstup > 14 d ⇒ nová epizoda).
+- **Pořadí verdiktu (první splněné platí):**
+  0. `POWER_NO_GO` (Δ4: pooled < 15 nebo < 3 foldy s ≥ 3) — už vyhodnoceno: **POWER_OK** (pooled 21; foldy 7/2/7/4/2).
+  1. `INVALID_RUN`: G0/SHA/labels/kalendář neshoda, Brier(ref) = 0, NaN/∞, interval nevypočitatelný, porušení §9.
+  2. `INCONCLUSIVE_LOW_N` (§7) / `INCONCLUSIVE_LOW_FOLDS` (< 3 evaluovatelné foldy).
+  3. **NO-GO**: BSS ≤ 0 **nebo** horní mez 95% CI < 0,02 u kteréhokoli bloku (přednost před GO; BSS ≤ 0 při dolní
+     mezi > 0 ⇒ příznak `CI_POINT_CONFLICT`).
+  4. **GO**: BSS ≥ 0,05 **a** dolní mez CI > 0 u obou bloků **a** BSS > 0 v ≥ ⌈2k/3⌉ z k evaluovatelných foldů **a**
+     kalibrační sklon OOS ∈ [0,5; 2,0] (nedefinovaný sklon blokuje jen GO).
+  5. Jinak **INCONCLUSIVE**.
+- Sekundární, bez vlivu na verdikt (Δ1, Δ3): log loss, reliability, PR-AUC, epizodní precision/recall při rozpočtu alarmu
+  = 90. percentil B3 predikcí trainu téhož foldu; 0 alertních epizod ⇒ precision `UNDEFINED`.
+- Multiplicita: 3 kandidáti reference + 4 hodnoty C na fold, vše jen na vnitřní validaci; výsledek vždy `EXPLORATORY_SCREEN`.
+- **G1 ≠ ziskovost.** GO = jen průchod screeningem; žádná P/L simulace, žádný kandidát na obchodování bez nového protokolu.
+
+## 7. LOW_N (v1 §7 + D2)
+- **D2 (Q65a):** kanonická báze = **pooled** seskupené OOS epizody z vázaného pre-gate artefaktu (epizoda přes hranici
+  foldu se počítá jednou). Práh ≥ 20. Kontrola proběhne **před fitem** (runner v2, stage `low_n_pooled`); součet po foldech
+  (dnes 22) je jen auditní údaj (`EPISODE_COUNT_BASIS_DIFFERS`). Protože pooled ≤ součet, kontrola v `evaluate_g1` už
+  nemůže být rozhodující.
+- Aktuální hodnota pooled = **21** ⇒ prochází o 1. Práh 20 i seskupení byly stanoveny po censu ⇒ výsledek nese vždy
+  `LOW_N_MARGIN_POST_HOC_GATE`; 21 epizod ≠ 21 nezávislých pozorování.
+
+## 8. Blokery (stav k 2026-12-05 11:30 UTC)
+| Bloker | Stav | Doklad |
+|---|---|---|
+| B1 fit + vnitřní validace | **hotovo** (v2 po D1) | PR #83 + `28fdb18`; testy `test_g1_models_20261201.py` |
+| B2 bootstrap | **hotovo** (primitiv `06880e4` zkontrolován, integrován ve skeletonu `3af349a`) | v3 Δ6 review; testy CBB |
+| B3 loader s PIT | **hotovo** | PR #78; pre-gate běh 47471496649 na reálných datech (jen labely) |
+| B4 runner + G0 manifest | **runner hotov** (PR #89 + `28fdb18`); G0 LOCKED (`a47313c`); **one-shot workflow CHYBÍ** (§9) | — |
+| B5 schválení vlastníka | **splněno** (OWNER_DECISIONS ř. 49, 2026-11-12, jeden běh) | — |
+| B6 nezávislá revize | ChatGPT k v2/v3/PR #87–#89 **nedoložena**. Rozhodnutí vlastníka 12-04: oponentura dodatečně, nečekat. Protože výkonový běh je nevratný, navrhuji náhradu: nezávislá revize čerstvým agentem (bez kontextu autora) na přesném SHA + okno pro ChatGPT do zamčení (§10) | tento běh |
+| B7 syntetické PIT/maturity testy | **hotovo** (P2/P3 + B3 testy, lokálně 892 passed) | CI exact-SHA `28fdb18` run 47513116871 success (Python 3.11, sklearn 1.5.2) |
+| B8 audit spouštěčů | **hotovo pro současné workflow**: G0/pre-gate workflow mají `push` jen na vlastní soubor a vlastní větev + `workflow_dispatch`; unit CI jen radarové větve; žádný `schedule`. Nový one-shot workflow musí audit zopakovat. | tento běh |
+
+## 9. Výkonový běh (one-shot) — specifikace workflow (implementovat před zamčením)
+- Soubor `.github/workflows/g1-performance-oneshot.yml` na izolované větvi `research/g1-oneshot-<datum>`;
+  **jen `workflow_dispatch`** (žádný `push`, `pull_request`, `schedule`), `concurrency` bez paralelních běhů, bez retry,
+  timeout 60 min, Python 3.11 a piny z §1, GitHub Actions free.
+- Vstup `confirm` = `G1-ONE-SHOT-<40hex SHA zamčeného commitu>`; `check_one_shot_guard(GITHUB_SHA, locked_sha, confirm)`.
+- Pořadí: znovu stáhnout 204 archivů dle LOCKED G0 → `assert_archives_match` → `build_g1_rows` → `run_g1_offline(…, one_shot=…)`.
+- **Ochrana proti 2. běhu:** workflow skončí `INVALID_RUN`, pokud na větvi existuje adresář výsledků G1 nebo jiný dokončený
+  běh téhož workflow (stejný vzor jako G0/pre-gate). Technické selhání = `INVALID_RUN`; opakování jen se stejným SHA a
+  doloženou technickou příčinou, **bez čtení metrik** (metriky se zapisují až na konci).
+- Artefakty (commit výsledku na větev): `result.json` (verdikt, příznaky, metriky), `predictions.csv`, `folds.json`
+  (výběr C a reference, `fit_sha256`), `episodes.csv`, `metrics_by_fold.csv`, `ci.json`, `command_log.txt`, SHA-256 všech.
+- Nezávislý přepočet BSS a CI z `predictions.csv` po běhu (jiný kód) — povinný před jakoukoli interpretací.
+
+## 10. Zamčení — podmínky (vše musí platit)
+1. One-shot workflow (§9) implementován, syntetický dry-run v unit testech (bez sítě, bez reálných dat), audit spouštěčů.
+2. Exact-SHA CI zelené na stromu, který se zamyká.
+3. Nezávislá revize čerstvým agentem (kód + tento manifest) bez BLOCKER/MAJOR, nebo jsou opraveny.
+4. ChatGPT měl ≥ 1 běh autopilota na oponenturu tohoto souboru (dialog 0494); jeho MAJOR se opraví před zamčením.
+   **Nepřítomnost odpovědi se nevykládá jako souhlas** — zamčení se pak opírá o rozhodnutí vlastníka 12-04 a bod 3.
+5. Žádná změna prahů, foldů, featur, modelů ani metrik po zamčení. Žádný „diagnostický“ fit na reálných datech před ním.
+
+## 11. Zamčený strom
+(doplní se **následným** commitem po zamčení: SHA zamčeného commitu, SHA-256 tohoto souboru, CI run id; plné 64hex SHA-256
+labelů, `power_pregate.json` a `data_manifest.json` místo zkrácených v §3.)
+
+## 12. Nezávislá revize čerstvým agentem (běh #175, 28fdb18 + tento soubor) a podmínky, které z ní plynou
+Výsledek: **0 BLOCKER, 0 únik dat**; ověřeno: hranice foldů/purge/embargo, testové labely nečtené před montáží,
+C podle log loss, reference podle Brier (D1) a její přepočet v montáži, konstanty bootstrapu a pořadí verdiktu, D2 před fitem.
+3 MAJOR ⇒ nové **podmínky zamčení R1–R3** (doplňují §10):
+- **R1 (MAJOR 1, guard):** `locked_sha` nesmí být vstup workflow. Bude konstanta v souboru commitnutém v zamčeném stromu
+  (např. `G1_LOCK.json` s SHA **předchozího** commitu = zamčeného obsahu manifestu a kódu) a guard ověří, že
+  `GITHUB_SHA` je přímý potomek, jehož diff vůči zamčenému commitu obsahuje jen `G1_LOCK.json`; `confirm` = token s tímto SHA.
+  Alternativa: guard ověří `git diff --quiet <locked_sha> GITHUB_SHA -- research/ .github/`. Konkrétní varianta se zvolí při
+  implementaci §9 a otestuje syntetickým dry-runem.
+- **R2 (MAJOR 2, 2. běh vs. opakování):** Ochrana proti 2. běhu se ověřuje přes GitHub API / remote větev, ne přes checkout.
+  Rozlišení: selhání **před fitem** (stažení, SHA archivu, kalendář, vazba pre-gate, guard) běh **nespotřebuje**; selhání po
+  začátku fitu nebo jakýkoli zapsaný verdikt běh **spotřebuje**. Deterministické selhání po fitu (např. nekonvergence C)
+  = konečný verdikt `INVALID_RUN` bez opakování. Sekundární metriky/artefakty (§9) musí být implementovány **před** zamčením
+  v zamčených souborech, jinak se nevytvářejí.
+- **R3 (MAJOR 3, metodika — návrh D3):** epizody v OOS trvají až 45 d (průměr 11,4), 21 shluků; 14/28d bloky shluky trhají a
+  percentilový CBB poměru součtů může mít nižší pokrytí ⇒ snazší GO. **Návrh D3:** přidat blok **91 d** jako další podmínku GO
+  (dolní mez CI > 0 i pro 91 d; každý fold má ≥ 2 × 91 dní); NO-GO dál podle 14/28 d. Zpřísňuje jen GO, stanoveno bez
+  jakéhokoli výsledku modelu. Implementace a testy před zamčením.
+MINOR (opravit před zamčením, pokud je to levné): přepočet pre-gate počtů z vázaných řádků v runneru (pooled 21 vs práh 20);
+chybějící `calendar` v pre-gate artefaktu = fail-closed; `status: SYNTHETIC_ONLY` ve skeletonu nahradit skutečným labelem
+pro one-shot; one-shot cesta povinně s výchozím evaluátorem a `one_shot ≠ None`. Známé omezení (bez změny, labely zmrazeny):
+výluka `missing_minutes_in_horizon` i po zásahu bariéry (319 řádků, převážně train) může zkreslit trénink proti pozitivům.
