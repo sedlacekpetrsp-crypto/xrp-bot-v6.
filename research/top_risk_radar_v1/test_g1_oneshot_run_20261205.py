@@ -249,6 +249,8 @@ R, NC = os1.RUN_STEP_NAME, os1.NOT_CONSUMED_STEP_NAME
     ([_job(_st(R, None, status="in_progress"))], True),                # lost runner / timed out mid-step
     ([_job(conclusion="timed_out")], True),                            # ran but no step data => fail-closed
     ([_job(_st(R, "success"), _st(NC, "failure"))], True),
+    ([_job(_st("Set up job", "success"), _st("Run renamed step", "success"))], True),   # review #178 MAJOR
+    ([_job(_st("Set up job", "success"), conclusion="success")], True),
     ([_job(_st(R, "success"), _st(NC, "success")), _job(_st(R, "success"), _st(NC, "skipped"))], True),
 ])
 def test_classify_previous_runs_fail_closed(jobs, bad):
@@ -267,6 +269,8 @@ def test_previous_consuming_runs_includes_earlier_attempts_of_current_run(monkey
     assert os1.previous_consuming_runs("77", "2") == ["77/earlier-attempt"]
     api["77/jobs"] = {"jobs": [current]}
     assert os1.previous_consuming_runs("77", "2") == []
+    api["77/jobs"] = {"total_count": 101, "jobs": [current]}
+    assert os1.previous_consuming_runs("77", "2") == ["77/TOO_MANY_JOBS_UNCHECKED"]
     api["runs?per_page=100"] = {"total_count": 101, "workflow_runs": [{"id": 77}]}
     assert os1.previous_consuming_runs("77", "2") == ["TOO_MANY_RUNS_UNCHECKED"]
 
@@ -382,12 +386,41 @@ def test_force_push_back_to_lock_commit_still_refused_by_tag(repo):
 
 
 def test_failed_marker_push_rolls_back_local_marker(repo):
+    # push rejected by the reachable remote (pre-receive hook) and ls-remote shows no tag => not consumed
     work, bare, locked = repo
+    hook = bare / "hooks" / "pre-receive"
+    hook.write_text("#!/bin/sh\nexit 1\n")
+    hook.chmod(0o755)
     head = _g(work, "rev-parse", "HEAD")
     with pytest.raises(os1.GitError):
-        os1.push_marker({"run_id": "1"}, remote=str(work / "does-not-exist.git"))()
+        os1.push_marker({"run_id": "1"}, remote=str(bare))()
     assert _g(work, "rev-parse", "HEAD") == head and not (work / os1.MARKER_PATH).exists()
     assert _g(work, "tag", "-l") == "" and _g(work, "status", "--porcelain") == ""
+
+
+def test_marker_push_error_with_unknown_remote_state_keeps_marker(repo):
+    # review #178: remote unreachable after the push error => cannot prove the push did not land => consumed
+    work, bare, locked = repo
+    with pytest.raises(os1.GitError):
+        os1.push_marker({"run_id": "1"}, remote=str(work / "does-not-exist.git"))()
+    assert (work / os1.MARKER_PATH).exists()
+
+
+def test_marker_push_error_but_tag_landed_keeps_marker(repo, monkeypatch):
+    # review #178: the server accepted the atomic push, the client saw an error => consumed, no rollback
+    work, bare, locked = repo
+    real = os1._git
+
+    def flaky(*args, check=True):
+        cp = real(*args, check=check)
+        if args[:2] == ("push", "--atomic"):
+            raise os1.GitError("simulated client-side error after server accepted the push")
+        return cp
+    monkeypatch.setattr(os1, "_git", flaky)
+    with pytest.raises(os1.GitError):
+        os1.push_marker({"run_id": "1"}, remote=str(bare))()
+    assert (work / os1.MARKER_PATH).exists()
+    assert _g(bare, "tag", "-l") == os1.CONSUMED_TAG
 
 
 def test_git_error_redacts_token(repo, monkeypatch):

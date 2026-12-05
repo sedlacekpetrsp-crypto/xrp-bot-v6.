@@ -339,11 +339,12 @@ def classify_previous_runs(runs_jobs: Sequence[tuple]) -> list:
                     continue
                 bad.append(label)
                 break
-            ran = any(st.get("name") == RUN_STEP_NAME and st.get("conclusion") != "skipped"
-                      and st.get("status") in ("in_progress", "completed") for st in steps)
+            # review #178 MAJOR: "not ran" only if the run step is PRESENT and skipped (a renamed/missing step
+            # is possibly consumed); otherwise only the NOT_CONSUMED step concluding success clears the job.
+            run_skipped = any(st.get("name") == RUN_STEP_NAME and st.get("conclusion") == "skipped" for st in steps)
             cleared = any(st.get("name") == NOT_CONSUMED_STEP_NAME and st.get("conclusion") == "success"
                           for st in steps)
-            if ran and not cleared:
+            if not run_skipped and not cleared:
                 bad.append(label)
                 break
     return bad
@@ -365,7 +366,10 @@ def previous_consuming_runs(current_run_id: str, current_attempt: str) -> list:
     pairs = []
     for r in runs:
         rid = str(r["id"])
-        jobs = _gh_json(f"repos/{repo}/actions/runs/{rid}/jobs?filter=all&per_page=100").get("jobs") or []
+        jd = _gh_json(f"repos/{repo}/actions/runs/{rid}/jobs?filter=all&per_page=100")
+        jobs = jd.get("jobs") or []
+        if int(jd.get("total_count", 0)) > len(jobs):         # review #178 m: no silent second page
+            return [f"{rid}/TOO_MANY_JOBS_UNCHECKED"]
         if rid == str(current_run_id):
             jobs = [j for j in jobs if str(j.get("run_attempt")) != str(current_attempt)]
             rid = f"{rid}/earlier-attempt"
@@ -442,6 +446,11 @@ def push_marker(meta: Mapping, *, remote: Optional[str] = None) -> Callable[[], 
             _git("tag", CONSUMED_TAG)
             _git("push", "--atomic", remote or _remote(), f"HEAD:refs/heads/{ONESHOT_BRANCH}", f"refs/tags/{CONSUMED_TAG}")
         except Exception:
+            # review #178 m: the server may have accepted the atomic push although the client saw an error.
+            # Keep the marker (consumed, fail-closed) unless ls-remote positively shows the tag is absent.
+            ls = _git("ls-remote", "--tags", remote or _remote(), f"refs/tags/{CONSUMED_TAG}", check=False)
+            if ls.returncode != 0 or ls.stdout.strip():
+                raise
             _git("tag", "-d", CONSUMED_TAG, check=False)
             _git("reset", "--hard", before, check=False)
             Path(MARKER_PATH).unlink(missing_ok=True)

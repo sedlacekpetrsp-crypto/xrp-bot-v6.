@@ -259,3 +259,11 @@ bez reálných dat, bez fitu na reálných datech.
   přepočtem CI jiným kódem nad `predictions.csv`.
 - PyYAML není v pinované sadě ⇒ testy workflow jen textově. Lokálně 954 passed (není důkaz), mutanty m2 ×2 zachyceny;
   rozhoduje exact-SHA CI. Další: krátká revize čerstvým agentem jen na diff #178, pak zamčení dle §10/§15.
+- **Revize čerstvým agentem na `9dbf239` (běh #178): 0 BLOCKER, 1 MAJOR, 5 MINOR.** Opraveno v následujícím commitu:
+  **MAJOR** job je „nespuštěný“ jen když krok `One-shot run (guard first)` **existuje** se `skipped` (přejmenovaný/
+  chybějící krok ⇒ možná spotřebováno); **m** stránkování jobů (`total_count` > stránka ⇒ `TOO_MANY_JOBS_UNCHECKED`);
+  **m** server přijal atomický push, klient hlásil chybu ⇒ marker se ponechá (spotřebováno), rollback jen když
+  `ls-remote` úspěšně ukáže, že tag chybí (nedostupný remote ⇒ fail-closed, jediný běh se ztratí bez výsledku).
+  Ponecháno (vědomě, false-positive = trvalá blokace, ne dvojí běh): job selhaný před 1. krokem (alokace runneru) a
+  `run_attempt` chybějící v API; obnova jen novým protokolem. Kontrola před zamčením: workflow má 1 dřívější běh
+  (47558765318, 0 jobů) ⇒ čistý; žádný ruční dispatch.
