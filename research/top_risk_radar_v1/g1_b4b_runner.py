@@ -195,6 +195,9 @@ def run_g1_offline(rows: Sequence[Mapping], *, manifest: Mapping, pregate: Mappi
     stage = "evaluate"
     if one_shot is not None:
         result = evaluate(assembly["folds"], g0_ok=True, pregate_status="PASS", run_status="ONE_SHOT_REAL_DATA")
+        if result.get("frozen_config") is not True:     # review #176 MINOR: never a non-frozen one-shot
+            result = {**result, "verdict_before_frozen_check": result.get("verdict"), "verdict": "INVALID_RUN",
+                      "reason": "one-shot evaluation with non-frozen config"}
     else:
         result = evaluate(assembly["folds"], g0_ok=True, pregate_status="PASS")
     return {**base, "stage": stage, "verdict": result["verdict"],

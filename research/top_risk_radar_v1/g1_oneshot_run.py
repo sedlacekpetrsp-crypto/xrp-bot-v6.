@@ -26,6 +26,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -44,6 +45,8 @@ RADAR = "research/top_risk_radar_v1"
 LOCK_PATH = f"{RADAR}/G1_LOCK.json"
 OUT_DIR = f"{RADAR}/g1_oneshot_run"
 MARKER_PATH = f"{OUT_DIR}/CONSUMED.json"
+CONSUMED_TAG = "g1-oneshot-consumed-20261205"     # pushed atomically with the marker; survives branch rewrites
+WORKFLOW_FILE = "g1-performance-oneshot.yml"
 RESULT_PATH = f"{OUT_DIR}/result.json"
 G0_MANIFEST_PATH = f"{RADAR}/g0_run_20261205b/data_manifest.json"
 PREGATE_PATH = f"{RADAR}/pregate_run_20261205/power_pregate.json"
@@ -65,9 +68,13 @@ def check_lock(lock: Mapping, facts: Mapping) -> str:
     """R1/R2 guard on pre-collected facts. Returns the locked SHA or raises GuardError.
 
     facts: github_sha, github_ref, event ("push"|"workflow_dispatch"), confirm_input (dispatch only),
-    remote_head_sha, locked_is_ancestor (bool), changed_paths (locked..github_sha),
-    remote_paths_present (subset of {MARKER_PATH, RESULT_PATH} found on the remote branch head),
-    file_sha256 {FROZEN_PATHS value: sha256 of the file at github_sha}.
+    remote_head_sha, locked_is_ancestor (bool), parents_of_github_sha (list of parent SHAs),
+    changed_paths (``git diff --no-renames --name-only`` locked..github_sha),
+    remote_paths_present (subset of {MARKER_PATH, RESULT_PATH} in the remote head tree),
+    history_paths_touched (marker/result/out-dir paths touched anywhere in the remote branch history),
+    consumed_tag_present (bool, remote tag CONSUMED_TAG), previous_successful_runs (ids of earlier
+    successful runs of this workflow, Actions API), file_sha256 {path: sha256 at github_sha}.
+    Review #176 BLOCKER 1: GITHUB_SHA must be the DIRECT single-parent child of the locked commit.
     """
     if not isinstance(lock, Mapping) or lock.get("version") != LOCK_VERSION:
         raise GuardError(f"lock file missing or version != {LOCK_VERSION}")
@@ -86,15 +93,22 @@ def check_lock(lock: Mapping, facts: Mapping) -> str:
         raise GuardError(f"event {event!r} not allowed")
     if facts.get("github_ref") != f"refs/heads/{ONESHOT_BRANCH}":
         raise GuardError(f"ref {facts.get('github_ref')!r} is not the one-shot branch")
-    present = set(facts.get("remote_paths_present") or ())
+    present = set(facts.get("remote_paths_present") or ()) | set(facts.get("history_paths_touched") or ())
     if present:
-        raise GuardError(f"ONE_SHOT_ALREADY_CONSUMED: remote branch has {sorted(present)}")
+        raise GuardError(f"ONE_SHOT_ALREADY_CONSUMED: remote branch has/had {sorted(present)}")
+    if facts.get("consumed_tag_present") is not False:
+        raise GuardError(f"ONE_SHOT_ALREADY_CONSUMED: tag {CONSUMED_TAG} exists or was not checked")
+    prev = facts.get("previous_successful_runs")
+    if not isinstance(prev, list) or prev:
+        raise GuardError(f"ONE_SHOT_ALREADY_CONSUMED: earlier successful runs {prev!r} (or API not checked)")
     if facts.get("remote_head_sha") != gsha:
         raise GuardError("GITHUB_SHA is not the current remote head of the one-shot branch")
     if gsha == locked:
         raise GuardError("GITHUB_SHA == locked_sha: G1_LOCK.json must be committed after the locked commit")
     if facts.get("locked_is_ancestor") is not True:
         raise GuardError("locked commit is not an ancestor of GITHUB_SHA")
+    if facts.get("parents_of_github_sha") != [locked]:
+        raise GuardError("GITHUB_SHA must be the direct single-parent child of the locked commit")
     if sorted(facts.get("changed_paths") or ()) != [LOCK_PATH]:
         raise GuardError(f"diff locked..GITHUB_SHA must be exactly {LOCK_PATH}, got {sorted(facts.get('changed_paths') or ())}")
     shas = facts.get("file_sha256") or {}
@@ -161,7 +175,12 @@ def independent_bss_recount(pred_csv: str) -> dict:
     sums: dict[str, list[list[float]]] = {}
     for row in rd:
         y = int(row["y"])
-        c, r = float(row["p_candidate"]), float(row["p_reference"])
+        # Review #176 MAJOR 3: rebuild candidate (B3) and reference (p_<reference_name>) from the model
+        # columns instead of trusting the p_candidate / p_reference columns the evaluator scored.
+        ref_col = {"M0": "p_m0", "B1": "p_b1", "B2": "p_b2"}[row["reference_name"]]
+        c, r = float(row["p_b3"]), float(row[ref_col])
+        if c != float(row["p_candidate"]) or r != float(row["p_reference"]):
+            raise ValueError(f"candidate/reference mapping differs at {row['fold']} {row['decision_key_utc']}")
         s = sums.setdefault(row["fold"], [[], []])
         s[0].append((c - y) ** 2)
         s[1].append((r - y) ** 2)
@@ -209,8 +228,14 @@ def build_outputs(result: Mapping, rows: Sequence[Mapping], meta: Mapping) -> di
         files["metrics_by_fold.csv"] = metrics_by_fold_csv(ev, sec if "per_fold" in sec else None)
         files["ci.json"] = json.dumps({"ci95": ev.get("ci95"), "ci95_go_only": ev.get("ci95_go_only"),
                                        "frozen_config": ev.get("frozen_config")}, sort_keys=True, indent=2) + "\n"
-        rc = independent_bss_recount(files["predictions.csv"])
-        probs = compare_recount(ev, rc)
+        try:
+            rc = independent_bss_recount(files["predictions.csv"])
+            ref_by_fold = {str(datetime.fromisoformat(r["test_start"]).year): r.get("reference") for r in recs}
+            probs = compare_recount(ev, rc)
+            probs += [f"fold {pf['name']} reference {pf['reference']} != record {ref_by_fold.get(pf['name'])}"
+                      for pf in ev.get("per_fold", []) if ref_by_fold.get(pf["name"]) != pf["reference"]]
+        except (ValueError, KeyError) as exc:
+            rc, probs = {}, [f"{type(exc).__name__}: {exc}"]
         body["independent_bss_recount"] = {"status": "MISMATCH" if probs else "MATCH", "problems": probs, **rc}
         if probs:
             body["verdict_before_recount"] = body["verdict"]
@@ -244,21 +269,42 @@ def _git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=check)
 
 
+def _remote() -> str:
+    """Push/fetch URL. Checkout runs with persist-credentials: false; the token is injected only here."""
+    tok, repo = os.environ.get("PUSH_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    return f"https://x-access-token:{tok}@github.com/{repo}.git" if tok and repo else "origin"
+
+
+def previous_successful_runs(current_run_id: str) -> list:
+    """Actions API (read-only): ids of earlier successful runs of this workflow on any branch."""
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    out = subprocess.run(["gh", "api", f"repos/{repo}/actions/workflows/{WORKFLOW_FILE}/runs?status=success&per_page=100",
+                          "--jq", ".workflow_runs[].id"], capture_output=True, text=True, check=True).stdout
+    return [x for x in out.split() if x and x != str(current_run_id)]
+
+
 def collect_facts(github_sha: str, github_ref: str, event: str, confirm_input: Optional[str],
-                  lock: Mapping) -> dict:
-    _git("fetch", "--no-tags", "origin", f"+refs/heads/{ONESHOT_BRANCH}:refs/remotes/origin/{ONESHOT_BRANCH}")
-    remote = f"refs/remotes/origin/{ONESHOT_BRANCH}"
-    head = _git("rev-parse", remote).stdout.strip()
+                  lock: Mapping, *, remote: Optional[str] = None,
+                  runs: Callable[[], list] = lambda: []) -> dict:
+    remote = remote or _remote()
+    rref = f"refs/remotes/origin/{ONESHOT_BRANCH}"
+    _git("fetch", "--no-tags", remote, f"+refs/heads/{ONESHOT_BRANCH}:{rref}")
+    head = _git("rev-parse", rref).stdout.strip()
     present = [p for p in (MARKER_PATH, RESULT_PATH) if _git("cat-file", "-e", f"{head}:{p}", check=False).returncode == 0]
+    touched = sorted({x for x in _git("log", "--format=", "--name-only", head, "--", OUT_DIR).stdout.splitlines() if x})
+    tag = bool(_git("ls-remote", "--tags", remote, f"refs/tags/{CONSUMED_TAG}").stdout.strip())
     locked = lock.get("locked_sha") if isinstance(lock, Mapping) else None
     anc, changed = False, None
+    parents = _git("rev-list", "--parents", "-n", "1", github_sha).stdout.split()[1:]
     if _hex40(locked):
         anc = _git("merge-base", "--is-ancestor", locked, github_sha, check=False).returncode == 0
-        changed = [x for x in _git("diff", "--name-only", locked, github_sha).stdout.splitlines() if x]
+        if anc:
+            changed = [x for x in _git("diff", "--no-renames", "--name-only", locked, github_sha).stdout.splitlines() if x]
     shas = {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in FROZEN_PATHS.values() if Path(p).exists()}
     return {"github_sha": github_sha, "github_ref": github_ref, "event": event, "confirm_input": confirm_input,
-            "remote_head_sha": head, "remote_paths_present": present, "locked_is_ancestor": anc,
-            "changed_paths": changed, "file_sha256": shas}
+            "remote_head_sha": head, "remote_paths_present": present, "history_paths_touched": touched,
+            "consumed_tag_present": tag, "previous_successful_runs": runs(), "locked_is_ancestor": anc,
+            "parents_of_github_sha": parents, "changed_paths": changed, "file_sha256": shas}
 
 
 def real_build_rows(manifest: Mapping) -> Callable[[], list]:
@@ -271,15 +317,28 @@ def real_build_rows(manifest: Mapping) -> Callable[[], list]:
     return build
 
 
-def push_marker(meta: Mapping) -> Callable[[], None]:
+def push_marker(meta: Mapping, *, remote: Optional[str] = None) -> Callable[[], None]:
+    """Commit CONSUMED.json and push it atomically with CONSUMED_TAG (no force).
+
+    Review #176 MAJOR 2: if the push fails, the local marker commit and file are removed, so a failed
+    hook never leaves a marker that a later step could commit.
+    """
     def hook():
         Path(OUT_DIR).mkdir(parents=True, exist_ok=True)
         Path(MARKER_PATH).write_text(json.dumps({**meta, "consumed_utc": datetime.now(UTC).isoformat(timespec="seconds"),
                                                  "note": "G1 one-shot consumed: fit started"}, sort_keys=True, indent=2) + "\n")
-        _git("add", MARKER_PATH)
-        _git("-c", "user.name=g1-oneshot-bot", "-c", "user.email=g1-oneshot-bot@users.noreply.github.com",
-             "commit", "-m", "G1 one-shot: CONSUMED marker (fit starts) [skip ci]")
-        _git("push", "origin", f"HEAD:refs/heads/{ONESHOT_BRANCH}")      # non-fast-forward => hook fails => not consumed
+        before = _git("rev-parse", "HEAD").stdout.strip()
+        try:
+            _git("add", MARKER_PATH)
+            _git("-c", "user.name=g1-oneshot-bot", "-c", "user.email=g1-oneshot-bot@users.noreply.github.com",
+                 "commit", "-m", "G1 one-shot: CONSUMED marker (fit starts) [skip ci]")
+            _git("tag", CONSUMED_TAG)
+            _git("push", "--atomic", remote or _remote(), f"HEAD:refs/heads/{ONESHOT_BRANCH}", f"refs/tags/{CONSUMED_TAG}")
+        except Exception:
+            _git("tag", "-d", CONSUMED_TAG, check=False)
+            _git("reset", "--hard", before, check=False)
+            Path(MARKER_PATH).unlink(missing_ok=True)
+            raise
     return hook
 
 
@@ -298,6 +357,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         facts = collect_facts(a.github_sha, a.github_ref, a.event, a.confirm, lock)
         manifest = json.loads(Path(G0_MANIFEST_PATH).read_text())
         pregate = json.loads(Path(PREGATE_PATH).read_text())
+        facts = {**facts, "previous_successful_runs": previous_successful_runs(a.run_id)}
         result, files = run_oneshot(lock, facts, manifest=manifest, pregate=pregate,
                                     build_rows=real_build_rows(manifest),
                                     before_fit=push_marker({**meta, "github_sha": a.github_sha}), meta=meta)
@@ -307,7 +367,11 @@ def main(argv: Iterable[str] | None = None) -> int:
     except Exception as exc:  # noqa: BLE001 - before the hook nothing is consumed; marker decides
         consumed = Path(MARKER_PATH).exists()
         print("G1_ONESHOT_ERROR", "(consumed)" if consumed else "(not consumed)", f"{type(exc).__name__}: {exc}")
-        return 8
+        if not consumed:
+            return 8
+        # R2: consumed then crashed => final INVALID_RUN result (review #176 MINOR).
+        files = build_outputs({"verdict": "INVALID_RUN", "stage": "after_consume", "consumed": True, "flags": [],
+                               "reason": f"{type(exc).__name__}: {exc}"}, [], {**meta, "github_sha": a.github_sha})
     out = Path(OUT_DIR)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():

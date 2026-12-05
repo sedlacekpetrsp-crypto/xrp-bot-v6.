@@ -16,6 +16,7 @@ on:
         required: true
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: g1-performance-oneshot
   cancel-in-progress: false
@@ -29,6 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -45,6 +47,8 @@ jobs:
         id: run
         env:
           CONFIRM: ${{ github.event.inputs.confirm }}
+          PUSH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
           python -m research.top_risk_radar_v1.g1_oneshot_run --github-sha "$GITHUB_SHA" \
@@ -61,13 +65,17 @@ jobs:
           if-no-files-found: warn
       - name: Commit results (only if the run was consumed)
         if: always()
+        env:
+          PUSH_TOKEN: ${{ github.token }}
         run: |
           [ -f "$OUT/CONSUMED.json" ] || { echo "not consumed: nothing committed"; exit 0; }
           [ -f "$OUT/result.json" ] || { echo "consumed without result (technical failure after fit start)"; exit 0; }
+          python -c "import json,sys; sys.exit(0 if json.load(open('$OUT/result.json')).get('consumed') is True else 1)" \
+            || { echo "result.json not consumed: nothing committed"; exit 0; }
           git config user.name "g1-oneshot-bot"
           git config user.email "g1-oneshot-bot@users.noreply.github.com"
           git add "$OUT"
           git commit -m "G1 one-shot result: $(cut -c1-140 oneshot_stdout.txt | tail -1) [skip ci]"
-          git push origin HEAD:refs/heads/research/g1-oneshot-20261205
+          git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/research/g1-oneshot-20261205
       - name: Fail job unless a consumed run produced a result
         run: test "${{ steps.run.outputs.rc }}" = "0"

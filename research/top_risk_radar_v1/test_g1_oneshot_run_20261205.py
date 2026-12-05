@@ -28,7 +28,8 @@ LOCK = {"version": os1.LOCK_VERSION, "locked_sha": LOCKED, "confirm": f"G1-ONE-S
 def facts(**kw):
     f = {"github_sha": HEAD, "github_ref": f"refs/heads/{os1.ONESHOT_BRANCH}", "event": "push",
          "confirm_input": None, "remote_head_sha": HEAD, "remote_paths_present": [],
-         "locked_is_ancestor": True, "changed_paths": [os1.LOCK_PATH],
+         "locked_is_ancestor": True, "changed_paths": [os1.LOCK_PATH], "parents_of_github_sha": [LOCKED],
+         "history_paths_touched": [], "consumed_tag_present": False, "previous_successful_runs": [],
          "file_sha256": {os1.FROZEN_PATHS[k]: v for k, v in SHAS.items()}}
     f.update(kw)
     return f
@@ -126,6 +127,13 @@ def test_secondary_metrics_present_and_not_in_verdict():
     ({}, {"locked_is_ancestor": False}, "ancestor"),
     ({}, {"changed_paths": [os1.LOCK_PATH, "research/top_risk_radar_v1/g1_models.py"]}, "exactly"),
     ({}, {"changed_paths": []}, "exactly"),
+    ({}, {"parents_of_github_sha": ["e" * 40]}, "direct"),
+    ({}, {"parents_of_github_sha": [LOCKED, "e" * 40]}, "direct"),
+    ({}, {"history_paths_touched": [os1.MARKER_PATH]}, "ALREADY_CONSUMED"),
+    ({}, {"consumed_tag_present": True}, "ALREADY_CONSUMED"),
+    ({}, {"consumed_tag_present": None}, "ALREADY_CONSUMED"),
+    ({}, {"previous_successful_runs": ["123"]}, "ALREADY_CONSUMED"),
+    ({}, {"previous_successful_runs": None}, "ALREADY_CONSUMED"),
     ({"files_sha256": {**SHAS, "pregate": "9" * 64}}, {}, "SHA-256"),
 ])
 def test_guard_fails_closed_before_download_and_hook(lock_mut, fx_kw, needle):
@@ -143,6 +151,16 @@ def test_missing_lock_file_is_guard_failure():
 def test_dispatch_with_correct_token_is_accepted():
     _, files = run(fx=facts(event="workflow_dispatch", confirm_input=LOCK["confirm"]))
     assert json.loads(files["result.json"])["consumed"] is True
+
+
+def test_recount_detects_candidate_reference_mismapping():
+    text = FILES["predictions.csv"]
+    lines = text.splitlines()
+    hdr = lines[0].split(",")
+    row = lines[1].split(",")
+    row[hdr.index("p_reference")] = row[hdr.index("p_b3")]
+    with pytest.raises(ValueError, match="mapping"):
+        os1.independent_bss_recount("\n".join([lines[0], ",".join(row), *lines[2:]]) + "\n")
 
 
 def test_hook_failure_is_not_consumed_and_produces_no_metrics():
@@ -171,8 +189,11 @@ def test_workflow_limits_and_pins():
     assert "cancel-in-progress: false" in WF and "timeout-minutes: 60" in WF
     assert "pytest==8.3.3 numpy==2.1.3 scikit-learn==1.5.2" in WF and "python-version: '3.11'" in WF
     assert "fetch-depth: 0" in WF and "secrets." not in WF
-    assert "${{ github.event.inputs.confirm }}" not in WF.split("run: |", 1)[1].split("env:", 1)[0]
-    assert "CONSUMED.json" in WF and "--force" not in WF and "-f " not in WF.replace("-f \"", "")
+    # no ${{ }} expression inside any run: block (script injection); inputs only via env
+    for block in re.findall(r"run: \|\n((?:          .*\n?)+)", WF):
+        assert "${{ github.event" not in block
+    assert "CONSUMED.json" in WF and "--force" not in WF and "persist-credentials: false" in WF
+    assert "'consumed') is True" in WF                     # commit only a consumed result
 
 
 # --- secondary metric units ---
@@ -198,3 +219,82 @@ def test_log_loss_and_reliability():
     assert sm.log_loss([1, 0], [0.5, 0.5]) == pytest.approx(0.6931471805599453)
     rel = sm.reliability([1, 0, 1], [0.05, 0.95, 1.0])
     assert rel[0]["n"] == 1 and rel[9]["n"] == 2 and rel[9]["observed"] == 0.5
+
+
+# --- real git wiring on a temporary repo with a bare remote (review #176 BLOCKER 1 / MAJOR 2) ---
+
+import subprocess
+
+
+def _g(cwd, *a):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    bare, work = tmp_path / "remote.git", tmp_path / "work"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+    subprocess.run(["git", "init", "-q", "-b", os1.ONESHOT_BRANCH, str(work)], check=True)
+    for path in os1.FROZEN_PATHS.values():
+        (work / path).parent.mkdir(parents=True, exist_ok=True)
+        (work / path).write_text("frozen " + path)
+    _g(work, "add", "-A")
+    _g(work, "commit", "-qm", "locked")
+    locked = _g(work, "rev-parse", "HEAD")
+    (work / os1.LOCK_PATH).write_text("{}")
+    _g(work, "add", "-A")
+    _g(work, "commit", "-qm", "lock")
+    _g(work, "remote", "add", "origin", str(bare))
+    _g(work, "push", "-q", "origin", f"HEAD:refs/heads/{os1.ONESHOT_BRANCH}")
+    monkeypatch.chdir(work)
+    return work, bare, locked
+
+
+def _facts(work, bare, locked):
+    head = _g(work, "rev-parse", "HEAD")
+    return os1.collect_facts(head, f"refs/heads/{os1.ONESHOT_BRANCH}", "push", None, {"locked_sha": locked},
+                             remote=str(bare))
+
+
+def test_git_facts_fresh_lock_commit(repo):
+    work, bare, locked = repo
+    f = _facts(work, bare, locked)
+    assert f["parents_of_github_sha"] == [locked] and f["changed_paths"] == [os1.LOCK_PATH]
+    assert f["remote_head_sha"] == f["github_sha"] and f["consumed_tag_present"] is False
+    assert f["history_paths_touched"] == [] and f["remote_paths_present"] == []
+
+
+def test_marker_push_then_rerun_by_deleting_results_is_refused(repo):
+    work, bare, locked = repo
+    os1.push_marker({"run_id": "1"}, remote=str(bare))()
+    assert _g(work, "ls-remote", "--tags", str(bare))                      # tag pushed atomically
+    # BLOCKER 1 scenario: delete the out dir, touch the lock file, ordinary push
+    _g(work, "rm", "-rq", os1.OUT_DIR)
+    (work / os1.LOCK_PATH).write_text("{ }")
+    _g(work, "commit", "-qam", "rerun attempt")
+    _g(work, "push", "-q", "origin", f"HEAD:refs/heads/{os1.ONESHOT_BRANCH}")
+    f = _facts(work, bare, locked)
+    assert f["changed_paths"] == [os1.LOCK_PATH]                          # tree diff alone would pass
+    assert f["parents_of_github_sha"] != [locked]
+    assert os1.MARKER_PATH in f["history_paths_touched"] and f["consumed_tag_present"] is True
+
+
+def test_force_push_back_to_lock_commit_still_refused_by_tag(repo):
+    work, bare, locked = repo
+    lock_commit = _g(work, "rev-parse", "HEAD")
+    os1.push_marker({"run_id": "1"}, remote=str(bare))()
+    _g(work, "reset", "-q", "--hard", lock_commit)
+    _g(work, "push", "-qf", "origin", f"HEAD:refs/heads/{os1.ONESHOT_BRANCH}")
+    f = _facts(work, bare, locked)
+    assert f["parents_of_github_sha"] == [locked] and f["history_paths_touched"] == []
+    assert f["consumed_tag_present"] is True
+
+
+def test_failed_marker_push_rolls_back_local_marker(repo):
+    work, bare, locked = repo
+    head = _g(work, "rev-parse", "HEAD")
+    with pytest.raises(subprocess.CalledProcessError):
+        os1.push_marker({"run_id": "1"}, remote=str(work / "does-not-exist.git"))()
+    assert _g(work, "rev-parse", "HEAD") == head and not (work / os1.MARKER_PATH).exists()
+    assert _g(work, "tag", "-l") == "" and _g(work, "status", "--porcelain") == ""

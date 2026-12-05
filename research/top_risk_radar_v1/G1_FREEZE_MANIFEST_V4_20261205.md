@@ -187,3 +187,19 @@ bez reálných dat, bez fitu na reálných datech.
   9/9 mutantů zachyceno.
 - **Zbývá do zamčení (§10):** exact-SHA CI tohoto stromu; nezávislá revize čerstvým agentem na tomto SHA (bez BLOCKER/MAJOR);
   okno pro ChatGPT (0494 + nová zpráva k D3/D4); pak commit `LOCKED` (první řádek) → následný commit `G1_LOCK.json` = start běhu.
+- **Nezávislá revize čerstvým agentem na `f8df693` (běh #176):** **1 BLOCKER, 2 MAJOR** ⇒ opraveno v následném commitu:
+  - BLOCKER 1 (2. běh běžným pushem: smazat výsledky + upravit lock; `git diff` dvou stromů smazání nevidí; force-push zpět
+    + dispatch): guard nyní vyžaduje, aby `GITHUB_SHA` byl **přímý jednorodičovský potomek** zamčeného commitu; odmítne,
+    pokud historie remote větve kdy obsahovala cokoli v `g1_oneshot_run/`; marker se pushuje **atomicky s tagem**
+    `g1-oneshot-consumed-20261205` (přežije přepis větve) a guard odmítne existující tag; read-only Actions API: jakýkoli
+    dřívější úspěšný běh tohoto workflow ⇒ odmítnuto. Ověřeno testy na dočasném git repozitáři s bare remote (scénář revize
+    i force-push zpět). Doporučení pro vlastníka (nepovinné): ochrana větve proti force-push/smazání.
+  - MAJOR 2 (neúspěšný push markeru zanechá lokální marker, který pak commit krok pushne): hook při selhání vrátí commit,
+    smaže tag i soubor; commit krok commitne jen `result.json` s `consumed: true`; pád po markeru ⇒ zapíše se konečný
+    `INVALID_RUN` (`stage: after_consume`).
+  - MAJOR 3 (přepočet BSS mohl souhlasit i při záměně kandidát/reference): přepočet staví kandidáta z `p_b3` a referenci
+    z `p_<reference_name>` a ověří shodu se sloupci, které evaluátor hodnotil; reference per fold = záznam ve `folds.json`.
+  - MINOR opraveno: `git diff --no-renames`; `persist-credentials: false` (token jen v kroku běhu/commit); one-shot s
+    `frozen_config ≠ true` ⇒ `INVALID_RUN`. Ponecháno k oponentuře: piny scipy/joblib/threadpoolctl a akcí na SHA (vliv na
+    numerickou reprodukci; navrhuji doplnit před zamčením), ověření D3 potvrzeno revizí jako čisté zpřísnění GO.
+  - Lokálně **929 passed**. Zamčení vyžaduje **novou** revizi na opraveném SHA (§10 bod 3).
