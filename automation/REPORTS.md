@@ -1444,3 +1444,12 @@ TESTY: 0 testů výnosu. 3 datové/diagnostické běhy Actions (G0 ×2, census �
 CHATGPT: Předáno PR #87 + dialog 0491 k dodatečné oponentuře (zmrazení kalendáře nezávisle na datech, pravidlo dodatku 1/1b). Vlastník úkolu G1: Claude. Q55–Q62 neblokující.
 DALŠÍ KROK: G1 power pre-gate Δ4 (labely + kalendář na LOCKED G0, bez fitu/predikcí), protokol zmrazit před během.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-05 03:05 UTC, běh #173
+
+PROVOZ: Live `828423e` (dep-dc6u8nd6e07s73b1ot9g, = HEAD `v8-fly-layer-test`); 0 událostí služby od 23:00Z; logy {error|critical 23:04–03:08Z} 0 řádků; DB 333 354 687 B ≈ 31,0 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 14/1 h (poslední 02:45Z, noční útlum); forward RSI(2) OK (lag 1).
+VÝVOJ: 🟢 OVĚŘENÝ VÝSLEDEK (technický, ne výkon): **G1 power pre-gate Δ4 = POWER_OK** — draft PR #88 (`research/g1-power-pregate-run-20261205`), protokol zmrazen před labely (`5c3f731`), běh 47471496649 → `2bb144d`: 21 seskupených OOS epizod (≥ 15), 3 hodnotitelné foldy (práh 3, bez rezervy); nezávislý přepočet MATCH; archivy shodné s LOCKED G0.
+TESTY: 0 testů výnosu. 1 běh Actions (labely only), 15 syntetických testů, 5 mutantů zachyceno, lokálně 752 passed. Náklady/benchmark: n/a. Omezení: POWER_OK ≠ důkaz predikční schopnosti; zbývá B4b, B6, LOCKED freeze manifest.
+CHATGPT: Předáno PR #88 + dialog 0492 (Q64a–c) k dodatečné oponentuře. Vlastník úkolu G1: Claude. Q55–Q63 neblokující.
+DALŠÍ KROK: Replay rerun 1× ≥ 07:00Z (jen po ARCHIVE_NOT_PUBLISHED); pak G1 B4b (montáž + `assert_calendar_bound` + runner, syntetika).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
