@@ -1,0 +1,114 @@
+{
+  "as_of": "2026-11-01T00:00:00+00:00",
+  "calendar": {
+    "as_of": "2026-11-01T00:00:00+00:00",
+    "calendar_days": 3106,
+    "calendar_end": "2026-10-31T00:05:00+00:00",
+    "calendar_start": "2018-05-01T00:05:00+00:00",
+    "rule": "one 00:05 UTC decision key per UTC day, data independent (manifest v1 par. 2/4)"
+  },
+  "evaluable_folds": 3,
+  "exclusions": {
+    "excluded": {
+      "decision_after_as_of": 0,
+      "incomplete_daily_bar": 34,
+      "missing_minutes_in_horizon": 319,
+      "no_trade_in_minute_0005": 0,
+      "unmatured": 14
+    },
+    "positives": 466,
+    "rows": 3106,
+    "usable": 2739
+  },
+  "folds": [
+    {
+      "evaluable": true,
+      "evaluated_rows": 365,
+      "excluded_label_rows": 0,
+      "grouped_positive_episodes": 7,
+      "test_rows": 365,
+      "test_year": 2022,
+      "unmatured_rows": 0
+    },
+    {
+      "evaluable": false,
+      "evaluated_rows": 351,
+      "excluded_label_rows": 14,
+      "grouped_positive_episodes": 2,
+      "test_rows": 365,
+      "test_year": 2023,
+      "unmatured_rows": 0
+    },
+    {
+      "evaluable": true,
+      "evaluated_rows": 366,
+      "excluded_label_rows": 0,
+      "grouped_positive_episodes": 7,
+      "test_rows": 366,
+      "test_year": 2024,
+      "unmatured_rows": 0
+    },
+    {
+      "evaluable": true,
+      "evaluated_rows": 365,
+      "excluded_label_rows": 0,
+      "grouped_positive_episodes": 4,
+      "test_rows": 365,
+      "test_year": 2025,
+      "unmatured_rows": 0
+    },
+    {
+      "evaluable": false,
+      "evaluated_rows": 290,
+      "excluded_label_rows": 0,
+      "grouped_positive_episodes": 2,
+      "test_rows": 290,
+      "test_year": 2026,
+      "unmatured_rows": 14
+    }
+  ],
+  "g0_manifest_sha256": "a9d68666b4699c7136b67b1b4b62ee52a0423d774562ac0298d0a6988375fa1a",
+  "independent_recount": {
+    "evaluable_folds": 3,
+    "labels_sha256": "4fe2355749d059abddce14a6822ec0f385ba23667eef002876246f6eb9cd88b1",
+    "per_year": {
+      "2022": 7,
+      "2023": 2,
+      "2024": 7,
+      "2025": 4,
+      "2026": 2
+    },
+    "pooled": 21,
+    "status": "MATCH",
+    "verdict": "POWER_OK"
+  },
+  "labels_csv_sha256": "61458a703753fb81c2058a085e968fe42fcdeb35517072866b4d70ebeb298a47",
+  "labels_sha256": "4fe2355749d059abddce14a6822ec0f385ba23667eef002876246f6eb9cd88b1",
+  "note": "POWER_OK is necessary, not sufficient: B1-B4, B6 and the LOCKED manifest remain blockers.",
+  "oos_episode_lengths_days": {
+    "max": 45,
+    "mean": 11.429,
+    "median": 11,
+    "min": 1,
+    "n": 21
+  },
+  "pooled_grouped_positive_episodes": 21,
+  "reasons": [],
+  "run": {
+    "code_commit": "96873a0d52f36d237d404a3d8d421eb8ca0c9055",
+    "finished_utc": "2026-12-05T03:17:20+00:00",
+    "source": "data.binance.vision spot monthly klines 1m (re-download, LOCKED G0 match)",
+    "started_utc": "2026-12-05T03:08:21+00:00"
+  },
+  "run_version": "g1-pregate-run-v1",
+  "thresholds": {
+    "episode_separation_days": 14,
+    "min_episodes_per_fold": 3,
+    "min_evaluable_folds": 3,
+    "min_pooled_episodes": 15
+  },
+  "uses_features": false,
+  "uses_predictions": false,
+  "verdict": "POWER_OK",
+  "version": "g1-power-pregate-v1"
+}
