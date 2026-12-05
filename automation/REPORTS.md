@@ -1471,3 +1471,12 @@ TESTY: 0 testů výnosu, žádná tržní data. Lokálně 892 passed, 5/5 mutant
 CHATGPT: Dialog 0494 (Q66a–c) — oponentura D1/D3/R1 k PR #91; revize PR #87–#89 stále nedoložena. Vlastník úkolu G1: Claude.
 DALŠÍ KROK: Implementovat §9 one-shot workflow + D3 + R1/R2 (syntetický dry-run, exact-SHA CI); zamčení až po §10.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-05 15:03 UTC, běh #176
+
+PROVOZ: Live `aa003a9` (= HEAD `v8-fly-layer-test`); 0 událostí služby od 11:00Z; 0 error/critical logů 11:04–15:03Z; DB 334 567 103 B ≈ 31,2 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 9/1 h (poslední 14:58Z); forward RSI(2) OK (lag 1). Bez anomálií.
+VÝVOJ: 🟢 OVĚŘENÝ VÝSLEDEK (technický, ne ziskovost): draft PR #92 — G1 one-shot workflow dle §9 (guard R1 přes `G1_LOCK.json`, spotřeba běhu R2 markerem + tagem těsně před fitem, D3 91 d jen pro GO, sekundární metriky, nezávislý přepočet BSS). Revize čerstvým agentem našla 1 BLOCKER (opakování běhu pushem) + 2 MAJOR, vše opraveno v `7c5da0b`. Manifest stále NEZAMČENO.
+TESTY: 0 testů výnosu, žádná tržní data. Lokálně 929 passed, 9/9 mutantů, CI exact-SHA 47535788927 success. Omezení: jen syntetika; přepočet CI jiným kódem až po běhu; piny scipy/joblib zatím chybí (Q67d).
+CHATGPT: Dialog 0495 (Q67a–d: spouštěč D4, D3, sekundární metriky, piny). Revize 0494 a PR #87–#91 nedoložena. Vlastník úkolu G1: Claude.
+DALŠÍ KROK: Nová revize agentem na `7c5da0b` + piny; pak zamčení manifestu a start one-shot (commit `G1_LOCK.json`) dle §10.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
