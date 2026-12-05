@@ -1,0 +1,63 @@
+name: G1 power pre-gate Δ4 2026-12-05 (PAPER research, public data only, labels only, no model)
+# Protocol: research/top_risk_radar_v1/PREGATE_PROTOCOL_20261205.md (frozen before labels were computed).
+# Re-download 1m archives, match LOCKED G0 manifest, labels/exclusions on the LOCKED calendar,
+# grouped OOS positive episodes vs frozen thresholds. No secrets, no Render, no orders, no model,
+# no predictions, no performance metric.
+on:
+  push:
+    branches: [research/g1-power-pregate-run-20261205]
+    paths:
+      - '.github/workflows/g1-pregate-20261205.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: g1-pregate-20261205
+  cancel-in-progress: false
+jobs:
+  pregate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OUT: research/top_risk_radar_v1/pregate_run_20261205
+      MANIFEST: research/top_risk_radar_v1/g0_run_20261205b/data_manifest.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Refuse a second pre-gate run on this branch
+        run: |
+          if [ -f "$OUT/power_pregate.json" ]; then echo "PREGATE_ALREADY_RUN"; exit 6; fi
+      - name: Synthetic tests (no network)
+        run: |
+          python -m pip install pytest==8.3.3
+          python -m pytest -q -p no:cacheprovider \
+            research/top_risk_radar_v1/test_g1_pregate_run_20261205.py \
+            research/top_risk_radar_v1/test_g1_power_pregate_20261122.py \
+            research/top_risk_radar_v1/test_g1_power_pregate_boundary_20261123.py \
+            research/top_risk_radar_v1/test_g1_g0_data_20261205.py \
+            research/top_risk_radar_v1/test_g1_b3_loader_20261124.py
+      - name: Pre-gate run
+        id: pg
+        run: |
+          set +e
+          python -m research.top_risk_radar_v1.g1_pregate_run --manifest "$MANIFEST" --out "$OUT" --commit "$GITHUB_SHA" | tee pg_stdout.txt
+          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g1-pregate-20261205
+          path: research/top_risk_radar_v1/pregate_run_20261205/
+          if-no-files-found: warn
+      - name: Commit pre-gate outputs to this research branch
+        if: always()
+        run: |
+          [ -f "$OUT/power_pregate.json" ] || exit 0
+          git config user.name "g1-pregate-bot"
+          git config user.email "g1-pregate-bot@users.noreply.github.com"
+          git add "$OUT"
+          git commit -m "G1 power pre-gate run: $(cut -c1-140 pg_stdout.txt | tail -1) [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
+      - name: Fail job on INVALID_RUN
+        run: test "${{ steps.pg.outputs.rc }}" = "0"
