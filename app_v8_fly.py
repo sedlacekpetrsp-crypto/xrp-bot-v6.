@@ -268,7 +268,7 @@ async def dashboard_with_pnl_breakdown():
     old = "const p=d.position; document.getElementById('position').innerHTML=p?`<b>${p.symbol} ${p.side}</b> • entry ${f(p.entry_price,6)} • SL ${f(p.stop_loss,6)} • TP ${f(p.take_profit,6)} • uPnL ${f(d.unrealized_pnl,2)}`:'Žádná otevřená pozice';"
     new = "const p=d.position; document.getElementById('position').innerHTML=p?`<b>${p.symbol} ${p.side}</b> • entry ${f(p.entry_price,6)} • SL ${f(p.stop_loss,6)} • TP ${f(p.take_profit,6)}<br>Hrubý P/L <b class=\"${Number(d.unrealized_gross_pnl)>=0?'green':'red'}\">${Number(d.unrealized_gross_pnl)>=0?'+':''}${f(d.unrealized_gross_pnl,2)} USDC</b> • Čistý P/L <b class=\"${Number(d.unrealized_pnl)>=0?'green':'red'}\">${Number(d.unrealized_pnl)>=0?'+':''}${f(d.unrealized_pnl,2)} USDC</b> • Náklady ${f(d.estimated_costs,2)} USDC`:'Žádná otevřená pozice';"
     html = html.replace(old, new)
-    html = html.replace("</body>", '<div style="position:fixed;bottom:16px;right:16px;background:#1c2a39;padding:12px;border:2px solid #7dd3fc;border-radius:10px;z-index:1000"><a href="/max-effect" style="color:#7dd3fc;font-weight:bold">🎲 MAX-efekt long/short · PAPER</a></div><div style="position:fixed;bottom:80px;right:16px;background:#1c2a39;padding:12px;border:2px solid #c084fc;border-radius:10px;z-index:1000"><a href="/polymarket-paper" style="color:#c084fc;font-weight:bold">🎰 Polymarket UP/DOWN · PAPER</a></div></body>')
+    html = html.replace("</body>", '<div style="position:fixed;bottom:16px;right:16px;background:#1c2a39;padding:12px;border:2px solid #7dd3fc;border-radius:10px;z-index:1000"><a href="/max-effect" style="color:#7dd3fc;font-weight:bold">🎲 MAX-efekt long/short · PAPER</a></div><div style="position:fixed;bottom:80px;right:16px;background:#1c2a39;padding:12px;border:2px solid #c084fc;border-radius:10px;z-index:1000"><a href="/polymarket-paper" style="color:#c084fc;font-weight:bold">🎰 Polymarket UP/DOWN · PAPER</a></div><div style="position:fixed;bottom:144px;right:16px;background:#1c2a39;padding:12px;border:2px solid #4ade80;border-radius:10px;z-index:1000"><a href="/rsi2" style="color:#4ade80;font-weight:bold">📉 RSI(2) pullback · PAPER</a></div></body>')
     html = html.replace("⚡ BOT V8 ADAPTIVE BREAKOUT SCALPER", "🎯 LIQUIDITY HUNTER + 🐋 LH-WHALE + ELITE + 🎲 MAX-EFEKT — 24/7 PAPER")
     html = html.replace("PAPER • pouze BREAKOUT • čisté R:R 1:1,3", "Aktivní PAPER boti • zastavené strategie jsou skryté")
     fly_guard_card = """
@@ -1137,3 +1137,12 @@ try:
     _max_effect_bot.install(app)
 except Exception as _max_effect_exc:  # pragma: no cover
     print("MAX_EFFECT_PAPER install failed: " + repr(_max_effect_exc), flush=True)
+
+
+# Forward PAPER RSI(2) pullback (zrcadlo forward testu research/autopilot, výjimka vlastníka 2026-11-06).
+# Jen veřejné denní svíčky, žádné objednávky, žádné zápisy do DB. Chyba modulu nesmí shodit ostatní boty.
+try:
+    from research import rsi2_forward_bot as _rsi2_bot
+    _rsi2_bot.install(app)
+except Exception as _rsi2_exc:  # pragma: no cover
+    print("RSI2_PAPER install failed: " + repr(_rsi2_exc), flush=True)
