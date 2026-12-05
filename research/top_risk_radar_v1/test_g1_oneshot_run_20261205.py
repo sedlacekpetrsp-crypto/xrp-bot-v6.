@@ -187,7 +187,18 @@ def test_workflow_triggers_are_lock_push_and_dispatch_only():
 
 def test_workflow_limits_and_pins():
     assert "cancel-in-progress: false" in WF and "timeout-minutes: 60" in WF
-    assert "pytest==8.3.3 numpy==2.1.3 scikit-learn==1.5.2" in WF and "python-version: '3.11'" in WF
+    assert "python-version: '3.11'" in WF
+    # Q67d: exact package set without resolver + actions pinned to full commit SHA
+    assert "pip install --no-deps -r research/top_risk_radar_v1/g1_requirements_lock.txt && python -m pip check" in WF
+    lock = (Path(__file__).resolve().parent / "g1_requirements_lock.txt").read_text()
+    pins = dict(re.findall(r"^([a-z0-9_-]+)==(\S+)$", lock, re.M))
+    assert {k: pins.get(k) for k in ("numpy", "scikit-learn", "pytest", "scipy", "joblib", "threadpoolctl")} == {
+        "numpy": "2.1.3", "scikit-learn": "1.5.2", "pytest": "8.3.3",
+        "scipy": "1.17.1", "joblib": "1.6.0", "threadpoolctl": "3.8.0"}
+    assert all(not ln.strip() or ln.startswith("#") or re.fullmatch(r"[a-z0-9_-]+==\S+", ln)
+               for ln in lock.splitlines())                 # only exact pins, no ranges/extra options
+    uses = re.findall(r"uses: (\S+)", WF)
+    assert uses and all(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", u) for u in uses)
     assert "fetch-depth: 0" in WF and "secrets." not in WF
     # no ${{ }} expression inside any run: block (script injection); inputs only via env
     for block in re.findall(r"run: \|\n((?:          .*\n?)+)", WF):

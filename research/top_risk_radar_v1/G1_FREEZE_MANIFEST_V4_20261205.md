@@ -23,7 +23,7 @@ Zdroje (beze změny, jen konsolidovány):
 | B4 montáž R1–R5 | `g1_b4_assembly.py` (+ kontrola D1) | `28fdb18` |
 | B4b runner | `g1_b4b_runner.py` (**v2**, D2) | `28fdb18` |
 | Evaluace, CBB, intervaly | `g1_power_preflight/{g1_runner_skeleton,g1_stratified_cbb,g1_block_bootstrap}.py` | `3af349a` (beze změny) |
-| Závislosti | Python 3.11, `numpy==2.1.3`, `scikit-learn==1.5.2`, `pytest==8.3.3` (jako CI `xrp-radar-unit-tests.yml`) | — |
+| Závislosti | Python 3.11, přesná sada `g1_requirements_lock.txt` (§14: `numpy==2.1.3`, `scikit-learn==1.5.2`, `scipy==1.17.1`, `joblib==1.6.0`, `threadpoolctl==3.8.0`, `pytest==8.3.3` + 4 tranzitivní), `pip install --no-deps` + `pip check`; stejně v CI `xrp-radar-unit-tests.yml` i one-shot | běh #177 |
 
 Výkonový běh smí používat **jen** tyto soubory na zamčeném SHA (§11). Lokální běhy s jinou verzí sklearn (např. 1.9.1)
 nejsou důkazem a nepočítají se.
@@ -203,3 +203,16 @@ bez reálných dat, bez fitu na reálných datech.
     `frozen_config ≠ true` ⇒ `INVALID_RUN`. Ponecháno k oponentuře: piny scipy/joblib/threadpoolctl a akcí na SHA (vliv na
     numerickou reprodukci; navrhuji doplnit před zamčením), ověření D3 potvrzeno revizí jako čisté zpřísnění GO.
   - Lokálně **929 passed**. Zamčení vyžaduje **novou** revizi na opraveném SHA (§10 bod 3).
+
+## 14. Běh #177 (2026-12-05 ~19:30 UTC): Q67d piny — stále **NEZAMČENO**
+- `research/top_risk_radar_v1/g1_requirements_lock.txt`: přesná sada 10 balíčků = to, co pip vyřešil v exact-SHA CI
+  47535788927 (`7c5da0b`) z dřívějších tří pinů (doloženo z logu běhu: `scipy-1.17.1`, `joblib-1.6.0`, `threadpoolctl-3.8.0`,
+  `cloudpickle-3.1.3`, `iniconfig-2.3.1`, `packaging-26.4`, `pluggy-1.7.0`). Instalace `pip install --no-deps -r` + `pip check`
+  v one-shot workflow **i** v `xrp-radar-unit-tests.yml` (exact-SHA CI tak testuje stejné prostředí jako běh).
+- Akce připnuty na plné SHA commitu (z logů GitHubu „Download action repository … (SHA:…)“, běhy 47535788927/47471496649):
+  `actions/checkout` `11d5960a…677262` (v4), `actions/setup-python` `a26af69b…d87065` (v5), `actions/upload-artifact`
+  `ea165f8d…07fa02` (v4).
+- Omezení: bez `--require-hashes` (hashe wheelů nešlo v tomto běhu offline získat); runner image `ubuntu-latest` a CPython
+  patch z `setup-python` nejsou připnuty — vliv na BSS přes BLAS/float jen v řádu zaokrouhlení, výsledek ověří nezávislý
+  přepočet z `predictions.csv`. Test `test_workflow_limits_and_pins` vynucuje přesné piny a 40hex SHA u každého `uses:`.
+- Žádná změna prahů, foldů, featur, modelů ani metrik. Zamčení dál vyžaduje novou revizi čerstvým agentem na tomto SHA (§10/3).
