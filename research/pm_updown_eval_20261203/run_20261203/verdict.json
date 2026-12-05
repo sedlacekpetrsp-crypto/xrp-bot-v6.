@@ -1,0 +1,21 @@
+{
+  "instant_pair": {
+    "verdict": "INVALID_RUN",
+    "issues": [
+      "pnl A=653.5386 != R=653.6883",
+      "cost A=24446.4618 != R=24456.3117",
+      "n_cost_mismatch=534",
+      "n_pnl_mismatch=534",
+      "n_share_mismatch=1"
+    ]
+  },
+  "instant_pair_confirmed": {
+    "verdict": "INVALID_RUN",
+    "issues": [
+      "pnl A=7.7787 != R=7.7789",
+      "cost A=232.2213 != R=232.2211",
+      "n_cost_mismatch=4",
+      "n_pnl_mismatch=4"
+    ]
+  }
+}
