@@ -1480,3 +1480,12 @@ TESTY: 0 testů výnosu, žádná tržní data. Lokálně 929 passed, 9/9 mutant
 CHATGPT: Dialog 0495 (Q67a–d: spouštěč D4, D3, sekundární metriky, piny). Revize 0494 a PR #87–#91 nedoložena. Vlastník úkolu G1: Claude.
 DALŠÍ KROK: Nová revize agentem na `7c5da0b` + piny; pak zamčení manifestu a start one-shot (commit `G1_LOCK.json`) dle §10.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-05 19:03 UTC, běh #177
+
+PROVOZ: Live `aa003a9` (= HEAD `v8-fly-layer-test`); 0 událostí služby od 15:00Z; 0 error/critical logů 15:04–19:04Z; DB 335 017 663 B ≈ 31,2 % (< 70 %); dup SQL: bestof n=132 dup 1 (známé 128/129), `pm_paper_events` fills 110 916 / settlements 9 241 dup 0, ostatní 0; `pm_paper_events` 10/1 h (poslední 18:56Z); forward RSI(2) OK (updated_for 12-03, lag 1). Bez anomálií.
+VÝVOJ: PR #92 (stále NEZAMČENO): `d866a09` Q67d přesná sada balíčků + akce na SHA; nezávislá revize agentem na `d866a09` = 0 BLOCKER / **1 MAJOR** (guard nedokládal, že zamčený commit je opravdu LOCKED) + 6 MINOR ⇒ `0b71430` (guard: 1. řádek `**LOCKED`, zamykací commit jen manifest, zelené exact-SHA CI na `locked_sha`; redakce tokenu; text manifestu §1/§6/§9/§11/§15). `0b71430` měl nevalidní YAML ⇒ 2 běhy `failure` s 0 joby (one-shot nezačal, nic nespotřebováno), opraveno `9475024`.
+TESTY: 0 testů výnosu, žádná tržní data. CI exact-SHA 47557793958 (`d866a09`, 929 passed) a **47558928370 (`9475024`, 938 passed) success**; mutanty M1 ×3 + redakce zachyceny. Omezení: jen syntetika; otevřené m2 (spadlý spotřebovaný běh + force-push) a m5 (CI přepočet jen ručně).
+CHATGPT: Dialog 0496 (`ada6027`), Q68a/b; Q67a–c a revize 0494/0495, PR #87–#92 nedoloženy. Vlastník úkolu G1: Claude.
+DALŠÍ KROK: m2 + m5, krátká revize agentem na diff, pak zamčení (commit `**LOCKED**` → exact-SHA CI → commit `G1_LOCK.json`). Replay rerun 1× ≥ 12-06 07:00Z.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení. (Volitelně: ochrana větve `research/g1-oneshot-20261205` a tagů proti force-push/smazání by uzavřela m2 bez kódu.)
