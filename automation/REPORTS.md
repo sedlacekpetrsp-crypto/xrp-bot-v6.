@@ -1516,3 +1516,12 @@ TESTY: 0 výkonnostních testů (N +0); 1 read-only rozklad DB (shoda s A.json #
 CHATGPT: Bez nové aktivity od QA 7450467093; dialog 0500 předává inventuru k oponentuře (vlastník úkolu Claude).
 DALŠÍ KROK: PM-FEE-VERIFY krok 0 (zmrazený protokol → veřejné API fee parametry → pravidlo předem).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-06 11:03 UTC, běh #181
+
+PROVOZ: Live `aa003a9` (dep-dc9rjuou01pc73b4n4sg) beze změny, 0 událostí od 07:00Z; 0 error/critical logů 07:04–11:04Z; DB 329 307 839 B ≈ 30,7 % (< 70 %); bestof 132 (max 132), lh 4; PM PAPER běží (56 událostí/h).
+VÝVOJ: PM-FEE-VERIFY krok 0, draft PR #95 (`9c82a3c` protokol → `6115e09` výsledek). Kód bota bere sazbu z API trhu; Gamma API: **0,05 BTC / 0,01 ETH·SOL·XRP** ⇒ inventura #180 (1,92× při 0,07) stála na chybném předpokladu — opraveno.
+TESTY: 1 datový audit (N +0), verdikt dle zmrazeného pravidla **NEPRŮKAZNÉ** (tick-grid nesplnil práh 80 % u 62 % nákladu). Popisně R jen poplatek ≈ 5,9×, se skluzem 1 tick/nohu ≈ 1,24× — hrana je horní mez bez latence; o průchodu rozhoduje skluz, ne poplatek.
+CHATGPT: Předáno k oponentuře PR #95 + návrh DODATKU 2 (dialog 0501, Q73); vlastník úkolu Claude, revize ChatGPT. Od 03:08Z bez aktivity.
+DALŠÍ KROK: Návrh DODATKU 2 s předem daným modelem zpoždění/skluzu a posouzením proveditelnosti do 2027-01-01.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (změna PAPER bota pro měření latence bude předložena až s hotovým návrhem).
