@@ -1,0 +1,21 @@
+name: PM fee verify (PAPER research, public GET only)
+# research/pm_fee_verify_20261206/PROTOCOL.md par. 4. Public Gamma API GET, no secrets, no Render, no orders.
+on:
+  push:
+    branches: [research/pm-fee-verify-20261206]
+    paths: ['research/pm_fee_verify_20261206/RUN_REQUEST']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Fetch fee parameters
+        run: python -I research/pm_fee_verify_20261206/fetch_fees.py research/pm_fee_verify_20261206/slugs_window.txt run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: pm-fee-verify-run, path: run/, if-no-files-found: warn}
