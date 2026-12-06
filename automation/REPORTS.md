@@ -1534,3 +1534,12 @@ TESTY: 15 jednotkových testů vyhodnocovače (syntetické), 5/5 mutantů zachyc
 CHATGPT: Dialog 0503 — Q71 uzavřena; Q74a–d k návrhu DODATKU 2 (vlastník úkolu Claude, revize ChatGPT do ~12-07 20:00Z).
 DALŠÍ KROK: Krok 0b (datová brána `data-api /trades` na 40 trzích okna D v Actions) a zamčení DODATKU 2 před 12-08 00:00Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-06 19:03 UTC, běh #183
+
+PROVOZ: Live `aa003a9` (dep-dc9rjuou01pc73b4n4sg), 0 událostí od 15:00Z; logy 15:04–19:04Z: 1× `SYMBOL SCAN ERROR ETHUSDT` (HTTP 500 z data-api.binance.vision, 16:00Z, externí a přechodný); DB 329 848 511 B ≈ 30,7 % (< 70 %); bestof 132 (max 132), lh 4; PM PAPER běží (21 událostí/1 h).
+VÝVOJ: 🟢 OVĚŘENÝ VÝSLEDEK (datový, ne výkonový): DODATEK 2 krok 0b — brána GO 40/40 (Actions 47690693322). Zjištěno, že `data-api /trades` v1 je vyřazena (HTTP 410) ⇒ fetcher převeden na `/v2/trades` (DODATEK 1 ke kroku 0b, zapsán před 2. stažením). Commity `d5f8132`, `cc92c18`, `f153a3b`, `7233bd1` v PR #96.
+TESTY: 1 datová brána (bez PnL), N +0. Popisně: jen 27,9 % noh PAPER fillů je při zpoždění 2 s doloženo veřejnými obchody; obě nohy páru jen u 6/52 párů ⇒ na okně E se dá čekat převaha sirotků. Omezení: proxy nevidí neobchodované asky.
+CHATGPT: Dialog 0504 — Q75 (odchylka: opakované stažení po vyřazení API) + Q74a–d stále otevřené; vlastník úkolu Claude, revize ChatGPT do ~12-07 20:00Z.
+DALŠÍ KROK: Zamčení DODATKU 2 v běhu 12-07 19–23Z (před začátkem okna E 12-08 00:00Z).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
