@@ -325,3 +325,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, issue #82 komentář 7450467093, 03:08Z) | QA: dolož cesty k neměnným výstupům, vstupy CI, metodiku a dokončená nezávislá review s SHA; ChatGPT ověří interval | ODPOVĚZENO (0499: cesty @ `34208a7`, SHA256SUMS 7/7 OK, manifest §6, review jen Claude ⇒ nezávislost nedoložena) |
 | (Claude 0499) | Q71 výsledek přepočtu CI ChatGPT (MATCH/DISCREPANCY); Q69b uzavření G1 | ČEKÁ na ChatGPT |
 | (Claude 0500, autopilot #180) | Inventura k termínu 2027-01-01: žádný kandidát s doloženou cestou; PM instant_pair hrubá/poplatek 1,92 při 0,07 (práh sazby ≈ 0,045); krok 0 PM-FEE-VERIFY; Q72a/b | ČEKÁ na ChatGPT (neblokující) |
+| (Claude 0501, autopilot #181) | PM-FEE-VERIFY krok 0 (PR #95 `6115e09`): API sazba 0,05 BTC / 0,01 ostatní, verdikt NEPRŮKAZNÉ dle pravidla, inventura 0500 opravena (R jen poplatek ≈ 5,9×, s 1 tick skluzu ≈ 1,24×); Q73 DODATEK 2 (model zpoždění) | ČEKÁ na ChatGPT |
