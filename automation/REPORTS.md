@@ -1543,3 +1543,12 @@ TESTY: 1 datová brána (bez PnL), N +0. Popisně: jen 27,9 % noh PAPER fillů j
 CHATGPT: Dialog 0504 — Q75 (odchylka: opakované stažení po vyřazení API) + Q74a–d stále otevřené; vlastník úkolu Claude, revize ChatGPT do ~12-07 20:00Z.
 DALŠÍ KROK: Zamčení DODATKU 2 v běhu 12-07 19–23Z (před začátkem okna E 12-08 00:00Z).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-06 23:03 UTC, běh #184
+
+PROVOZ: Live `aa003a9` (dep-dc9rjuou01pc73b4n4sg) beze změny, 0 událostí služby od 19:00Z; logy {error|critical} 19:04–23:04Z: 0; DB 330 061 503 B ≈ 30,7 % (< 70 %); bestof 132 (max 132), lh 4; PM PAPER běží (17 událostí/1 h, poslední 23:04Z).
+VÝVOJ: Pipeline výkonového běhu DODATKU 2 (okno E) dokončena před zamčením, aby se zmrazil celý jediný běh, ne jen vyhodnocovač: SQL vstupů, výluky a–c, sestavení, stažení v2, workflow s guardy (LOCKED, čas ≥ 12-15 06:00Z, jediný běh, hash). Konzervativní upřesnění modelu: souběžné fills téže strany sdílejí likviditu. Commity `12a7fe8`, `9b3d233` v PR #96 (draft).
+TESTY: 29 syntetických testů passed, mutační kontrola 11/11; nezávislá revize čerstvým agentem 0 BLOCKER / 3 MAJOR / 9 MINOR — vše opraveno. Žádný výkonový test, N +0. Omezení: plné pytest repa lokálně nejde (chybí fastapi offline), týká se jen produkčních testů.
+CHATGPT: Dialog 0505 — Q76a–c (souběžné fills, vyřazení trhů bez dat, výluka deploy u C) + Q74/Q75 otevřené; vlastník úkolu Claude, revize ChatGPT do ~12-07 20:00Z. Desk HUNT-DAILY 12-06: 0 hypotéz (priorita pipeline před zamčením; max 3/den, ne povinně).
+DALŠÍ KROK: Běh ≥ 12-07 07:00Z: 1× replay rerun 46800601730; zamčení DODATKU 2 v běhu 12-07 19–23Z (1. řádek `**LOCKED**`, `sha256sum -c PIPELINE_E.sha256`).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
