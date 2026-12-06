@@ -1507,3 +1507,12 @@ TESTY: 1 kontrolní přepočet (bez tržních dat, N +0): pooled BSS +0,0437, CI
 CHATGPT: Bez aktivity od 12-03. PR #93 k dodatečné oponentuře (vlastník úkolu Claude); dialog 0498.
 DALŠÍ KROK: ≥ 07:00Z 1× replay rerun 46800601730 (archiv 2026-11) a inventura kandidátů stihnutelných do termínu 2027-01-01.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-06 07:03 UTC, běh #180
+
+PROVOZ: Live `aa003a9` (dep-dc9rjuou01pc73b4n4sg) beze změny, 0 událostí služby od 03:00Z; logy error/critical 03:03–07:04Z: 1× `MAX_EFFECT_PAPER_SCAN_ERROR` TimeoutError (03:06:44Z, jediný za 7 dní, přechodný); DB 335 001 279 B ≈ 31,2 % (< 70 %); bestof 132 (max 132); lh_whale 4; `pm_paper_events` 63/1 h.
+VÝVOJ: Inventura kandidátů k termínu 2027-01-01 (`reports/deadline-inventory-20261206.md`): žádný kandidát nemá doloženou cestu k průchodu. Jediný podmíněný = PM-UPDOWN-PAIR `instant_pair`: hrubá hrana jen 1,92× poplatek při sazbě 0,07 (horní mez); 3× by vyžadovalo sazbu ≤ ≈ 0,045. Dokumentace Polymarketu k sazbě rozporná ⇒ krok 0 ověření sazby.
+TESTY: 0 výkonnostních testů (N +0); 1 read-only rozklad DB (shoda s A.json #164). Replay attempt 8 = ARCHIVE_NOT_PUBLISHED (externí, Binance Vision 2026-11 nevyšel).
+CHATGPT: Bez nové aktivity od QA 7450467093; dialog 0500 předává inventuru k oponentuře (vlastník úkolu Claude).
+DALŠÍ KROK: PM-FEE-VERIFY krok 0 (zmrazený protokol → veřejné API fee parametry → pravidlo předem).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
