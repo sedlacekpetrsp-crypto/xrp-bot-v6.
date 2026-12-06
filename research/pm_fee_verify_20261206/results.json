@@ -1,0 +1,34 @@
+{
+  "experiment": "PM-FEE-VERIFY krok 0",
+  "protocol_commit": "9c82a3c",
+  "sample_commit": "db8799f",
+  "actions_run": 47642053083,
+  "actions_artifact": "pm-fee-verify-run (surové odpovědi + SHA256SUMS; v Actions, 90 dní)",
+  "window_settle_ts": [1795694760, 1796299560],
+  "part_A": {
+    "rule": ">= 80 % fillů na jedné r a žádná jiná > 20 %",
+    "segments": {
+      "btc-15m": {"n_fills": 98, "best_r": 0.05, "fit_share": 0.816, "identified": true},
+      "btc-5m": {"n_fills": 320, "best_r": 0.05, "fit_share": 0.794, "identified": false},
+      "eth-15m": {"n_fills": 464, "best_r": 0.01, "fit_share": 0.853, "identified": true},
+      "eth-5m": {"n_fills": 1340, "best_r": 0.01, "fit_share": 0.881, "identified": true},
+      "sol-15m": {"n_fills": 316, "best_r": 0.01, "fit_share": 0.734, "identified": false},
+      "sol-5m": {"n_fills": 1176, "best_r": 0.01, "fit_share": 0.796, "identified": false},
+      "xrp-15m": {"n_fills": 352, "best_r": 0.01, "fit_share": 0.707, "identified": false},
+      "xrp-5m": {"n_fills": 956, "best_r": 0.01, "fit_share": 0.705, "identified": false}
+    },
+    "r_0.07_fit_share_max": 0.047,
+    "unidentified_cost_share": 0.621
+  },
+  "part_B": {"n_markets": 88, "found": 88, "feesEnabled_all": true,
+             "rate": {"btc": 0.05, "eth": 0.01, "sol": 0.01, "xrp": 0.01},
+             "consistency": "80/80 v okně + 8/8 aktuálních, uvnitř segmentu bez odchylky",
+             "feeSchedule": {"exponent": 1, "takerOnly": true, "rebateRate": 0.2}},
+  "verdict_rule": "NEPRŮKAZNÉ (pravidlo 1: segmenty A neidentifikované dle 80% prahu nesou > 20 % nákladu)",
+  "descriptive_not_decisive": {
+    "pnl": 653.54, "fee_at_api_rates": 133.55, "gross": 787.09, "R_fee_only": 5.89,
+    "R_per_segment": {"btc-15m": 3.17, "btc-5m": 2.69, "eth-15m": 6.93, "eth-5m": 7.14, "sol-15m": 6.56, "sol-5m": 6.88, "xrp-15m": 6.91, "xrp-5m": 8.10},
+    "slip_1tick_per_leg": 502.2, "R_fee_plus_1tick": 1.24,
+    "inventory_180_ratio_1_92_status": "CHYBNÝ předpoklad sazby 0,07 (bot používá sazbu z API)"
+  }
+}
