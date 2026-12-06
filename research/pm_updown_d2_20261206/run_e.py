@@ -36,7 +36,13 @@ def fetch_market(fb, slug, out, sums):
     if raw is not None:
         (out / "raw" / f"{slug}.gamma.json").write_bytes(raw)
         sums.append(f"{hashlib.sha256(raw).hexdigest()}  raw/{slug}.gamma.json")
-        meta = fb.parse_tokens(raw)
+        try:
+            meta = fb.parse_tokens(raw)
+            evs = json.loads(raw)
+            if meta is not None and (not meta.get("conditionId") or evs[0].get("slug") != slug):
+                meta = None  # chybí conditionId nebo jiný event ⇒ bez tokenu (integrita)
+        except Exception:  # noqa: BLE001 — vadná odpověď ⇒ bez tokenu, ne pád běhu (review #184 MAJOR 2)
+            meta = None
     trades, pages_ok, natural_end, npages, cursor = [], True, False, 0, None
     if meta is not None:
         while npages < fb.MAX_PAGES:
@@ -51,7 +57,10 @@ def fetch_market(fb, slug, out, sums):
             (out / "raw" / name).write_bytes(raw)
             sums.append(f"{hashlib.sha256(raw).hexdigest()}  raw/{name}")
             npages += 1
-            body = json.loads(raw)
+            try:
+                body = json.loads(raw)
+            except ValueError:
+                body = None
             page = body.get("data") if isinstance(body, dict) else None
             if not isinstance(page, list):
                 pages_ok = False

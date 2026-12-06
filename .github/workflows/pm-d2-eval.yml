@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
       - name: Guards (LOCKED, čas, jediný běh, vstupy)
@@ -23,6 +24,10 @@ jobs:
           head -1 $D/DODATEK_2_NAVRH.md | grep -q '^\*\*LOCKED\*\*' || { echo "NOT_LOCKED"; exit 1; }
           [ "$(date -u +%s)" -ge 1797314400 ] || { echo "TOO_EARLY (< 2026-12-15 06:00Z)"; exit 1; }
           [ ! -e $D/run_e/results.json ] || { echo "ALREADY_CONSUMED"; exit 1; }
+          # re-run jobu checkoutne původní commit ⇒ kontrola aktuálního stavu vzdálené větve (review #184 MAJOR 1)
+          git fetch -q origin research/pm-latency-d2-20261206
+          ! git cat-file -e FETCH_HEAD:$D/run_e/results.json 2>/dev/null || { echo "ALREADY_CONSUMED_REMOTE"; exit 1; }
+          [ "${GITHUB_RUN_ATTEMPT}" = "1" ] || { echo "RERUN_ATTEMPT_REFUSED (nový běh = nový push RUN_REQUEST_E)"; exit 1; }
           for f in e_fills.tsv e_settlements.tsv e_deploys.json; do [ -s $D/$f ] || { echo "MISSING $f"; exit 1; }; done
           (cd $D && sha256sum -c PIPELINE_E.sha256)
       - name: Fetch, assemble, evaluate

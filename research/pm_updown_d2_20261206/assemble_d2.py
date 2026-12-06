@@ -6,6 +6,7 @@ Vstupy: fills a settlements `instant_pair` (SQL read-only, `e_inputs.sql`), meta
 """
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 
 E0 = 1796688000  # 2026-12-08 00:00Z
@@ -32,8 +33,12 @@ def parse_settlements(rows):
     out = {}
     dup = set()
     for slug, ts, winner, cost, su, sd, nf, status in rows:
-        rec = {"ts": float(ts), "winner": winner, "cost": float(cost), "shares_up": float(su),
-               "shares_dn": float(sd), "fills": int(nf), "status": status}
+        try:
+            rec = {"ts": float(ts), "winner": winner, "cost": float(cost), "shares_up": float(su),
+                   "shares_dn": float(sd), "fills": int(nf), "status": status}
+        except ValueError:  # prázdné pole (NULL přes coalesce) ⇒ nesoulad (b), ne pád ani tiché vypuštění
+            rec = {"ts": float(ts), "winner": "", "cost": float("nan"), "shares_up": float("nan"),
+                   "shares_dn": float("nan"), "fills": -1, "status": "unparsable"}
         if slug in out:
             dup.add(slug)
         out[slug] = rec
@@ -42,7 +47,8 @@ def parse_settlements(rows):
 
 def reconcile(fills, st) -> str | None:
     """Vrací None při shodě, jinak důvod (výluka b)."""
-    if st["status"] != "resolved" or st["winner"] not in ("UP", "DOWN"):
+    if st["status"] != "resolved" or st["winner"] not in ("UP", "DOWN") or not all(
+            math.isfinite(st[k]) for k in ("cost", "shares_up", "shares_dn")):
         return "status"
     if len(fills) != st["fills"]:
         return "n_fills"
@@ -89,9 +95,13 @@ def population(fills, settles, dup_settles, deploy_ts):
         if not (E0 <= ff < E1):
             continue
         st = settles.get(slug)
-        # C = bez settlementu do E1 + 1 h (i když settlement přišel později); settlement v [E1, E1 + 1 h) = mimo okno
+        # C = bez settlementu do E1 + 1 h (i když settlement přišel později); settlement v [E1, E1 + 1 h) = mimo okno.
+        # Výluka (a) platí i pro C: deploy/restart ve [first_fill − 10 min, first_fill + 1 h] ⇒ excl_deploy (review #184 MAJOR 3).
         if st is None or st["ts"] >= E1 + C_GRACE:
-            pop["c"].append(slug)
+            if deploy_in(deploy_ts, ff - DEPLOY_PRE, ff + C_GRACE):
+                pop["excl_deploy"].append(slug)
+            else:
+                pop["c"].append(slug)
     return pop, recon_why
 
 
@@ -106,7 +116,7 @@ def complete_history(meta, pages_ok, natural_end, trades, first_fill_ts, pre=60)
     if natural_end:
         return True, "natural_end"
     for side, tok in meta["tokens"].items():
-        ts = [int(t["timestamp"]) for t in trades if str(t["token_id"]) == tok]
+        ts = [int(float(t["timestamp"])) for t in trades if str(t["token_id"]) == tok]
         if not ts or min(ts) > first_fill_ts - pre:
             return False, f"coverage_{side}"
     return True, "coverage"
@@ -132,7 +142,7 @@ def build_markets(ev, pop, fills, settles, fetched):
         n_comp += 1
         by_tok = defaultdict(list)
         for t in f.get("trades", []):
-            by_tok[str(t["token_id"])].append(ev.Trade(int(t["timestamp"]), str(t["side"]), float(t["price"]),
+            by_tok[str(t["token_id"])].append(ev.Trade(int(float(t["timestamp"])), str(t["side"]), float(t["price"]),
                                                     float(t["size"])))
         legs = [ev.Leg(side, ts, sh, cost, by_tok.get(meta["tokens"][side], [])) for side, ts, sh, cost in fills[slug]]
         st = settles[slug]
@@ -141,6 +151,8 @@ def build_markets(ev, pop, fills, settles, fetched):
 
 
 def integrity_stats(pop, n_tok, n_comp, version_changed: bool):
+    if not isinstance(version_changed, bool):
+        raise ValueError("instant_pair_code_changed musí být JSON boolean")
     n_total = len(pop["eval"]) + len(pop["recon_bad"]) + len(pop["c"])
     n_ev = len(pop["eval"])
     # token/historie se měří na trzích, které prošly výlukami a–b (jen ty se stahují)

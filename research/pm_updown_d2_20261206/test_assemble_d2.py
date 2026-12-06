@@ -126,7 +126,7 @@ def test_run_e_end_to_end_offline(tmp_path, monkeypatch):
     (src / "e_deploys.json").write_text(json.dumps({"deploy_ts": [], "instant_pair_code_changed": False}))
     sys.path.insert(0, str(src))
     import run_e as R
-    gamma = json.dumps([{"markets": [{"conditionId": "0xc", "clobTokenIds": '["tu","td"]', "outcomes": '["Up","Down"]',
+    gamma = json.dumps([{"slug": "m1", "markets": [{"conditionId": "0xc", "clobTokenIds": '["tu","td"]', "outcomes": '["Up","Down"]',
                                       "feeSchedule": {"rate": 0.01}}]}]).encode()
     trades = json.dumps({"data": [tr("tu", E0 + 103, 0.49, 25), tr("td", E0 + 103, 0.49, 25),
                                   tr("tu", E0 + 101, 0.49, 1, "SELL"), tr("tu", E0 + 111, 0.49, 1)],
@@ -142,6 +142,18 @@ def test_run_e_end_to_end_offline(tmp_path, monkeypatch):
     monkeypatch.setattr(R.time, "sleep", lambda s: None)
     out = tmp_path / "out"
     assert R.main(str(src), str(out)) == 0
+    # vadná odpověď Gamma (HTML/chyba) ⇒ trh bez tokenu, ne pád běhu
+    gamma_ok = gamma
+    gamma = b"<html>502</html>"
+    out_bad = tmp_path / "out_bad"
+    assert R.main(str(src), str(out_bad)) == 0
+    rb = json.loads((out_bad / "results.json").read_text())
+    assert rb["verdict"] == "INVALID_RUN" and rb["n_markets_evaluated"] == 0
+    gamma = gamma_ok.replace(b'"slug": "m1"', b'"slug": "other"')  # jiný event ⇒ bez tokenu
+    out_bad2 = tmp_path / "out_bad2"
+    assert R.main(str(src), str(out_bad2)) == 0
+    assert json.loads((out_bad2 / "results.json").read_text())["n_markets_evaluated"] == 0
+    gamma = gamma_ok
     res = json.loads((out / "results.json").read_text())
     assert res["counts"]["eval"] == 1 and res["n_markets_evaluated"] == 1
     assert res["verdict"] == "NEPRŮKAZNÉ" and res["n_exec"] == 1  # n < 500
@@ -152,3 +164,32 @@ def test_run_e_end_to_end_offline(tmp_path, monkeypatch):
     # nezávislý přepočet PnL L2 k1: obě nohy, vítěz UP ⇒ 10 − Σ cost
     mk = (out / "markets.csv").read_text().strip().splitlines()[1].split(",")
     assert abs(float(mk[4 + 3]) - (10 - 2 * 10 * (0.49 + 0.01 * 0.49 * 0.51))) < 1e-9
+
+
+def test_c_market_with_deploy_is_excluded_not_c():
+    fills = {"c": fills_pair(E0 + 300), "c2": fills_pair(E0 + 90000)}
+    pop, _ = A.population(fills, {}, set(), [E0 + 600])
+    assert pop["excl_deploy"] == ["c"] and pop["c"] == ["c2"]
+
+
+def test_unparsable_settlement_is_recon_bad():
+    settles, dup = A.parse_settlements([("x", E0 + 10, "UP", "", "10", "10", "2", "resolved")])
+    pop, why = A.population({"x": fills_pair(E0 + 1)}, settles, dup, [])
+    assert pop["recon_bad"] == ["x"] and why["x"] == "status"
+
+
+def test_version_flag_must_be_bool():
+    pop = {"eval": [], "recon_bad": [], "c": []}
+    with pytest.raises(ValueError):
+        A.integrity_stats(pop, 0, 0, "false")
+
+
+def test_bootstrap_includes_c_losses_in_blocks():
+    p = 0.49
+    legs = [E.Leg("UP", E0 + 0.5, 10, 10 * p, [E.Trade(E0 + 3, "BUY", p, 30)])]
+    ms = [E.Market(f"m{i}", E0 + 3600 * i + 10, "UP", 0.0, list(legs)) for i in range(3)]
+    stats = {"n_total": 1000, "n_recon_bad": 0, "n_c": 0, "n_token_found": 1000, "n_trades_complete": 1000}
+    r0 = E.evaluate(ms, stats)
+    r1 = E.evaluate(ms, stats, ((E0 + 7200 + 5, 5.0),))
+    # C ztráta v bloku hodiny 2 ⇒ dolní mez ≤ původní − 5 (nejhorší replika může blok opakovat)
+    assert r1["boot_lower_99"] < r0["boot_lower_99"] - 5 + 1e-9

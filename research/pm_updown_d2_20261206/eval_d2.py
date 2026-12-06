@@ -169,7 +169,11 @@ def evaluate(markets: list, stats: dict, c_markets: tuple = ()) -> dict:
                              "blocks": blocks, **counts}
     prim1, prim3 = res[(L_PRIMARY, 1)], res[(L_PRIMARY, 3)]
     n_exec = prim1["pair"] + prim1["orphan"]
-    lb = bootstrap_lower(prim1["blocks"]) - c_losses if n_exec else float("nan")
+    # C ztráty jako součást bloků (hodina prvního fillu), ne konstanta — review #184 MINOR 5
+    blocks_c = {h: list(v) for h, v in prim1["blocks"].items()}
+    for ts, c in c_markets:
+        blocks_c.setdefault(int(ts // 3600), []).append(-c)
+    lb = bootstrap_lower(blocks_c) if n_exec else float("nan")
     if n_exec and prim1["pnl"] <= 0:
         verdict = "NEPROŠLO"
     elif (n_exec >= MIN_MARKETS and prim1["pnl"] > 0 and prim1["h1"] > 0 and prim1["h2"] > 0

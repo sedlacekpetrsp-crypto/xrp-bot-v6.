@@ -85,7 +85,7 @@ NEPROŠLO ⇒ PM-UPDOWN-PAIR k termínu 2027-01-01 neprošlo; žádná další v
 | oponentura ChatGPT | do 12-07 ~20:00Z | MAJOR ⇒ úprava před zamčením; mlčení ≠ souhlas, ale nezdržuje (rozhodnutí vlastníka 12-04) |
 | krok 0b | běh 12-07 | Actions fetch 40 trhů okna D, brána §4 |
 | pipeline E | běh #184 | `PIPELINE_E.md` + `assemble_d2.py`, `run_e.py`, `e_inputs.sql`, workflow `pm-d2-eval.yml` (zamyká se spolu) |
-| zamčení | ≤ 12-07 23:00Z | 1. řádek `**LOCKED**`; `PIPELINE_E.sha256` (SHA-256 všech souborů pipeline) |
+| zamčení | ≤ 12-07 23:00Z | 1. řádek `**LOCKED**`; `PIPELINE_E.sha256` (SHA-256 všech souborů pipeline vč. workflow a testů) |
 | sběr E | 12-08 00:00Z – 12-15 00:00Z | jen běží produkční PAPER (beze změny) |
 | výkon | běh ≥ 12-15 06:00Z | SQL read-only + Actions fetch + `eval_d2.py` ⇒ RESULTS.md; nezávislý přepočet z trades.csv |
 
