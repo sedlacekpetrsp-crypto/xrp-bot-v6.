@@ -32,7 +32,8 @@ Pro každou nohu PAPER fillu `f` (slug, side ∈ {UP, DOWN}, ts `t` [s, ms přes
    - jen jedna noha ⇒ **sirotek drženy do vypořádání**: PnL = `q·1[winner=side] − cost_k` této nohy (skutečný výsledek
      ze settlementu; strategie drží do konce, nejde o look-ahead);
    - žádná noha ⇒ PnL 0, trh se počítá jako zmeškaný (`n_missed`).
-   Více fillů jedné nohy se hodnotí každý zvlášť; noha je proveditelná po fillech.
+   Více fillů jedné nohy se hodnotí každý zvlášť; noha je proveditelná po fillech. **Upřesnění #184 (před daty E):** fills
+   téže strany s |⌊t_j⌋ − ⌊t_i⌋| ≤ W soutěží o tytéž obchody ⇒ požadavek bodu 4 je 2 × součet jejich kusů (`PIPELINE_E.md` §4).
 7. **Poplatek ×k:** `cost_k = q·(p + k·r·p·(1−p))`. Kritérium „hrana ≥ 3× poplatek“ ⇔ PnL při k = 3 > 0.
 
 ## 3. Data a okno
@@ -83,7 +84,8 @@ NEPROŠLO ⇒ PM-UPDOWN-PAIR k termínu 2027-01-01 neprošlo; žádná další v
 |---|---|---|
 | oponentura ChatGPT | do 12-07 ~20:00Z | MAJOR ⇒ úprava před zamčením; mlčení ≠ souhlas, ale nezdržuje (rozhodnutí vlastníka 12-04) |
 | krok 0b | běh 12-07 | Actions fetch 40 trhů okna D, brána §4 |
-| zamčení | ≤ 12-07 23:00Z | 1. řádek `**LOCKED**` + SHA-256 `eval_d2.py` v tomto souboru |
+| pipeline E | běh #184 | `PIPELINE_E.md` + `assemble_d2.py`, `run_e.py`, `e_inputs.sql`, workflow `pm-d2-eval.yml` (zamyká se spolu) |
+| zamčení | ≤ 12-07 23:00Z | 1. řádek `**LOCKED**`; `PIPELINE_E.sha256` (SHA-256 všech souborů pipeline) |
 | sběr E | 12-08 00:00Z – 12-15 00:00Z | jen běží produkční PAPER (beze změny) |
 | výkon | běh ≥ 12-15 06:00Z | SQL read-only + Actions fetch + `eval_d2.py` ⇒ RESULTS.md; nezávislý přepočet z trades.csv |
 

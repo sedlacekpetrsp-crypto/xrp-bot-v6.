@@ -71,22 +71,31 @@ def leg_cost(shares: float, p: float, rate: float, k: int) -> float:
     return shares * (p + k * rate * p * (1 - p))
 
 
-def leg_feasible(leg: Leg, p: float, lat: int, w: int = W) -> bool:
+def leg_feasible(leg: Leg, p: float, lat: int, w: int = W, need_shares: float | None = None) -> bool:
+    """need_shares = kusy, které soutěží o tutéž likviditu (výchozí jen tato noha; viz overlap_shares)."""
     t0 = math.floor(leg.ts) + lat
     t1 = t0 + w
     vol = sum(tr.size for tr in leg.trades
               if tr.side == "BUY" and tr.price <= p + PRICE_EPS and t0 <= tr.ts <= t1)
-    return vol >= DEPTH_MULT * leg.shares
+    return vol >= DEPTH_MULT * (leg.shares if need_shares is None else need_shares)
+
+
+def overlap_shares(legs: list, i: int, w: int = W) -> float:
+    """Součet kusů fillů téže strany trhu, jejichž okna [⌊t⌋+L, ⌊t⌋+L+W] se překrývají s oknem fillu i
+    (|⌊t_j⌋ − ⌊t_i⌋| ≤ W, vč. i) — soutěží o tytéž obchody (upřesnění §2.6 před zamčením, PIPELINE_E §4)."""
+    li = legs[i]
+    return sum(lj.shares for lj in legs
+               if lj.side == li.side and abs(math.floor(lj.ts) - math.floor(li.ts)) <= w)
 
 
 def market_pnl(m: Market, k: int, lat: int, w: int = W):
     """Vrací (pnl, stav) se stavem 'pair' / 'orphan' / 'missed'."""
     executed = []
-    for leg in m.legs:
+    for i, leg in enumerate(m.legs):
         if leg.shares <= 0:
             raise ValueError("nekladné kusy")
         p = net_price(leg.cost / leg.shares, m.rate)
-        if leg_feasible(leg, p, lat, w):
+        if leg_feasible(leg, p, lat, w, overlap_shares(m.legs, i, w)):
             executed.append((leg, p))
     if not executed:
         return 0.0, "missed"
