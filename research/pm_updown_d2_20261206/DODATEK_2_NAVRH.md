@@ -21,8 +21,8 @@ Pro každou nohu PAPER fillu `f` (slug, side ∈ {UP, DOWN}, ts `t` [s, ms přes
 
 1. **Token:** `clobTokenIds` trhu podle slugu z Gamma API (UP = outcome „Up“, DOWN = „Down“); sazba `r` z `feeSchedule.rate`.
 2. **Čistá cena nohy** `p` z `c/q = p + r·p·(1−p)` (kořen v [0, 1]; `r` z bodu 1).
-3. **Veřejné obchody** tokenu z `data-api.polymarket.com/trades` (pole `asset`, `side` = strana takera, `price`, `size`,
-   `timestamp` [s]). Pro nohu se berou jen obchody s `side = BUY` (taker kupoval ⇒ existoval ask) a `price ≤ p + 1e-9`.
+3. **Veřejné obchody** tokenu z `data-api.polymarket.com/v2/trades?condition=…&taker_only=true` (v1 vyřazena, HTTP 410;
+   viz `KROK_0B_DODATEK_1.md`; pole `token_id`, `side` = strana takera, `price`, `size`, `timestamp` [s]). Pro nohu se berou jen obchody s `side = BUY` (taker kupoval ⇒ existoval ask) a `price ≤ p + 1e-9`.
 4. **Noha je proveditelná při zpoždění L**, právě když součet `size` takových obchodů s `timestamp ∈ [⌊t⌋ + L, ⌊t⌋ + L + W]`
    je **≥ 2·q** (náš příkaz by soutěžil o tutéž likviditu ⇒ požadujeme dvojnásobek). Plnění se pak účtuje za `p`
    (beze změny ceny); nedoložená likvidita = neplnění (konzervativní: absence obchodu ≠ absence askú).

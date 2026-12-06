@@ -11,16 +11,17 @@ import json
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
 GAMMA = "https://gamma-api.polymarket.com/events?slug={slug}"
-TRADES = "https://data-api.polymarket.com/trades?market={cid}&limit={lim}&offset={off}&takerOnly=true"
-LIMIT = 500
-MAX_OFFSET = 10_000
+TRADES = "https://data-api.polymarket.com/v2/trades?condition={cid}&limit={lim}&taker_only=true"  # v1 retired (HTTP 410)
+LIMIT = 1000
+MAX_PAGES = 20  # = 20 000 obchodů, analogie stropu offsetu 10 000 v1 (KROK_0B_DODATEK_1)
 PRE = 60
-FIELDS = ("asset", "side", "price", "size", "timestamp")
+FIELDS = ("token_id", "side", "price", "size", "timestamp")
 GATE_MIN = 38
 
 
@@ -76,7 +77,7 @@ def market_complete(meta, pages_ok, natural_end, trades, first_fill_ts):
     if natural_end:
         return True, "natural_end"
     for side, tok in meta["tokens"].items():
-        ts = [int(t["timestamp"]) for t in trades if str(t["asset"]) == tok]
+        ts = [int(t["timestamp"]) for t in trades if str(t["token_id"]) == tok]
         if not ts or min(ts) > first_fill_ts - PRE:
             return False, f"coverage_{side}"
     return True, "coverage"
@@ -110,28 +111,33 @@ def main(src: str, out_dir: str) -> int:
             meta = parse_tokens(raw)
         rec["gamma_err"] = err
         rec["meta"] = meta
-        trades, pages_ok, natural_end, off = [], True, False, 0
+        trades, pages_ok, natural_end, npages, cursor = [], True, False, 0, None
         if meta is not None:
-            while off <= MAX_OFFSET:
-                raw, err = get_retry(TRADES.format(cid=meta["conditionId"], lim=LIMIT, off=off))
+            while npages < MAX_PAGES:
+                url = TRADES.format(cid=meta["conditionId"], lim=LIMIT)
+                if cursor:
+                    url += "&cursor=" + urllib.parse.quote(cursor, safe="")
+                raw, err = get_retry(url)
                 if raw is None:
-                    pages_ok, rec["page_err"] = False, f"offset {off}: {err}"
+                    pages_ok, rec["page_err"] = False, f"page {npages}: {err}"
                     break
-                name = f"{slug}.trades.{off:05d}.json"
+                name = f"{slug}.trades.{npages:03d}.json"
                 (out / "raw" / name).write_bytes(raw)
                 sums.append(f"{hashlib.sha256(raw).hexdigest()}  raw/{name}")
-                page = json.loads(raw)
+                npages += 1
+                body = json.loads(raw)
+                page = body.get("data") if isinstance(body, dict) else None
                 if not isinstance(page, list):
-                    pages_ok, rec["page_err"] = False, f"offset {off}: not a list"
+                    pages_ok, rec["page_err"] = False, f"page {npages}: no data list"
                     break
                 trades.extend(page)
-                if len(page) < LIMIT:
+                cursor = (body.get("pagination") or {}).get("next_cursor")
+                if not cursor:
                     natural_end = True
                     break
-                off += LIMIT
                 time.sleep(0.3)
         ok, why = market_complete(meta, pages_ok, natural_end, trades, float(ff))
-        rec.update(complete=ok, reason=why, n_trades=len(trades), pages=off // LIMIT + 1, natural_end=natural_end)
+        rec.update(complete=ok, reason=why, n_trades=len(trades), pages=npages, natural_end=natural_end)
         if trades:
             rec["min_trade_ts"] = min(int(t["timestamp"]) for t in trades if t.get("timestamp") is not None)
             rec["max_trade_ts"] = max(int(t["timestamp"]) for t in trades if t.get("timestamp") is not None)
@@ -140,11 +146,11 @@ def main(src: str, out_dir: str) -> int:
             by_tok = defaultdict(list)
             tx = defaultdict(set)
             for t in trades:
-                by_tok[str(t["asset"])].append(ev.Trade(int(t["timestamp"]), str(t["side"]), float(t["price"]),
+                by_tok[str(t["token_id"])].append(ev.Trade(int(t["timestamp"]), str(t["side"]), float(t["price"]),
                                                         float(t["size"])))
-                if t.get("transactionHash"):
-                    tx[t["transactionHash"]].add(str(t["asset"]))
-            both = sum(1 for t in trades if len(tx.get(t.get("transactionHash"), ())) == 2)
+                if t.get("transaction_hash"):
+                    tx[t["transaction_hash"]].add(str(t["token_id"]))
+            both = sum(1 for t in trades if len(tx.get(t.get("transaction_hash"), ())) == 2)
             rec["share_tx_both_tokens"] = both / len(trades) if trades else None
             legs = []
             for side, ts, sh, cost in fills.get(slug, []):
@@ -155,7 +161,7 @@ def main(src: str, out_dir: str) -> int:
             rec["legs"] = legs
         res.append(rec)
         print(json.dumps({k: rec.get(k) for k in ("slug", "complete", "reason", "n_trades", "pages",
-                                                  "min_trade_ts", "first_fill_ts")}))
+                                                  "min_trade_ts", "first_fill_ts", "page_err", "gamma_err")}))
         time.sleep(0.3)
     n_ok = sum(r["complete"] for r in res)
     legs = [lg for r in res if r["complete"] for lg in r.get("legs", [])]
