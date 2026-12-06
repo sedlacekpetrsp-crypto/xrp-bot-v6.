@@ -1,0 +1,912 @@
+{
+ "strategy": {
+  "tuning/x1": {
+   "final_equity": 7856.415014392597,
+   "net_pnl": -2143.584985607403,
+   "return_pct": -21.43584985607403,
+   "sharpe": -0.002391211989429234,
+   "max_drawdown_pct": 56.18015862978141,
+   "trades": 85,
+   "profit_factor": 0.847516972654679,
+   "win_rate_pct": 65.88235294117646,
+   "net_without_top3": -4322.720808807019,
+   "fees": 818.8982239791575,
+   "avg_hold_days": 3.9529411764705884
+  },
+  "tuning/x2": {
+   "final_equity": 7121.357312360325,
+   "net_pnl": -2878.6426876396754,
+   "return_pct": -28.786426876396753,
+   "sharpe": -0.09611034298842502,
+   "max_drawdown_pct": 58.15021609504601,
+   "trades": 85,
+   "profit_factor": 0.7900350202322899,
+   "win_rate_pct": 64.70588235294117,
+   "net_without_top3": -4980.469268618247,
+   "fees": 1566.839791472826,
+   "avg_hold_days": 3.9529411764705884
+  },
+  "tuning/x3": {
+   "final_equity": 6455.146147018453,
+   "net_pnl": -3544.853852981547,
+   "return_pct": -35.448538529815465,
+   "sharpe": -0.1895673315802416,
+   "max_drawdown_pct": 60.03170902439041,
+   "trades": 85,
+   "profit_factor": 0.7351312118768591,
+   "win_rate_pct": 63.529411764705884,
+   "net_without_top3": -5571.436740380966,
+   "fees": 2250.1184483850725,
+   "avg_hold_days": 3.9529411764705884
+  },
+  "validation/x1": {
+   "final_equity": 13440.141257294708,
+   "net_pnl": 3440.1412572947083,
+   "return_pct": 34.40141257294709,
+   "sharpe": 0.7476893180476684,
+   "max_drawdown_pct": 22.64694438446049,
+   "trades": 71,
+   "profit_factor": 1.7351558751050287,
+   "win_rate_pct": 66.19718309859155,
+   "net_without_top3": 1981.807522494396,
+   "fees": 798.1546906717721,
+   "avg_hold_days": 3.7464788732394365
+  },
+  "validation/x2": {
+   "final_equity": 12378.037709215736,
+   "net_pnl": 2378.037709215736,
+   "return_pct": 23.780377092157366,
+   "sharpe": 0.571768191163194,
+   "max_drawdown_pct": 23.251592285695843,
+   "trades": 71,
+   "profit_factor": 1.4976987564444282,
+   "win_rate_pct": 64.78873239436619,
+   "net_without_top3": 1057.8230322083757,
+   "fees": 1529.9397810586022,
+   "avg_hold_days": 3.7464788732394365
+  },
+  "validation/x3": {
+   "final_equity": 11399.994412145443,
+   "net_pnl": 1399.9944121454428,
+   "return_pct": 13.999944121454423,
+   "sharpe": 0.395734239617464,
+   "max_drawdown_pct": 23.90706129060971,
+   "trades": 71,
+   "profit_factor": 1.287195890750056,
+   "win_rate_pct": 63.38028169014085,
+   "net_without_top3": 205.9284716980736,
+   "fees": 2200.7449016976443,
+   "avg_hold_days": 3.7464788732394365
+  },
+  "final_test/x1": {
+   "final_equity": 10301.166429378514,
+   "net_pnl": 301.1664293785143,
+   "return_pct": 3.0116642937851434,
+   "sharpe": 0.20274854823728375,
+   "max_drawdown_pct": 34.60466796372983,
+   "trades": 72,
+   "profit_factor": 1.0385090754265247,
+   "win_rate_pct": 68.05555555555556,
+   "net_without_top3": -1297.711422373294,
+   "fees": 765.5632407087252,
+   "avg_hold_days": 3.763888888888889
+  },
+  "final_test/x2": {
+   "final_equity": 9482.585290068542,
+   "net_pnl": -517.4147099314578,
+   "return_pct": -5.174147099314574,
+   "sharpe": 0.050263289721985384,
+   "max_drawdown_pct": 35.66428924825098,
+   "trades": 72,
+   "profit_factor": 0.9333754802229602,
+   "win_rate_pct": 63.888888888888886,
+   "net_without_top3": -2007.4631031740403,
+   "fees": 1469.8719613242506,
+   "avg_hold_days": 3.763888888888889
+  },
+  "final_test/x3": {
+   "final_equity": 8729.050441934576,
+   "net_pnl": -1270.9495580654238,
+   "return_pct": -12.70949558065424,
+   "sharpe": -0.10180877467065137,
+   "max_drawdown_pct": 36.70674377346986,
+   "trades": 72,
+   "profit_factor": 0.8362378268148124,
+   "win_rate_pct": 58.333333333333336,
+   "net_without_top3": -2658.435340679176,
+   "fees": 2117.736548226212,
+   "avg_hold_days": 3.763888888888889
+  }
+ },
+ "with_filter": {
+  "tuning/x1": {
+   "final_equity": 9953.060911799836,
+   "net_pnl": -46.939088200164406,
+   "return_pct": -0.46939088200164125,
+   "sharpe": 0.14495251232239356,
+   "max_drawdown_pct": 34.78310160145912,
+   "trades": 31,
+   "profit_factor": 0.9908372998524205,
+   "win_rate_pct": 64.51612903225806,
+   "net_without_top3": -2125.682883247828,
+   "fees": 337.27448080013573,
+   "avg_hold_days": 4.0
+  },
+  "tuning/x2": {
+   "final_equity": 9604.223728342302,
+   "net_pnl": -395.7762716576981,
+   "return_pct": -3.9577627165769846,
+   "sharpe": 0.09352700801515589,
+   "max_drawdown_pct": 34.93292836402107,
+   "trades": 31,
+   "profit_factor": 0.9229584346107934,
+   "win_rate_pct": 64.51612903225806,
+   "net_without_top3": -2400.5793111116013,
+   "fees": 662.4268964624351,
+   "avg_hold_days": 4.0
+  },
+  "tuning/x3": {
+   "final_equity": 9267.918091237338,
+   "net_pnl": -732.0819087626624,
+   "return_pct": -7.320819087626629,
+   "sharpe": 0.042073006227713934,
+   "max_drawdown_pct": 35.082411369841694,
+   "trades": 31,
+   "profit_factor": 0.8577826447594754,
+   "win_rate_pct": 64.51612903225806,
+   "net_without_top3": -2673.066987221532,
+   "fees": 975.8953851163757,
+   "avg_hold_days": 4.0
+  },
+  "validation/x1": {
+   "final_equity": 12122.626484857521,
+   "net_pnl": 2122.626484857521,
+   "return_pct": 21.226264848575216,
+   "sharpe": 0.5904538327560249,
+   "max_drawdown_pct": 17.089160452355856,
+   "trades": 51,
+   "profit_factor": 1.5856657131629537,
+   "win_rate_pct": 66.66666666666667,
+   "net_without_top3": 898.7702966477717,
+   "fees": 569.0865358965092,
+   "avg_hold_days": 3.843137254901961
+  },
+  "validation/x2": {
+   "final_equity": 11414.293132776998,
+   "net_pnl": 1414.2931327769984,
+   "return_pct": 14.14293132776998,
+   "sharpe": 0.4363624576849737,
+   "max_drawdown_pct": 17.461657508401117,
+   "trades": 51,
+   "profit_factor": 1.3811605116391157,
+   "win_rate_pct": 66.66666666666667,
+   "net_without_top3": 283.9563141366229,
+   "fees": 1103.0609170330924,
+   "avg_hold_days": 3.843137254901961
+  },
+  "validation/x3": {
+   "final_equity": 10748.017682684876,
+   "net_pnl": 748.0176826848765,
+   "return_pct": 7.480176826848761,
+   "sharpe": 0.28206984982514693,
+   "max_drawdown_pct": 17.917481995269423,
+   "trades": 51,
+   "profit_factor": 1.1974938423141568,
+   "win_rate_pct": 66.66666666666667,
+   "net_without_top3": -294.4369383561,
+   "fees": 1604.074470123764,
+   "avg_hold_days": 3.843137254901961
+  },
+  "final_test/x1": {
+   "final_equity": 11501.76118456266,
+   "net_pnl": 1501.7611845626598,
+   "return_pct": 15.0176118456266,
+   "sharpe": 0.6977345805170311,
+   "max_drawdown_pct": 5.871952283472515,
+   "trades": 27,
+   "profit_factor": 2.5817148214736116,
+   "win_rate_pct": 66.66666666666667,
+   "net_without_top3": 339.55073363406797,
+   "fees": 278.912678354452,
+   "avg_hold_days": 3.2962962962962963
+  },
+  "final_test/x2": {
+   "final_equity": 11153.75222035465,
+   "net_pnl": 1153.7522203546505,
+   "return_pct": 11.537522203546512,
+   "sharpe": 0.5552209329854584,
+   "max_drawdown_pct": 6.010294364330204,
+   "trades": 27,
+   "profit_factor": 2.0870699819116165,
+   "win_rate_pct": 59.25925925925926,
+   "net_without_top3": 41.732362727531815,
+   "fees": 549.0443158326798,
+   "avg_hold_days": 3.2962962962962963
+  },
+  "final_test/x3": {
+   "final_equity": 10816.399520237013,
+   "net_pnl": 816.3995202370133,
+   "return_pct": 8.163995202370145,
+   "sharpe": 0.41402381328171856,
+   "max_drawdown_pct": 6.497817152771002,
+   "trades": 27,
+   "profit_factor": 1.685036903870149,
+   "win_rate_pct": 51.851851851851855,
+   "net_without_top3": -246.24212797461863,
+   "fees": 810.6704392134001,
+   "avg_hold_days": 3.2962962962962963
+  }
+ },
+ "buy_hold": {
+  "tuning/x1": {
+   "final_equity": 20838.70974787823,
+   "net_pnl": 10838.70974787823,
+   "return_pct": 108.3870974787823,
+   "sharpe": 0.7976746737438547,
+   "max_drawdown_pct": 76.85214022381805,
+   "trades": 0,
+   "profit_factor": 0.0,
+   "win_rate_pct": 0.0,
+   "net_without_top3": 0.0,
+   "fees": 0,
+   "avg_hold_days": 0.0
+  },
+  "tuning/x2": {
+   "final_equity": 20790.835707649996,
+   "net_pnl": 10790.835707649996,
+   "return_pct": 107.90835707649995,
+   "sharpe": 0.7964763555524579,
+   "max_drawdown_pct": 76.85214022381805,
+   "trades": 0,
+   "profit_factor": 0.0,
+   "win_rate_pct": 0.0,
+   "net_without_top3": 0.0,
+   "fees": 0,
+   "avg_hold_days": 0.0
+  },
+  "tuning/x3": {
+   "final_equity": 20743.071507771925,
+   "net_pnl": 10743.071507771925,
+   "return_pct": 107.43071507771927,
+   "sharpe": 0.7952779222952505,
+   "max_drawdown_pct": 76.85214022381805,
+   "trades": 0,
+   "profit_factor": 0.0,
+   "win_rate_pct": 0.0,
+   "net_without_top3": 0.0,
+   "fees": 0,
+   "avg_hold_days": 0.0
+  },
+  "validation/x1": {
+   "final_equity": 42140.13964452626,
+   "net_pnl": 32140.139644526258,
+   "return_pct": 321.40139644526255,
+   "sharpe": 1.705464215539066,
+   "max_drawdown_pct": 34.03469236201778,
+   "trades": 0,
+   "profit_factor": 0.0,
+   "win_rate_pct": 0.0,
+   "net_without_top3": 0.0,
+   "fees": 0,
+   "avg_hold_days": 0.0
+  },
+  "validation/x2": {
+   "final_equity": 42043.32852882027,
+   "net_pnl": 32043.328528820268,
+   "return_pct": 320.43328528820274,
+   "sharpe": 1.703120887828242,
+   "max_drawdown_pct": 34.03469236201779,
+   "trades": 0,
+   "profit_factor": 0.0,
+   "win_rate_pct": 0.0,
+   "net_without_top3": 0.0,
+   "fees": 0,
+   "avg_hold_days": 0.0
+  },
+  "validation/x3": {
+   "final_equity": 41946.739532801636,
+   "net_pnl": 31946.739532801636,
+   "return_pct": 319.4673953280163,
+   "sharpe": 1.7007709555416375,
+   "max_drawdown_pct": 34.03469236201779,
+   "trades": 0,
+   "profit_factor": 0.0,
+   "win_rate_pct": 0.0,
+   "net_without_top3": 0.0,
+   "fees": 0,
+   "avg_hold_days": 0.0
+  },
+  "final_test/x1": {
+   "final_equity": 7507.097835261271,
+   "net_pnl": -2492.902164738729,
+   "return_pct": -24.929021647387295,
+   "sharpe": -0.03867548195721731,
+   "max_drawdown_pct": 59.9552916378004,
+   "trades": 0,
+   "profit_factor": 0.0,
+   "win_rate_pct": 0.0,
+   "net_without_top3": 0.0,
+   "fees": 0,
+   "avg_hold_days": 0.0
+  },
+  "final_test/x2": {
+   "final_equity": 7489.851321052338,
+   "net_pnl": -2510.148678947662,
+   "return_pct": -25.101486789476624,
+   "sharpe": -0.04108817395872973,
+   "max_drawdown_pct": 59.9552916378004,
+   "trades": 0,
+   "profit_factor": 0.0,
+   "win_rate_pct": 0.0,
+   "net_without_top3": 0.0,
+   "fees": 0,
+   "avg_hold_days": 0.0
+  },
+  "final_test/x3": {
+   "final_equity": 7472.644376579964,
+   "net_pnl": -2527.355623420036,
+   "return_pct": -25.273556234200356,
+   "sharpe": -0.043497963747981726,
+   "max_drawdown_pct": 59.955291637800414,
+   "trades": 0,
+   "profit_factor": 0.0,
+   "win_rate_pct": 0.0,
+   "net_without_top3": 0.0,
+   "fees": 0,
+   "avg_hold_days": 0.0
+  }
+ },
+ "per_symbol": {
+  "tuning/x1": {
+   "BTCUSDT": {
+    "final_equity": 4483.528606778475,
+    "net_pnl": -516.4713932215254,
+    "return_pct": -10.329427864430507,
+    "sharpe": 0.0908800874968447,
+    "max_drawdown_pct": 50.222952301001555,
+    "trades": 44,
+    "profit_factor": 0.9196818833991351,
+    "win_rate_pct": 63.63636363636363,
+    "net_without_top3": -2275.3250294171744,
+    "fees": 442.7118621185152,
+    "avg_hold_days": 3.909090909090909
+   },
+   "ETHUSDT": {
+    "final_equity": 3372.8864076141226,
+    "net_pnl": -1627.1135923858774,
+    "return_pct": -32.54227184771755,
+    "sharpe": -0.019913144870198043,
+    "max_drawdown_pct": 63.28427424691139,
+    "trades": 41,
+    "profit_factor": 0.7866790316093522,
+    "win_rate_pct": 68.29268292682927,
+    "net_without_top3": -3557.5718267116345,
+    "fees": 376.18636186064225,
+    "avg_hold_days": 4.0
+   }
+  },
+  "tuning/x2": {
+   "BTCUSDT": {
+    "final_equity": 4051.9984106815564,
+    "net_pnl": -948.0015893184436,
+    "return_pct": -18.96003178636887,
+    "sharpe": -0.015340205137239552,
+    "max_drawdown_pct": 52.46083453315613,
+    "trades": 44,
+    "profit_factor": 0.8495794140712816,
+    "win_rate_pct": 61.36363636363637,
+    "net_without_top3": -2612.68104008362,
+    "fees": 845.0513953216205,
+    "avg_hold_days": 3.909090909090909
+   },
+   "ETHUSDT": {
+    "final_equity": 3069.3589016787682,
+    "net_pnl": -1930.6410983212318,
+    "return_pct": -38.61282196642464,
+    "sharpe": -0.09261245653466076,
+    "max_drawdown_pct": 65.57424263386031,
+    "trades": 41,
+    "profit_factor": 0.7393761823176405,
+    "win_rate_pct": 68.29268292682927,
+    "net_without_top3": -3779.23673077319,
+    "fees": 721.7883961512055,
+    "avg_hold_days": 4.0
+   }
+  },
+  "tuning/x3": {
+   "BTCUSDT": {
+    "final_equity": 3662.0009726208054,
+    "net_pnl": -1337.9990273791946,
+    "return_pct": -26.759980547583893,
+    "sharpe": -0.12125373994044006,
+    "max_drawdown_pct": 54.68948448794562,
+    "trades": 44,
+    "profit_factor": 0.7835588829027542,
+    "win_rate_pct": 61.36363636363637,
+    "net_without_top3": -2913.1293528840433,
+    "fees": 1210.7478554970248,
+    "avg_hold_days": 3.909090909090909
+   },
+   "ETHUSDT": {
+    "final_equity": 2793.145174397647,
+    "net_pnl": -2206.854825602353,
+    "return_pct": -44.13709651204706,
+    "sharpe": -0.16519125341818627,
+    "max_drawdown_pct": 67.72139141496017,
+    "trades": 41,
+    "profit_factor": 0.6935612604427523,
+    "win_rate_pct": 65.85365853658537,
+    "net_without_top3": -3976.70439315456,
+    "fees": 1039.370592888048,
+    "avg_hold_days": 4.0
+   }
+  },
+  "validation/x1": {
+   "BTCUSDT": {
+    "final_equity": 8040.077820155666,
+    "net_pnl": 3040.077820155666,
+    "return_pct": 60.80155640311331,
+    "sharpe": 1.1261866171156447,
+    "max_drawdown_pct": 22.092416591640518,
+    "trades": 37,
+    "profit_factor": 2.6184974370407343,
+    "win_rate_pct": 72.97297297297297,
+    "net_without_top3": 1731.5518037892416,
+    "fees": 455.7517022002063,
+    "avg_hold_days": 3.7027027027027026
+   },
+   "ETHUSDT": {
+    "final_equity": 5400.063437139042,
+    "net_pnl": 400.06343713904243,
+    "return_pct": 8.001268742780843,
+    "sharpe": 0.27619298881511717,
+    "max_drawdown_pct": 34.685990731208626,
+    "trades": 34,
+    "profit_factor": 1.142821727639051,
+    "win_rate_pct": 58.8235294117647,
+    "net_without_top3": -745.1669501502537,
+    "fees": 342.4029884715658,
+    "avg_hold_days": 3.7941176470588234
+   }
+  },
+  "validation/x2": {
+   "BTCUSDT": {
+    "final_equity": 7384.170687899511,
+    "net_pnl": 2384.170687899511,
+    "return_pct": 47.68341375799021,
+    "sharpe": 0.9461601314354688,
+    "max_drawdown_pct": 22.62812952272605,
+    "trades": 37,
+    "profit_factor": 2.2335165400179102,
+    "win_rate_pct": 72.97297297297297,
+    "net_without_top3": 1193.757256900839,
+    "fees": 870.6476894738602,
+    "avg_hold_days": 3.7027027027027026
+   },
+   "ETHUSDT": {
+    "final_equity": 4993.867021316226,
+    "net_pnl": -6.132978683774127,
+    "return_pct": -0.12265957367548763,
+    "sharpe": 0.14069408836437924,
+    "max_drawdown_pct": 37.47875158627233,
+    "trades": 34,
+    "profit_factor": 0.9978444791846178,
+    "win_rate_pct": 55.88235294117647,
+    "net_without_top3": -1039.0595351333177,
+    "fees": 659.292091584742,
+    "avg_hold_days": 3.7941176470588234
+   }
+  },
+  "validation/x3": {
+   "BTCUSDT": {
+    "final_equity": 6781.770525199267,
+    "net_pnl": 1781.7705251992666,
+    "return_pct": 35.635410503985334,
+    "sharpe": 0.7652370382461724,
+    "max_drawdown_pct": 23.160160347406666,
+    "trades": 37,
+    "profit_factor": 1.8951541688806643,
+    "win_rate_pct": 70.27027027027027,
+    "net_without_top3": 700.16668513514,
+    "fees": 1248.1692988012403,
+    "avg_hold_days": 3.7027027027027026
+   },
+   "ETHUSDT": {
+    "final_equity": 4618.223886946177,
+    "net_pnl": -381.7761130538229,
+    "return_pct": -7.635522261076455,
+    "sharpe": 0.005785393311383333,
+    "max_drawdown_pct": 40.15210468929414,
+    "trades": 34,
+    "profit_factor": 0.8676337182541347,
+    "win_rate_pct": 55.88235294117647,
+    "net_without_top3": -1312.4325966799902,
+    "fees": 952.5756028964039,
+    "avg_hold_days": 3.7941176470588234
+   }
+  },
+  "final_test/x1": {
+   "BTCUSDT": {
+    "final_equity": 4677.139565022038,
+    "net_pnl": -322.86043497796163,
+    "return_pct": -6.457208699559236,
+    "sharpe": -0.01867163368193812,
+    "max_drawdown_pct": 34.05049405739332,
+    "trades": 36,
+    "profit_factor": 0.8960445907892606,
+    "win_rate_pct": 69.44444444444444,
+    "net_without_top3": -1093.262430783419,
+    "fees": 348.3848803566146,
+    "avg_hold_days": 3.888888888888889
+   },
+   "ETHUSDT": {
+    "final_equity": 5624.026864356475,
+    "net_pnl": 624.026864356475,
+    "return_pct": 12.4805372871295,
+    "sharpe": 0.35705022040236345,
+    "max_drawdown_pct": 38.29199773890542,
+    "trades": 36,
+    "profit_factor": 1.1323520257160782,
+    "win_rate_pct": 66.66666666666667,
+    "net_without_top3": -974.850987395328,
+    "fees": 417.1783603521106,
+    "avg_hold_days": 3.638888888888889
+   }
+  },
+  "final_test/x2": {
+   "BTCUSDT": {
+    "final_equity": 4305.471146683661,
+    "net_pnl": -694.5288533163393,
+    "return_pct": -13.890577066326781,
+    "sharpe": -0.19790650175016827,
+    "max_drawdown_pct": 34.80457044996276,
+    "trades": 36,
+    "profit_factor": 0.7764658721888426,
+    "win_rate_pct": 63.888888888888886,
+    "net_without_top3": -1404.7067042277072,
+    "fees": 669.3991233791613,
+    "avg_hold_days": 3.888888888888889
+   },
+   "ETHUSDT": {
+    "final_equity": 5177.114143384882,
+    "net_pnl": 177.11414338488157,
+    "return_pct": 3.5422828676976215,
+    "sharpe": 0.23502807365990616,
+    "max_drawdown_pct": 38.57520317467975,
+    "trades": 36,
+    "profit_factor": 1.0380147241938327,
+    "win_rate_pct": 63.888888888888886,
+    "net_without_top3": -1312.9342498576968,
+    "fees": 800.4728379450894,
+    "avg_hold_days": 3.638888888888889
+   }
+  },
+  "final_test/x3": {
+   "BTCUSDT": {
+    "final_equity": 3963.3363335057215,
+    "net_pnl": -1036.6636664942785,
+    "return_pct": -20.73327332988557,
+    "sharpe": -0.3761406341157796,
+    "max_drawdown_pct": 35.550026852626274,
+    "trades": 36,
+    "profit_factor": 0.6685150744348172,
+    "win_rate_pct": 58.333333333333336,
+    "net_without_top3": -1690.0321552492985,
+    "fees": 965.1865873606506,
+    "avg_hold_days": 3.888888888888889
+   },
+   "ETHUSDT": {
+    "final_equity": 4765.714108428854,
+    "net_pnl": -234.28589157114584,
+    "return_pct": -4.68571783142292,
+    "sharpe": 0.1135603360467621,
+    "max_drawdown_pct": 38.85710970148833,
+    "trades": 36,
+    "profit_factor": 0.9494377658943786,
+    "win_rate_pct": 58.333333333333336,
+    "net_without_top3": -1621.7716741848985,
+    "fees": 1152.5499608655616,
+    "avg_hold_days": 3.638888888888889
+   }
+  }
+ },
+ "verdict": {
+  "checks": {
+   "1_validation_sharpe_and_dd_beat_bh_x1": false,
+   "2_validation_trades_ge_30": true,
+   "3_validation_x2_pf_gt_1_2_and_net_gt_0": true,
+   "4_validation_x1_net_without_top3_gt_0": true,
+   "5_final_x2_net_gt_0_sharpe_and_dd_beat_bh": false,
+   "6_final_x2_net_and_sharpe_beat_with_filter": false
+  },
+  "status": "ZAM\u00cdTNUTO"
+ },
+ "recount": {
+  "status": "MATCH",
+  "blocks": 18
+ },
+ "forward": {
+  "start": "2026-11-07",
+  "end": "2026-12-05",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "LTCUSDT"
+  ],
+  "note": "popisn\u00e9, ne krit\u00e9rium; konec = nucen\u00e9 ocen\u011bn\u00ed za close",
+  "variants": {
+   "no_sma200/x1": {
+    "trades": 10,
+    "wins": 2,
+    "net_pnl": -3085.0834058243177,
+    "return_pct": -30.85083405824317,
+    "trades_list": [
+     {
+      "symbol": "BTCUSDT",
+      "entry_day": "2026-11-13",
+      "exit_day": "2026-11-23",
+      "exit_reason": "signal",
+      "entry_px": 71474.292,
+      "exit_px": 61258.835781999995,
+      "qty": 0.03494441405741518,
+      "gross_pnl": -356.9731318671887,
+      "fees": 4.406367307532506,
+      "net_pnl": -361.3794991747212
+     },
+     {
+      "symbol": "BTCUSDT",
+      "entry_day": "2026-12-04",
+      "exit_day": "2026-12-05",
+      "exit_reason": "period_end",
+      "entry_px": 52863.730632,
+      "exit_px": 43070.094258,
+      "qty": 0.04041694965677082,
+      "gross_pnl": -395.8289082846776,
+      "fees": 3.6834849424125675,
+      "net_pnl": -399.5123932270902
+     },
+     {
+      "symbol": "ETHUSDT",
+      "entry_day": "2026-11-09",
+      "exit_day": "2026-11-23",
+      "exit_reason": "signal",
+      "entry_px": 2127.885492,
+      "exit_px": 1723.995132,
+      "qty": 1.1737601781198652,
+      "gross_pnl": -474.07042089449635,
+      "fees": 4.2951248829565625,
+      "net_pnl": -478.3655457774529
+     },
+     {
+      "symbol": "ETHUSDT",
+      "entry_day": "2026-11-29",
+      "exit_day": "2026-12-01",
+      "exit_reason": "signal",
+      "entry_px": 1647.719478,
+      "exit_px": 1665.1669,
+      "qty": 1.2257643071234465,
+      "gross_pnl": 21.38642713892033,
+      "fees": 3.8577769819224805,
+      "net_pnl": 17.52865015699785
+     },
+     {
+      "symbol": "ETHUSDT",
+      "entry_day": "2026-12-04",
+      "exit_day": "2026-12-05",
+      "exit_reason": "period_end",
+      "entry_px": 1614.792894,
+      "exit_px": 1329.514044,
+      "qty": 1.2616031105896222,
+      "gross_pnl": -359.9086845454301,
+      "fees": 3.5288194519358353,
+      "net_pnl": -363.437503997366
+     },
+     {
+      "symbol": "XRPUSDT",
+      "entry_day": "2026-11-08",
+      "exit_day": "2026-11-18",
+      "exit_reason": "signal",
+      "entry_px": 1.1642328,
+      "exit_px": 0.98350326,
+      "qty": 2145.298821772241,
+      "gross_pnl": -387.71886922143904,
+      "fees": 4.377158857045966,
+      "net_pnl": -392.096028078485
+     },
+     {
+      "symbol": "XRPUSDT",
+      "entry_day": "2026-11-21",
+      "exit_day": "2026-11-24",
+      "exit_reason": "signal",
+      "entry_px": 0.9108821399999999,
+      "exit_px": 0.94041188,
+      "qty": 2311.9383630970915,
+      "gross_pnl": 68.2709387582829,
+      "fees": 4.066073782899722,
+      "net_pnl": 64.20486497538317
+     },
+     {
+      "symbol": "XRPUSDT",
+      "entry_day": "2026-12-04",
+      "exit_day": "2026-12-05",
+      "exit_reason": "period_end",
+      "entry_px": 0.8508701399999999,
+      "exit_px": 0.7378524,
+      "qty": 2550.385998936956,
+      "gross_pnl": -288.2388617274971,
+      "fees": 3.8492629361009802,
+      "net_pnl": -292.08812466359814
+     },
+     {
+      "symbol": "LTCUSDT",
+      "entry_day": "2026-11-14",
+      "exit_day": "2026-11-24",
+      "exit_reason": "signal",
+      "entry_px": 49.379873999999994,
+      "exit_px": 41.461706,
+      "qty": 50.57986284267549,
+      "gross_pnl": -400.4998514052618,
+      "fees": 4.365016923971336,
+      "net_pnl": -404.8648683292331
+     },
+     {
+      "symbol": "LTCUSDT",
+      "entry_day": "2026-12-03",
+      "exit_day": "2026-12-05",
+      "exit_reason": "period_end",
+      "entry_px": 41.65833,
+      "exit_px": 32.273544,
+      "qty": 50.24557255080855,
+      "gross_pnl": -471.54394583681227,
+      "fees": 3.5290118719400247,
+      "net_pnl": -475.07295770875226
+     }
+    ]
+   },
+   "no_sma200/x2": {
+    "trades": 10,
+    "wins": 2,
+    "net_pnl": -3124.9503726827993,
+    "return_pct": -31.24950372682799,
+    "trades_list": [
+     {
+      "symbol": "BTCUSDT",
+      "entry_day": "2026-11-13",
+      "exit_day": "2026-11-23",
+      "exit_reason": "signal",
+      "entry_px": 71488.584,
+      "exit_px": 61246.581564,
+      "qty": 0.034904300354935254,
+      "gross_pnl": -357.48992926212264,
+      "fees": 8.802753364365039,
+      "net_pnl": -366.29268262648765
+     },
+     {
+      "symbol": "BTCUSDT",
+      "entry_day": "2026-12-04",
+      "exit_day": "2026-12-05",
+      "exit_reason": "period_end",
+      "entry_px": 52874.301264,
+      "exit_px": 43061.478516,
+      "qty": 0.04027780813430011,
+      "gross_pnl": -395.2389918998395,
+      "fees": 7.341757569267287,
+      "net_pnl": -402.5807494691068
+     },
+     {
+      "symbol": "ETHUSDT",
+      "entry_day": "2026-11-09",
+      "exit_day": "2026-11-23",
+      "exit_reason": "signal",
+      "entry_px": 2128.3109839999997,
+      "exit_px": 1723.650264,
+      "qty": 1.1724127849001502,
+      "gross_pnl": -474.42940167489945,
+      "fees": 8.580568366780762,
+      "net_pnl": -483.00997004168016
+     },
+     {
+      "symbol": "ETHUSDT",
+      "entry_day": "2026-11-29",
+      "exit_day": "2026-12-01",
+      "exit_reason": "signal",
+      "entry_px": 1648.048956,
+      "exit_px": 1664.8338,
+      "qty": 1.2215444262731647,
+      "gross_pnl": 20.5034326340646,
+      "fees": 7.688983584427734,
+      "net_pnl": 12.814449049636863
+     },
+     {
+      "symbol": "ETHUSDT",
+      "entry_day": "2026-12-04",
+      "exit_day": "2026-12-05",
+      "exit_reason": "period_end",
+      "entry_px": 1615.115788,
+      "exit_px": 1329.248088,
+      "qty": 1.2543714693698382,
+      "gross_pnl": -358.58428689437613,
+      "fees": 7.017319478845425,
+      "net_pnl": -365.60160637322156
+     },
+     {
+      "symbol": "XRPUSDT",
+      "entry_day": "2026-11-08",
+      "exit_day": "2026-11-18",
+      "exit_reason": "signal",
+      "entry_px": 1.1644655999999998,
+      "exit_px": 0.9833065200000001,
+      "qty": 2142.8361712746337,
+      "gross_pnl": -388.1942293788344,
+      "fees": 8.744415194143285,
+      "net_pnl": -396.93864457297764
+     },
+     {
+      "symbol": "XRPUSDT",
+      "entry_day": "2026-11-21",
+      "exit_day": "2026-11-24",
+      "exit_reason": "signal",
+      "entry_px": 0.91106428,
+      "exit_px": 0.9402237600000001,
+      "qty": 2303.9791621571003,
+      "gross_pnl": 67.18283429933702,
+      "fees": 8.104125227890254,
+      "net_pnl": 59.07870907144676
+     },
+     {
+      "symbol": "XRPUSDT",
+      "entry_day": "2026-12-04",
+      "exit_day": "2026-12-05",
+      "exit_reason": "period_end",
+      "entry_px": 0.85104028,
+      "exit_px": 0.7377048,
+      "qty": 2535.766919163403,
+      "gross_pnl": -287.39236095150534,
+      "fees": 7.654505712010468,
+      "net_pnl": -295.0468666635158
+     },
+     {
+      "symbol": "LTCUSDT",
+      "entry_day": "2026-11-14",
+      "exit_day": "2026-11-24",
+      "exit_reason": "signal",
+      "entry_px": 49.389748,
+      "exit_px": 41.453412,
+      "qty": 50.521800756809256,
+      "gross_pnl": -400.9579861310924,
+      "fees": 8.720164056313994,
+      "net_pnl": -409.6781501874064
+     },
+     {
+      "symbol": "LTCUSDT",
+      "entry_day": "2026-12-03",
+      "exit_day": "2026-12-05",
+      "exit_reason": "period_end",
+      "entry_px": 41.66666,
+      "exit_px": 32.267088,
+      "qty": 50.072594492803105,
+      "gross_pnl": -470.66095716190625,
+      "fees": 7.0339037075804764,
+      "net_pnl": -477.6948608694867
+     }
+    ]
+   },
+   "with_sma200/x1": {
+    "trades": 0,
+    "wins": 0,
+    "net_pnl": 0,
+    "return_pct": 0.0,
+    "trades_list": []
+   },
+   "with_sma200/x2": {
+    "trades": 0,
+    "wins": 0,
+    "net_pnl": 0,
+    "return_pct": 0.0,
+    "trades_list": []
+   }
+  },
+  "buy_hold_return_pct": -39.96322968796699
+ }
+}
