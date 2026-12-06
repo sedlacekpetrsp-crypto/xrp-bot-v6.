@@ -1,0 +1,42 @@
+name: RSI(2) bez filtru SMA200 (PAPER research, public data only)
+# Protokol research/rsi2_nofilter/PROTOCOL.md (zmrazen před výpočtem). Žádné secrets, Render ani objednávky.
+on:
+  push:
+    branches: ["research/rsi2-nofilter-*"]
+    paths:
+      - ".github/workflows/rsi2-nofilter.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Refuse a second run
+        run: |
+          if [ -f research/rsi2_nofilter/RESULTS.md ]; then echo "ALREADY_RUN"; exit 6; fi
+      - run: pip install pytest
+      - name: Mechanics tests (synthetic)
+        run: python -m pytest -q -p no:cacheprovider tests/test_rsi2_nofilter.py tests/test_rsi2_pullback.py
+      - name: Backtest per PROTOCOL.md
+        run: |
+          set -o pipefail
+          python -m research.rsi2_nofilter.run --cache /tmp/vision-1d --outdir research/rsi2_nofilter | tee summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rsi2-nofilter
+          path: research/rsi2_nofilter/
+      - name: Commit results
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/rsi2_nofilter/
+          git commit -m "RSI(2) bez filtru: výsledky (run ${GITHUB_RUN_ID}) [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
