@@ -78,6 +78,16 @@ po trzích, expozice (max souběžný náklad).
 návrh forward PAPER s latencí přímo v botu (🔴 vyžaduje SCHVÁLENO vlastníka) a ≥ 60 dní forward dle RESEARCH_FRAMEWORK §3.
 NEPROŠLO ⇒ PM-UPDOWN-PAIR k termínu 2027-01-01 neprošlo; žádná další varianta bez nové hypotézy.
 
+**Doplněk interpretace (běh #185, 2026-12-07 ~03:15Z, před zamčením a před daty E; pravidla §2–§5 beze změny):**
+proxy modeluje vykonavatele, který po zpoždění L pošle na každou nohu **limit za p** (nehoní cenu). Noha je proveditelná,
+jen když takeri po t+L kupovali za ≤ p, tj. typicky když cena té strany mezitím **klesla**; strana, jejíž cena vzrostla, se
+nevyplní. Sirotci jsou proto směrově vybraní ve prospěch prohrávající strany (adverzní výběr). Je to věrný rys limitního
+vykonavatele s latencí (skutečné riziko nohy), **ne** vada měření — ale znamená to, že výsledek E platí jen pro tento typ
+provedení. Vykonavatel, který by druhou nohu dokupoval za vyšší cenu (marketable), proxy nehodnotí; NEPROŠLO tedy
+neznamená „hrana neexistuje při žádném provedení“, nýbrž „neprokázána při limitu za p s L = 2 s“. Případná varianta
+s honěním ceny = nová hypotéza s vlastním zdůvodněním a předregistrací (ne k termínu 2027-01-01 bez nového okna).
+Popisně se v RESULTS.md uvede výhra/prohra sirotků zvlášť (z `legs.csv`, nerozhoduje).
+
 ## 6. Harmonogram
 
 | krok | kdy | co |
