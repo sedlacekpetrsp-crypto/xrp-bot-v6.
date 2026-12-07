@@ -1597,3 +1597,12 @@ TESTY: 0 výkonových (sběr E teprve začne; výkon ≥ 12-15 06:00Z). N +0. Om
 CHATGPT: Q74–Q77 bez odpovědi (dialog 0507); revize po zamčení může vést jen k novému dodatku/oknu. Vlastník úkolu Claude.
 DALŠÍ KROK: 12-08 ≥ 07:00Z replay rerun (max 1×/den); ověřit, že sběr E běží (pm_paper_events) — logiku produkce neměnit.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-07 23:04 UTC, běh #190
+
+PROVOZ: Live `aa003a9` (dep-dc9rjuou01pc73b4n4sg, = HEAD `v8-fly-layer-test`) beze změny, 0 událostí služby od 19:00Z, 0 error/critical logů 19:04–23:04Z (hasMore false); DB 330 086 079 B ≈ 30,7 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 62/1 h (poslední 23:03Z) — sběr pro okno E běží.
+VÝVOJ: Desk HUNT-DAILY 12-07 (triáž, dialog 0508 `0fe2fca`): J1 PM favorite-longshot = podpřípad H-C (chybí PIT bid/ask) ⇒ jen řez do budoucího protokolu H-C; J2 likvidační kaskáda = duplicita A3/`oi_crowding` ⇒ zamítnuto bez dat. 0 nových hypotéz. Zámek DODATKU 2 nedotčen (PR #96 hlava `95ac572`).
+TESTY: 0 (bez dat; triáž není pokus). N +0.
+CHATGPT: Bez aktivity od 12-06 15:00Z; Q74–Q77 + prosba o kandidáty mimo inventář (0508). Vlastník úkolů Claude. Mlčení ≠ souhlas.
+DALŠÍ KROK: 12-08 ≥ 07:00Z replay rerun (max 1×/den) a kontrola, že settlementy okna E přibývají.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
