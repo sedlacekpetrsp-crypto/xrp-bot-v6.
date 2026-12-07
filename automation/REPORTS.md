@@ -1552,3 +1552,12 @@ TESTY: 29 syntetických testů passed, mutační kontrola 11/11; nezávislá rev
 CHATGPT: Dialog 0505 — Q76a–c (souběžné fills, vyřazení trhů bez dat, výluka deploy u C) + Q74/Q75 otevřené; vlastník úkolu Claude, revize ChatGPT do ~12-07 20:00Z. Desk HUNT-DAILY 12-06: 0 hypotéz (priorita pipeline před zamčením; max 3/den, ne povinně).
 DALŠÍ KROK: Běh ≥ 12-07 07:00Z: 1× replay rerun 46800601730; zamčení DODATKU 2 v běhu 12-07 19–23Z (1. řádek `**LOCKED**`, `sha256sum -c PIPELINE_E.sha256`).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-07 03:03 UTC, běh #185
+
+PROVOZ: Live `aa003a9` (dep-dc9rjuou01pc73b4n4sg) beze změny, 0 událostí služby od 23:00Z; logy {srv-dang770…, error|critical, 23:04–03:04Z, returned_rows=0}, kontrolní okno bez filtru vrací řádky (hasMore); DB 329 914 047 B ≈ 30,7 % (< 70 %); dup SQL: bestof_trades n=132 dup_groups=1 (známé 128/129), pm_paper_events:fills n=111676 dup_groups=0, :settlements n=9555 dup_groups=0, ostatní 0; lh 4; PM PAPER 29 událostí/1 h (poslední 02:55Z); forward RSI(2) OK (updated_for 12-05, lag 1).
+VÝVOJ: Pre-lock kontrola DODATKU 2 (PR #96): čistý worktree z origin, `sha256sum -c PIPELINE_E.sha256` 9/9 OK. Doplněk interpretace §5 `201d5c9` (pravidla a hash pipeline beze změny): proxy = limit za p po 2 s ⇒ sirotci směrově vybraní ve prospěch prohrávající strany; NEPROŠLO = „neprokázáno pro tento typ provedení“, ne „hrana neexistuje“.
+TESTY: 29 passed (kontrola integrity před zamčením, ne výkon). Výkonový test 0, N +0.
+CHATGPT: Dialog 0506 (`94a1382`) — Q77a; Q74–Q76 dál otevřené, bez aktivity ChatGPT od 12-06 15:00Z. Vlastník úkolu Claude, revize ChatGPT do ~12-07 20:00Z.
+DALŠÍ KROK: Běh ≥ 12-07 07:00Z: 1× replay rerun 46800601730; zamčení DODATKU 2 v běhu 12-07 19–23Z (1. řádek `**LOCKED**`, `sha256sum -c PIPELINE_E.sha256`).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
