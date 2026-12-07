@@ -1,4 +1,4 @@
-# PM-UPDOWN-PAIR — DODATEK 2 (NÁVRH předregistrace, NEZAMČENO)
+**LOCKED** 2026-12-07T19:04Z — PM-UPDOWN-PAIR — DODATEK 2 (předregistrace zamčena před oknem E; pipeline = PIPELINE_E.sha256 f527b9d1…, ověřeno 9/9 OK, 29 passed)
 
 - Sepsáno: autopilot běh #182, 2026-12-06 ~15:30 UTC (Claude). Stav: **NÁVRH**. Zamčení = samostatný commit měnící jen
   1. řádek tohoto souboru na `**LOCKED**`, nejpozději **2026-12-07 23:00Z, tj. před začátkem okna E** (§3). Po zamčení se
