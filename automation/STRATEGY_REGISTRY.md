@@ -18,7 +18,7 @@ P/L po poplatcích a skluzu tak, jak je počítá bot. Snapshot 2026-11-05 09:59
 | WHALE (FIB / VWAP reclaim / trendline 4h 0,1 %) | v8-fly-layer-test (PR #7) | blue_whale_trades | 9 | −718,29 | forward PAPER |
 | BEST-OF (BREAKOUT, FIB, EMA 4h) | v8-fly-layer-test / app_bestof_core | bestof_trades | 129 (z toho 1 duplikát id 129) | −383,00 (zůstatek) | forward PAPER; varianty neprošly; PR #8 (duplicitní zápis) |
 | LH-WHALE | v8-fly-layer-test / lh_whale.py | lh_whale_trades | 2 | +17,09 | forward PAPER (< 30 obchodů) |
-| LIQUIDITY V2 | v8-fly-layer-test / liquidity_local.py | liquidity_v2_trades | 19 | −60,60 | forward PAPER (< 30) |
+| LIQUIDITY V2 (Hunter V2) | v8-fly-layer-test / liquidity_local.py | liquidity_v2_trades | 53 (epocha od 11-06; +22 archiv) | −382,18 (PF 0,60, hrubě −128) | forward PAPER; audit #100 2026-12-08: bez edge, doporučen STOP vstupů po freeze (čeká SCHVÁLENO) |
 | AROON 1h / SUPERTREND 4h (Swing) | v8-fly-layer-test | swing_paper_trades | 2 / 7 | −100,75 / −212,55 | forward PAPER |
 | NEWS_LONG | v8-fly-layer-test | news_paper_trades | 0 | 0 | forward PAPER |
 | ELITE V18 / V56 | v8-fly-layer-test | elite_forward_events | 0 / 0 | 0 | forward PAPER; na ladicích datech +4 717,96 / +820,51, brány neprošly |

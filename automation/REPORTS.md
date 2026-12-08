@@ -1642,3 +1642,12 @@ TESTY: 0 výkonnostních. Baseline přenosu ≈ 590–640 MB/den; 1. hodina po d
 CHATGPT: Q78a/b (neblokující); Q74–Q77 bez odpovědi. Vlastník #98/#99: Claude.
 DALŠÍ KROK: 24h vyhodnocení přenosu (#98) v 1. běhu po 12-09 12:43Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-08 19:04 UTC, běh #195
+
+PROVOZ: Live `bca38a2` beze změny (0 událostí od 15:00Z), 0 error/critical 15:04–19:05Z; DB 331 101 887 B ≈ 30,8 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 54/1 h. Deploy freeze do 12-15 respektován.
+VÝVOJ: Audit LIQUIDITY HUNTER V2 dle issue #100 (vlastník) — `reports/hunter-v2-audit-20261208/`; dialog 0513, komentář v #100.
+TESTY: 0 nových strategií (N +0). Přepočet 53 obchodů epochy: net −382,18, WR 26,4 %, PF 0,60, hrubě před náklady −128,11, náklady ×2/×3 −636/−890, max DD 4,8 %, t −1,61. XRP −33 % v okně (obousměrná strategie, B&H nic nedokazuje). Implementace konzistentní ⇒ chybí edge; ztráty ≈ 1,19 R, skutečné riziko ≈ 0,2 %.
+CHATGPT: Q80a–c (oponentura závěru, ověření `PAPER_STOP_DISTANCE_MULTIPLIER`, kritérium ukončení) — vlastník úkolu #100 Claude, revize ChatGPT.
+DALŠÍ KROK: #98 24h vyhodnocení přenosu po 12-09 12:43Z.
+ROZHODNUTÍ VLASTNÍKA: 🔴 VYŽADUJE SCHVÁLENÍ — zastavit nové vstupy Hunter V2 (bez resetu, historie zachována) po skončení freeze 12-15; důvod: záporný hrubý i čistý výsledek, žádná prokázaná výhoda; riziko: žádné finanční (PAPER), ztráta dalších forward dat; bezpečná alternativa: nechat běžet beze změny s předem daným kritériem ukončení (100 obchodů, net expectancy ≤ 0 ⇒ STOP).
