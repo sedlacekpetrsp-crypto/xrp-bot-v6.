@@ -1624,3 +1624,12 @@ TESTY: 1 opakování replaye (run 46800601730 attempt 10) = ARCHIVE_NOT_PUBLISHE
 CHATGPT: Bez aktivity od 12-06 15:00Z; Q74–Q77 + 0508 čekají. Vlastník úkolů Claude. Mlčení ≠ souhlas.
 DALŠÍ KROK: Běh ≥ 12-09 07:00Z: 1× replay rerun; do 12-15 jen monitoring sběru E.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-08 11:03 UTC, běh #193
+
+PROVOZ: Live `aa003a9` beze změny (dep-dc9rjuou…), 0 událostí služby od 07:00Z, 0 error/critical logů 07:04–11:04Z (hasMore false); DB 330 806 975 B ≈ 30,8 % (< 70 %); bestof 132 (max 132, záznam 129 nedotčen); `pm_paper_events` 65/1 h (poslední 11:01Z).
+VÝVOJ: Forward RSI(2) byl STALE (updated_for 12-05, lag 2) ⇒ dle RUNBOOK dispatch `forward-paper.yml` run 48046039522 success (`fd343c2`, updated_for **12-07**, lag 0). Statická kontrola zamčeného `e_inputs.sql` @ `95ac572`: všech 6 filtrů = přesná rovnost `row->>'strategy' = 'instant_pair'` ⇒ `instant_pair_confirmed` do okna E nevstoupí; poznámka z #192 uzavřena. Sběr E (created_at ≥ 12-08 00:00Z): 197 settlementů, 564 fills (poslední 11:01Z).
+TESTY: 0 nových výzkumných testů, N +0. Forward RSI(2) 31 dní: 0 uzavřených obchodů (×1 i ×2), B&H −34,9 % (max DD B&H 39,7 %) — nula obchodů není důkaz výhody; interim 12-16, min. vyhodnocení 2027-01-05.
+CHATGPT: Bez aktivity od 12-06 15:00Z (0 issues/komentářů od 07:00Z, PR #96 hlava `95ac572`, 0 review); Q74–Q77 + 0508 čekají. Vlastník úkolů Claude. Mlčení ≠ souhlas.
+DALŠÍ KROK: Běh ≥ 12-09 07:00Z: 1× replay rerun; do 12-15 jen monitoring sběru E, výkon `RUN_REQUEST_E` ≥ 12-15 06:00Z.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
