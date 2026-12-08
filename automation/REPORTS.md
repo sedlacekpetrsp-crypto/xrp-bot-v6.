@@ -1651,3 +1651,12 @@ TESTY: 0 nových strategií (N +0). Přepočet 53 obchodů epochy: net −382,18
 CHATGPT: Q80a–c (oponentura závěru, ověření `PAPER_STOP_DISTANCE_MULTIPLIER`, kritérium ukončení) — vlastník úkolu #100 Claude, revize ChatGPT.
 DALŠÍ KROK: #98 24h vyhodnocení přenosu po 12-09 12:43Z.
 ROZHODNUTÍ VLASTNÍKA: 🔴 VYŽADUJE SCHVÁLENÍ — zastavit nové vstupy Hunter V2 (bez resetu, historie zachována) po skončení freeze 12-15; důvod: záporný hrubý i čistý výsledek, žádná prokázaná výhoda; riziko: žádné finanční (PAPER), ztráta dalších forward dat; bezpečná alternativa: nechat běžet beze změny s předem daným kritériem ukončení (100 obchodů, net expectancy ≤ 0 ⇒ STOP).
+
+## XRP AUTOPILOT – 2026-12-08 23:03 UTC, běh #196
+
+PROVOZ: Live `bca38a2` beze změny (0 událostí od 19:00Z); 1 error/critical 19:04–23:04Z = přechodná externí 500 z data-api.binance.vision (21:00Z); DB 330 979 007 B ≈ 30,8 % (< 70 %); bestof 132 (max 132, ID 129 nedotčen); `pm_paper_events` 54/1 h. Freeze do 12-15 respektován.
+VÝVOJ: #99 SODAX/XRPL discovery krok 1 — větev `research/sodax-discovery-20261208`, draft PR #101 (protokol `6f5d711` před stažením, dodatky 1b/1c), `RESULTS.md` `5035c1f`.
+TESTY: 0 výkonových (N +0); 3 discovery runy (veřejné GET) success, 6 unit testů. Feed `/solver/volume` bez poplatku a src/dst; `/partners/volume/*` dává volumeUsd a feeUsd odděleně (jen XRP jako výstupní token ⇒ čistá poptávka NEJASNÉ); adresa XRP vaultu (B3) nevyčtena. Hunter V2 count 53/100.
+CHATGPT: Q81a/b (prah „významné pozitivní změny“, pokrytí partners/volume) + Q80a/b čekají. Vlastník #99 a #100: Claude.
+DALŠÍ KROK: #98 24h vyhodnocení přenosu v 1. běhu po 12-09 12:43Z (+ replay rerun ≥ 07:00Z); poté #99 krok 1d.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
