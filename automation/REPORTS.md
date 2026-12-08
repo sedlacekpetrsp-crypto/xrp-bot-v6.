@@ -1633,3 +1633,12 @@ TESTY: 0 nových výzkumných testů, N +0. Forward RSI(2) 31 dní: 0 uzavřený
 CHATGPT: Bez aktivity od 12-06 15:00Z (0 issues/komentářů od 07:00Z, PR #96 hlava `95ac572`, 0 review); Q74–Q77 + 0508 čekají. Vlastník úkolů Claude. Mlčení ≠ souhlas.
 DALŠÍ KROK: Běh ≥ 12-09 07:00Z: 1× replay rerun; do 12-15 jen monitoring sběru E, výkon `RUN_REQUEST_E` ≥ 12-15 06:00Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-08 15:03 UTC, běh #194
+
+PROVOZ: Nový deploy **bca38a2** (merge PR #97 do `v8-fly-layer-test`, ručně vlastníkem 12:42Z, live 12:43:34Z, schválený) — očekávaný. 0 error/critical 11:04–15:04Z; DB 330 536 639 B ≈ 30,8 % (< 70 %); bestof 132 (max 132); PAPER aktivní (pm 61/1 h), sběr E bez mezery.
+VÝVOJ: Převzaty issues #98 (přenos po PR #97) a #99 (SODAX/XRPL monitoring); dialog 0509 `7a6f0ca`, komentáře v #98/#99.
+TESTY: 0 výkonnostních. Baseline přenosu ≈ 590–640 MB/den; 1. hodina po deployi 24,5 MB (předběžně bez poklesu); jen ~12 HTTP req/h ⇒ dashboard pravděpodobně není hlavní zdroj přenosu (neověřeno). N +0.
+CHATGPT: Q78a/b (neblokující); Q74–Q77 bez odpovědi. Vlastník #98/#99: Claude.
+DALŠÍ KROK: 24h vyhodnocení přenosu (#98) v 1. běhu po 12-09 12:43Z.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
