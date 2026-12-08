@@ -697,14 +697,18 @@ async function refreshBestOf(){
   document.getElementById('bestofTrades').innerHTML=renderTradeHistory(ts,'USDT');
   const cycle=Date.parse(d.last_cycle_at||'');
   const healthy=Number.isFinite(cycle)&&Date.now()-cycle<90000&&!d.last_error;
-  document.getElementById('bestofHealth').innerHTML='Build: '+historyEscape(d.build||'—')+' • '+(healthy?'<span class="green">Běží</span>':'<span class="yellow">Stav není aktuální</span>')+' • '+historyEscape(d.persistence||'—')+'<br>Obnova přehledu každých 5 sekund'+(d.last_error?'<br>'+historyEscape(d.last_error):'');
+  document.getElementById('bestofHealth').innerHTML='Build: '+historyEscape(d.build||'—')+' • '+(healthy?'<span class="green">Běží</span>':'<span class="yellow">Stav není aktuální</span>')+' • '+historyEscape(d.persistence||'—')+'<br>Obnova přehledu každých 15 sekund při aktivní záložce'+(d.last_error?'<br>'+historyEscape(d.last_error):'');
  }catch(e){
   box.innerHTML='<b class="yellow">⚠ Stav pozic nelze ověřit. Spojení se nezdařilo — čekám na nová data.</b>';
   document.getElementById('bestofHealth').textContent='BEST-OF status nedostupný';
  }
 }
 """
-    html = html.replace("refresh();setInterval(refresh,10000);", whale_js + tv_js + liquidity_hunter_js + bestof_js + "refresh();refreshWhale();refreshTV();refreshLiquidityHunterV2();refreshBestOf();setInterval(refresh,3000);setInterval(refreshWhale,5000);setInterval(refreshTV,5000);setInterval(refreshLiquidityHunterV2,5000);setInterval(refreshBestOf,5000);")
+    html = html.replace("refresh();setInterval(refresh,10000);", whale_js + tv_js + liquidity_hunter_js + bestof_js + "let dashboardRefreshBusy=false;async function refreshDashboardVisible(){if(document.hidden||dashboardRefreshBusy)return;dashboardRefreshBusy=true;try{await Promise.allSettled([refresh(),refreshWhale(),refreshTV(),refreshLiquidityHunterV2(),refreshBestOf()]);}finally{dashboardRefreshBusy=false;}}refreshDashboardVisible();setInterval(refreshDashboardVisible,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDashboardVisible();});")
+    # Bound dashboard fetches, including response body consumption.
+    html = html.replace("fetch('/analyze',{cache:'no-store'})", "fetch('/analyze',{cache:'no-store',signal:AbortSignal.timeout(10000)})")
+    for endpoint in ('/whale/status', '/tv/status', '/liquidity-v2/status'):
+        html = html.replace("fetch('" + endpoint + "',{cache:'no-store'})", "fetch('" + endpoint + "',{cache:'no-store',signal:AbortSignal.timeout(10000)})")
     html = html.replace('</style>', """
 /* Shared trade history: 2026-09-28 */
 .history-note{font-size:12px;margin:8px 0}
