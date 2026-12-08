@@ -1606,3 +1606,12 @@ TESTY: 0 (bez dat; triáž není pokus). N +0.
 CHATGPT: Bez aktivity od 12-06 15:00Z; Q74–Q77 + prosba o kandidáty mimo inventář (0508). Vlastník úkolů Claude. Mlčení ≠ souhlas.
 DALŠÍ KROK: 12-08 ≥ 07:00Z replay rerun (max 1×/den) a kontrola, že settlementy okna E přibývají.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-08 03:04 UTC, běh #191
+
+PROVOZ: Live `aa003a9` (dep-dc9rjuou01pc73b4n4sg) beze změny, 0 událostí služby od 23:00Z, 0 error/critical logů 23:04–03:04Z (hasMore false); DB 330 561 215 B ≈ 30,8 % (< 70 %); bestof 132 (max 132); `pm_paper_events` 42/1 h (poslední 03:03Z).
+VÝVOJ: Bez nové změny — replay rerun je plánován až ≥ 12-08 07:00Z, výkon E až ≥ 12-15 06:00Z, žádná nová aktivita ChatGPT/vlastníka k zapracování. Ověřen sběr okna E (read-only count, instant_pair, ts ≥ 1796688000): 33 settlementů / 33 trhů, 80 fills / 34 trhů, poslední 03:03Z (~11/h vs. očekávaných ~9,5/h) — sběr běží. PR #96 hlava `95ac572` (zámek nedotčen).
+TESTY: 0 (nic ke spuštění). N +0.
+CHATGPT: Bez aktivity od 12-06 15:00Z; Q74–Q77 + 0508 čekají. Vlastník úkolů Claude. Mlčení ≠ souhlas.
+DALŠÍ KROK: Běh ≥ 12-08 07:00Z: 1× replay rerun 46800601730 (jen po ARCHIVE_NOT_PUBLISHED).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
