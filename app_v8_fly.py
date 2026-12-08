@@ -705,6 +705,10 @@ async function refreshBestOf(){
 }
 """
     html = html.replace("refresh();setInterval(refresh,10000);", whale_js + tv_js + liquidity_hunter_js + bestof_js + "let dashboardRefreshBusy=false;async function refreshDashboardVisible(){if(document.hidden||dashboardRefreshBusy)return;dashboardRefreshBusy=true;try{await Promise.allSettled([refresh(),refreshWhale(),refreshTV(),refreshLiquidityHunterV2(),refreshBestOf()]);}finally{dashboardRefreshBusy=false;}}refreshDashboardVisible();setInterval(refreshDashboardVisible,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDashboardVisible();});")
+    # Bound dashboard fetches, including response body consumption.
+    html = html.replace("fetch('/analyze',{cache:'no-store'})", "fetch('/analyze',{cache:'no-store',signal:AbortSignal.timeout(10000)})")
+    for endpoint in ('/whale/status', '/tv/status', '/liquidity-v2/status'):
+        html = html.replace("fetch('" + endpoint + "',{cache:'no-store'})", "fetch('" + endpoint + "',{cache:'no-store',signal:AbortSignal.timeout(10000)})")
     html = html.replace('</style>', """
 /* Shared trade history: 2026-09-28 */
 .history-note{font-size:12px;margin:8px 0}
