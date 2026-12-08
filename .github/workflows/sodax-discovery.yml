@@ -3,7 +3,7 @@ name: SODAX discovery (PAPER research, public GET only)
 on:
   push:
     branches: [research/sodax-discovery-20261208]
-    paths: ['research/sodax_discovery_20261208/RUN_REQUEST', 'research/sodax_discovery_20261208/RUN_REQUEST_1B']
+    paths: ['research/sodax_discovery_20261208/RUN_REQUEST', 'research/sodax_discovery_20261208/RUN_REQUEST_1B', 'research/sodax_discovery_20261208/RUN_REQUEST_1C']
 permissions:
   contents: read
 jobs:
@@ -19,8 +19,11 @@ jobs:
         if: hashFiles('research/sodax_discovery_20261208/RUN_REQUEST_1B') == ''
         run: python -I research/sodax_discovery_20261208/fetch_discovery.py run
       - name: Fetch 1b (PROTOCOL par. 5)
-        if: hashFiles('research/sodax_discovery_20261208/RUN_REQUEST_1B') != ''
+        if: hashFiles('research/sodax_discovery_20261208/RUN_REQUEST_1B') != '' && hashFiles('research/sodax_discovery_20261208/RUN_REQUEST_1C') == ''
         run: python -I research/sodax_discovery_20261208/fetch_1b.py run/1b
+      - name: Fetch 1c (PROTOCOL par. 6)
+        if: hashFiles('research/sodax_discovery_20261208/RUN_REQUEST_1C') != ''
+        run: python -I research/sodax_discovery_20261208/fetch_1c.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: sodax-discovery-run, path: run/, if-no-files-found: warn}

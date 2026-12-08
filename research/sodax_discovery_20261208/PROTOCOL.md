@@ -30,3 +30,6 @@ Krok 1 (run 48183199803, `8da49b0`) = OK. Feed `/solver/volume` nenese poplatek 
 - parametry (query/path) operací `/solver/volume`, `/intent/{intentHash}`, `/partners/volume/tokens`, `/partners/volume/series`, `/partners/volume/total` z již stažené OpenAPI (znovu staženo, SHA-256 se porovná s krokem 1),
 - konfigurace bez parametrů: `/v1/be/config/spoke/chains`, `/v1/be/v2/config/spoke/all-chains-configs`, `/v1/be/config/hub/assets`, `/v1/be/v2/config/swap/tokens`, `/v1/be/v2/config/relay/chain-id-map`.
 Výstup do logu: jen položky, jejichž JSON obsahuje „xrp“ (bez ohledu na velikost písmen), + seznam klíčů nejvyšší úrovně. Stejné limity jako §3. Žádné hodnocení, žádný práh. Výsledek doplní `RESULTS.md`.
+
+## 6. DODATEK 1c (zapsán po 1b, PŘED 3. stažením)
+1b (run 48183532762, `20a6ef3`): OpenAPI shodná s krokem 1; spoke klíč `xrp` existuje; výpis XRP položek `/config/hub/assets` se do logu nevešel (ořez 120 kB, artefakt z tohoto prostředí nestáhnutelný). 1c stáhne jen `/v1/be/config/hub/assets` a `/v1/swaps/tokens/xrp` (cesta `/swaps/tokens/{chainKey}` z OpenAPI swap, klíč `xrp` z 1b) a do logu vypíše jen XRP položky (stejná funkce `xrp_items`), max 30 kB. Poslední discovery stažení v tomto běhu; pak RESULTS.md.
