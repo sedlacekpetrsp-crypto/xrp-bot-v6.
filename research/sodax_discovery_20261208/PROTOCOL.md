@@ -24,3 +24,9 @@ Pevný seznam URL (`fetch_discovery.py`, konstanta `TARGETS`); nic jiného se ne
 - `OK` = (1) i (3) vrátí HTTP 200 s validním JSON. Pak se z OpenAPI/první položky zapíše, zda feed nese zdrojový/cílový řetězec, token, částku a poplatek odděleně (B2: ANO/NE/NEJASNÉ — neodhaduje se).
 - `PARTIAL` = jen některé z (1)/(3) OK. `FAILED` = žádné. Opakování jen jednou a jen při síťové chybě/5xx; jiný výsledek se nepřepisuje.
 - Výsledek do `RESULTS.md`, dialogu a komentáře #99. B3 (XRPL adresa) a B4 (Robinhood) tento krok neřeší.
+
+## 5. DODATEK 1b (zapsán 2026-12-08 po kroku 1, PŘED 2. stažením; krok 1 se nepřepisuje)
+Krok 1 (run 48183199803, `8da49b0`) = OK. Feed `/solver/volume` nenese poplatek ani src/dst řetězec ⇒ k ověření B2/B3 je potřeba:
+- parametry (query/path) operací `/solver/volume`, `/intent/{intentHash}`, `/partners/volume/tokens`, `/partners/volume/series`, `/partners/volume/total` z již stažené OpenAPI (znovu staženo, SHA-256 se porovná s krokem 1),
+- konfigurace bez parametrů: `/v1/be/config/spoke/chains`, `/v1/be/v2/config/spoke/all-chains-configs`, `/v1/be/config/hub/assets`, `/v1/be/v2/config/swap/tokens`, `/v1/be/v2/config/relay/chain-id-map`.
+Výstup do logu: jen položky, jejichž JSON obsahuje „xrp“ (bez ohledu na velikost písmen), + seznam klíčů nejvyšší úrovně. Stejné limity jako §3. Žádné hodnocení, žádný práh. Výsledek doplní `RESULTS.md`.

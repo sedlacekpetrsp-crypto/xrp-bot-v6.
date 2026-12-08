@@ -44,3 +44,25 @@ def test_main_offline(tmp_path, monkeypatch):
     assert meta["verdict"] == "OK"  # dle PROTOKOL §4: jen HTTP 200 + validní JSON u (1) a (3)
     summ = json.loads((tmp_path / "summary.json").read_text())
     assert summ["be_openapi"] == {"valid_openapi": False}
+
+
+def _load_1b():
+    import sys
+    sys.path.insert(0, str(_P.parent))
+    spec = importlib.util.spec_from_file_location("fetch_1b", _P.parent / "fetch_1b.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_1b_xrp_items_and_params():
+    m = _load_1b()
+    d = {"chains": [{"key": "0x1.xrpl", "vault": "rABC"}, {"key": "eth"}], "x": "XRP token"}
+    got = m.xrp_items(d)
+    assert got == [{"path": "$", "item": d}]  # přímá hodnota "x" na nejvyšší úrovni => celý objekt
+    d2 = {"chains": [{"key": "0x1.xrpl", "vault": "rABC"}, {"key": "eth"}]}
+    assert m.xrp_items(d2) == [{"path": "$.chains[0]", "item": {"key": "0x1.xrpl", "vault": "rABC"}}]
+    assert m.xrp_items(["XRP", "eth", {"a": 1}]) == [{"path": "$[0]", "item": "XRP"}]
+    doc = {"paths": {"/a": {"get": {"parameters": [{"name": "from", "in": "query", "required": True}]}}}}
+    assert m.op_params(doc, "/a")[0]["name"] == "from" and m.op_params(doc, "/b") == []
+    assert all(u.startswith("/") for u in m.CONFIGS) and m.BASE.startswith("https://api.sodax.com/")
