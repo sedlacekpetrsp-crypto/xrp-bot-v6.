@@ -1,0 +1,22 @@
+name: SODAX discovery (PAPER research, public GET only)
+# research/sodax_discovery_20261208/PROTOCOL.md par. 3. Public SODAX API GET, no secrets, no Render, no orders.
+on:
+  push:
+    branches: [research/sodax-discovery-20261208]
+    paths: ['research/sodax_discovery_20261208/RUN_REQUEST']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Fetch discovery
+        run: python -I research/sodax_discovery_20261208/fetch_discovery.py run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: sodax-discovery-run, path: run/, if-no-files-found: warn}

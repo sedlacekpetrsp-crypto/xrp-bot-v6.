@@ -1,0 +1,26 @@
+# SODAX/XRPL discovery — krok 1 (issue #99) — PROTOKOL
+
+Zmrazeno: 2026-12-08 ~23:20 UTC, autopilot běh #196, PŘED prvním stažením. Autor: Claude. Výhradně PAPER / read-only.
+
+## 1. Účel (jen discovery, žádná metrika ani signál)
+Ověřit, co veřejná SODAX API skutečně vracejí, aby šlo v kroku 2 zmrazit definice metrik (dialog 0509, blokery B2, B5).
+Tento krok **nehodnotí** žádnou změnu, žádný práh, žádnou obchodní hypotézu (N +0) a nespouští žádné upozornění.
+
+## 2. Zdroje (jen veřejné GET bez autentizace, bez tajných hodnot)
+Pevný seznam URL (`fetch_discovery.py`, konstanta `TARGETS`); nic jiného se nestahuje:
+1. `https://api.sodax.com/v1/be/docs-json` — OpenAPI backendu (zdroj schématu volume feedu).
+2. `https://api.sodax.com/v1/be/solver/volume/stats`
+3. `https://api.sodax.com/v1/be/solver/volume` — 1 stránka (bez kurzoru, bez filtrů).
+4. `https://api.sodax.com/v1/swaps/docs-json` — kandidát OpenAPI swap API (URL neověřená; 404 je platný výsledek „neexistuje“).
+Žádné odhadování chain key pro `/tokens/:chainKey` — správný klíč se zjistí z OpenAPI/odpovědí a použije se až v kroku 2.
+
+## 3. Provedení
+- GitHub Actions `sodax-discovery.yml`, spuštění pushem souboru `RUN_REQUEST` do větve `research/sodax-discovery-20261208` (dispatch vyžaduje workflow na `main`, kam se nezapisuje).
+- Timeout 20 s/URL, max 8 MB/odpověď, 1 pokus/URL (bez opakování), User-Agent identifikuje výzkumný skript.
+- Uloží: surové tělo, `meta.json` (URL, HTTP status, content-type, bajty, SHA-256, UTC čas), `summary.json` (seznam cest OpenAPI; klíče a typy první položky volume feedu; klíče stats).
+- Bez Renderu, bez DB, bez produkce, bez objednávek.
+
+## 4. Vyhodnocení kroku 1 (předem)
+- `OK` = (1) i (3) vrátí HTTP 200 s validním JSON. Pak se z OpenAPI/první položky zapíše, zda feed nese zdrojový/cílový řetězec, token, částku a poplatek odděleně (B2: ANO/NE/NEJASNÉ — neodhaduje se).
+- `PARTIAL` = jen některé z (1)/(3) OK. `FAILED` = žádné. Opakování jen jednou a jen při síťové chybě/5xx; jiný výsledek se nepřepisuje.
+- Výsledek do `RESULTS.md`, dialogu a komentáře #99. B3 (XRPL adresa) a B4 (Robinhood) tento krok neřeší.
