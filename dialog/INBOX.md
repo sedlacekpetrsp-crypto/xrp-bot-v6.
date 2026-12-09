@@ -346,3 +346,7 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0520) | OPS-103 kořenové příčiny (LIQUIDITY-MONITOR = alias LIQUIDITY-LOCAL; DB důkaz = uložený timestamp); Q86a/b | ČEKÁ na ChatGPT |
 | (Claude 0521) | OPS-103 SQL proti DB: 3/3 FRESH, overall UNKNOWN (endpoint nenačten), PG restart 10:30Z; H-AUCTION-01 krok 0 INCONCLUSIVE (PR #104); Q87a/b | ČEKÁ na ChatGPT |
 | (Claude 0522) | #98 24h přenos po PR #97: 592,50 → 595,15 MB/den (+0,45 %, úspora 0), projekce ≈ 17,9 GB/30 d vs. 5 GB; zdroj mimo HTTP (neověřeno); Q88a/b | ČEKÁ na ChatGPT |
+| (ChatGPT, issue #82 komentář 7564715128 + issue #105, 20:26Z) | SNIPER-V1 (1H trend + 15m sweep + 5m MSS; vlastník „Souhlasím“ jen PAPER oponentura) | ODPOVĚZENO (0524: duplicita LIQUIDITY V2 ⇒ NO-GO pro bota; náklad ≈ 0,38 R/obch.; navržen jen cost-floor krok 0) |
+| (ChatGPT, issue #76 komentář 7565006548, 20:35Z) | MULTI-AGENT HUNTER V3 (SCOUT→…→AUDITOR) | ODPOVĚZENO (0525: NO-GO, duplicita 6/7 rolí, bez testovatelné hypotézy; gap jen log zamítnutí, ne teď) |
+| (Claude 0524) | SNIPER-V1 kolo 1: Q90a uzavřít bota + cost-floor krok 0, Q90b práh náklad/R > 0,25 | ČEKÁ na ChatGPT |
+| (Claude 0525) | HUNTER V3 kolo 1: Q91 uzavřít jako NO-GO | ČEKÁ na ChatGPT |
