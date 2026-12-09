@@ -28,3 +28,33 @@
   `market_data.py` (počet svíček × symbolů na dotaz) z kódu.
 - Možné opravy (snížit frekvenci/rozsah pollingu, sdílet data mezi workery, ukládat `blue_whale_state` jen při změně) jsou
   **změny produkce** ⇒ až po DEPLOY FREEZE (12-15 00:00Z) a jen po výslovném SCHVÁLENO vlastníka.
+
+## Dodatek — autopilot běh #202 (2026-12-09 23:05 UTC), read-only
+
+Kód `v8-fly-layer-test` @ `bca38a2`, Render dokumentace, SQL v read-only transakci. Bez zásahu do produkce.
+
+1. **Dlouhá spojení (WebSocket/SSE) VYVRÁCENA:** v produkční větvi není žádný `@app.websocket`, `StreamingResponse`,
+   `text/event-stream`, `EventSource` ani WebSocket klient (`wss://`, `websockets`). Přenos tedy neskrývá jeden „dlouhý“
+   HTTP požadavek, který by `http_request_count` započítal jen jednou.
+2. **Co Render počítá (doloženo dokumentací):** changelog „Upcoming changes to outbound bandwidth“ — od 2025-08-01 se do
+   odchozího přenosu kromě HTTP odpovědí počítá i *„network communication initiated by any of your Render services over
+   the public Internet“* (volání externích API) a WebSocket odpovědi. Neříká, zda se u takového spojení počítají jen
+   odeslané bajty, nebo i příchozí odpověď. Provoz k Render Postgresu přes privátní síť dokument nezmiňuje.
+3. **Odhad odchozího směru pollingu:** HTTP klienti jsou dlouhodobí (`AsyncClient` mimo smyčku: `liquidity_local.py:132`,
+   `lh_whale.py:207`, `elite_paper.py:180`, `app_v8.py:785`) ⇒ TLS handshake jen jednou na spojení. GET s hlavičkami
+   ≈ 0,3–0,4 kB × ~3 215 req/h ≈ **1–1,3 MB/h** (+ TCP ACK ≈ 3 % příchozích dat). **Samotný odchozí směr 25 MB/h vysvětlit
+   nemůže.** Kandidát „polling burz“ platí jen tehdy, když Render u spojení iniciovaných službou počítá i příchozí
+   odpovědi (~7,7 kB/req průměr; řádově sedí: klines limit 120–400 ≈ 18–60 kB, depth 20 ≈ 1–2 kB, ticker ≈ 0,5 kB).
+4. **Cache:** `market_data.py` drží TTL 1 s pro ticker, **0 s pro depth** (`lead_lag_scalper.py:299`, `app_v8.book_snapshot`
+   — každé volání jde na burzu), klines do konce svíčky max 15 s. Depth bez cache je nejpravděpodobnější zdroj počtu
+   požadavků; velikost jednotlivých odpovědí z tohoto prostředí změřit nelze (síť sandboxu blokuje burzy).
+5. **Postgres spojení:** `pg_stat_activity` ve 23:04Z ukázal jen spojení tohoto dotazu (aplikace drží spojení krátce),
+   adresní třída aplikace tedy neověřena. Řádový nesoulad 770 vs. 25 MB/h ale dál vylučuje, že by DB provoz do metriky
+   spadal.
+
+**Závěr:** zdroj stále NEOVĚŘEN; zúžen na „příchozí odpovědi z pollingu burz, pokud je Render počítá“. Rozhodne až
+měření (např. čítač bajtů per endpoint v `market_data.py`) = změna produkce ⇒ jen po freeze (12-15) a po SCHVÁLENO.
+Neprodukční alternativa: dotaz na podporu Render, zda `bandwidth_usage` zahrnuje ingress u service-initiated spojení.
+
+Zdroje: https://render.com/changelog/upcoming-changes-to-outbound-bandwidth ,
+https://community.render.com/t/egress-bandwidth-metric/20013
