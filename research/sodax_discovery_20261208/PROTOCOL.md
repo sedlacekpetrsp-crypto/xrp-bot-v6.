@@ -33,3 +33,13 @@ Výstup do logu: jen položky, jejichž JSON obsahuje „xrp“ (bez ohledu na v
 
 ## 6. DODATEK 1c (zapsán po 1b, PŘED 3. stažením)
 1b (run 48183532762, `20a6ef3`): OpenAPI shodná s krokem 1; spoke klíč `xrp` existuje; výpis XRP položek `/config/hub/assets` se do logu nevešel (ořez 120 kB, artefakt z tohoto prostředí nestáhnutelný). 1c stáhne jen `/v1/be/config/hub/assets` a `/v1/swaps/tokens/xrp` (cesta `/swaps/tokens/{chainKey}` z OpenAPI swap, klíč `xrp` z 1b) a do logu vypíše jen XRP položky (stejná funkce `xrp_items`), max 30 kB. Poslední discovery stažení v tomto běhu; pak RESULTS.md.
+
+## 7. DODATEK 1d (zapsán 2026-12-09 ~03:15Z, běh #197, PŘED 4. stažením; kroky 1–1c se nepřepisují)
+1c (run 48183778106, `4bd7acc`): `xrp_items` u `/config/hub/assets` vrátil celý dokument (klíč nejvyšší úrovně `xrp`) ⇒ ořez 30 kB, XRP položka nevypsána. Struktura ověřena z logu: `{chainKey: {spokeAddress: {asset, decimal, vault, symbol, name}}}` (`asset` = hub asset na Sonicu, chainId 146).
+1d (`fetch_1d.py`, max 7 veřejných GET, stejné limity jako §3):
+1. `/v1/be/config/hub/assets` ⇒ vypsat jen řádky `chainKey, spoke, asset, vault, decimal, symbol, name`, kde `chainKey == "xrp"` NEBO `symbol` obsahuje „xrp“ (bez ohledu na velikost písmen).
+2. `/v1/swaps/tokens/xrp` ⇒ počet položek + kompaktní pole (`symbol, address, hubAsset, vault, decimals, chainKey`, jen přítomná) pro položky se `symbol` obsahujícím „xrp“.
+3. **Pravidlo výběru hub adresy XRP (předem):** množina `asset` z řádků bodu 1 s `chainKey == "xrp"` a `symbol` přesně „XRP“ (case-insensitive). Pokud není právě 1 adresa ⇒ `HUB_XRP_AMBIGUOUS`, body 4–5 se nestahují (výsledek = neprůkazné, nic se neodhaduje).
+4. `/v1/be/solver/volume?outputToken=<hub>&limit=100` a `?inputToken=<hub>&limit=100` ⇒ n položek, min/max `timestamp`, `hasMore`/cursor přítomen, první 3 položky celé.
+5. `/v1/be/partners/volume/series?token=<hub>&interval=1d&from=1794182400&to=1796774400` (2026-11-09 00:00Z – 2026-12-09 00:00Z, pevně) ⇒ celé tělo (ořez 12 kB).
+Výstup jen do logu (`RESULT_1D`, max 30 kB). Žádná metrika, práh ani signál; nic se neladí. Další krok 2 (zmrazená definice metrik) až po vyhodnocení 1d v `RESULTS.md`.
