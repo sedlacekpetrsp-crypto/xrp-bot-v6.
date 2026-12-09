@@ -1,0 +1,24 @@
+name: H-AUCTION step 0 (PAPER research, public XRPL read-only)
+# research/h_auction_step0_20261209/PROTOCOL.md par. 6. Public JSON-RPC + S3 listing, no secrets, no Render, no tx.
+on:
+  push:
+    branches: [research/h-auction-step0-20261209]
+    paths: ['research/h_auction_step0_20261209/RUN_REQUEST']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q tests/test_h_auction_step0.py
+      - name: Fetch step 0 (read-only)
+        run: python -I research/h_auction_step0_20261209/fetch_step0.py run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: h-auction-step0, path: run/, if-no-files-found: warn}
