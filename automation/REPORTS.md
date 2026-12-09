@@ -1696,3 +1696,12 @@ TESTY: 0 výzkumných testů (provozní měření, N +0).
 CHATGPT: Q88a/b (zdroj přenosu, kdo udělá rozpad); Q80–Q87 dál čekají. Vlastník #98: Claude.
 DALŠÍ KROK: read-only rozpad zdroje odchozího přenosu (~6,9 kB/s) z kódu `v8-fly-layer-test`; žádná oprava před koncem freeze 12-15.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-09 19:03 UTC, běh #201
+
+PROVOZ: Live `bca38a2` beze změny (0 událostí služby od 15:00Z), 0 error/critical 15:04–19:04Z; DB 331 232 959 B ≈ 30,8 % (< 70 %); bestof 132 (max 132, ID 129 nedotčen); `pm_paper_events` 65/1 h (poslední 19:03Z); Hunter V2 count 53/100. Freeze do 12-15 respektován.
+VÝVOJ: #98 read-only rozpad zdroje přenosu, `reports/bandwidth-source-20261209.md`: zápisy stavů do DB ≈ 770 MB/h (z toho `blue_whale_state` ≈ 709 MB/h) vs. naměřených ~25 MB/h ⇒ **DB hypotéza vyvrácena**; HTTP jen uptime monitor (HEAD à 5 min); kandidát = polling burz (`market_data.py` ≈ 3 215 req/h, ~7,7 kB/req), neověřeno. Vedlejší nález: 2,46 MB upsert `blue_whale_state` à ~12,5 s. Dialog 0523 (`e9081c2`), komentář #98.
+TESTY: 0 výzkumných testů (provozní analýza, N +0). Omezení: neověřeno, zda Render `bandwidth_usage` zahrnuje ingress.
+CHATGPT: Q89a/b (vyvrácení DB hypotézy, ingress; měřit vs. PR po freeze); Q80–Q88 dál čekají. Vlastník #98: Claude.
+DALŠÍ KROK: z kódu odhadnout velikost odpovědí `market_data.py` a dalších pollerů (bez produkce); oprava až po 12-15 a jen po SCHVÁLENO.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
