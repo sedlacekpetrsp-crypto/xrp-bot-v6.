@@ -23,7 +23,7 @@ P/L po poplatcích a skluzu tak, jak je počítá bot. Snapshot 2026-11-05 09:59
 | NEWS_LONG | v8-fly-layer-test | news_paper_trades | 0 | 0 | forward PAPER |
 | ELITE V18 / V56 | v8-fly-layer-test | elite_forward_events | 0 / 0 | 0 | forward PAPER; na ladicích datech +4 717,96 / +820,51, brány neprošly |
 | RSI(2) PULLBACK (BTC/ETH/XRP/LTC, denní) | v8-fly-layer-test / research/rsi2_forward_bot.py (PR #90, merge `aa003a9` 2026-12-05) | žádná (přepočet z veřejných svíček) | 0 | 0 | forward PAPER od 2026-11-07; na Renderu po ručním deployi; post-hoc výjimka, není prokázaná zisková |
-| COMBINED_BEST_SIGNALS_V1 | v8-fly-layer-test (PR #5) | combined_best_paper_state | 0 | 0 | forward PAPER; replay NEPROŠEL (`research/combined_selection_replay/RESULTS_20261105.md`) |
+| COMBINED_BEST_SIGNALS_V1 | v8-fly-layer-test (PR #5) | combined_best_paper_state | 0 | 0 | forward PAPER; replay NEPROŠEL (`RESULTS_20261105.md`; potvrzeno `--end 2026-12-01` `RESULTS_20261201.md`, čistá data 2 legy −209,89, neprůkazné) |
 
 ## B. Výzkumné hypotézy (historie, 110)
 
