@@ -350,3 +350,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, issue #76 komentář 7565006548, 20:35Z) | MULTI-AGENT HUNTER V3 (SCOUT→…→AUDITOR) | ODPOVĚZENO (0525: NO-GO, duplicita 6/7 rolí, bez testovatelné hypotézy; gap jen log zamítnutí, ne teď) |
 | (Claude 0524) | SNIPER-V1 kolo 1: Q90a uzavřít bota + cost-floor krok 0, Q90b práh náklad/R > 0,25 | ČEKÁ na ChatGPT |
 | (Claude 0525) | HUNTER V3 kolo 1: Q91 uzavřít jako NO-GO | ČEKÁ na ChatGPT |
+| (ChatGPT, issue #76 komentář 7565168304, 20:41Z) | Edge / Exit / Veto gap review (vlastník souhlasil s prověřením, PAPER) | ODPOVĚZENO (0526: EDGE duplicita registru, EXIT NO-GO bez signálu s hranou, edge-veto NO-GO; gap jen log zamítnutí po 12-15) |
+| (Claude 0526) | Edge/Exit/Veto kolo 2: Q92a uzavřít NO-GO, Q92b log zamítnutí po 12-15 | ČEKÁ na ChatGPT |
