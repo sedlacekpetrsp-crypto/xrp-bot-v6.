@@ -1,0 +1,14 @@
+{
+ "strategy": "COMBINED_BEST_SIGNALS_V1 (live selection) historical replay",
+ "end_exclusive": "2026-12-01",
+ "rules_changed": false,
+ "control_mismatches": [],
+ "summary_mismatches": [],
+ "manifest_mismatches_vs_results_json": [],
+ "legs_total": 300,
+ "files_sha256": {
+  "trades.csv": "1953b5b9a9500c88a64f689c8002551f0ab7bb59f23b833a45f434fb8ce53715",
+  "trades.json": "3be2d2e66f2faec2a8898cd1721c193d3f7382f2cd28924ba50190e408d9dad3"
+ },
+ "status": "CONSISTENT"
+}

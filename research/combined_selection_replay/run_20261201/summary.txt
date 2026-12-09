@@ -1,0 +1,368 @@
+{
+ "strategy": "COMBINED_BEST_SIGNALS_V1 (live selection) historical replay",
+ "end_exclusive": "2026-12-01",
+ "control_mismatches": [],
+ "status": "EVALUATED",
+ "results": {
+  "cost_x1": {
+   "2021": {
+    "trades": 15,
+    "win_rate": 0.6666666666666666,
+    "net_pnl": 4802.7641297097925,
+    "net_return": 0.48027641297097934,
+    "profit_factor": 7.342076783552992,
+    "max_drawdown": 0.09443550022805199,
+    "fees": 36.0517653625602,
+    "net_without_top3_trades": 1284.5036078515905,
+    "reasons": {
+     "REBALANCE": 10,
+     "STOP": 5
+    },
+    "role": "development"
+   },
+   "2022": {
+    "trades": 1,
+    "win_rate": 0.0,
+    "net_pnl": -30.28215376103435,
+    "net_return": -0.003028215376103427,
+    "profit_factor": 0.0,
+    "max_drawdown": 0.018152875874471078,
+    "fees": 1.5986735345550676,
+    "net_without_top3_trades": -4.263256414560601e-14,
+    "reasons": {
+     "REBALANCE": 1
+    },
+    "role": "development"
+   },
+   "2023": {
+    "trades": 13,
+    "win_rate": 0.5384615384615384,
+    "net_pnl": 1513.0642031747466,
+    "net_return": 0.15130642031747477,
+    "profit_factor": 5.048294970761489,
+    "max_drawdown": 0.05116405182802017,
+    "fees": 23.965423614932988,
+    "net_without_top3_trades": -137.0996120115326,
+    "reasons": {
+     "END": 2,
+     "REBALANCE": 8,
+     "STOP": 3
+    },
+    "role": "contaminated_check"
+   },
+   "2024": {
+    "trades": 16,
+    "win_rate": 0.375,
+    "net_pnl": 205.1575163818252,
+    "net_return": 0.020515751638182422,
+    "profit_factor": 1.222032087767912,
+    "max_drawdown": 0.09422024959265497,
+    "fees": 26.65101502171427,
+    "net_without_top3_trades": -696.5533142045057,
+    "reasons": {
+     "END": 1,
+     "REBALANCE": 6,
+     "STOP": 9
+    },
+    "role": "contaminated_check"
+   },
+   "2025": {
+    "trades": 10,
+    "win_rate": 0.3,
+    "net_pnl": -308.5758019662462,
+    "net_return": -0.030857580196624657,
+    "profit_factor": 0.3715412604349955,
+    "max_drawdown": 0.03828800940359621,
+    "fees": 13.367144131410894,
+    "net_without_top3_trades": -491.00407479388423,
+    "reasons": {
+     "REBALANCE": 5,
+     "STOP": 5
+    },
+    "role": "contaminated_check"
+   },
+   "2026_JAN_SEP": {
+    "trades": 2,
+    "win_rate": 1.0,
+    "net_pnl": 191.77117464323237,
+    "net_return": 0.019177117464323157,
+    "profit_factor": Infinity,
+    "max_drawdown": 0.014451642452900284,
+    "fees": 3.3065189357395983,
+    "net_without_top3_trades": 1.9895196601282805e-13,
+    "reasons": {
+     "END": 2
+    },
+    "role": "contaminated_check"
+   },
+   "CONTAMINATED_2023_2026SEP_CONTINUOUS": {
+    "trades": 41,
+    "win_rate": 0.43902439024390244,
+    "net_pnl": 1605.0737985356245,
+    "net_return": 0.16050737985356256,
+    "profit_factor": 1.7967787738679457,
+    "max_drawdown": 0.09422024959265521,
+    "fees": 74.11935507492407,
+    "net_without_top3_trades": -171.78720087515148,
+    "reasons": {
+     "END": 2,
+     "REBALANCE": 22,
+     "STOP": 17
+    }
+   },
+   "FORWARD_UNUSED": {
+    "trades": 2,
+    "win_rate": 0.0,
+    "net_pnl": -209.89189040891324,
+    "net_return": -0.02098918904089131,
+    "profit_factor": 0.0,
+    "max_drawdown": 0.02604561624110254,
+    "fees": 3.07335347248278,
+    "net_without_top3_trades": 8.526512829121202e-13,
+    "reasons": {
+     "STOP": 2
+    }
+   }
+  },
+  "cost_x2": {
+   "2021": {
+    "trades": 15,
+    "win_rate": 0.6666666666666666,
+    "net_pnl": 4754.64659671472,
+    "net_return": 0.475464659671472,
+    "profit_factor": 7.194138520113023,
+    "max_drawdown": 0.09442747046583988,
+    "fees": 71.97402934642787,
+    "net_without_top3_trades": 1251.344624956601,
+    "reasons": {
+     "REBALANCE": 10,
+     "STOP": 5
+    },
+    "role": "development"
+   },
+   "2022": {
+    "trades": 1,
+    "win_rate": 0.0,
+    "net_pnl": -106.04724984337554,
+    "net_return": -0.01060472498433751,
+    "profit_factor": 0.0,
+    "max_drawdown": 0.020883493297619404,
+    "fees": 3.056162615808068,
+    "net_without_top3_trades": -2.2737367544323206e-13,
+    "reasons": {
+     "STOP": 1
+    },
+    "role": "development"
+   },
+   "2023": {
+    "trades": 13,
+    "win_rate": 0.5384615384615384,
+    "net_pnl": 1480.9783285543326,
+    "net_return": 0.1480978328554332,
+    "profit_factor": 4.849315805656813,
+    "max_drawdown": 0.05259107185695619,
+    "fees": 47.86130600799458,
+    "net_without_top3_trades": -158.20549784076866,
+    "reasons": {
+     "END": 2,
+     "REBALANCE": 8,
+     "STOP": 3
+    },
+    "role": "contaminated_check"
+   },
+   "2024": {
+    "trades": 16,
+    "win_rate": 0.375,
+    "net_pnl": 173.41340639267037,
+    "net_return": 0.017341340639267067,
+    "profit_factor": 1.1845434921296971,
+    "max_drawdown": 0.09568394315653359,
+    "fees": 53.219578009712606,
+    "net_without_top3_trades": -718.6312746117512,
+    "reasons": {
+     "END": 1,
+     "REBALANCE": 6,
+     "STOP": 9
+    },
+    "role": "contaminated_check"
+   },
+   "2025": {
+    "trades": 10,
+    "win_rate": 0.3,
+    "net_pnl": -323.946091674934,
+    "net_return": -0.03239460916749337,
+    "profit_factor": 0.35288791644437606,
+    "max_drawdown": 0.038618391980006585,
+    "fees": 26.71267234143229,
+    "net_without_top3_trades": -500.6027547731429,
+    "reasons": {
+     "REBALANCE": 5,
+     "STOP": 5
+    },
+    "role": "contaminated_check"
+   },
+   "2026_JAN_SEP": {
+    "trades": 2,
+    "win_rate": 1.0,
+    "net_pnl": 187.72573524931067,
+    "net_return": 0.018772573524931113,
+    "profit_factor": Infinity,
+    "max_drawdown": 0.014450877348037405,
+    "fees": 6.611388267598924,
+    "net_without_top3_trades": -1.7905676941154525e-12,
+    "reasons": {
+     "END": 2
+    },
+    "role": "contaminated_check"
+   },
+   "CONTAMINATED_2023_2026SEP_CONTINUOUS": {
+    "trades": 41,
+    "win_rate": 0.43902439024390244,
+    "net_pnl": 1513.864496395765,
+    "net_return": 0.15138644963957648,
+    "profit_factor": 1.7390833224637519,
+    "max_drawdown": 0.09568394315653365,
+    "fees": 147.63518114899213,
+    "net_without_top3_trades": -248.88597581486442,
+    "reasons": {
+     "END": 2,
+     "REBALANCE": 22,
+     "STOP": 17
+    }
+   },
+   "FORWARD_UNUSED": {
+    "trades": 2,
+    "win_rate": 0.0,
+    "net_pnl": -213.2590694992432,
+    "net_return": -0.02132590694992431,
+    "profit_factor": 0.0,
+    "max_drawdown": 0.026187713737043233,
+    "fees": 6.1458868254310515,
+    "net_without_top3_trades": -2.1032064978498966e-12,
+    "reasons": {
+     "STOP": 2
+    }
+   }
+  },
+  "cost_x3": {
+   "2021": {
+    "trades": 15,
+    "win_rate": 0.6666666666666666,
+    "net_pnl": 4706.68747740718,
+    "net_return": 0.4706687477407181,
+    "profit_factor": 7.0507650358176885,
+    "max_drawdown": 0.09441944435863321,
+    "fees": 107.76724046452145,
+    "net_without_top3_trades": 1218.31106227482,
+    "reasons": {
+     "REBALANCE": 10,
+     "STOP": 5
+    },
+    "role": "development"
+   },
+   "2022": {
+    "trades": 1,
+    "win_rate": 0.0,
+    "net_pnl": -107.72551370763722,
+    "net_return": -0.010772551370763717,
+    "profit_factor": 0.0,
+    "max_drawdown": 0.02095217334117338,
+    "fees": 4.583814680082138,
+    "net_without_top3_trades": -5.968558980384842e-13,
+    "reasons": {
+     "STOP": 1
+    },
+    "role": "development"
+   },
+   "2023": {
+    "trades": 13,
+    "win_rate": 0.5384615384615384,
+    "net_pnl": 1448.9836637254357,
+    "net_return": 0.1448983663725436,
+    "profit_factor": 4.6618080405113504,
+    "max_drawdown": 0.054015895844763406,
+    "fees": 71.68785230522741,
+    "net_without_top3_trades": -179.25994157673495,
+    "reasons": {
+     "END": 2,
+     "REBALANCE": 8,
+     "STOP": 3
+    },
+    "role": "contaminated_check"
+   },
+   "2024": {
+    "trades": 16,
+    "win_rate": 0.375,
+    "net_pnl": 141.76736971522405,
+    "net_return": 0.014176736971522441,
+    "profit_factor": 1.1483954442710627,
+    "max_drawdown": 0.09714537752199405,
+    "fees": 79.70594254786411,
+    "net_without_top3_trades": -740.6455674889453,
+    "reasons": {
+     "END": 1,
+     "REBALANCE": 6,
+     "STOP": 9
+    },
+    "role": "contaminated_check"
+   },
+   "2025": {
+    "trades": 10,
+    "win_rate": 0.3,
+    "net_pnl": -339.29128796951045,
+    "net_return": -0.03392912879695109,
+    "profit_factor": 0.3349654387919865,
+    "max_drawdown": 0.03933744985273087,
+    "fees": 40.03662103060114,
+    "net_without_top3_trades": -510.18594785991087,
+    "reasons": {
+     "REBALANCE": 5,
+     "STOP": 5
+    },
+    "role": "contaminated_check"
+   },
+   "2026_JAN_SEP": {
+    "trades": 2,
+    "win_rate": 1.0,
+    "net_pnl": 183.6822937982015,
+    "net_return": 0.01836822937982019,
+    "profit_factor": Infinity,
+    "max_drawdown": 0.014450112944481447,
+    "fees": 9.914608991181396,
+    "net_without_top3_trades": -8.526512829121202e-14,
+    "reasons": {
+     "END": 2
+    },
+    "role": "contaminated_check"
+   },
+   "CONTAMINATED_2023_2026SEP_CONTINUOUS": {
+    "trades": 41,
+    "win_rate": 0.43902439024390244,
+    "net_pnl": 1423.374365923839,
+    "net_return": 0.14233743659238396,
+    "profit_factor": 1.68370482352816,
+    "max_drawdown": 0.09714537752199377,
+    "fees": 220.55229495797442,
+    "net_without_top3_trades": -325.3399071946037,
+    "reasons": {
+     "END": 2,
+     "REBALANCE": 22,
+     "STOP": 17
+    }
+   },
+   "FORWARD_UNUSED": {
+    "trades": 2,
+    "win_rate": 0.0,
+    "net_pnl": -216.62540442743375,
+    "net_return": -0.021662540442743405,
+    "profit_factor": 0.0,
+    "max_drawdown": 0.026329812594404967,
+    "fees": 9.217600127562068,
+    "net_without_top3_trades": -1.1368683772161603e-13,
+    "reasons": {
+     "STOP": 2
+    }
+   }
+  }
+ }
+}
