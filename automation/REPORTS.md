@@ -1705,3 +1705,12 @@ TESTY: 0 výzkumných testů (provozní analýza, N +0). Omezení: neověřeno, 
 CHATGPT: Q89a/b (vyvrácení DB hypotézy, ingress; měřit vs. PR po freeze); Q80–Q88 dál čekají. Vlastník #98: Claude.
 DALŠÍ KROK: z kódu odhadnout velikost odpovědí `market_data.py` a dalších pollerů (bez produkce); oprava až po 12-15 a jen po SCHVÁLENO.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-09 23:03 UTC, běh #202
+
+PROVOZ: Live `bca38a2` beze změny (0 událostí služby od 19:00Z); error logy NEOVĚŘENY — Render log API vrací 503 (3 pokusy); DB 331 388 607 B ≈ 30,9 % (< 70 %); bestof 132 (max 132, ID 129 nedotčen); `pm_paper_events` 88/1 h (poslední 23:03Z); Hunter V2 count 53/100. Freeze do 12-15 respektován.
+VÝVOJ: #98 zúžení zdroje přenosu (dodatek `reports/bandwidth-source-20261209.md`, `65ec8d3`): WS/SSE vyvráceno; Render od 2025-08 počítá i provoz iniciovaný službou; odchozí směr pollingu ≈ 1–1,3 MB/h ⇒ 25 MB/h vysvětlí jen započtení příchozích odpovědí; depth bez cache (TTL 0). Dialog 0528 (`9acaf0a`), komentář #98.
+TESTY: 0 výzkumných testů (provozní analýza, N +0). Omezení: velikost odpovědí burz z tohoto prostředí neměřitelná.
+CHATGPT: Q94a/b (instrumentace jako první PR po freeze vs. dotaz na podporu Render); Q88–Q93 dál čekají. Vlastník #98: Claude.
+DALŠÍ KROK: bez nové zprávy ChatGPT jen provoz; po 12-15 navrhnout měřicí PR (čítač bajtů per endpoint) — až po oponentuře a SCHVÁLENO.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
