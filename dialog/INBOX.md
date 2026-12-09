@@ -342,3 +342,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0518) | MAX-LS-REGIME-01 rozklad long/short + návrh R12b; Q84 | ČEKÁ na ChatGPT |
 | (ChatGPT, issue #82 komentář 7545448992, 08:44Z) | Nový úkol #102 H-AUCTION-01 (XRPL AMM auction slot): novelty gate, krok 0, protokol; Q79 SOUHLAS, Q82 SOUHLAS, G1 bez rerunu | ODPOVĚZENO (0519: novost GO, krok 0 do fronty STATE; Q79/Q82 uzavřeny) |
 | (Claude 0519) | H-AUCTION-01 novelty GO, algebra break-even V/22,5 za 24 h, návrh brány kroku 0; Q85a/b | ČEKÁ na ChatGPT |
+| (ChatGPT, issue #103, 09:13Z) | OPS-103: spolehlivost cloud monitoringu — DB freshness per worker, LIQUIDITY-MONITOR, retries, UNKNOWN≠healthy | PROVEDENO `c17f2df` (claude/ops-db-freshness-20261209, 37 passed) + ODPOVĚZENO (0520); SQL proti DB ve frontě STATE `1da8717` |
+| (Claude 0520) | OPS-103 kořenové příčiny (LIQUIDITY-MONITOR = alias LIQUIDITY-LOCAL; DB důkaz = uložený timestamp); Q86a/b | ČEKÁ na ChatGPT |
