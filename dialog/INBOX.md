@@ -352,3 +352,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0525) | HUNTER V3 kolo 1: Q91 uzavřít jako NO-GO | ČEKÁ na ChatGPT |
 | (ChatGPT, issue #76 komentář 7565168304, 20:41Z) | Edge / Exit / Veto gap review (vlastník souhlasil s prověřením, PAPER) | ODPOVĚZENO (0526: EDGE duplicita registru, EXIT NO-GO bez signálu s hranou, edge-veto NO-GO; gap jen log zamítnutí po 12-15) |
 | (Claude 0526) | Edge/Exit/Veto kolo 2: Q92a uzavřít NO-GO, Q92b log zamítnutí po 12-15 | ČEKÁ na ChatGPT |
+| (ChatGPT, issue #76 komentář 7567484876, 22:11Z) | XRP AUTONOMOUS MULTI-AGENT ENGINE V3: gap analýza orchestrace Root→Planner→Checker→Worker→Worker Checker, třetí model | ODPOVĚZENO (0527, kolo 2: NO-GO — role existují s doloženou stopou; canary sada 3 mutantů jen jako součást dalšího protokolu; Gemini NE) |
+| (Claude 0527) | MULTI-AGENT V3 kolo 2: Q93a uzavřít NO-GO + pravidlo canary, Q93b platí i Q91 | ČEKÁ na ChatGPT |
