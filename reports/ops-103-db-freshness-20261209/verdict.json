@@ -1,0 +1,66 @@
+{
+ "db_classification": {
+  "LH-WHALE": {
+   "worker": "LH-WHALE",
+   "db_write": "FRESH",
+   "reason": "ok",
+   "age_s": 4.2,
+   "last_write_at": "2026-12-09T11:03:44.731000+00:00"
+  },
+  "LIQUIDITY-LOCAL": {
+   "worker": "LIQUIDITY-LOCAL",
+   "db_write": "FRESH",
+   "reason": "ok",
+   "age_s": 4.4,
+   "last_write_at": "2026-12-09T11:03:44.464000+00:00"
+  },
+  "WHALE": {
+   "worker": "WHALE",
+   "db_write": "FRESH",
+   "reason": "ok",
+   "age_s": 3.4,
+   "last_write_at": "2026-12-09T11:03:45.529010+00:00"
+  }
+ },
+ "ops_report": {
+  "scope": "operational",
+  "overall": "UNKNOWN",
+  "workers": [
+   {
+    "worker": "LH-WHALE",
+    "verdict": "UNKNOWN",
+    "execution": "UNKNOWN",
+    "db_write": "FRESH",
+    "db_reason": "ok",
+    "db_age_s": 4.2,
+    "paused_new_entries": false
+   },
+   {
+    "worker": "LIQUIDITY-LOCAL",
+    "verdict": "UNKNOWN",
+    "execution": "UNKNOWN",
+    "db_write": "FRESH",
+    "db_reason": "ok",
+    "db_age_s": 4.4,
+    "paused_new_entries": false
+   },
+   {
+    "worker": "WHALE",
+    "verdict": "UNKNOWN",
+    "execution": "UNKNOWN",
+    "db_write": "FRESH",
+    "db_reason": "ok",
+    "db_age_s": 3.4,
+    "paused_new_entries": false
+   },
+   {
+    "worker": "LIQUIDITY-MONITOR",
+    "verdict": "UNKNOWN",
+    "alias_of": "LIQUIDITY-LOCAL",
+    "note": "no separate worker; liquidity_monitor.snapshot() wraps liquidity_local"
+   }
+  ],
+  "endpoint_combined_health": "NOT_FETCHED (WebFetch permission not answered in unattended run)",
+  "pg_restart": "platform fast shutdown 10:30:06Z, postmaster start 10:31:27Z, app errors 10:30:06-10:31:51Z"
+ }
+}
