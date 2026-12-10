@@ -166,15 +166,18 @@ def combine(endpoint_rows, db_rows) -> list:
         e, d = ep.get(w), db_rows.get(w, {"db_write": "UNKNOWN", "reason": "row_missing"})
         execution = (e or {}).get("execution", "UNKNOWN")
         paused = (e or {}).get("pause") == "PAUSED_BY_CONFIG"
+        archived = (e or {}).get("lifecycle") == "ARCHIVED"
         if execution == "OK" and d["db_write"] == "FRESH" and not (e or {}).get("alarms"):
-            verdict = "HEALTHY"
+            # ARCHIVED = explicit status from the worker; entries off, heartbeat still proven (it may
+            # still manage an open position, so staleness of an archived worker stays an ALARM).
+            verdict = "ARCHIVED" if archived else "HEALTHY"
         elif execution == "STALE" or d["db_write"] == "STALE" or (e or {}).get("alarms"):
             verdict = "ALARM"
         else:
             verdict = "UNKNOWN"
         result.append({"worker": w, "verdict": verdict, "execution": execution,
                        "db_write": d["db_write"], "db_reason": d.get("reason"),
-                       "db_age_s": d.get("age_s"), "paused_new_entries": paused})
+                       "db_age_s": d.get("age_s"), "paused_new_entries": paused, "archived": archived})
     for alias, target in ALIASES.items():
         t = next(r for r in result if r["worker"] == target)
         result.append({"worker": alias, "verdict": t["verdict"], "alias_of": target,
@@ -196,5 +199,6 @@ def build_ops_report(endpoint_rows, db_rows, extra=None) -> dict:
         raise ValueError(f"extra may not override computed report keys: {clash}")
     workers = combine(endpoint_rows, db_rows)
     verdicts = {r["verdict"] for r in workers}
+    # ARCHIVED is a planned, verified state: it does not lower the overall verdict.
     overall = "ALARM" if "ALARM" in verdicts else ("UNKNOWN" if "UNKNOWN" in verdicts else "HEALTHY")
     return {**extra, "scope": "operational", "overall": overall, "workers": workers}

@@ -50,7 +50,7 @@ def worker_evidence(name: str, http_status, body, paused_bots, now: datetime) ->
     """Classify one worker. `body` is that worker's sub-dict (or None)."""
     out = {"worker": name, "reachability": "REACHABLE" if http_status == 200 else "UNREACHABLE",
            "execution": "UNKNOWN", "market_data": "UNKNOWN", "persistence": "UNKNOWN",
-           "pause": "UNKNOWN", "signal": None, "alarms": []}
+           "pause": "UNKNOWN", "signal": None, "alarms": [], "lifecycle": "UNKNOWN"}
     if http_status != 200:
         return out
     paused = paused_bots if isinstance(paused_bots, list) else None
@@ -59,6 +59,9 @@ def worker_evidence(name: str, http_status, body, paused_bots, now: datetime) ->
     if not isinstance(body, dict):
         out["execution"] = "UNKNOWN_ABSENT_FROM_PAYLOAD"
         return out
+
+    # Explicit retirement only (Hunter V2, #100/#108): never inferred from zero trades or a missing table.
+    out["lifecycle"] = "ARCHIVED" if (body.get("status") == "archived" or body.get("archived") is True) else "ACTIVE"
 
     last = _parse(body.get("last_cycle_at"))
     if last is not None:

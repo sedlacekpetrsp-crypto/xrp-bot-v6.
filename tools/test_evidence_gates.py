@@ -79,3 +79,12 @@ def test_notify_only_on_alarm_set_change():
     assert not significant_change(a, {"alarms": []})
     assert significant_change(a, b) and significant_change(b, a)
     assert not significant_change(b, {"alarms": ["LIQUIDITY:worker_error"]})
+
+
+def test_lifecycle_archived_only_when_explicit():
+    base = {"last_cycle_at": (NOW - timedelta(seconds=5)).isoformat(), "persistence": "postgres",
+            "market_price": 2.0, "trades_count": 0}
+    assert worker_evidence("LIQUIDITY", 200, dict(base, status="archived", archived=True), PAUSED, NOW)["lifecycle"] == "ARCHIVED"
+    r = worker_evidence("LIQUIDITY", 200, base, PAUSED, NOW)
+    assert r["lifecycle"] == "ACTIVE" and r["alarms"] == []  # zero trades is not archived
+    assert worker_evidence("LIQUIDITY", 503, None, PAUSED, NOW)["lifecycle"] == "UNKNOWN"

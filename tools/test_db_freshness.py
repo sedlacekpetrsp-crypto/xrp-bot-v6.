@@ -157,3 +157,21 @@ def test_wait_signal_with_fresh_db_is_healthy_and_db_outage_unknown():
     assert d.build_ops_report(eps, d.classify_rows(None, query_error="conn refused"))["overall"] == "UNKNOWN"
     # missing HTTP evidence for one worker => UNKNOWN, never HEALTHY
     assert d.build_ops_report(eps[:2], d.classify_rows(rows()))["overall"] == "UNKNOWN"
+
+
+def test_archived_hunter_v2_is_explicit_state_not_alarm():
+    # #100/#108: ARCHIVED only from explicit endpoint lifecycle; still needs fresh DB heartbeat.
+    db = d.classify_rows(rows())
+    arch = dict(ep("LIQUIDITY"), lifecycle="ARCHIVED")
+    rep = d.build_ops_report([ep("LH-WHALE"), arch, ep("WHALE", pause="PAUSED_BY_CONFIG")], db)
+    w = {r["worker"]: r for r in rep["workers"]}
+    assert w["LIQUIDITY-LOCAL"]["verdict"] == "ARCHIVED" and w["LIQUIDITY-LOCAL"]["archived"] is True
+    assert w["LIQUIDITY-MONITOR"]["verdict"] == "ARCHIVED"
+    assert w["LH-WHALE"]["verdict"] == "HEALTHY" and w["LH-WHALE"]["archived"] is False
+    assert rep["overall"] == "HEALTHY"
+    # archived but heartbeat stale -> still ALARM (an open position may still need management)
+    stale = d.classify_rows(rows(liq="2026-12-09T09:50:00+00:00"))
+    assert {r["worker"]: r for r in d.build_ops_report([arch], stale)["workers"]}["LIQUIDITY-LOCAL"]["verdict"] == "ALARM"
+    # no explicit lifecycle (e.g. zero trades) is never ARCHIVED
+    rep2 = d.build_ops_report([ep("LIQUIDITY")], db)
+    assert {r["worker"]: r for r in rep2["workers"]}["LIQUIDITY-LOCAL"]["verdict"] == "HEALTHY"
