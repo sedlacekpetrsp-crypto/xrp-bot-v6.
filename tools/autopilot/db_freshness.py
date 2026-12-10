@@ -182,12 +182,19 @@ def combine(endpoint_rows, db_rows) -> list:
     return result
 
 
+RESERVED_KEYS = frozenset({"scope", "overall", "workers"})
+
+
 def build_ops_report(endpoint_rows, db_rows, extra=None) -> dict:
     extra = dict(extra or {})
     bad = sorted(k for k in extra if RESEARCH_KEYS.search(k))
     if bad:
         raise ValueError(f"research keys do not belong in the ops report: {bad}")
+    clash = sorted(k for k in extra if k in RESERVED_KEYS)
+    if clash:
+        # extra must never override computed verdicts (e.g. overall=HEALTHY over a real UNKNOWN)
+        raise ValueError(f"extra may not override computed report keys: {clash}")
     workers = combine(endpoint_rows, db_rows)
     verdicts = {r["verdict"] for r in workers}
     overall = "ALARM" if "ALARM" in verdicts else ("UNKNOWN" if "UNKNOWN" in verdicts else "HEALTHY")
-    return {"scope": "operational", "overall": overall, "workers": workers, **extra}
+    return {**extra, "scope": "operational", "overall": overall, "workers": workers}

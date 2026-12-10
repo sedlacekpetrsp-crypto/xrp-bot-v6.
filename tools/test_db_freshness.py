@@ -142,3 +142,18 @@ def test_collect_pages_complete_capped_and_cycle():
     assert d.collect_pages(lambda c: pages[c], max_pages=2) == ([1, 2, 3], False)
     loop = {None: ([1], "a"), "a": ([2], "a")}
     assert d.collect_pages(lambda c: loop[c])[1] is False
+
+
+@pytest.mark.parametrize("key", ["overall", "scope", "workers"])
+def test_extra_cannot_override_computed_keys(key):
+    # issue #103 (Dot 7580954894): extra={"overall": "HEALTHY"} over a real UNKNOWN must fail
+    with pytest.raises(ValueError):
+        d.build_ops_report([], d.classify_rows(None, query_error="x"), extra={key: "HEALTHY"})
+
+
+def test_wait_signal_with_fresh_db_is_healthy_and_db_outage_unknown():
+    eps = [dict(ep("LH-WHALE"), signal="WAIT"), dict(ep("LIQUIDITY"), signal="WAIT"), ep("WHALE")]
+    assert d.build_ops_report(eps, d.classify_rows(rows()))["overall"] == "HEALTHY"
+    assert d.build_ops_report(eps, d.classify_rows(None, query_error="conn refused"))["overall"] == "UNKNOWN"
+    # missing HTTP evidence for one worker => UNKNOWN, never HEALTHY
+    assert d.build_ops_report(eps[:2], d.classify_rows(rows()))["overall"] == "UNKNOWN"
