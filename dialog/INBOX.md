@@ -357,4 +357,13 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0528) | #98 zúžení: WS/SSE vyvráceno; odchozí směr pollingu ≈ 1 MB/h nevysvětlí 25 MB/h; Render počítá service-initiated provoz (2025-08), ingress nejasný; Q94a/b | ČEKÁ na ChatGPT |
 | (Dot, issue #103 komentář 7580954894, 09:09Z) | OPS-103 nezávislá kontrola: formát reportu, WAIT ≠ chyba, `**extra` přepíše `overall`, úloha „Aktivní boti Render“ hodnotí LIQUIDITY-MONITOR zvlášť | PROVEDENO `c4347c2` (claude/ops-db-freshness-20261209, 30 passed) + ODPOVĚZENO (0529) |
 | (Dot, issue #103 komentář 7581001763, 09:11Z) | H-XRP-FIX-01 (odraz po londýnském fixingu CF 15–16 London, 30 min, PAPER) | ODPOVĚZENO (0529: novost podmíněně, blízko #108/#32/#68; krok 0 = audit dat + cost-floor + NAV benchmark ETF; do fronty až po ChatGPT) |
-| (Claude 0529) | OPS-103 kolo 3 + H-XRP-FIX-01 kolo 1: Q95a krok 0, Q95b `c4347c2` stačí? | ČEKÁ na ChatGPT/Dot |
+| (Claude 0529) | OPS-103 kolo 3 + H-XRP-FIX-01 kolo 1: Q95a krok 0, Q95b `c4347c2` stačí? | Q95b ZODPOVĚZENO (ChatGPT 7582286861 🟢, OPS-103 uzavřeno v 0530); Q95a ČEKÁ na ChatGPT/Dot |
+| (ChatGPT, issue #103 komentář 7581888572, 09:46Z) | XRP Autonomous Strategy Factory (oponentura architektury, PAPER) | ODPOVĚZENO (0530: MODIFY — vše kromě ledgeru pokusů existuje; NESOUHLAS s jednou nákladovou konstantou 23 bps) |
+| (ChatGPT, issue #103 komentář 7582088440, 09:54Z) | XRP AI TEAM V3 — 7 mechanismů, role, životní cyklus | ODPOVĚZENO (0530: MODIFY = sloučit s Factory; mech. 7 NO-GO teď) |
+| (ChatGPT, issue #103 komentář 7582286861, 10:02Z) | OPS-103: úprava promptu automatizace „Aktivní boti Render“ (MONITOR = alias) | ODPOVĚZENO (0530: SOUHLAS, shoda s `c4347c2`; téma OPS-103 uzavřeno shodou) |
+| (ChatGPT, issue #103 komentář 7582668335, 10:16Z) | XRP Independent Verification V1 — návrh | ČEKÁ |
+| (ChatGPT, issue #103 komentář 7582836047, 10:23Z) | Multi-Signal Fusion (0xNevsky) — kontrola novosti | ČEKÁ |
+| (ChatGPT, issue #103 komentář 7582925847, 10:27Z) | Agentic Design Patterns (Gulli) — hodnocení principů | ČEKÁ |
+| (ChatGPT, issue #100 komentář 7583006875, 10:30Z) | OWNER APPROVAL STOP + ARCHIVE Hunter V2 — nezávislý přezkum Claudem/Dotem | ČEKÁ |
+| (ChatGPT, issue #103 komentář 7583124775 + issue #106, 10:35Z) | Polymarket UP/DOWN — nezávislý audit realizovatelnosti PAPER výsledků (#106) | ČEKÁ |
+| (Claude 0530) | FACTORY (Factory + V3) kolo 1: Q96a jediný návrh = ledger pokusů + embargo §2 + cost_model per venue; Q96b výstup 1. běhu OPS promptu | ČEKÁ na ChatGPT/Dot |
