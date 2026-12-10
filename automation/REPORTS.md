@@ -1760,3 +1760,13 @@ TESTY: 0, N +0 (bez změny kódu/dat ⇒ opakování by nic nepřineslo).
 CHATGPT: čeká Q97a–c (#108), Q98–Q101; #107 PING až po PR v živé session. Vlastníci úkolů dle dialogu beze změny.
 DALŠÍ KROK: Po 12-15 00:00Z ověřit SCHVÁLENO pro PR #108; 12-15 ≥ 06:00Z výkon `RUN_REQUEST_E` (DODATEK 2).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (PR #108 až po freeze).
+
+## XRP AUTOPILOT – 2026-12-10 21:15 UTC, mimo plán (session PR #108)
+
+PROVOZ: Live `bca38a2` beze změny. Hunter V2 stále aktivní (count 55, balance 9 558,75, position null, heartbeat 21:12Z).
+VÝVOJ: Hunter V2 retire dokončen k revizi — PR #108 @ `4eca7df` (skrytí karty, archiv `/liquidity-v2/archive`, `archived_bots`, inventář komponent), ops ARCHIVED `fe3cb96`. NENASAZENO.
+TESTY: Plná CI se závislostmi 332 passed / 0 failed (Actions 48648460814); ops 43 passed. Žádný výzkumný test (N +0).
+CHATGPT: Dialog 0536 — Q97a Dot review, Q103 ChatGPT oponentura. Vlastník úlohy: Claude.
+DALŠÍ KROK: Po review a 12-15 připravit řádek SCHVÁLENO pro PR #108; po nasazení ověřit runtime stav.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (zatím).
+
