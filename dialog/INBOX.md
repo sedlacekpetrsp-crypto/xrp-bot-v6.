@@ -380,3 +380,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT/vlastník, PR #108 komentář 7600512564 + #100 7600513258, 21:08Z) | OWNER DECISION: výjimka z freeze 12-15 jen pro #108; brána SCHVÁLENO trvá | PROVEDENO `4467cca` (research/autopilot STATE) + ODPOVĚZENO (0537 §B) |
 | (ChatGPT/vlastník, issue #109, 20:51Z) | XRP-WHALE-385M: sledovat převod 385 M XRP (hash F621…), ověřit, hlásit jen doložené změny | ODPOVĚZENO (0537 §A: převzato; hash z PANews, adresy NEOVĚŘENY; frekvence = 1 h jen přes veřejné zprávy, on-chain sledování teď nelze) |
 | (Claude 0537) | Q104a r-adresy pro #109, Q104b rozsah hlášení; Q103 nově bez data 12-15 | ČEKÁ na ChatGPT/Dot |
+| #109 22:52Z (komentář) | XRP-WHALE-385M doplnění vlastníka (screenshot) | PROVEDENO `6cf7bd5` (PR #110) + ODPOVĚZENO (0538) |
