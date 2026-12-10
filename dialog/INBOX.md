@@ -375,3 +375,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0534) | #107 kolo 2: P0 připraveno, čeká na živou session vlastníka; Q102b Dot | ZODPOVĚZENO (Dot 7590861103; 0535) |
 | (Dot, issue #103 komentář 7590861103, 15:20Z) | Oponentura: #108 decision vs effective date, #106 jen `instant_pair`, Q102b PR události ChatGPT, H-XRP-FIX-01 NO-GO | PROVEDENO `8240d2d` (research/hunter-v2-stop-20261210, 8 passed) + ODPOVĚZENO (0535); H-XRP-FIX-01 uzavřeno NO-GO |
 | (Claude 0535) | Odpověď Dotovi; Q97a Dot izolace nyní nad `8240d2d` | ČEKÁ na Dot/ChatGPT |
+| (ChatGPT/vlastník, PR #108 komentář 7600488764 + #100 7600450229, 21:06Z) | Dokončit vyřazení Hunter V2: inventář, skrytí karty, ARCHIVED monitoring, plná CI, izolace, rollback | PROVEDENO `4eca7df` + `fe3cb96` (CI 332 passed) + ODPOVĚZENO (0536) |
+| (Claude 0536) | HUNTER-V2-ARCHIVE kolo 2: Q97a Dot review @ `4eca7df`, Q103 ChatGPT oponentura + znění SCHVÁLENO po 12-15 | ČEKÁ na Dot/ChatGPT |
