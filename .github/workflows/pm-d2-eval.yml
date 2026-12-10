@@ -1,0 +1,50 @@
+name: PM D2 okno E výkonový běh (PAPER research, public GET only, jediný běh)
+# research/pm_updown_d2_20261206/PIPELINE_E.md. Public Gamma + data-api GET, no secrets, no Render, no orders.
+on:
+  push:
+    branches: [research/pm-latency-d2-20261206]
+    paths: ['research/pm_updown_d2_20261206/RUN_REQUEST_E']
+permissions:
+  contents: write
+concurrency:
+  group: pm-d2-eval
+  cancel-in-progress: false
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Guards (LOCKED, čas, jediný běh, vstupy)
+        run: |
+          D=research/pm_updown_d2_20261206
+          head -1 $D/DODATEK_2_NAVRH.md | grep -q '^\*\*LOCKED\*\*' || { echo "NOT_LOCKED"; exit 1; }
+          [ "$(date -u +%s)" -ge 1797314400 ] || { echo "TOO_EARLY (< 2026-12-15 06:00Z)"; exit 1; }
+          [ ! -e $D/run_e/results.json ] || { echo "ALREADY_CONSUMED"; exit 1; }
+          # re-run jobu checkoutne původní commit ⇒ kontrola aktuálního stavu vzdálené větve (review #184 MAJOR 1)
+          git fetch -q origin research/pm-latency-d2-20261206
+          ! git cat-file -e FETCH_HEAD:$D/run_e/results.json 2>/dev/null || { echo "ALREADY_CONSUMED_REMOTE"; exit 1; }
+          [ "${GITHUB_RUN_ATTEMPT}" = "1" ] || { echo "RERUN_ATTEMPT_REFUSED (nový běh = nový push RUN_REQUEST_E)"; exit 1; }
+          for f in e_fills.tsv e_settlements.tsv e_deploys.json; do [ -s $D/$f ] || { echo "MISSING $f"; exit 1; }; done
+          (cd $D && sha256sum -c PIPELINE_E.sha256)
+      - name: Fetch, assemble, evaluate
+        run: python -I research/pm_updown_d2_20261206/run_e.py research/pm_updown_d2_20261206 run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: pm-d2-eval-run, path: run/, if-no-files-found: warn}
+      - name: Commit results (bez raw JSON)
+        run: |
+          D=research/pm_updown_d2_20261206/run_e
+          mkdir -p $D && cp run/results.json run/markets.csv run/legs.csv run/trades_windows.csv run/population.json run/SHA256SUMS $D/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add $D
+          git commit -m "PM D2 okno E: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/pm-latency-d2-20261206 && git push origin HEAD:research/pm-latency-d2-20261206 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
