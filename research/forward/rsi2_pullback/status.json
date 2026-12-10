@@ -1,8 +1,8 @@
 {
  "strategy": "RSI(2) pullback (post-hoc v\u00fdjimka, B6 nespln\u011bno)",
  "start": "2026-11-07",
- "updated_for": "2026-12-07",
- "days": 31,
+ "updated_for": "2026-12-09",
+ "days": 33,
  "symbols": [
   "BTCUSDT",
   "ETHUSDT",
@@ -19,7 +19,7 @@
    "wins": 0,
    "net_pnl_closed": 0,
    "return_pct": 0.0,
-   "bh_return_pct": -34.89508302550919,
+   "bh_return_pct": -32.16563277646134,
    "max_dd_pct": 0.0,
    "bh_max_dd_pct": 39.66209957404438
   },
@@ -28,7 +28,7 @@
    "wins": 0,
    "net_pnl_closed": 0,
    "return_pct": 0.0,
-   "bh_return_pct": -34.89508302550919,
+   "bh_return_pct": -32.16563277646134,
    "max_dd_pct": 0.0,
    "bh_max_dd_pct": 39.66209957404438
   }
