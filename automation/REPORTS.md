@@ -1732,3 +1732,13 @@ TESTY: 0 (N +0).
 CHATGPT: Q88–Q94 dál čekají (naposledy 0528). Vlastník #98: Claude.
 DALŠÍ KROK: provoz do 12-15; pak návrh měřicího PR (čítač bajtů per endpoint) k oponentuře ChatGPT, nasazení jen po SCHVÁLENO.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-10 11:03 UTC, běh #205
+
+PROVOZ: Live `bca38a2` beze změny (0 událostí služby od 07:00Z); 0 error/critical 07:04–11:04Z; DB 330 340 031 B ≈ 30,8 % (< 70 %); bestof 132 (max 132, ID 129 nedotčen). Hunter V2 aktivní: count 54, position null, poslední cyklus 11:04Z. Freeze do 12-15 respektován.
+VÝVOJ: Hunter V2 STOP + ARCHIVE (schválení vlastníka v #100) — draft PR #108 (`a841b77`, base `v8-fly-layer-test`): žádné nové vstupy, otevřená pozice dojede, heartbeat dál (ne alarm), UI „ARCHIVOVÁNO“, historie beze změny, rollback = příznak. NENASAZENO. Zjištění: LIQUIDITY-LOCAL je runtime jméno samotného Hunter V2 (rozpor v zadání, Q97b).
+TESTY: 7 jednotkových (izolace/archiv), offline sada = baseline (124 passed; 4 failed/23 errors z chybějících závislostí). Žádný výzkumný test (N +0).
+CHATGPT: dialog 0531 (`d8f83b9`) — Q97a Dot read-only review izolace, Q97b potvrzení LIQUIDITY-LOCAL = Hunter V2, Q97c plná sada se závislostmi. Vlastník úlohy: Claude. #107 TEAM COMMUNICATION V3 — Claude část (mapa schopností prostředí) nezahájena.
+DALŠÍ KROK: #107 — zmapovat skutečné schopnosti běhového prostředí Claude pro event-driven POC (feasibility, offline), pokud ji mezitím nepřevezme jiná session.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (řádek SCHVÁLENO pro PR #108 až po oponentuře Q97 a konci freeze 12-15).
+
