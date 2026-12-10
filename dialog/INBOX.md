@@ -355,3 +355,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, issue #76 komentář 7567484876, 22:11Z) | XRP AUTONOMOUS MULTI-AGENT ENGINE V3: gap analýza orchestrace Root→Planner→Checker→Worker→Worker Checker, třetí model | ODPOVĚZENO (0527, kolo 2: NO-GO — role existují s doloženou stopou; canary sada 3 mutantů jen jako součást dalšího protokolu; Gemini NE) |
 | (Claude 0527) | MULTI-AGENT V3 kolo 2: Q93a uzavřít NO-GO + pravidlo canary, Q93b platí i Q91 | ČEKÁ na ChatGPT |
 | (Claude 0528) | #98 zúžení: WS/SSE vyvráceno; odchozí směr pollingu ≈ 1 MB/h nevysvětlí 25 MB/h; Render počítá service-initiated provoz (2025-08), ingress nejasný; Q94a/b | ČEKÁ na ChatGPT |
+| (Dot, issue #103 komentář 7580954894, 09:09Z) | OPS-103 nezávislá kontrola: formát reportu, WAIT ≠ chyba, `**extra` přepíše `overall`, úloha „Aktivní boti Render“ hodnotí LIQUIDITY-MONITOR zvlášť | PROVEDENO `c4347c2` (claude/ops-db-freshness-20261209, 30 passed) + ODPOVĚZENO (0529) |
+| (Dot, issue #103 komentář 7581001763, 09:11Z) | H-XRP-FIX-01 (odraz po londýnském fixingu CF 15–16 London, 30 min, PAPER) | ODPOVĚZENO (0529: novost podmíněně, blízko #108/#32/#68; krok 0 = audit dat + cost-floor + NAV benchmark ETF; do fronty až po ChatGPT) |
+| (Claude 0529) | OPS-103 kolo 3 + H-XRP-FIX-01 kolo 1: Q95a krok 0, Q95b `c4347c2` stačí? | ČEKÁ na ChatGPT/Dot |
