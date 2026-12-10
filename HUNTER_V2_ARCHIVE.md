@@ -15,7 +15,7 @@ workeru a nic jiného. LH-WHALE (`lh_whale.py`, tabulky `lh_whale_*`) není dot�
 - `liquidity_local.py`: `ENTRIES_ARCHIVED = True` — v `advance()` se neotevírá nová pozice; otevřená pozice se dál
   spravuje do stop/target (výstupní větev na příznaku nezávisí). Worker běží dál (heartbeat `last_cycle_at` každých
   ~5 s ⇒ monitoring FRESH), ale **nestahuje svíčky** pro signál (3× klines/30 s odpadá — drobná úspora přenosu, #98).
-  `snapshot()` přidává `archived`, `archived_at`, `archive_reason`, `status='archived'`, `entries_enabled=False`;
+  `snapshot()` přidává `archived`, `archive_decided_at` (datum rozhodnutí), `archive_effective_at` (start procesu s příznakem = nejdřívější runtime doklad; dřívější okamžik neověřen), `archive_reason`, `status='archived'`, `entries_enabled=False`;
   `healthy` beze změny logiky ⇒ plánovaná deaktivace **není alarm** v `/combined/health`.
 - `app_v8_fly.py` (jen JS karty): „Stav: ARCHIV“, „⏸ ARCHIVOVÁNO – nové vstupy vypnuté, historie zachována“;
   historie obchodů zůstává zobrazená.
@@ -45,3 +45,8 @@ vypnuté)` podle pole `archived` z `/liquidity-v2/status`, aby nula nových obch
 Baseline `bca38a2`: 117 passed, 4 failed, 23 collection errors — vše chybějící závislosti prostředí.
 Po změně: 124 passed, stejné 4 failed a 23 errors (identická množina). Testy risk guardu pro `liquidity_local`
 (4) ověřeny se stubem httpx: projdou díky izolaci v `conftest.py`. Plný běh se závislostmi = CI/ChatGPT.
+
+## Report (Dot, #103 komentář 7590861103)
+Stav LIQUIDITY-LOCAL v reportu odvozovat jen z výslovného `status='archived'`/`entries_enabled=False` a čerstvost dál z
+`liquidity_v2_state.state->>'last_cycle_at'` proti `now()` DB; existence tabulky ani nula obchodů nejsou důkaz stavu.
+Chybějící sken signálu v režimu archivu není výpadek.

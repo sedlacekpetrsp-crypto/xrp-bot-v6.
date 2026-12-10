@@ -22,7 +22,11 @@ FEE, SLIP, RISK, RR = .0005, .0002, .005, 2.0
 # No new entries; an already open position is still managed to its stop/target. State and
 # liquidity_v2_trades history stay untouched (no reset, no delete). Rollback: set False.
 ENTRIES_ARCHIVED = True
-ARCHIVED_AT = '2026-12-10'
+# Decision date (owner approval), NOT proof of when entries actually stopped in a running process.
+ARCHIVE_DECIDED_AT = '2026-12-10'
+# Runtime evidence: when THIS process loaded the module with entries archived (UTC). Earlier
+# moments are unverified until a deploy log / last entry in liquidity_v2_trades proves otherwise.
+ARCHIVE_ACTIVE_SINCE = datetime.now(timezone.utc).isoformat() if ENTRIES_ARCHIVED else None
 ARCHIVE_REASON = 'Archivováno 2026-12-10 (schválení vlastníka, #100): bez evidence edge po nákladech; nové vstupy vypnuté, historie zachována'
 runtime = {}
 _task = None
@@ -174,7 +178,9 @@ def snapshot():
             unrealized_net_pnl=net(p,q['price'])[0] if fresh else None,price_stale=not fresh)]
     return dict(bot='LIQUIDITY HUNTER V2',mode='PAPER',build=BUILD,running=_task is not None and not _task.done(),
         execution='shared-paid-service',signal_source='local',
-        archived=ENTRIES_ARCHIVED,archived_at=ARCHIVED_AT if ENTRIES_ARCHIVED else None,
+        archived=ENTRIES_ARCHIVED,archive_decided_at=ARCHIVE_DECIDED_AT if ENTRIES_ARCHIVED else None,
+        archive_effective_at=ARCHIVE_ACTIVE_SINCE if ENTRIES_ARCHIVED else None,
+        archive_effective_basis='process_start_with_flag' if ENTRIES_ARCHIVED else None,
         archive_reason=ARCHIVE_REASON if ENTRIES_ARCHIVED else None,
         status='archived' if ENTRIES_ARCHIVED else 'active',
         entries_enabled=not ENTRIES_ARCHIVED and bool(runtime.get('analysis') and runtime['analysis'].get('data_status') != 'blocked' and not runtime.get('data_error')),

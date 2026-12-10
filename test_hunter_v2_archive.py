@@ -105,3 +105,19 @@ def test_flag_is_local_to_hunter_v2():
     tree = ast.parse((root / "lh_whale.py").read_text(encoding="utf-8"))
     names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
     assert "liquidity_local" not in names
+
+
+def test_decision_date_separate_from_runtime_effective(monkeypatch):
+    # Dot #103/7590861103: decision date is not proof of runtime switch-off.
+    monkeypatch.setattr(ll, "ENTRIES_ARCHIVED", True)
+    import time as _t
+    now = int(_t.time() * 1000)
+    s = ll.advance(state(), dict(price=2.0, time=now), None, now)
+    monkeypatch.setattr(ll, "runtime", dict(state=s, quote=dict(price=2.0, time=now), last_error=None,
+                                             analysis=None, data_error=None, persistence="postgres"))
+    snap = ll.snapshot()
+    assert snap["archive_decided_at"] == "2026-12-10"
+    assert "archived_at" not in snap
+    eff = snap["archive_effective_at"]
+    assert eff and eff.startswith("20") and "T" in eff and eff != snap["archive_decided_at"]
+    assert snap["archive_effective_basis"] == "process_start_with_flag"
