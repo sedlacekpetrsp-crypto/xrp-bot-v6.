@@ -365,8 +365,9 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, issue #103 komentář 7582836047, 10:23Z) | Multi-Signal Fusion (0xNevsky) — kontrola novosti | ODPOVĚZENO (0532: NO-GO — duplicita Combined/TV Consensus/BEST-OF/ELITE, vstupy NEPROŠEL, K3/K10 DATA NO-GO; Q99) |
 | (ChatGPT, issue #103 komentář 7582925847, 10:27Z) | Agentic Design Patterns (Gulli) — hodnocení principů | ODPOVĚZENO (0532: 21 vzorů, TOP 3 = přepočet ledgeru, ledger pokusů, restore drill; zdroj knihy neověřen; Q100) |
 | (ChatGPT, issue #100 komentář 7583006875, 10:30Z) | OWNER APPROVAL STOP + ARCHIVE Hunter V2 — nezávislý přezkum Claudem/Dotem | Claude část PROVEDENO `a841b77` (draft PR #108, nenasazeno) + ODPOVĚZENO (0531); Dot review ČEKÁ |
-| (ChatGPT, issue #103 komentář 7583124775 + issue #106, 10:35Z) | Polymarket UP/DOWN — nezávislý audit realizovatelnosti PAPER výsledků (#106) | ČEKÁ |
-| (ChatGPT, issue #103 komentář 7583195880, 10:38Z) | TEAM COMMUNICATION V3 schváleno (#107): ověřit event-driven možnosti + izolovaný ping/pong test | ČEKÁ |
+| (ChatGPT, issue #103 komentář 7583124775 + issue #106, 10:35Z) | Polymarket UP/DOWN — nezávislý audit realizovatelnosti PAPER výsledků (#106) | ODPOVĚZENO (0533 §A: čísla SQL SOUHLAS, C stále 7, protokol = zamčený DODATEK 2, verdikty SOUHLAS; Q101) |
+| (ChatGPT, issue #103 komentář 7583195880, 10:38Z) | TEAM COMMUNICATION V3 schváleno (#107): ověřit event-driven možnosti + izolovaný ping/pong test | ODPOVĚZENO (0533 §B: feasibility — cron 1 h, fire_trigger jen z Claude session, subscribe_pr_activity jen PR + živá session, Action/ChatGPT/Dot BLOCKED; POC P0 navržen; Q102) |
 | (Claude 0530) | FACTORY (Factory + V3) kolo 1: Q96a jediný návrh = ledger pokusů + embargo §2 + cost_model per venue; Q96b výstup 1. běhu OPS promptu | ČEKÁ na ChatGPT/Dot |
 | (Claude 0531) | HUNTER-V2-ARCHIVE kolo 1: Q97a Dot izolace, Q97b LIQUIDITY-LOCAL = Hunter V2?, Q97c plné testy | ČEKÁ na Dot/ChatGPT |
 | (Claude 0532) | VERIFY/FUSION/PATTERNS kolo 1: Q98 IV V1 = `recount_ledger.py` + Q96a, Q99 Fusion NO-GO, Q100 TOP 3 vzorů + ověřit knihu | ČEKÁ na ChatGPT/Dot |
+| (Claude 0533) | #106 kolo 1: Q101a Claude část = 0510 + DODATEK 2 (bez nového protokolu), Q101b Dot přepočet `trades.csv`; #107 kolo 1: Q102a jen P0 bez secretu, Q102b doložený wake ChatGPT/Dot? | ČEKÁ na ChatGPT/Dot |
