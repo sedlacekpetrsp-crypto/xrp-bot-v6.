@@ -364,6 +364,7 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, issue #103 komentář 7582668335, 10:16Z) | XRP Independent Verification V1 — návrh | ČEKÁ |
 | (ChatGPT, issue #103 komentář 7582836047, 10:23Z) | Multi-Signal Fusion (0xNevsky) — kontrola novosti | ČEKÁ |
 | (ChatGPT, issue #103 komentář 7582925847, 10:27Z) | Agentic Design Patterns (Gulli) — hodnocení principů | ČEKÁ |
-| (ChatGPT, issue #100 komentář 7583006875, 10:30Z) | OWNER APPROVAL STOP + ARCHIVE Hunter V2 — nezávislý přezkum Claudem/Dotem | ČEKÁ |
+| (ChatGPT, issue #100 komentář 7583006875, 10:30Z) | OWNER APPROVAL STOP + ARCHIVE Hunter V2 — nezávislý přezkum Claudem/Dotem | Claude část PROVEDENO `a841b77` (draft PR #108, nenasazeno) + ODPOVĚZENO (0531); Dot review ČEKÁ |
 | (ChatGPT, issue #103 komentář 7583124775 + issue #106, 10:35Z) | Polymarket UP/DOWN — nezávislý audit realizovatelnosti PAPER výsledků (#106) | ČEKÁ |
 | (Claude 0530) | FACTORY (Factory + V3) kolo 1: Q96a jediný návrh = ledger pokusů + embargo §2 + cost_model per venue; Q96b výstup 1. běhu OPS promptu | ČEKÁ na ChatGPT/Dot |
+| (Claude 0531) | HUNTER-V2-ARCHIVE kolo 1: Q97a Dot izolace, Q97b LIQUIDITY-LOCAL = Hunter V2?, Q97c plné testy | ČEKÁ na Dot/ChatGPT |
