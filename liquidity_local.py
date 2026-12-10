@@ -194,6 +194,58 @@ def snapshot():
         last_cycle_at=s.get('last_cycle_at') if s else None,persistence=runtime.get('persistence','pending'),
         last_error=runtime.get('last_error'),data_error=runtime.get('data_error'))
 
+ARCHIVE_TRADES_SQL = ("SELECT trade FROM liquidity_v2_trades "
+                      "ORDER BY trade->>'closed_at' DESC NULLS LAST, id DESC")
+
+def read_archive(url):
+    """Read-only: full Hunter V2 trade history + account summary (no writes, no locks)."""
+    with connect(url) as conn:
+        conn.execute('SET TRANSACTION READ ONLY')
+        trades = [r[0] for r in conn.execute(ARCHIVE_TRADES_SQL).fetchall()]
+        row = conn.execute('SELECT state FROM liquidity_v2_state WHERE id=1').fetchone()
+    return archive_payload(trades, row[0] if row else None)
+
+def archive_payload(trades, state):
+    s = state or {}
+    pnl = sum(float(t.get('pnl') or 0) for t in trades)
+    fees = sum(float(t.get('fees') or 0) for t in trades)
+    wins = sum(1 for t in trades if float(t.get('pnl') or 0) > 0)
+    return dict(bot='LIQUIDITY HUNTER V2', mode='PAPER', status='archived' if ENTRIES_ARCHIVED else 'active',
+                archived=ENTRIES_ARCHIVED, archive_decided_at=ARCHIVE_DECIDED_AT if ENTRIES_ARCHIVED else None,
+                archive_reason=ARCHIVE_REASON if ENTRIES_ARCHIVED else None,
+                trades_total=len(trades), wins_total=wins, net_pnl_total=pnl, fees_total=fees,
+                current_epoch=dict(balance=s.get('balance'), count=s.get('count'), wins=s.get('wins'),
+                                   max_drawdown_pct=s.get('max_drawdown_pct'), epoch_started_at=s.get('epoch_started_at')),
+                previous_epoch=s.get('previous_epoch'), open_position=s.get('position'), trades=trades)
+
+def _esc(v):
+    import html as _h
+    return _h.escape('' if v is None else str(v))
+
+def _num(v, nd=2):
+    try: return f'{float(v):.{nd}f}'
+    except (TypeError, ValueError): return '—'
+
+def archive_html(a):
+    rows = ''.join(
+        f"<tr><td>{_esc(t.get('closed_at'))}</td><td>{_esc(t.get('side'))}</td><td>{_num(t.get('entry_price'),4)}</td>"
+        f"<td>{_num(t.get('exit_price'),4)}</td><td>{_num(t.get('pnl'))}</td><td>{_num(t.get('fees'))}</td><td>{_esc(t.get('reason'))}</td></tr>"
+        for t in a['trades'])
+    e = a.get('current_epoch') or {}
+    pos = 'otevřená pozice dobíhá do stop/target' if a.get('open_position') else 'žádná otevřená pozice'
+    return ('<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>Archiv Liquidity Hunter V2</title><style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e2e8f0;'
+            'margin:0;padding:16px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #1e293b;'
+            'padding:6px;text-align:left}.wrap{overflow-x:auto}.muted{color:#94a3b8}a{color:#7dd3fc}</style></head><body>'
+            '<h1>🗄 LIQUIDITY HUNTER V2 — archiv (PAPER)</h1>'
+            f"<p class=\"muted\">{_esc(a.get('archive_reason'))} • {pos}</p>"
+            f"<p>Všechny epochy: {a['trades_total']} obchodů, {a['wins_total']} výher, čisté PnL {_num(a['net_pnl_total'])} USDT, "
+            f"poplatky {_num(a['fees_total'])} USDT. Aktuální epocha: balance {_num(e.get('balance'))} USDT, "
+            f"{_esc(e.get('count'))} obchodů.</p><p><a href=\"/\">← zpět na dashboard</a> • "
+            '<a href="/liquidity-v2/archive?format=json">JSON</a></p><div class="wrap"><table><thead><tr><th>Uzavřeno</th>'
+            '<th>Směr</th><th>Vstup</th><th>Výstup</th><th>PnL</th><th>Poplatky</th><th>Důvod</th></tr></thead><tbody>'
+            + rows + '</tbody></table></div></body></html>')
+
 def install(app,core,local_only=False):
     from fastapi.responses import JSONResponse
     @app.on_event('startup')
@@ -209,3 +261,14 @@ def install(app,core,local_only=False):
     @app.get('/liquidity/status')
     async def status():
         return JSONResponse(snapshot(),headers={'Cache-Control':'no-store'})
+    @app.get('/liquidity-v2/archive')
+    async def archive(format: str = 'html'):
+        from fastapi.responses import HTMLResponse
+        try:
+            a = await asyncio.wait_for(asyncio.to_thread(read_archive, core.DATABASE_URL), timeout=10)
+        except Exception as exc:
+            return JSONResponse(dict(error='Archiv nelze načíst', detail=type(exc).__name__), status_code=503,
+                                headers={'Cache-Control':'no-store'})
+        if format == 'json':
+            return JSONResponse(a, headers={'Cache-Control':'no-store'})
+        return HTMLResponse(archive_html(a), headers={'Cache-Control':'no-store'})

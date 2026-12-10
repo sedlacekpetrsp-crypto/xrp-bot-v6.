@@ -50,3 +50,19 @@ Po změně: 124 passed, stejné 4 failed a 23 errors (identická množina). Test
 Stav LIQUIDITY-LOCAL v reportu odvozovat jen z výslovného `status='archived'`/`entries_enabled=False` a čerstvost dál z
 `liquidity_v2_state.state->>'last_cycle_at'` proti `now()` DB; existence tabulky ani nula obchodů nejsou důkaz stavu.
 Chybějící sken signálu v režimu archivu není výpadek.
+
+## Dokončení vyřazení (pokyn vlastníka 2026-12-10, #100 7600450229, #108 7600488764)
+- **Odstranění z aktivního dashboardu:** JS karty skryje kartu Hunter V2, jakmile `/liquidity-v2/status` vrátí
+  `archived=true` **a žádnou otevřenou pozici**; místo karty jeden řádek „🗄 … archivován • historie obchodů“ a další
+  dotazování statusu se zastaví. Při otevřené pozici karta zůstává, dokud pozice nedojede.
+- **Archiv historie:** `GET /liquidity-v2/archive` (HTML, `?format=json`) — všechny řádky `liquidity_v2_trades`
+  (obě epochy) + souhrn stavu; jen `SET TRANSACTION READ ONLY` + `SELECT`, bez zámků. `/liquidity-v2/status` zůstává.
+- **Monitoring:** `/combined/health` přidává `archived_bots: ["LIQUIDITY_V2"]`; `liquidity_monitor` nese `status='archived'`.
+  Report „Aktivní boti Render“ / `db_freshness.py` má LIQUIDITY-LOCAL hlásit **ARCHIVED** podle těchto polí (úprava
+  nástroje v `research/autopilot`, ne v produkci).
+- **Inventář komponent:** `HUNTER_V2_COMPONENTS.md` (zdroj/SHA, mapa na LH-WHALE `lh_sweep` a #105) — nic se nepřenáší.
+- **Rollback:** `ENTRIES_ARCHIVED = False` + deploy ⇒ karta se vrátí, vstupy pokračují nad nezměněným stavem
+  (test `test_rollback_flag_false_resumes_entries_without_reset`).
+- **Testy:** `test_hunter_v2_retire.py` (9): archivní souhrn, escapování HTML, read-only SQL, rollback, LH-WHALE dál
+  otevírá vstupy (vyžaduje httpx ⇒ v CI), `archived_bots`, chování JS karty v node (archiv+flat ⇒ skrytí a konec
+  pollingu; otevřená pozice ⇒ karta zůstává; bez archivu beze změny).

@@ -99,7 +99,7 @@ def test_flag_is_local_to_hunter_v2():
     # No other module reads the archive flag; LH-WHALE and the rest keep their own logic.
     root = Path(__file__).parent
     users = [p.name for p in root.glob("*.py")
-             if p.name not in ("liquidity_local.py", "conftest.py", Path(__file__).name)
+             if p.name not in ("liquidity_local.py", "conftest.py", "test_hunter_v2_retire.py", Path(__file__).name)
              and "ENTRIES_ARCHIVED" in p.read_text(encoding="utf-8")]
     assert users == []
     tree = ast.parse((root / "lh_whale.py").read_text(encoding="utf-8"))

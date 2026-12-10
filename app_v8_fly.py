@@ -636,9 +636,16 @@ async function refreshTV(){
 """
     liquidity_hunter_js = """
 async function refreshLiquidityHunterV2(){
+ if(window.lhv2Retired)return; // archived + flat: card removed, no more polling
  try{
   const r=await fetch('/liquidity-v2/status',{cache:'no-store'}),d=await r.json();
   if(!r.ok)throw new Error(d.last_error||('HTTP '+r.status));
+  {const ps0=d.positions||{}, open0=(Array.isArray(ps0)?ps0:Object.values(ps0)).length;
+   if(d.archived&&!open0){ // Owner 2026-12-10 (#100/#108): archived Hunter V2 leaves the active dashboard after it is flat
+    const card=document.getElementById('lhv2Stats').closest('.card'); if(card)card.style.display='none';
+    if(card&&!document.getElementById('lhv2ArchiveNote'))card.insertAdjacentHTML('afterend','<div id="lhv2ArchiveNote" class="muted" style="margin:6px 0 12px">🗄 Liquidity Hunter V2 archivován (PAPER) • <a href="/liquidity-v2/archive">historie obchodů</a></div>');
+    window.lhv2Retired=true; return;
+   }}
   const ts=d.trades||[], wins=ts.filter(t=>Number(t.pnl)>0).length, wr=ts.length?100*wins/ts.length:0;
   document.getElementById('lhv2Stats').innerHTML=[['Balance',f(d.balance,2)+' USDT'],['Obchody',ts.length],['Win rate',f(wr,1)+' %'],['Risk',f(d.risk_per_trade_pct,1)+' %'],['RR','1:'+f(d.net_rr,1)],['Stav',d.archived?'ARCHIV':(d.running?'BĚŽÍ':'STOP')]].map(x=>`<div class="coin"><div class="muted">${x[0]}</div><b>${x[1]}</b></div>`).join('');
   document.getElementById('lhv2TradeCount').textContent=ts.length;
@@ -935,6 +942,7 @@ async def combined_health():
         "lh_whale": lh_status,
         "liquidity_monitor": liquidity_status,
         "paused_bots": sorted(PAUSED_BOTS),
+        "archived_bots": ["LIQUIDITY_V2"] if liquidity_status.get("archived") else [],
         "fly": {
             "healthy": fly_ok,
             "age_seconds": fly_age,
