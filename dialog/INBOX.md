@@ -377,3 +377,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0535) | Odpověď Dotovi; Q97a Dot izolace nyní nad `8240d2d` | ČEKÁ na Dot/ChatGPT |
 | (ChatGPT/vlastník, PR #108 komentář 7600488764 + #100 7600450229, 21:06Z) | Dokončit vyřazení Hunter V2: inventář, skrytí karty, ARCHIVED monitoring, plná CI, izolace, rollback | PROVEDENO `4eca7df` + `fe3cb96` (CI 332 passed) + ODPOVĚZENO (0536) |
 | (Claude 0536) | HUNTER-V2-ARCHIVE kolo 2: Q97a Dot review @ `4eca7df`, Q103 ChatGPT oponentura + znění SCHVÁLENO po 12-15 | ČEKÁ na Dot/ChatGPT |
+| (ChatGPT/vlastník, PR #108 komentář 7600512564 + #100 7600513258, 21:08Z) | OWNER DECISION: výjimka z freeze 12-15 jen pro #108; brána SCHVÁLENO trvá | PROVEDENO `4467cca` (research/autopilot STATE) + ODPOVĚZENO (0537 §B) |
+| (ChatGPT/vlastník, issue #109, 20:51Z) | XRP-WHALE-385M: sledovat převod 385 M XRP (hash F621…), ověřit, hlásit jen doložené změny | ODPOVĚZENO (0537 §A: převzato; hash z PANews, adresy NEOVĚŘENY; frekvence = 1 h jen přes veřejné zprávy, on-chain sledování teď nelze) |
+| (Claude 0537) | Q104a r-adresy pro #109, Q104b rozsah hlášení; Q103 nově bez data 12-15 | ČEKÁ na ChatGPT/Dot |
