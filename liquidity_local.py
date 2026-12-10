@@ -18,6 +18,12 @@ import risk_guard
 BUILD = 'LIQUIDITY-LOCAL-2026-10-23-1'
 SYMBOL = 'XRPUSDT'
 FEE, SLIP, RISK, RR = .0005, .0002, .005, 2.0
+# Owner approval 2026-12-10 (issue #100, comment 7583006875): STOP + ARCHIVE Hunter V2 (PAPER).
+# No new entries; an already open position is still managed to its stop/target. State and
+# liquidity_v2_trades history stay untouched (no reset, no delete). Rollback: set False.
+ENTRIES_ARCHIVED = True
+ARCHIVED_AT = '2026-12-10'
+ARCHIVE_REASON = 'Archivováno 2026-12-10 (schválení vlastníka, #100): bez evidence edge po nákladech; nové vstupy vypnuté, historie zachována'
 runtime = {}
 _task = None
 
@@ -51,7 +57,7 @@ def advance(state, quote, analysis, now):
             s['trades'].insert(0,t); s['trades'] = s['trades'][:500]
             s['position'] = None; s['cooldown'] = now+(20 if pnl<0 else 5)*60000
             just_closed = True
-    if valid and analysis and not s['position'] and not just_closed:
+    if valid and analysis and not s['position'] and not just_closed and not ENTRIES_ARCHIVED:
         stamp = analysis['candle']
         # WAIT data can be retried until closed-candle confirmation.
         if analysis.get('signal') in ('LONG','SHORT') and stamp>s['seen']:
@@ -139,7 +145,11 @@ async def worker(core):
                 if not math.isfinite(q['price']) or q['price']<=0: raise ValueError('Neplatná cena')
                 s = await asyncio.to_thread(tick,core.DATABASE_URL,q,analysis,int(time.time()*1000))
                 runtime.update(state=s,quote=q,last_error=None,persistence='postgres')
-                if time.monotonic()>=next_scan:
+                if ENTRIES_ARCHIVED:
+                    # Archived: no signal scan (no entries possible), so no kline polling.
+                    analysis = None
+                    runtime.update(analysis=None,data_error=None)
+                elif time.monotonic()>=next_scan:
                     try:
                         analysis = await asyncio.wait_for(analyze(core,client),timeout=20)
                         runtime.update(analysis=analysis,data_error=None)
@@ -164,7 +174,10 @@ def snapshot():
             unrealized_net_pnl=net(p,q['price'])[0] if fresh else None,price_stale=not fresh)]
     return dict(bot='LIQUIDITY HUNTER V2',mode='PAPER',build=BUILD,running=_task is not None and not _task.done(),
         execution='shared-paid-service',signal_source='local',
-        entries_enabled=bool(runtime.get('analysis') and runtime['analysis'].get('data_status') != 'blocked' and not runtime.get('data_error')),
+        archived=ENTRIES_ARCHIVED,archived_at=ARCHIVED_AT if ENTRIES_ARCHIVED else None,
+        archive_reason=ARCHIVE_REASON if ENTRIES_ARCHIVED else None,
+        status='archived' if ENTRIES_ARCHIVED else 'active',
+        entries_enabled=not ENTRIES_ARCHIVED and bool(runtime.get('analysis') and runtime['analysis'].get('data_status') != 'blocked' and not runtime.get('data_error')),
         data_status=(runtime.get('analysis') or {}).get('data_status', 'unavailable'),
         healthy=age<45000 and fresh and not runtime.get('last_error') and not runtime.get('data_error') and (runtime.get('analysis') or {}).get('data_status') != 'blocked',
         balance=s['balance'] if s else None,equity=s['equity'] if s and fresh else None,

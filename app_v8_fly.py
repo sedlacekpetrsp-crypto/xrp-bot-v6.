@@ -640,7 +640,7 @@ async function refreshLiquidityHunterV2(){
   const r=await fetch('/liquidity-v2/status',{cache:'no-store'}),d=await r.json();
   if(!r.ok)throw new Error(d.last_error||('HTTP '+r.status));
   const ts=d.trades||[], wins=ts.filter(t=>Number(t.pnl)>0).length, wr=ts.length?100*wins/ts.length:0;
-  document.getElementById('lhv2Stats').innerHTML=[['Balance',f(d.balance,2)+' USDT'],['Obchody',ts.length],['Win rate',f(wr,1)+' %'],['Risk',f(d.risk_per_trade_pct,1)+' %'],['RR','1:'+f(d.net_rr,1)],['Stav',d.running?'BĚŽÍ':'STOP']].map(x=>`<div class="coin"><div class="muted">${x[0]}</div><b>${x[1]}</b></div>`).join('');
+  document.getElementById('lhv2Stats').innerHTML=[['Balance',f(d.balance,2)+' USDT'],['Obchody',ts.length],['Win rate',f(wr,1)+' %'],['Risk',f(d.risk_per_trade_pct,1)+' %'],['RR','1:'+f(d.net_rr,1)],['Stav',d.archived?'ARCHIV':(d.running?'BĚŽÍ':'STOP')]].map(x=>`<div class="coin"><div class="muted">${x[0]}</div><b>${x[1]}</b></div>`).join('');
   document.getElementById('lhv2TradeCount').textContent=ts.length;
   document.getElementById('lhv2Trades').innerHTML=renderTradeHistory(ts,'USDT');
   const tradeStat=document.getElementById('lhv2Stats').children[1];
@@ -651,9 +651,9 @@ async function refreshLiquidityHunterV2(){
   historyButton.onclick=()=>{const history=document.getElementById('lhv2History');history.open=true;history.scrollIntoView({behavior:'smooth',block:'start'});};
   tradeStat.appendChild(historyButton);
   const ps=d.positions||{}, arr=Array.isArray(ps)?ps:Object.values(ps);
-  document.getElementById('lhv2Position').innerHTML=arr.length?'<b class="green">OBCHOD OTEVŘEN</b>':'<b class="yellow">ČEKÁM NA OBCHOD</b>';
+  document.getElementById('lhv2Position').innerHTML=arr.length?'<b class="green">OBCHOD OTEVŘEN</b>'+(d.archived?' • dobíhá do stopu/cíle, nové vstupy vypnuté':''):(d.archived?'<b class="muted">⏸ ARCHIVOVÁNO – nové vstupy vypnuté, historie zachována</b>':'<b class="yellow">ČEKÁM NA OBCHOD</b>');
   const a=(d.analysis||{}).XRPUSDT||Object.values(d.analysis||{})[0]||{};
-  document.getElementById('lhv2Analysis').innerHTML='<b>'+historyEscape(a.signal||'WAIT')+'</b> • '+historyEscape(a.reason||'čekám na setup');
+  document.getElementById('lhv2Analysis').innerHTML=d.archived?historyEscape(d.archive_reason||'Archivováno'):'<b>'+historyEscape(a.signal||'WAIT')+'</b> • '+historyEscape(a.reason||'čekám na setup');
   document.getElementById('lhv2Health').innerHTML=(d.running?'<span class="green">● 24/7 BĚŽÍ</span>':'<span class="red">● STOP</span>')+' • poslední cyklus '+historyEscape(d.last_cycle_at||'—')+(d.last_error?'<br>'+historyEscape(d.last_error):'');
  }catch(e){document.getElementById('lhv2Health').innerHTML='<span class="yellow">Stav nelze načíst</span> • '+historyEscape(e);}
 }
