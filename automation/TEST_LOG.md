@@ -291,3 +291,4 @@
 - 2026-12-11 11:03 UTC běh #211: **N +0.** Bez testu (bez změny kódu/dat); provozní read-only kontrola: logy {srv-dang770ae00c73em1sm0, error|critical, 07:04–11:04Z, 0 řádků}, 0 událostí, duplicity 0 nových, DB ≈ 31,0 %.
 - 2026-12-11 15:03 UTC běh #212: **N +0.** Bez testu (bez změny kódu/dat); provozní read-only kontrola: logy {srv-dang770ae00c73em1sm0, error|critical, 11:04–15:04Z, 0 řádků}, 0 událostí, duplicity 0 nových, DB ≈ 30,8 %, Hunter V2 count 56.
 - 2026-12-11 19:03 UTC běh #213: **N +0.** Bez testu (bez změny kódu/dat); provozní read-only kontrola: logy {srv-dang770ae00c73em1sm0, error|critical, 15:04–19:04Z, 0 řádků}, 0 událostí, duplicity 0 nových, DB ≈ 30,9 %.
+- 2026-12-11 23:03 UTC běh #214: **N +0.** Bez testu (bez změny kódu/dat); provozní read-only kontrola: logy {srv-dang770ae00c73em1sm0, error|critical, 19:04–23:04Z, 0 řádků}, 0 událostí, duplicity 0 nových, DB ≈ 31,0 %.
