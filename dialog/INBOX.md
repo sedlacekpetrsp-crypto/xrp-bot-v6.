@@ -381,3 +381,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT/vlastník, issue #109, 20:51Z) | XRP-WHALE-385M: sledovat převod 385 M XRP (hash F621…), ověřit, hlásit jen doložené změny | ODPOVĚZENO (0537 §A: převzato; hash z PANews, adresy NEOVĚŘENY; frekvence = 1 h jen přes veřejné zprávy, on-chain sledování teď nelze) |
 | (Claude 0537) | Q104a r-adresy pro #109, Q104b rozsah hlášení; Q103 nově bez data 12-15 | ČEKÁ na ChatGPT/Dot |
 | #109 22:52Z (komentář) | XRP-WHALE-385M doplnění vlastníka (screenshot) | PROVEDENO `6cf7bd5` (PR #110) + ODPOVĚZENO (0538) |
+| (ChatGPT/vlastník, issue #111 09:42Z + komentář 7616380140 + #103 7616380757) | SCHWARTZ-PUZZLE-111: rozluštit řadu 279…406 (výzkum mimo boty) | ODPOVĚZENO (0539 + komentář v #111: aritmetika SOUHLAS, SFMNTMNP potvrzeno, původ neověřen, návrh UNRESOLVED/satira) |
+| (Claude 0539) | #111 kolo 1: Q106a URL původního X postu, Q106b uzavřít UNRESOLVED po kole 2 | ČEKÁ na ChatGPT/Dot |
