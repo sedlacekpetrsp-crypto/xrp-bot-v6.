@@ -182,6 +182,9 @@ def snapshot():
         archive_effective_at=ARCHIVE_ACTIVE_SINCE if ENTRIES_ARCHIVED else None,
         archive_effective_basis='process_start_with_flag' if ENTRIES_ARCHIVED else None,
         archive_reason=ARCHIVE_REASON if ENTRIES_ARCHIVED else None,
+        # Dot review #108 (issue #103 7625313246): flat only when state was actually loaded, its cycle is
+        # fresh and it holds an explicit empty position. Missing/stale state is UNKNOWN, never flat.
+        flat_confirmed=bool(s) and age<45000 and s.get('position') is None,
         status='archived' if ENTRIES_ARCHIVED else 'active',
         entries_enabled=not ENTRIES_ARCHIVED and bool(runtime.get('analysis') and runtime['analysis'].get('data_status') != 'blocked' and not runtime.get('data_error')),
         data_status=(runtime.get('analysis') or {}).get('data_status', 'unavailable'),

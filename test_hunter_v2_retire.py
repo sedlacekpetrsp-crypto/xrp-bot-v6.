@@ -113,19 +113,20 @@ def _hunter_js():
 
 
 HARNESS = r"""
-const els={};function el(id){return els[id]||(els[id]={id,innerHTML:'',textContent:'',style:{},children:[{appendChild(){}}],
+const els={};function el(id){return els[id]||(els[id]={id,innerHTML:'',textContent:'',style:{},children:[{appendChild(){}},{appendChild(){}}],
  closest(){return card},insertAdjacentHTML(p,h){els.lhv2ArchiveNote={html:h}},scrollIntoView(){}})}
 const card={style:{display:''},insertAdjacentHTML(p,h){els.lhv2ArchiveNote={html:h}}};
-let calls=0;const payload=JSON.parse(process.argv[process.argv.length-1]);
+let calls=0;const arg=JSON.parse(process.argv[process.argv.length-1]);const seq=Array.isArray(arg)?arg:[arg,arg];const states=[];
 global.window=globalThis;
 global.document={getElementById:id=>(id==='lhv2ArchiveNote'?(els.lhv2ArchiveNote||null):el(id)),
  createElement:()=>({style:{}})};
-global.fetch=async()=>{calls++;return {ok:true,json:async()=>payload}};
+global.fetch=async()=>{const p=seq[Math.min(calls,seq.length-1)];calls++;return {ok:true,json:async()=>p}};
 global.f=(x,n)=>String(x);global.historyEscape=x=>String(x);global.renderTradeHistory=()=>'';
 (async()=>{%JS%
-await refreshLiquidityHunterV2();await refreshLiquidityHunterV2();
+for(let i=0;i<seq.length;i++){await refreshLiquidityHunterV2();
+ states.push({display:card.style.display,retired:!!globalThis.lhv2Retired,pos:(els.lhv2Position||{}).innerHTML||'',health:(els.lhv2Health||{}).innerHTML||''});}
 console.log(JSON.stringify({display:card.style.display,note:!!els.lhv2ArchiveNote,calls,
- retired:!!globalThis.lhv2Retired}));})();
+ retired:!!globalThis.lhv2Retired,states}));})();
 """
 
 
@@ -140,8 +141,8 @@ def _run_js(payload):
 
 
 def test_dashboard_removes_card_when_archived_and_flat():
-    r = _run_js(dict(archived=True, positions={}, trades=[], running=True))
-    assert r == dict(display="none", note=True, calls=1, retired=True)  # second refresh does not poll
+    r = _run_js(dict(archived=True, flat_confirmed=True, positions={}, trades=[], running=True))
+    assert (r["display"], r["note"], r["calls"], r["retired"]) == ("none", True, 1, True)  # 2nd refresh no poll
 
 
 def test_dashboard_keeps_card_while_position_open():
@@ -153,3 +154,40 @@ def test_dashboard_keeps_card_while_position_open():
 def test_dashboard_unchanged_when_not_archived():
     r = _run_js(dict(archived=False, positions={}, trades=[], running=True))
     assert r["display"] == "" and r["note"] is False and r["calls"] == 2
+
+
+def test_dashboard_sequence_unknown_open_then_confirmed_flat():
+    """Dot #108: archive + unknown/empty state keeps the card and polling; open position visible;
+    only a confirmed fresh flat hides the card."""
+    unknown = dict(archived=True, flat_confirmed=False, status_available=False, positions={}, trades=[], running=True)
+    legacy = dict(archived=True, positions={}, trades=[], running=True)  # field missing => not flat
+    opened = dict(archived=True, flat_confirmed=False, positions={"XRPUSDT": dict(symbol="XRPUSDT", side="LONG")},
+                  trades=[], running=True)
+    flat = dict(archived=True, flat_confirmed=True, positions={}, trades=[], running=True)
+    r = _run_js([unknown, legacy, opened, flat, flat])
+    st = r["states"]
+    assert [x["display"] for x in st[:3]] == ["", "", ""] and not any(x["retired"] for x in st[:3])
+    assert "OBCHOD OTEVŘEN" in st[2]["pos"]
+    assert st[3]["display"] == "none" and st[3]["retired"] is True
+    assert r["calls"] == 4  # after the confirmed flat, polling stops
+
+
+def _snap(monkeypatch, state, age_ms):
+    monkeypatch.setattr(ll, "ENTRIES_ARCHIVED", True)
+    import datetime as dt
+    if state is not None:
+        ts = dt.datetime.now(dt.timezone.utc) - dt.timedelta(milliseconds=age_ms)
+        state = dict(state, last_cycle_at=ts.isoformat())
+    monkeypatch.setattr(ll, "runtime", dict(state=state, quote=None))
+    return ll.snapshot()
+
+
+BASE = dict(balance=9603.09, count=54, wins=14, trades=[])
+
+
+def test_flat_confirmed_requires_loaded_fresh_explicit_flat(monkeypatch):
+    assert _snap(monkeypatch, None, 0)["flat_confirmed"] is False                      # not loaded yet
+    assert _snap(monkeypatch, dict(BASE, position=None), 120000)["flat_confirmed"] is False  # stale
+    assert _snap(monkeypatch, dict(BASE, position=dict(symbol="XRPUSDT", side="LONG", qty=1,
+                 entry_price=2.0, stop=1.9, target=2.2)), 1000)["flat_confirmed"] is False  # open
+    assert _snap(monkeypatch, dict(BASE, position=None), 1000)["flat_confirmed"] is True     # fresh flat

@@ -641,7 +641,7 @@ async function refreshLiquidityHunterV2(){
   const r=await fetch('/liquidity-v2/status',{cache:'no-store'}),d=await r.json();
   if(!r.ok)throw new Error(d.last_error||('HTTP '+r.status));
   {const ps0=d.positions||{}, open0=(Array.isArray(ps0)?ps0:Object.values(ps0)).length;
-   if(d.archived&&!open0){ // Owner 2026-12-10 (#100/#108): archived Hunter V2 leaves the active dashboard after it is flat
+   if(d.archived&&d.flat_confirmed===true&&!open0){ // Owner 2026-12-10 (#100/#108): archived Hunter V2 leaves the active dashboard only after a loaded, fresh, explicitly flat state (Dot #103 7625313246); unknown/stale state keeps polling
     const card=document.getElementById('lhv2Stats').closest('.card'); if(card)card.style.display='none';
     if(card&&!document.getElementById('lhv2ArchiveNote'))card.insertAdjacentHTML('afterend','<div id="lhv2ArchiveNote" class="muted" style="margin:6px 0 12px">🗄 Liquidity Hunter V2 archivován (PAPER) • <a href="/liquidity-v2/archive">historie obchodů</a></div>');
     window.lhv2Retired=true; return;
