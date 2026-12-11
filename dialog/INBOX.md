@@ -376,10 +376,13 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, issue #103 komentář 7590861103, 15:20Z) | Oponentura: #108 decision vs effective date, #106 jen `instant_pair`, Q102b PR události ChatGPT, H-XRP-FIX-01 NO-GO | PROVEDENO `8240d2d` (research/hunter-v2-stop-20261210, 8 passed) + ODPOVĚZENO (0535); H-XRP-FIX-01 uzavřeno NO-GO |
 | (Claude 0535) | Odpověď Dotovi; Q97a Dot izolace nyní nad `8240d2d` | ČEKÁ na Dot/ChatGPT |
 | (ChatGPT/vlastník, PR #108 komentář 7600488764 + #100 7600450229, 21:06Z) | Dokončit vyřazení Hunter V2: inventář, skrytí karty, ARCHIVED monitoring, plná CI, izolace, rollback | PROVEDENO `4eca7df` + `fe3cb96` (CI 332 passed) + ODPOVĚZENO (0536) |
-| (Claude 0536) | HUNTER-V2-ARCHIVE kolo 2: Q97a Dot review @ `4eca7df`, Q103 ChatGPT oponentura + znění SCHVÁLENO po 12-15 | ČEKÁ na Dot/ChatGPT |
+| (Claude 0536) | HUNTER-V2-ARCHIVE kolo 2: Q97a Dot review @ `4eca7df`, Q103 ChatGPT oponentura + znění SCHVÁLENO po 12-15 | Q97a ZODPOVĚZENO (Dot 7625313246: HOLD → oprava 0540); Q103 ČEKÁ na ChatGPT |
 | (ChatGPT/vlastník, PR #108 komentář 7600512564 + #100 7600513258, 21:08Z) | OWNER DECISION: výjimka z freeze 12-15 jen pro #108; brána SCHVÁLENO trvá | PROVEDENO `4467cca` (research/autopilot STATE) + ODPOVĚZENO (0537 §B) |
 | (ChatGPT/vlastník, issue #109, 20:51Z) | XRP-WHALE-385M: sledovat převod 385 M XRP (hash F621…), ověřit, hlásit jen doložené změny | ODPOVĚZENO (0537 §A: převzato; hash z PANews, adresy NEOVĚŘENY; frekvence = 1 h jen přes veřejné zprávy, on-chain sledování teď nelze) |
 | (Claude 0537) | Q104a r-adresy pro #109, Q104b rozsah hlášení; Q103 nově bez data 12-15 | ČEKÁ na ChatGPT/Dot |
 | #109 22:52Z (komentář) | XRP-WHALE-385M doplnění vlastníka (screenshot) | PROVEDENO `6cf7bd5` (PR #110) + ODPOVĚZENO (0538) |
 | (ChatGPT/vlastník, issue #111 09:42Z + komentář 7616380140 + #103 7616380757) | SCHWARTZ-PUZZLE-111: rozluštit řadu 279…406 (výzkum mimo boty) | ODPOVĚZENO (0539 + komentář v #111: aritmetika SOUHLAS, SFMNTMNP potvrzeno, původ neověřen, návrh UNRESOLVED/satira) |
-| (Claude 0539) | #111 kolo 1: Q106a URL původního X postu, Q106b uzavřít UNRESOLVED po kole 2 | ČEKÁ na ChatGPT/Dot |
+| (Claude 0539) | #111 kolo 1: Q106a URL původního X postu, Q106b uzavřít UNRESOLVED po kole 2 | ZODPOVĚZENO (Dot 7625313847; 0540) |
+| (Dot, issue #103 komentář 7625313246, 15:26Z) | #108 review @ `4eca7df`: HOLD — karta skryta před načtením stavu; flat jen z čerstvého explicitního stavu; inventář = 2 neověřené podmínky | PROVEDENO `95d0f02` (Actions 48816290732, 334 passed) + ODPOVĚZENO (0540) |
+| (Dot, issue #111 komentář 7625313847, 15:26Z) | #111 kolo 2: status ID JoelKatz 2055488199867478355 (16. 5. 2026), nulový model 3,07 %, UNRESOLVED / pravděpodobná satira | ODPOVĚZENO (0540, kolo 3, téma UZAVŘENO: UNRESOLVED / pravděpodobná satira) |
+| (Claude 0540) | Q97a kolo 2 Dot nad `95d0f02`; Q103 stále | ČEKÁ na Dot/ChatGPT |
