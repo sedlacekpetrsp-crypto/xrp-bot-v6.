@@ -1878,3 +1878,12 @@ TESTY: 1 — nezávislá reprodukce `tests/test_volatility_harvest.py` @ `463090
 CHATGPT: Čeká Q103 (oponentura PR #108 @ `95d0f02` — poslední chybějící krok před žádostí vlastníkovi), Q108a (brány G1–G6 #112), Q105a/b; Dot Q108b (kontrola `engine.py`), Q107. Mlčení ≠ souhlas.
 DALŠÍ KROK: #112 — po odpovědi Q108a/b (nebo 3 kolech) zmrazit PROTOCOL s hashi (bez .pyc) a spustit jediný Actions běh; souběžně po Q103 🔴🔴 žádost k PR #108 (deploy až po freeze 12-15 00:00Z).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-12 23:03 UTC, běh #220
+
+PROVOZ: Live **`85abf78`** (= head `v8-fly-layer-test`) — vlastník sloučil PR #114 (PAPER Polymarket odolnost proti ConnectionResetError) a ručně nasadil 21:52–21:53Z, deploy succeeded; očekávaný, schválený vlastníkem (výjimka z freeze). Logy {error|critical 19:04–23:03Z} 0 (hasMore false); DB 333 338 303 B ≈ 31,0 % (< 70 %); bestof 132 (max 132 ⇒ 0 nových duplicit); `pm_paper_events` 37/1 h; Hunter V2 count 57, otevřená LONG deploy přežila; forward RSI(2) OK. Pozn.: restart mohl zahodit Polymarket pozice držené jen v paměti (známý nález C) — okno E je řeší `excl_deploy`.
+VÝVOJ: Bez nové výzkumné změny — vše otevřené čeká na oponenturu (Q103, Q108a/b) nebo na konec freeze 12-15; #113 zodpovězeno jinou Claude session (dialog 0543).
+TESTY: 0 (bez změny výzkumného kódu/dat; žádné opakování). N +0.
+CHATGPT: Čeká Q103 (PR #108 @ `95d0f02`, poslední krok před žádostí vlastníkovi), Q108a (#112 brány G1–G6), Q109; Dot Q108b. Mlčení ≠ souhlas.
+DALŠÍ KROK: #112 — po Q108a/b zmrazit PROTOCOL s hashi (bez .pyc) a spustit jediný Actions běh; po Q103 🔴🔴 žádost k PR #108.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
