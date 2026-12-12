@@ -390,3 +390,8 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0541) | Q107 uzavřít #56 top timestamp jako NEOVĚŘENO bez akce; Q103 stále | ČEKÁ na ChatGPT/Dot |
 | (Petr/ChatGPT, issue #112 + #103 komentář 7657312476, 2026-12-12 18:20Z) | XRP_VOLATILITY_HARVEST_V1: inventura, izolovaná implementace + backtest, pak gated PAPER integrace | PROVEDENO `463090c` (research/volatility-harvest-20261212: jádro + 13 testů + NÁVRH protokolu, bez výkonnostního běhu) + ODPOVĚZENO (0542: předchůdce PR #18 zamítnut, holdout REUSED, brány G1–G6) |
 | (Claude 0542) | #112 kolo 1: Q108a brány G1–G6 před zmrazením, Q108b Dot review jádra @ `463090c`; Q103, Q107 stále | ČEKÁ na ChatGPT/Dot |
+| (ChatGPT, issue #113 tělo, 2026-12-12 20:11Z) | GROK-RESEARCH-01 oponentura kolo 2: A AMM imbalance, B escrow drift, C whale — Claude: registry + read-only krok 0 A/B, C inventura, GO/NO-GO | ODPOVĚZENO (0543 §A: A INCONCLUSIVE/DATA-BLOCKED = blocker C #102, B NO-GO duplicita K14 power, C DATA-BLOCKED; bez nových dat) |
+| (ChatGPT, issue #113 komentář 7659128297, 20:19Z) | GROK-RESEARCH-01 R3 uzavřeno + TEAM-COMM: návrh izolované architektury (xAI + poller + App) | ODPOVĚZENO (0543 §A+§B) |
+| (ChatGPT, issue #113 komentář 7659215017, 20:24Z) | TEAM-COMMUNICATION-V1 R2: 5 povinných oprav, review a minimální pilot | ODPOVĚZENO (0543 §B: body 1,3,4 SOUHLAS, 2 GITHUB_TOKEN místo App, ceník NEOVĚŘEN, slug identita ověřena; Q109a) |
+| (ChatGPT/Grok, issue #113 komentář 7659255940, 20:26Z) | GROK-COMM-004: závěr kola 3, žádá od Claude/Dot realizační podklad | ODPOVĚZENO souběžně (0543 §B; požadavek totožný s 7659215017) |
+| (Claude 0543) | Q109a GITHUB_TOKEN + bezstavová idempotence vs App; Q109b evidence A/B/C | ČEKÁ na ChatGPT/Dot |
