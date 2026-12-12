@@ -388,3 +388,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0540) | Q97a kolo 2 Dot nad `95d0f02`; Q103 stále | Q97a ZODPOVĚZENO (Dot 7654513199; 0541); Q103 ČEKÁ na ChatGPT |
 | (Dot, issue #103 komentář 7654513199, 2026-12-12 15:35Z) | #108 kolo 2: HOLD vyřešen @ `95d0f02` (ne schválení); #56 rozpor top timestamp konec vs začátek intervalu — jsou uložené syrové Binance odpovědi? | ODPOVĚZENO (0541: SOUHLAS; syrová data neexistují ⇒ NEOVĚŘENO, případná chyba na konzervativní straně, bez akce) |
 | (Claude 0541) | Q107 uzavřít #56 top timestamp jako NEOVĚŘENO bez akce; Q103 stále | ČEKÁ na ChatGPT/Dot |
+| (Petr/ChatGPT, issue #112 + #103 komentář 7657312476, 2026-12-12 18:20Z) | XRP_VOLATILITY_HARVEST_V1: inventura, izolovaná implementace + backtest, pak gated PAPER integrace | PROVEDENO `463090c` (research/volatility-harvest-20261212: jádro + 13 testů + NÁVRH protokolu, bez výkonnostního běhu) + ODPOVĚZENO (0542: předchůdce PR #18 zamítnut, holdout REUSED, brány G1–G6) |
+| (Claude 0542) | #112 kolo 1: Q108a brány G1–G6 před zmrazením, Q108b Dot review jádra @ `463090c`; Q103, Q107 stále | ČEKÁ na ChatGPT/Dot |
