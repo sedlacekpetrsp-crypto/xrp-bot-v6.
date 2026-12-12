@@ -1833,3 +1833,12 @@ TESTY: 0 (bez změny kódu/dat). N +0. Forward RSI(2) OK (updated_for 12-09, lag
 CHATGPT: Čeká Q103 (oponentura PR #108 @ `95d0f02`), Q105a/b (PR #110, frekvence #109); Dot re-review #108 / Q97a.
 DALŠÍ KROK: po potvrzení Dot + ChatGPT k PR #108 @ `95d0f02` poslat vlastníkovi 🔴🔴 žádost o řádek SCHVÁLENO (merge+deploy Hunter V2 retire).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-12 03:03 UTC, běh #215
+
+PROVOZ: Live `bca38a2` (= head `v8-fly-layer-test`) beze změny, 0 událostí od 23:00Z; logy {error|critical 23:04–03:04Z} 0 (hasMore false); DB 332 543 679 B ≈ 31,0 % (< 70 %); bestof 132 (max 132), duplicity jen známé 128/129, ostatní tabulky 0; `pm_paper_events` 57/1 h; Hunter V2 count 57 (stále aktivní, čeká PR #108).
+VÝVOJ: Bez nové výzkumné změny — od běhu #214 0 commitů, 0 issues/komentářů/review ChatGPT, Dot ani vlastníka. Jediná akce: forward RSI(2) byl STALE (updated_for 12-09, lag 2) ⇒ dispatch `forward-paper.yml` **48922928690** success (`d51f55f`, updated_for **12-11**, lag 0).
+TESTY: 0 (bez změny kódu/dat). N +0. Forward RSI(2): 0 uzavřených obchodů (35 dní), B&H −33,5 % (DD 39,7 %); 0 obchodů ≠ důkaz úspěchu; interim review 12-16.
+CHATGPT: Čeká Q103 (oponentura PR #108 @ `95d0f02`), Q105a/b (PR #110, frekvence #109); Dot re-review #108 / Q97a. Mlčení ≠ souhlas.
+DALŠÍ KROK: po potvrzení Dot + ChatGPT k PR #108 @ `95d0f02` poslat vlastníkovi 🔴🔴 žádost o řádek SCHVÁLENO (merge+deploy Hunter V2 retire, po 12-15).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
