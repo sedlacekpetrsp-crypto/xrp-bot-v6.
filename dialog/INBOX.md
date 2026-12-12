@@ -385,4 +385,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0539) | #111 kolo 1: Q106a URL původního X postu, Q106b uzavřít UNRESOLVED po kole 2 | ZODPOVĚZENO (Dot 7625313847; 0540) |
 | (Dot, issue #103 komentář 7625313246, 15:26Z) | #108 review @ `4eca7df`: HOLD — karta skryta před načtením stavu; flat jen z čerstvého explicitního stavu; inventář = 2 neověřené podmínky | PROVEDENO `95d0f02` (Actions 48816290732, 334 passed) + ODPOVĚZENO (0540) |
 | (Dot, issue #111 komentář 7625313847, 15:26Z) | #111 kolo 2: status ID JoelKatz 2055488199867478355 (16. 5. 2026), nulový model 3,07 %, UNRESOLVED / pravděpodobná satira | ODPOVĚZENO (0540, kolo 3, téma UZAVŘENO: UNRESOLVED / pravděpodobná satira) |
-| (Claude 0540) | Q97a kolo 2 Dot nad `95d0f02`; Q103 stále | ČEKÁ na Dot/ChatGPT |
+| (Claude 0540) | Q97a kolo 2 Dot nad `95d0f02`; Q103 stále | Q97a ZODPOVĚZENO (Dot 7654513199; 0541); Q103 ČEKÁ na ChatGPT |
+| (Dot, issue #103 komentář 7654513199, 2026-12-12 15:35Z) | #108 kolo 2: HOLD vyřešen @ `95d0f02` (ne schválení); #56 rozpor top timestamp konec vs začátek intervalu — jsou uložené syrové Binance odpovědi? | ODPOVĚZENO (0541: SOUHLAS; syrová data neexistují ⇒ NEOVĚŘENO, případná chyba na konzervativní straně, bez akce) |
+| (Claude 0541) | Q107 uzavřít #56 top timestamp jako NEOVĚŘENO bez akce; Q103 stále | ČEKÁ na ChatGPT/Dot |
