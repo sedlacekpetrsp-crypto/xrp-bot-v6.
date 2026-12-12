@@ -19,7 +19,7 @@ from collections import defaultdict
 from .collector import Runner
 
 STATE = {"started_at": None, "last_step": None, "steps": 0, "errors": 0,
-         "last_error": None, "runner": None}
+         "last_error": None, "last_error_at": None, "runner": None}
 _thread = None
 
 
@@ -62,6 +62,7 @@ def _loop(assets, tfs, poll) -> None:
         except Exception as e:
             STATE["errors"] += 1
             STATE["last_error"] = repr(e)[:300]
+            STATE["last_error_at"] = round(time.time())
         time.sleep(max(0.5, poll - (time.time() - t0)))
 
 
@@ -76,6 +77,7 @@ def start() -> bool:
         init_db()
     except Exception as e:
         STATE["last_error"] = f"init_db: {e!r}"[:300]
+        STATE["last_error_at"] = round(time.time())
     assets = os.getenv("PM_ASSETS", "btc,eth,sol,xrp").split(",")
     tfs = os.getenv("PM_TFS", "5m,15m").split(",")
     poll = float(os.getenv("PM_POLL_SEC", "4"))
@@ -166,7 +168,13 @@ def page_html(d: dict) -> str:
         rows += (f"<tr><td>{label}</td><td>{s['markets']}</td><td class={cls}><b>{s['pnl']:+.2f}</b></td>"
                  f"<td>{s['roi_on_cost'] * 100:+.2f} %</td><td>{wr} %</td><td>{s['unmatched_markets']}</td>"
                  f"<td class=red>{s['worst']:.2f}</td></tr>")
-    err = f"<p class=red>Poslední chyba: {_esc(d.get('last_error'))}</p>" if d.get("last_error") else ""
+    err = ""
+    if d.get("last_error"):
+        at = d.get("last_error_at")
+        fresh = bool(at) and time.time() - at < 3600  # červeně jen chyba z poslední hodiny
+        cls = "red" if fresh else "muted"
+        err = (f"<p class={cls}>Poslední chyba ({t(at)}): {_esc(d.get('last_error'))}"
+               + ("" if fresh else " – starší než hodina, bot od té doby běží bez potíží") + "</p>")
     dberr = f"<p class=red>Chyba databáze: {_esc(d.get('db_error'))}</p>" if d.get("db_error") else ""
     return f"""<!doctype html><html lang=cs><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=refresh content=30>
