@@ -9,9 +9,12 @@ Výstup: JSONL soubory (fills, settlements, snapshots) v PM_DATA_DIR.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
+import socket
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -29,10 +32,28 @@ TF_SEC = {"5m": 300, "15m": 900}
 DEFAULT_RATE = 0.07  # záložní (nejvyšší krypto) sazba, když trh feeSchedule nemá
 
 
-def http_json(url: str, timeout: float = 10.0):
+RETRY_DELAYS = (0.5, 1.5)  # krátké přechodné výpadky (reset spojení, 5xx, 429)
+
+
+def _is_transient(e: BaseException) -> bool:
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code == 429 or e.code >= 500
+    return isinstance(e, (urllib.error.URLError, ConnectionError, socket.timeout,
+                          TimeoutError, http.client.RemoteDisconnected,
+                          http.client.IncompleteRead))
+
+
+def http_json(url: str, timeout: float = 10.0, delays=RETRY_DELAYS, sleep=time.sleep):
+    """GET JSON; přechodné síťové chyby zkusí znovu (max. 2×), jiné hned vyhodí."""
     req = urllib.request.Request(url, headers={"User-Agent": "paper-research/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())
+    for attempt in range(len(delays) + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())
+        except Exception as e:
+            if attempt >= len(delays) or not _is_transient(e):
+                raise
+            sleep(delays[attempt])
 
 
 def window_slug(asset: str, tf: str, now: float) -> tuple[str, int]:
@@ -158,7 +179,11 @@ class Runner:
         for slug in list(self.pending):
             if now < self.ends[slug] + 30:   # dát trhu čas na vyhodnocení
                 continue
-            m = self.load_market(slug)
+            try:
+                m = self.load_market(slug)
+            except Exception as e:  # výpadek sítě: zkusit v dalším kroku, ostatní trhy vyhodnotit
+                self.log("errors", {"slug": slug, "where": "settle", "error": repr(e)[:300]})
+                continue
             w = winner_from_market(m)
             if w is None:
                 if now > self.ends[slug] + 3600:   # po hodině vzdát, zalogovat
