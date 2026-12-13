@@ -1,0 +1,31 @@
+# grok-gateway PILOT — PAPER, jen issue #113. NENASAZENO.
+# Spouští se výhradně pushem změny RUN_REQUEST do větve research/grok-gateway-* (ne z main, žádný schedule).
+# Reálné volání xAI jen po řádku vlastníka „SCHVÁLENO:“ v dialog/OWNER_DECISIONS.md, secretu XAI_API_KEY
+# a repo proměnné GROK_GATEWAY_ENABLED=true. Výchozí režim je dry-run.
+name: grok-gateway-pilot
+on:
+  push:
+    branches: ["research/grok-gateway-*"]
+    paths: ["tools/grok_gateway/RUN_REQUEST"]
+permissions:
+  issues: write
+  contents: read
+concurrency:
+  group: grok-gateway
+  cancel-in-progress: false
+jobs:
+  gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline testy
+        run: pip install pytest==8.3.3 && python -m pytest -q tools/grok_gateway
+      - name: Gateway
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          GROK_GATEWAY_ENABLED: ${{ vars.GROK_GATEWAY_ENABLED }}
+          GATEWAY_DRY_RUN: ${{ vars.GROK_GATEWAY_DRY_RUN || 'true' }}
+          GATEWAY_MODE: reply
+        run: python tools/grok_gateway/gateway.py
