@@ -1,0 +1,23 @@
+name: PM D2 krok 0b diagnostika (public GET only, bez dat k vyhodnocení)
+# Diagnostika chyby 1. stránky data-api /trades v běhu 47689426439. Tiskne jen HTTP stav a začátek odpovědi.
+on:
+  push:
+    branches: [research/pm-latency-d2-20261206]
+    paths: ['research/pm_updown_d2_20261206/RUN_DIAG']
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        run: |
+          CID=$(curl -s 'https://gamma-api.polymarket.com/events?slug=xrp-updown-5m-1796132700' | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["markets"][0]["conditionId"])')
+          echo "cid=$CID"
+          for q in "market=$CID&limit=500&offset=0&takerOnly=true" "market=$CID&limit=100&offset=0&takerOnly=true" "market=$CID&limit=100" "market=$CID&limit=500&offset=500&takerOnly=true" "market=$CID&limit=500&offset=3000&takerOnly=true" "market=$CID&limit=500&offset=10000&takerOnly=true"; do
+            echo "=== $q"
+            curl -s -A 'paper-research/1.0 (d2 data gate)' -o body.txt -w 'HTTP %{http_code}\n' "https://data-api.polymarket.com/trades?$q"
+            head -c 400 body.txt; echo
+            python3 -c "import json;d=json.load(open('body.txt'));print('n',len(d) if isinstance(d,list) else d) ; print('ts', min(x['timestamp'] for x in d), max(x['timestamp'] for x in d)) if isinstance(d,list) and d else None" || true
+          done

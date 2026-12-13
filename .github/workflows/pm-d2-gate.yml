@@ -1,0 +1,21 @@
+name: PM D2 krok 0b data gate (PAPER research, public GET only)
+# research/pm_updown_d2_20261206/KROK_0B_PROTOKOL.md. Public Gamma + data-api GET, no secrets, no Render, no orders.
+on:
+  push:
+    branches: [research/pm-latency-d2-20261206]
+    paths: ['research/pm_updown_d2_20261206/RUN_REQUEST_0B']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Fetch trades and evaluate gate
+        run: python -I research/pm_updown_d2_20261206/fetch_0b.py research/pm_updown_d2_20261206 run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: pm-d2-gate-run, path: run/, if-no-files-found: warn}
