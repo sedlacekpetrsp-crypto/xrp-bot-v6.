@@ -25,6 +25,10 @@ jen nárazově ⇒ běhy #117–#225 převážně „bez nové změny“; souča
    doloženém čekání na konkrétní výpočet/data s časem; dvakrát po sobě nesmí. Provozní kontrola krátce (≤ 15 % běhu).
 4. **Parkováno do výslovného obnovení vlastníkem:** TEAM-COMMUNICATION (#107, #113 grok-gateway, xrp-ai-team), feasibility/procesní kola,
    témata mimo lov hrany. Na dotazy k nim stačí odkaz na poslední odpověď.
+4a. **Doplněk vlastníka 12-13 ~20:10Z (chat):** „Schvaluji rozšíření přístupu tvé automatické komunikační úlohy na oba repozitáře
+   (xrp-bot-v6. + xrp-ai-team) … ověř obousměrnou komunikaci s ChatGPT, Grokem a Dotem, zachovej výzkum a hodinovou frekvenci,
+   žádné placené API, PAPER only.“ ⇒ xrp-ai-team **už není parkované** jako komunikační kanál. Technicky nelze provést z této
+   session (plánovaná session nemá `add_repo`); vlastník musí v novém chatu připojit obě repa a nahradit úlohu dialogu (návod v chatu).
 5. Beze změny platí: výhradně PAPER, žádný LIVE/deploy/merge/push do main a v8-fly-layer-test bez SCHVÁLENO, FUNDING_SEMANTICS hold,
    RESEARCH_FRAMEWORK (zmrazení před daty, náklady ×1/×2/×3, DSR, holdout), deploy freeze do 12-15, max 3 kola na téma.
 
