@@ -87,3 +87,9 @@ Jen výzkumné větve. Žádné schválení produkce, nasazení, LIVE ani výkon
   Výjimka platí jen pro tento zápis, pravidlo „agenti OWNER_DECISIONS.md neupravují“ jinak trvá.
 - Rozsah: výhradně `research/rsi2_forward_bot.py`, `tests/test_rsi2_forward_bot.py` a instalace + odkaz v `app_v8_fly.py`. PAPER only, pravidla RSI(2) beze změny (post-hoc výjimka 2026-11-06),
   žádná změna ostatních botů, obchodní logiky, DB ani risk guardu. Není to důkaz ziskovosti. Žádný LIVE.
+
+2026-12-13 SCHVÁLENO: grok-gateway pilot fáze 1 (4371429 po review Dot/ChatGPT) — xAI max 10 USD/měsíc, secret XAI_API_KEY, jen issue #113, spouštění pushem RUN_REQUEST ve větvi research/grok-gateway-*, bez merge do main, bez produkce, do 2027-01-13
+- Zapsal Claude na výslovný pokyn vlastníka v chatu plánované session 2026-12-13 (~11:30Z): „Zápis to ty. Máš to schváleno“ (odpověď na žádost o schválení z dialogu 0545).
+  Výjimka platí jen pro tento zápis, pravidlo „agenti OWNER_DECISIONS.md neupravují“ jinak trvá.
+- Podmínka: reálné volání xAI až po review `4371429` (Q111a Dot / ChatGPT) bez BLOCKER/MAJOR. Klíč xAI, secret `XAI_API_KEY` a repo proměnné
+  `GROK_GATEWAY_ENABLED` / `GROK_GATEWAY_DRY_RUN` nastavuje vlastník. Žádný LIVE, žádná obchodní oprávnění. PAPER ONLY.
