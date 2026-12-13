@@ -1,7 +1,10 @@
-# XRP_VOLATILITY_HARVEST_V1 — protokol (NÁVRH k oponentuře, NEZMRAZENO)
+# XRP_VOLATILITY_HARVEST_V1 — protokol (**FROZEN 2026-12-14**, před stažením dat)
 
-Issue #112. Výhradně PAPER. Stav: **NÁVRH** — výkonnostní běh je zakázán, dokud ChatGPT a Dot
-neodsouhlasí brány níže (nebo neuplynou 3 kola) a tento soubor nedostane commit „FROZEN“ s hashi kódu a dat.
+Issue #112. Výhradně PAPER. Stav: **FROZEN** (autopilot, 2026-12-14 ~00:20Z) podle rozhodnutí vlastníka 2026-12-13
+(„POHYB VPŘED“, STATE.md: oponentura ChatGPT/Dot je asynchronní a neblokuje PAPER backtest v izolované větvi).
+Oponentura (Q108a ChatGPT, Q108b Dot) zůstává povinná před jakoukoli integrací (§5); připomínky došlé po zmrazení
+se zapracují jako DODATEK s novým během, ne tichou změnou. Data v okamžiku zmrazení NEstažena (shell bez přístupu
+na binance.vision; stahuje jen Actions po commitu `RUN_REQUEST`). Hashe kódu: `FROZEN.sha256` (Actions je ověří).
 
 ## 0. Inventura (Claude, 2026-12-12)
 - **Přímý předchůdce: REBALANCE_BAND_5PP_BTC_ETH (PR #18, protokol `dc5341a`) — ZAMÍTNUTO.**
@@ -42,6 +45,30 @@ ladění 2020-08…2023-12 · validace 2024 · holdout 2025-01-01…poslední ko
 - Benchmarky jen informačně: 100 % XRP, 100 % protiaktivum, hotovost.
 - Více prošlých: reportují se všichni; kandidát na integraci = nejnižší obrat v páru (předem dané, ne nejvyšší výnos).
 - Nikdo neprojde ⇒ negativní report, STOP, žádná dashboard integrace.
+
+## 4a. Upřesnění zmrazená 2026-12-14 (doplňují §1–§4, nic nezmírňují)
+- **Data:** XRPUSDT, BTCUSDT, SOLUSDT, HBARUSDT spot 1d, měsíční archivy 2020-08…2026-11, každý zip ověřen proti
+  `.CHECKSUM` (SHA-256 v `run/data_source.json`). Konec vzorku **2026-11-30** (poslední kompletní měsíc). open_time v µs
+  (spot od 2025) se převádí na ms. exchangeInfo nepoužit ⇒ step 0, min. notional 5 USDT (`evaluate.py: KW`).
+- **Společný vzorek:** od nejpozdějšího startu ze 4 symbolů (očekávám SOLUSDT 2020-08-11) do 2026-11-30; G1 = každý
+  symbol má každý den právě jednou, ceny > 0. Mezera/duplicita ⇒ **INCONCLUSIVE**, žádné vyhodnocení.
+- **Segmenty:** validace 2024-01-01…2024-12-31, holdout 2025-01-01…2026-11-30 (REUSED). Každý segment a každý rok G6
+  = **čerstvý účet** 10 000 USDT: nákup 50/50 za open 1. dne, likvidace s prodejními náklady za close posledního dne,
+  B&H téhož koše stejně ⇒ stejné počáteční i konečné náklady. Přírůstek = ln(likv. strategie / likv. B&H).
+- **G3:** Σ(likv_s − likv_h) za validaci+holdout ×2 ≥ 3 × Σ(poplatky+skluz strategie − totéž B&H) a > 0.
+- **G4:** stacionární bootstrap (Politis–Romano, průměrný blok 20 d, 10 000 replikací, seed 20261214, společné indexy
+  pro všech 16) průměru denního rozdílu log-výnosů (mark-to-market) strategie − B&H, validace+holdout ×2;
+  dolní kvantil α = 0,05/16 = 0,003125 musí být > 0.
+- **G5:** Sharpe = průměr/sd denních log-výnosů × √365; max DD z denní mark-to-market křivky; validace i holdout ×2.
+- **G6:** kalendářní roky 2021…2026 (2026 do 11-30), čerstvý účet na rok, ×2; přírůstek > 0 v ≥ 4 ze 6.
+- **G7 (RESEARCH_FRAMEWORK §2, přidáno jako přísnější):** Deflated Sharpe denní řady rozdílu ve validaci ×2,
+  N = 450 (ledger R10b) + 16 = **466**, V[SR] = rozptyl validačních SR 16 kandidátů (podmíněné) ⇒ DSR ≥ 0,95.
+- **Bod 11 (nezávislý přepočet):** množství a hotovost se znovu sestaví jen z `trades.csv` (notional, cost) a porovnají
+  s jádrem; chyba > 1e-6 ⇒ výsledek neplatný.
+- **Verdikt:** GO ⇔ ≥ 1 kandidát splní G1–G7 (pak jen forward PAPER ≥ 60 dní dle §5, ne „zisková strategie“);
+  jinak **NO-GO**; G1 selže ⇒ INCONCLUSIVE. Počet pokusů do registru: **N +16**. Žádné další varianty po výsledku.
+- Kód: `engine.py` (beze změny od `463090c`), `fetch_data.py`, `evaluate.py`, workflow `.github/workflows/volatility-harvest.yml`
+  (spouští jen commit souboru `RUN_REQUEST`); testy `tests/test_volatility_harvest*.py` (20, syntetické).
 
 ## 5. Po průchodu
 Samostatný draft PR integrace (vlastní PAPER stav, ledger, guard, karta), plná CI, nezávislé review přesného head,

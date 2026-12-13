@@ -1,0 +1,28 @@
+name: XRP_VOLATILITY_HARVEST_V1 run (#112, PAPER research, public Binance Vision only)
+# research/volatility_harvest/PROTOCOL.md (FROZEN). No secrets, no Render, no orders.
+on:
+  push:
+    branches: [research/volatility-harvest-20261212]
+    paths: ['research/volatility_harvest/RUN_REQUEST']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest numpy && python -m pytest -q tests/test_volatility_harvest.py tests/test_volatility_harvest_eval.py
+      - name: Verify frozen code hashes
+        run: sha256sum -c research/volatility_harvest/FROZEN.sha256
+      - name: Fetch Binance Vision 1d (CHECKSUM verified)
+        run: python -I research/volatility_harvest/fetch_data.py run
+      - name: Evaluate G1-G7
+        run: python -I research/volatility_harvest/evaluate.py run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: volatility-harvest-run, path: run/, if-no-files-found: warn}
