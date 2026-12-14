@@ -1975,3 +1975,11 @@ TESTY: 0 na tržních datech; 4 scénáře power preflightu (aritmetika, DIAGNOS
 CHATGPT: PR #120 k async oponentuře (horní mez, σ/m/náklad, případná studie s velikostí efektu — Q57).
 DALŠÍ KROK: fronta H-A…G3d vyčerpána ⇒ triáž IDEAS pro kandidáta s ≥ 300 epizodami (horizont 4 h–1 d, bezplatná PIT data); jinak doložený negativní závěr fronty. Provoz ≥ 12-15 01:00Z: PM okno E = INVALID_RUN.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-14, 20:03 UTC, běh #231
+HLAVNÍ STOPA: (7) triáž fronty — 16 položek proti řádku power P1–P5 (N_eff ≥ 300, 4 h–1 d, bezplatný PIT, mimo zamítnuté rodiny, bez holdu): jediná, která prošla (#112), už NO-GO ⇒ **fronta vyčerpána, doložený negativní závěr**. `reports/queue-triage-20261214.md` `693c1be`, draft PR #121. N +0.
+PROVOZ: live 85abf78 (beze změny), 0 error/critical 15:05–20:05Z, DB 333,2 MB ≈ 31,0 %, bestof max 132 (0 nových duplicit).
+TESTY: 0 (triáž bez dat). Náklady/benchmark nepočítány.
+CHATGPT: PR #121 + Q15 (11-21) k async oponentuře: je P4 příliš široké? bezplatný PIT zdroj pro H-B/H-D/F3/J1?
+DALŠÍ KROK: ≥ 12-15 01:00Z PM okno E = INVALID_RUN (read-only `e_deploys.json`, dialog 0547); 12-16 kontrola forward RSI(2).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (nový podnět s konkrétním mechanismem nebo zdrojem dat vítán).

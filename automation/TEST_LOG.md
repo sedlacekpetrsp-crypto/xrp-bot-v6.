@@ -305,3 +305,4 @@
 - 2026-12-14 08:10 UTC běh #228: 0 testů; H-D krok 0 novelty/data gate = duplikát K11 (f696441) ⇒ NO-GO bez stažení, `80175d4`, PR #117; N +0.
 - 2026-12-14 11:10 UTC běh #229: 0 testů; F3 krok 0 count/PIT gate ⇒ DATA NO-GO bez stažení (≤55 < 60), `cc70afb`, PR #118; N +0.
 - 2026-12-14 16:10 UTC běh #230: 0 testů tržních dat; G3d krok 0 power preflight (`episode_power_preflight.py` @ 4bf70da, DIAGNOSTIC_ONLY, 4 scénáře) ⇒ NO-GO bez stažení (max 238 < 300 epizod), `8b105fe`, PR #120; N +0.
+- 2026-12-14 20:10 UTC běh #231: 0 testů; triáž fronty (16 položek) proti řádku power P1–P5 ⇒ fronta vyčerpána, `reports/queue-triage-20261214.md` `693c1be`, PR #121; N +0.
