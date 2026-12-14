@@ -269,7 +269,7 @@ async def dashboard_with_pnl_breakdown():
     new = "const p=d.position; document.getElementById('position').innerHTML=p?`<b>${p.symbol} ${p.side}</b> • entry ${f(p.entry_price,6)} • SL ${f(p.stop_loss,6)} • TP ${f(p.take_profit,6)}<br>Hrubý P/L <b class=\"${Number(d.unrealized_gross_pnl)>=0?'green':'red'}\">${Number(d.unrealized_gross_pnl)>=0?'+':''}${f(d.unrealized_gross_pnl,2)} USDC</b> • Čistý P/L <b class=\"${Number(d.unrealized_pnl)>=0?'green':'red'}\">${Number(d.unrealized_pnl)>=0?'+':''}${f(d.unrealized_pnl,2)} USDC</b> • Náklady ${f(d.estimated_costs,2)} USDC`:'Žádná otevřená pozice';"
     html = html.replace(old, new)
     html = html.replace("</body>", '<div style="position:fixed;bottom:16px;right:16px;background:#1c2a39;padding:12px;border:2px solid #7dd3fc;border-radius:10px;z-index:1000"><a href="/max-effect" style="color:#7dd3fc;font-weight:bold">🎲 MAX-efekt long/short · PAPER</a></div><div style="position:fixed;bottom:80px;right:16px;background:#1c2a39;padding:12px;border:2px solid #c084fc;border-radius:10px;z-index:1000"><a href="/polymarket-paper" style="color:#c084fc;font-weight:bold">🎰 Polymarket UP/DOWN · PAPER</a></div><div style="position:fixed;bottom:144px;right:16px;background:#1c2a39;padding:12px;border:2px solid #4ade80;border-radius:10px;z-index:1000"><a href="/rsi2" style="color:#4ade80;font-weight:bold">📉 RSI(2) pullback · PAPER</a></div></body>')
-    html = html.replace("⚡ BOT V8 ADAPTIVE BREAKOUT SCALPER", "🎯 LIQUIDITY HUNTER + 🐋 LH-WHALE + ELITE + 🎲 MAX-EFEKT — 24/7 PAPER")
+    html = html.replace("⚡ BOT V8 ADAPTIVE BREAKOUT SCALPER", "🐋 LH-WHALE + ELITE + 🎲 MAX-EFEKT — 24/7 PAPER")
     html = html.replace("PAPER • pouze BREAKOUT • čisté R:R 1:1,3", "Aktivní PAPER boti • zastavené strategie jsou skryté")
     fly_guard_card = """
 <div class="card" id="flyGuardCard" style="display:none;border:1px solid #7a2b2b;background:#2a1518">
@@ -326,20 +326,6 @@ async def dashboard_with_pnl_breakdown():
   <details id="tvHistory" open style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Historie obchodů</summary><div id="tvTrades" style="margin-top:10px"></div></details>
 </div>
 """
-    liquidity_hunter_card = """
-<div class="card" style="border:2px solid #22d3ee;background:rgba(34,211,238,.03)">
-  <h2 style="color:#22d3ee">🎯 LIQUIDITY HUNTER V2</h2>
-  <div class="muted">Liquidity sweep → reclaim → potvrzení • XRP • 24/7 PAPER • risk 0,5 % • RR 2:1</div>
-  <div id="lhv2Stats" class="grid" style="margin-top:10px"></div>
-  <details id="lhv2History" open style="margin-top:12px">
-    <summary style="cursor:pointer;font-weight:700">Historie obchodů (<span id="lhv2TradeCount">0</span>)</summary>
-    <div id="lhv2Trades" style="margin-top:8px">Načítám historii…</div>
-  </details>
-  <div id="lhv2Position" class="coin muted" style="margin-top:10px">Načítám…</div>
-  <div id="lhv2Analysis" class="coin muted" style="margin-top:10px">Načítám…</div>
-  <div id="lhv2Health" class="muted" style="margin-top:10px">Načítám…</div>
-</div>
-"""
     bestof_card = """
 <div class="card" style="border:2px solid #b388ff;background:rgba(179,136,255,.03)">
   <h2 style="color:#b388ff">🏆 BEST-OF</h2>
@@ -352,7 +338,7 @@ async def dashboard_with_pnl_breakdown():
   <div id="bestofHealth" class="muted" style="margin-top:10px">Načítám…</div>
 </div>
 """
-    html = html.replace('<div class="card muted" id="health">', whale_card + tv_card + bestof_card + liquidity_hunter_card + '<div class="card muted" id="health">')
+    html = html.replace('<div class="card muted" id="health">', whale_card + tv_card + bestof_card + '<div class="card muted" id="health">')
     whale_js = """
 
 function historyEscape(v){
@@ -634,30 +620,6 @@ async function refreshTV(){
  }
 }
 """
-    liquidity_hunter_js = """
-async function refreshLiquidityHunterV2(){
- try{
-  const r=await fetch('/liquidity-v2/status',{cache:'no-store'}),d=await r.json();
-  if(!r.ok)throw new Error(d.last_error||('HTTP '+r.status));
-  const ts=d.trades||[], wins=ts.filter(t=>Number(t.pnl)>0).length, wr=ts.length?100*wins/ts.length:0;
-  document.getElementById('lhv2Stats').innerHTML=[['Balance',f(d.balance,2)+' USDT'],['Obchody',ts.length],['Win rate',f(wr,1)+' %'],['Risk',f(d.risk_per_trade_pct,1)+' %'],['RR','1:'+f(d.net_rr,1)],['Stav',d.running?'BĚŽÍ':'STOP']].map(x=>`<div class="coin"><div class="muted">${x[0]}</div><b>${x[1]}</b></div>`).join('');
-  document.getElementById('lhv2TradeCount').textContent=ts.length;
-  document.getElementById('lhv2Trades').innerHTML=renderTradeHistory(ts,'USDT');
-  const tradeStat=document.getElementById('lhv2Stats').children[1];
-  const historyButton=document.createElement('button');
-  historyButton.type='button';
-  historyButton.style.cssText='cursor:pointer;color:inherit;background:transparent;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:6px;font:inherit';
-  historyButton.textContent='Zobrazit historii';
-  historyButton.onclick=()=>{const history=document.getElementById('lhv2History');history.open=true;history.scrollIntoView({behavior:'smooth',block:'start'});};
-  tradeStat.appendChild(historyButton);
-  const ps=d.positions||{}, arr=Array.isArray(ps)?ps:Object.values(ps);
-  document.getElementById('lhv2Position').innerHTML=arr.length?'<b class="green">OBCHOD OTEVŘEN</b>':'<b class="yellow">ČEKÁM NA OBCHOD</b>';
-  const a=(d.analysis||{}).XRPUSDT||Object.values(d.analysis||{})[0]||{};
-  document.getElementById('lhv2Analysis').innerHTML='<b>'+historyEscape(a.signal||'WAIT')+'</b> • '+historyEscape(a.reason||'čekám na setup');
-  document.getElementById('lhv2Health').innerHTML=(d.running?'<span class="green">● 24/7 BĚŽÍ</span>':'<span class="red">● STOP</span>')+' • poslední cyklus '+historyEscape(d.last_cycle_at||'—')+(d.last_error?'<br>'+historyEscape(d.last_error):'');
- }catch(e){document.getElementById('lhv2Health').innerHTML='<span class="yellow">Stav nelze načíst</span> • '+historyEscape(e);}
-}
-"""
     bestof_js = """
 function renderBestOfPosition(p){
  const finite=v=>v!=null&&Number.isFinite(Number(v));
@@ -704,10 +666,10 @@ async function refreshBestOf(){
  }
 }
 """
-    html = html.replace("refresh();setInterval(refresh,10000);", whale_js + tv_js + liquidity_hunter_js + bestof_js + "let dashboardRefreshBusy=false;async function refreshDashboardVisible(){if(document.hidden||dashboardRefreshBusy)return;dashboardRefreshBusy=true;try{await Promise.allSettled([refresh(),refreshWhale(),refreshTV(),refreshLiquidityHunterV2(),refreshBestOf()]);}finally{dashboardRefreshBusy=false;}}refreshDashboardVisible();setInterval(refreshDashboardVisible,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDashboardVisible();});")
+    html = html.replace("refresh();setInterval(refresh,10000);", whale_js + tv_js + bestof_js + "let dashboardRefreshBusy=false;async function refreshDashboardVisible(){if(document.hidden||dashboardRefreshBusy)return;dashboardRefreshBusy=true;try{await Promise.allSettled([refresh(),refreshWhale(),refreshTV(),refreshBestOf()]);}finally{dashboardRefreshBusy=false;}}refreshDashboardVisible();setInterval(refreshDashboardVisible,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDashboardVisible();});")
     # Bound dashboard fetches, including response body consumption.
     html = html.replace("fetch('/analyze',{cache:'no-store'})", "fetch('/analyze',{cache:'no-store',signal:AbortSignal.timeout(10000)})")
-    for endpoint in ('/whale/status', '/tv/status', '/liquidity-v2/status'):
+    for endpoint in ('/whale/status', '/tv/status'):
         html = html.replace("fetch('" + endpoint + "',{cache:'no-store'})", "fetch('" + endpoint + "',{cache:'no-store',signal:AbortSignal.timeout(10000)})")
     html = html.replace('</style>', """
 /* Shared trade history: 2026-09-28 */
@@ -740,17 +702,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     html = swing_dashboard.enhance(html)
     html = __import__('elite_paper_dashboard').enhance(html)
     html = lh_whale_dashboard.enhance(html)
-    # Force both liquidity cards into the same visible grid, independent of legacy injection points.
+    # Preserve the independent LH-WHALE card.
     if 'id="lhWhaleStatus"' not in html:
         html = html.replace('<div class="card muted" id="health">', lh_whale_dashboard.CARD + '<div class="card muted" id="health">', 1)
         html = html.replace('</body>', lh_whale_dashboard.SCRIPT + '</body>')
-    # Move the original Hunter card directly before V2 so they are visibly adjacent.
-    import re as _re
-    _m = _re.search(r'(<div class="card" style="border:2px solid #66e0c1[\\s\\S]*?<div id="lhWhaleStatus"[\\s\\S]*?</div></div>)', html)
-    if _m and '🎯 LIQUIDITY HUNTER V2' in html:
-        _card = _m.group(1)
-        html = html[:_m.start()] + html[_m.end():]
-        html = html.replace('<div class="card" style="border:2px solid #22d3ee', _card + '<div class="card" style="border:2px solid #22d3ee', 1)
     if PAUSED_BOTS:
         banner = ''
         html = html.replace('<div class="wrap">', '<div class="wrap">' + banner, 1)
