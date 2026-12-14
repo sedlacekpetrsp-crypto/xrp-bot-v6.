@@ -10,7 +10,7 @@ import json, sys, time, urllib.request
 SPOT = 'https://data-api.binance.vision/api/v3/'
 VISION = 'https://data.binance.vision/data/futures/um/daily/klines/'
 EXCLUDE = {'USDC', 'FDUSD', 'TUSD', 'BUSD', 'USDP', 'DAI', 'EUR', 'EURI', 'AEUR', 'USDE', 'USD1', 'RLUSD', 'XUSD',
-           'PAXG', 'WBTC', 'WBETH', 'BFUSD', 'USDS', 'PYUSD', 'GBP', 'TRY', 'BRL'}
+           'PAXG', 'XAUT', 'WBTC', 'WBETH', 'BFUSD', 'USDS', 'PYUSD', 'GBP', 'TRY', 'BRL'}
 
 
 def get(url):
