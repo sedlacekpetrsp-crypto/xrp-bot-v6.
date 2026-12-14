@@ -33,13 +33,12 @@ class Tests(unittest.TestCase):
             self.assertEqual(m.FEE, .00095)
 
     def test_several_symbols_trade_in_parallel_with_limits(self):
-        syms = ['XRPUSDT', 'BTCUSDT', 'ETHUSDT', 'SOLUSDT']
+        syms = list(m.SYMBOLS[:8])
         s = m.advance(self.fresh(), {k: q(100) for k in syms}, {k: sig('LONG', 99.) for k in syms}, T0+10)
-        self.assertEqual(len(s['positions']), m.MAX_SAME_SIDE)  # 2 longs max (correlation)
-        self.assertEqual(s['funnel']['ETHUSDT']['skipped'].get('max_same_side'), 1)
-        s2 = m.advance(self.fresh(), {k: q(100) for k in syms},
-                       {'XRPUSDT': sig('LONG', 99.), 'BTCUSDT': sig('SHORT', 101.), 'ETHUSDT': sig('LONG', 99.),
-                        'SOLUSDT': sig('SHORT', 101.)}, T0+10)
+        self.assertEqual(len(s['positions']), m.MAX_SAME_SIDE)  # same-direction cap (correlation)
+        self.assertEqual(s['funnel'][syms[3]]['skipped'].get('max_same_side'), 1)
+        mixed = {k: sig('LONG', 99.) if i % 2 == 0 else sig('SHORT', 101.) for i, k in enumerate(syms)}
+        s2 = m.advance(self.fresh(), {k: q(100) for k in syms}, mixed, T0+10)
         self.assertEqual(len(s2['positions']), m.MAX_OPEN)
         notional = sum(p['entry_price']*p['qty'] for p in s2['positions'].values())
         self.assertLessEqual(notional, s2['balance']+1e-6)
@@ -72,6 +71,15 @@ class Tests(unittest.TestCase):
         self.assertEqual((t['reason'], t['symbol'], s['wins']), ('TAKE PROFIT', 'ETHUSDT', 1))
         self.assertGreater(t['fees'], 0)
         self.assertAlmostEqual(s['balance'], 10000+t['pnl'])
+
+    def test_universe_fixed_30_and_slippage_tiers(self):
+        self.assertEqual(len(m.SYMBOLS), 30); self.assertEqual(len(set(m.SYMBOLS)), 30)
+        self.assertTrue(all(x.endswith('USDT') for x in m.SYMBOLS))
+        self.assertEqual((m.SLIPS['BTCUSDT'], m.SLIPS['UNIUSDT'], m.SLIPS['CKBUSDT']), (.0002, .0005, .0010))
+        a = m.advance(self.fresh(), {'CKBUSDT': q(100)}, {'CKBUSDT': sig('LONG', 98.)}, T0+10)['positions']['CKBUSDT']
+        self.assertAlmostEqual(a['entry_price'], 100*1.001)
+        loss = -m.net(a, a['stop_loss'])[0]
+        self.assertAlmostEqual(m.net(a, a['take_profit'])[0]/loss, 2.5)
 
     def test_disabled_by_default_registers_only_status(self):
         class App:

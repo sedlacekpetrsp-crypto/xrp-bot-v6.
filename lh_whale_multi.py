@@ -3,20 +3,20 @@
 Owner request 2026-12-14 (chat): "rozšíření té strategie, aby více obchodoval" — chosen option
 "Více kryptoměn": the SAME signal and the SAME filters as LH-WHALE (lh_sweep sweep+reclaim,
 15m+1h EMA20/50 trend, volume >= 1.05x, futures confirmation 3/3, 120 s entry window, cooldown),
-applied to more symbols. No filter is relaxed. More trades come only from more markets.
+applied to the 30 most liquid pairs (fixed rule, see UNIVERSE). No filter is relaxed. More trades come only from more markets.
 
 Separate account (10 000 USDT) and separate tables (lh_whale_multi_state / lh_whale_multi_trades);
 the running LH-WHALE bot, its tables and its epoch are untouched. No exchange order routes.
 
 Differences from LH-WHALE (all conservative):
-- costs use the project model 0.095 % fee + 0.02 % slippage per side (~0.23 % round trip),
+- costs use the project fee 0.095 % per side plus slippage tiered by liquidity (0.02/0.05/0.10 %),
   LH-WHALE uses 0.05 % + 0.02 %;
-- max 3 open positions, max 1 per symbol, max 2 in the same direction (majors are correlated),
-  total notional <= balance;
+- max 5 open positions, max 1 per symbol, max 3 in the same direction (crypto is correlated),
+  20 % notional per position, total notional <= balance;
 - the signal funnel is persisted per symbol (candles, base signals, 3/3 confirmations, entries,
   skip reasons), so trade frequency can be audited later;
 - futures statistics are fetched only when the candle signal exists (bandwidth, issue #98);
-  15m/1h klines are refreshed once per closed candle.
+  15m/1h klines are refreshed once per closed candle, 5m with 60 bars only.
 
 Inert unless LH_WHALE_MULTI_ENABLED=1 (only the read-only status endpoint is registered).
 Deployment requires the owner's SCHVÁLENO in dialog/OWNER_DECISIONS.md.
@@ -39,10 +39,29 @@ from lh_whale import closed, futures_confirmation
 
 PAPER_ONLY = True
 BOT = 'LH-WHALE-MULTI'
-BUILD = 'LH-WHALE-MULTI-2026-12-14-1'
-SYMBOLS = ('XRPUSDT', 'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'DOGEUSDT')
-FEE, SLIP, RISK, RR = .00095, .0002, .005, 2.5
-MAX_OPEN, MAX_SAME_SIDE, NOTIONAL_CAP = 3, 2, .35
+BUILD = 'LH-WHALE-MULTI-2026-12-14-2'
+# Universe fixed BEFORE any strategy result (owner 2026-12-14: 30 pairs). Rule and output:
+# research/lh_whale_multi_universe/pick_universe.py, Actions run 49291933338 (2026-12-14 13:00Z):
+# Binance spot *USDT TRADING, no stablecoins/fiat/wrapped/gold, active Binance USD-M perp,
+# top 30 by 30-day spot quote volume. 30-day volume in USD millions kept for the cost tiers.
+UNIVERSE = (('BTCUSDT', 59020), ('ETHUSDT', 22570), ('SOLUSDT', 7492), ('ZECUSDT', 5306), ('XRPUSDT', 3797),
+            ('BNBUSDT', 2695), ('NEARUSDT', 2530), ('HYPEUSDT', 1574), ('DOGEUSDT', 1083), ('UNIUSDT', 894),
+            ('TRXUSDT', 823), ('ENAUSDT', 809), ('SUIUSDT', 726), ('STRKUSDT', 609), ('ADAUSDT', 568),
+            ('LTCUSDT', 558), ('LINKUSDT', 551), ('TAOUSDT', 461), ('AVAXUSDT', 358), ('ASTERUSDT', 338),
+            ('AAVEUSDT', 337), ('WLDUSDT', 333), ('TRUMPUSDT', 313), ('PUMPUSDT', 296), ('EDENUSDT', 235),
+            ('INITUSDT', 225), ('XPLUSDT', 195), ('ONDOUSDT', 183), ('ATUSDT', 129), ('CKBUSDT', 121))
+SYMBOLS = tuple(sym for sym, _ in UNIVERSE)
+
+
+def _slip_tier(volume_musd):
+    # Thinner books cost more: >= 1 bn/30 d 0.02 %, 300 m-1 bn 0.05 %, < 300 m 0.10 % per side.
+    return .0002 if volume_musd >= 1000 else .0005 if volume_musd >= 300 else .0010
+
+
+SLIPS = {sym: _slip_tier(v) for sym, v in UNIVERSE}
+FEE, SLIP, RISK, RR = .00095, .0002, .005, 2.5  # SLIP = best tier; per symbol see SLIPS
+MAX_OPEN, MAX_SAME_SIDE, NOTIONAL_CAP = 5, 3, .20
+SCAN_CONCURRENCY = 6
 START = 10000.
 STEP5 = 300000
 runtime = {}
@@ -63,7 +82,7 @@ def initial():
 
 
 def net(p, price):
-    fill = price*(1-p['direction']*SLIP)
+    fill = price*(1-p['direction']*p.get('slip', SLIP))
     fees = (p['entry_price']+fill)*p['qty']*FEE
     return p['direction']*(fill-p['entry_price'])*p['qty']-fees, fill, fees
 
@@ -134,10 +153,11 @@ def advance(state, quotes, analyses, now):
                                    max_positions=MAX_OPEN, peak=s.get('peak'))
         if not ok:
             _skip(s, sym, 'risk_guard:'+str(s['risk_guard'].get('last_decision'))); continue
-        entry = q['price']*(1+side*SLIP); stop = float(a['stop'])
+        slip = SLIPS.get(sym, .0010)
+        entry = q['price']*(1+side*slip); stop = float(a['stop'])
         if not side*(entry-stop) > 0:
             _skip(s, sym, 'stop_wrong_side'); continue
-        stopfill = stop*(1-side*SLIP)
+        stopfill = stop*(1-side*slip)
         loss = -side*(stopfill-entry)+FEE*(entry+stopfill)
         used = sum(p['entry_price']*p['qty'] for p in s['positions'].values())
         cap = max(0., min(s['balance']*NOTIONAL_CAP, s['balance']-used))
@@ -145,12 +165,12 @@ def advance(state, quotes, analyses, now):
         if not qty > 0:
             _skip(s, sym, 'no_notional_left'); continue
         exitfill = (RR*loss+side*entry+FEE*entry)/(side-FEE)
-        target = exitfill/(1-side*SLIP)
+        target = exitfill/(1-side*slip)
         s['positions'][sym] = dict(id=f'{sym}-{stamp}', symbol=sym, side=a['signal'], direction=side,
                                    entry_price=entry, entry_market=q['price'], qty=qty, stop_loss=stop,
                                    take_profit=target, risk_usdt=qty*loss, opened_at=iso(now), signal_candle=stamp,
-                                   futures_provider=a.get('futures_provider'), risk_mult=mult)
-        paper_stop_policy.apply(s['positions'][sym], FEE, SLIP)
+                                   futures_provider=a.get('futures_provider'), risk_mult=mult, slip=slip)
+        paper_stop_policy.apply(s['positions'][sym], FEE, slip)
         f['entries'] += 1
     unreal = 0.
     marked = True
@@ -194,14 +214,14 @@ def tick(url, quotes, analyses, now):
 
 
 # ---------------------------------------------------------------- market data
-async def _klines(core, sym, interval, minutes, now):
+async def _klines(core, sym, interval, minutes, now, limit=250):
     step = minutes*60000
     key = (sym, interval)
     bucket = now//step
     cached = _kline_cache.get(key)
     if cached and cached[0] == bucket:
         return closed(cached[1], minutes, now)
-    raw = await core.get_klines(sym, interval, 250)
+    raw = await core.get_klines(sym, interval, limit)
     rows = closed(raw, minutes, now)  # validate before caching; a bad response is refetched
     _kline_cache[key] = (bucket, raw)
     return rows
@@ -234,7 +254,7 @@ async def analyze_symbol(core, client, sym, now=None):
     """Same decision as lh_whale.analyze (local path) for one symbol; futures only when needed."""
     global _futures_retry_at
     now = now or int(time.time()*1000)
-    c5 = await _klines(core, sym, '5m', 5, now)
+    c5 = await _klines(core, sym, '5m', 5, now, limit=60)  # lh_sweep needs 55 closed 5m bars (no EMA on 5m)
     c15 = await _klines(core, sym, '15m', 15, now)
     c1h = await _klines(core, sym, '1h', 60, now)
     stamp = int(c5[-1][6])+1
@@ -281,18 +301,20 @@ async def worker(core):
                 stamp = now//STEP5*STEP5
                 analyses = {}
                 if now-stamp >= 3000:  # let the exchange publish the closed candle
-                    for sym in SYMBOLS:
-                        if done.get(sym) == stamp:
-                            continue
-                        try:
-                            a = await asyncio.wait_for(analyze_symbol(core, client, sym), timeout=20)
-                            if a['candle'] == stamp:
-                                analyses[sym] = a; done[sym] = stamp
-                            runtime.setdefault('data_error', {}).pop(sym, None)
-                        except Exception as exc:
-                            runtime.setdefault('data_error', {})[sym] = type(exc).__name__+': '+str(exc)
-                            if now-stamp > 120000:
-                                done[sym] = stamp  # entry window over; stop retrying this candle
+                    sem = asyncio.Semaphore(SCAN_CONCURRENCY)
+
+                    async def scan(sym):
+                        async with sem:
+                            try:
+                                a = await asyncio.wait_for(analyze_symbol(core, client, sym), timeout=20)
+                                if a['candle'] == stamp:
+                                    analyses[sym] = a; done[sym] = stamp
+                                runtime.setdefault('data_error', {}).pop(sym, None)
+                            except Exception as exc:
+                                runtime.setdefault('data_error', {})[sym] = type(exc).__name__+': '+str(exc)
+                                if now-stamp > 120000:
+                                    done[sym] = stamp  # entry window over; stop retrying this candle
+                    await asyncio.gather(*(scan(sym) for sym in SYMBOLS if done.get(sym) != stamp))
                 state = runtime.get('state') or {}
                 need = set((state.get('positions') or {}).keys()) | {k for k, a in analyses.items() if a.get('signal') in ('LONG', 'SHORT')}
                 quotes = {}
@@ -317,7 +339,7 @@ def snapshot():
     s = runtime.get('state')
     return dict(bot=BOT, mode='PAPER', build=BUILD, enabled=os.getenv('LH_WHALE_MULTI_ENABLED') == '1',
                 running=_task is not None and not _task.done(), symbols=list(SYMBOLS),
-                costs=dict(fee_per_side=FEE, slip_per_side=SLIP), max_open=MAX_OPEN, max_same_side=MAX_SAME_SIDE,
+                costs=dict(fee_per_side=FEE, slip_per_side=SLIPS), max_open=MAX_OPEN, max_same_side=MAX_SAME_SIDE,
                 balance=s['balance'] if s else None, equity=s['equity'] if s else None,
                 net_pnl=s['balance']-START if s else None, trades_count=s['count'] if s else 0,
                 win_rate=100*s['wins']/s['count'] if s and s['count'] else None,
