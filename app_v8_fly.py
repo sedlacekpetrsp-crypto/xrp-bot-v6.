@@ -14,6 +14,7 @@ import bestof_bot as bestof
 import swing_paper
 import swing_dashboard
 import lh_whale
+import lh_whale_multi
 import lh_whale_dashboard
 import liquidity_monitor
 import legacy_fly_recovery
@@ -1073,6 +1074,8 @@ async def liquidity_hunter_status():
 # Independent PAPER portfolios; deliberately separate from BEST balances and risk hooks.
 swing_paper.install(app, bestof.core)
 lh_whale.install(app, bestof.core, local_only=True)
+# LH-WHALE-MULTI (PAPER): only /lh-whale-multi/status unless LH_WHALE_MULTI_ENABLED=1
+lh_whale_multi.install(app, bestof.core)
 research_market_evidence.install(app, base)
 
 # Separate virtual accounts; user-authorized experimental forward test, PAPER only.
