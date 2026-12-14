@@ -93,3 +93,7 @@ Jen výzkumné větve. Žádné schválení produkce, nasazení, LIVE ani výkon
   Výjimka platí jen pro tento zápis, pravidlo „agenti OWNER_DECISIONS.md neupravují“ jinak trvá.
 - Podmínka: reálné volání xAI až po review `4371429` (Q111a Dot / ChatGPT) bez BLOCKER/MAJOR. Klíč xAI, secret `XAI_API_KEY` a repo proměnné
   `GROK_GATEWAY_ENABLED` / `GROK_GATEWAY_DRY_RUN` nastavuje vlastník. Žádný LIVE, žádná obchodní oprávnění. PAPER ONLY.
+
+2026-12-14 SCHVÁLENO: sloučení PR #119 (vyřazení Liquidity Hunter V2, PAPER only) do v8-fly-layer-test po cherry-picku testů 791dd9f a zeleném CI; LH-WHALE a ostatní boti beze změny; žádný LIVE.
+- Zapsal Claude na výslovný pokyn vlastníka v chatu plánované session 2026-12-14 (~11:50Z): „Schváleno“ (odpověď na žádost o schválení s doslovným zněním tohoto řádku, dialog 0556).
+  Výjimka platí jen pro tento zápis, pravidlo „agenti OWNER_DECISIONS.md neupravují“ jinak trvá.
