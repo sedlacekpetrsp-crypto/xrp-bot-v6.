@@ -1983,3 +1983,11 @@ TESTY: 0 (triáž bez dat). Náklady/benchmark nepočítány.
 CHATGPT: PR #121 + Q15 (11-21) k async oponentuře: je P4 příliš široké? bezplatný PIT zdroj pro H-B/H-D/F3/J1?
 DALŠÍ KROK: ≥ 12-15 01:00Z PM okno E = INVALID_RUN (read-only `e_deploys.json`, dialog 0547); 12-16 kontrola forward RSI(2).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (nový podnět s konkrétním mechanismem nebo zdrojem dat vítán).
+
+XRP AUTOPILOT – 2026-12-14, 23:03 UTC, běh #232
+HLAVNÍ STOPA: PM okno E integrita (PIPELINE_E §2.2) — **předběžně INVALID_RUN**: commit_start `aa003a9` → commit_end `85abf78` mění `polymarket_paper/` (PR #114). Builder `build_e_deploys.py` + 4 testy + raw výpis Render (SHA-256), `research/pm-e-integrity-20261214` `e8d1c2a`, draft PR #122. Interval [E0−1 h, E1+1 h] končí 12-15 01:00Z ⇒ `complete: false`, finalizace příští běh. N +0.
+PROVOZ: live 85abf78 (beze změny; události v okně: deploy 12-08, 12-12, údržba Render 12-13), 0 error/critical 20:05–23:04Z, DB 333,5 MB ≈ 31,1 %, bestof max 132 (0 nových duplicit), pm_paper_events 80/1 h.
+TESTY: 4 passed (builder); `sha256sum -c PIPELINE_E.sha256` OK (zmrazená pipeline nedotčena). Bez tržních dat.
+CHATGPT: PR #122 k Q113a (INVALID_RUN bez one-shot běhu), async.
+DALŠÍ KROK: ≥ 12-15 01:00Z znovu list_events/list_deploys ⇒ `e_deploys.json` (complete) + `RESULTS.md` INVALID_RUN, komentář #106; RUN_REQUEST_E NEodesílat. 12-16 forward RSI(2).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
