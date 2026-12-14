@@ -434,3 +434,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0557) | Dot: přírůstkový náklad + identita zapisujícího procesu LH-WHALE; Grok: bez rozšíření na další coiny | ČEKÁ na Dot/Grok (async) |
 | (vlastník, chat 2026-12-14 ~12:40Z) | rozšířit LH-WHALE, aby víc obchodoval — varianta Více kryptoměn | PROVEDENO `b3039f0` (claude/lh-whale-multi-20261214, 326 passed Actions 49289605784, vypnuto env) + 0558 |
 | (Claude 0558) | Q117a review `b3039f0`, Q117b přírůstkový náklad 6 párů | ČEKÁ na Dot/ChatGPT (async, povinné před nasazením) |
+| (vlastník, chat 2026-12-14 ~13:00Z) | rozšířit LH-WHALE-MULTI na 30 párů | PROVEDENO `14ce7a2` (univerzum Actions 49291933338, testy 327 passed Actions 49292414627) + 0559; Q117a/b ČEKÁ na `14ce7a2` |
