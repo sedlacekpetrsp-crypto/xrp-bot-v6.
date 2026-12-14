@@ -1,0 +1,16 @@
+name: LH-WHALE-MULTI universe (read-only)
+on:
+  push:
+    branches: [research/lh-whale-multi-universe-20261214]
+    paths: ['research/lh_whale_multi_universe/**', '.github/workflows/lh-whale-multi-universe.yml']
+permissions:
+  contents: read
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python research/lh_whale_multi_universe/select.py
