@@ -36,3 +36,21 @@ Více událostí téhož tokenu do 30 dnů ⇒ jen první.
 ## Hygiena
 Kód (`fetch_step0.py`) a workflow vzniknou v dalším commitu; hash kódu se zapíše sem jako DODATEK před `RUN_REQUEST`.
 Změna brány po stažení dat = zakázána (jen DODATEK s novým během a zdůvodněním).
+
+## DODATEK 1 (2026-12-14 ~04:30Z, autopilot běh #227; před RUN_REQUEST, před jakýmkoli stažením dat; brány B1–B3 beze změny)
+Kód a workflow zmrazeny hashi v `FROZEN.sha256` (ověřuje workflow `sha256sum -c` před během):
+`fetch_step0.py` 7769d72c…1eee3d, `tests/test_token_unlock_step0.py` e8e414c2…bf814e, workflow f479a73b…c852998.
+Upřesnění implementace (rozhodnuto před daty, ve sporných bodech přísnější/fail-closed varianta):
+1. S1 = `api.llama.fi/emissions` (seznam) + `/emission/{slug(name)}`; události = `metadata.events` s `unlockType == cliff`
+   (chybí-li pole, bodová událost = cliff); více cliffů téhož dne sečteno. Oběžná zásoba k D = Σ kumulativního `unlocked`
+   sekcí `documentedData` (jinak `rawData`) k poslednímu bodu **< D 00:00Z** (proxy dle S1, ne CoinGecko).
+   Ticker jen z DefiLlama `/protocols` a `/v2/chains` (název/slug/gecko_id) — žádné ceny se nečtou.
+2. Filtr S3 pro B1 = existence adresáře `{SYM}USDT` nebo `1000{SYM}USDT` v `data/futures/um/monthly/klines/`;
+   B3 = všechny měsíční 1d soubory pokrývající D−8 … D+2 jsou ve výpisu a SHA-256 zipu = `.CHECKSUM` (zip se nerozbaluje).
+   Události s D+2 v 12/2026 (měsíc ještě nepublikován) počítá B3 jako neúplné.
+3. B2 shoda snímku = (datum D ± 1 den v textové podobě nebo unix s/ms, s hranicí číslic) ∧ (počet tokenů ± 25 %,
+   roky 1900–2100 se nepočítají, NEBO % oběžné ± 25 % jen s explicitním znakem %). Trackery v pořadí token.unlocks.app,
+   tokenomist.ai, cryptorank.io/price/{s}/vesting, defillama.com/unlocks/{s}; slugy name/gecko_id/ticker; CDX posledních 3
+   snímků HTTP 200 s časem ≤ D−7 23:59:59Z. Snímky renderované jen JS bez dat = neshoda (fail closed ⇒ spíš INCONCLUSIVE).
+4. Technická chyba (neznámé schéma S1, 0 cliff událostí z parseru, prázdný S3 výpis) = výjimka, **ne verdikt**;
+   oprava kódu = DODATEK 2 s novým hashem a novým RUN_REQUEST.
