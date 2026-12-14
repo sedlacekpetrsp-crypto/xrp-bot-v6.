@@ -15,7 +15,7 @@ from liquidity_hunter import signal_from_closed_candles
 import paper_epoch
 import risk_guard
 
-BUILD = 'LIQUIDITY-LOCAL-2026-10-23-1'
+BUILD = 'LIQUIDITY-LOCAL-RETIRED-2026-12-14'
 SYMBOL = 'XRPUSDT'
 # Owner retirement 2026-12-14: no new entries; retain existing exit management.
 RETIRED = True
@@ -143,12 +143,13 @@ async def worker(core):
         while True:
             try:
                 if not ready:
-                    await asyncio.to_thread(init_db,core.DATABASE_URL); ready = True
+                    await asyncio.to_thread(init_db,core.DATABASE_URL)
                     if RETIRED:
                         archived = await asyncio.to_thread(load_state,core.DATABASE_URL)
                         runtime.update(state=archived,persistence='postgres',last_error=None)
                         if not archived['position']:
                             return
+                    ready = True
                 # Protect open positions before slower signal/statistics requests.
                 q = dict(price=float(await asyncio.wait_for(core.get_live_price(SYMBOL,max_age=1),timeout=6)),time=int(time.time()*1000))
                 if not math.isfinite(q['price']) or q['price']<=0: raise ValueError('Neplatná cena')
@@ -175,7 +176,7 @@ async def worker(core):
 def snapshot():
     s = runtime.get('state'); q = runtime.get('quote'); now = int(time.time()*1000)
     fresh = bool(q and 0<=now-q['time']<30000)
-    age = (now-datetime.fromisoformat(s['last_cycle_at']).timestamp()*1000) if s else float('inf')
+    age = (now-datetime.fromisoformat(s['last_cycle_at']).timestamp()*1000) if s and s.get('last_cycle_at') else float('inf')
     ps=[]
     if s and s['position']:
         p=s['position']; ps=[dict(p,current_price=q['price'] if fresh else None,
