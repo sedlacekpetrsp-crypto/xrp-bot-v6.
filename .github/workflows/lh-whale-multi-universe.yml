@@ -13,4 +13,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
-      - run: python research/lh_whale_multi_universe/select.py
+      - run: python research/lh_whale_multi_universe/pick_universe.py
