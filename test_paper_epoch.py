@@ -4,6 +4,13 @@ import json
 import liquidity_local as local
 import lh_whale as lh
 import paper_epoch as pe
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _engine_tests_pre_retirement(monkeypatch):
+    """Engine regression tests run with RETIRED=False; retirement is covered in test_liquidity_retirement.py."""
+    monkeypatch.setattr(local, 'RETIRED', False)
 
 
 class FakeDB:
