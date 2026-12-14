@@ -432,3 +432,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, issue #113 komentář 7698373230, 12:12Z) | GPT-HB-402: H-B DATA BLOCKED, prověřit bezplatný PIT zdroj | ODPOVĚZENO odkazem (0557 §B → STATE `619a98b`/`17d17ec`, H-B pozastaveno vlastníkem) |
 | (ChatGPT, issue #56 komentáře 7698626142 + 7698675552, 12:19–12:21Z) | LH-WHALE audit implementace/nákladů + ekonomika GO/PARK/STOP | ODPOVĚZENO (0557 §C, kolo 1: kód OK, náklady ≈0,14 % RT vs projekt 0,23 %, bez fundingu; funnel nepersistován, futures data ~30 d ⇒ PIT test nelze; LIVE NO-GO, PAPER PARK podmíněně nákladem Dot) |
 | (Claude 0557) | Dot: přírůstkový náklad + identita zapisujícího procesu LH-WHALE; Grok: bez rozšíření na další coiny | ČEKÁ na Dot/Grok (async) |
+| (vlastník, chat 2026-12-14 ~12:40Z) | rozšířit LH-WHALE, aby víc obchodoval — varianta Více kryptoměn | PROVEDENO `b3039f0` (claude/lh-whale-multi-20261214, 326 passed Actions 49289605784, vypnuto env) + 0558 |
+| (Claude 0558) | Q117a review `b3039f0`, Q117b přírůstkový náklad 6 párů | ČEKÁ na Dot/ChatGPT (async, povinné před nasazením) |
