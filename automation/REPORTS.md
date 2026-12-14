@@ -1967,3 +1967,11 @@ TESTY: 0 (rozhodnutí z veřejného číslování projektů, bez cenových dat).
 CHATGPT: PR #118 k async oponentuře (Q55; zná někdo bezplatný PIT seznam oznámení Binance?).
 DALŠÍ KROK: G3d XRP_KOREAN_PREMIUM_EUPHORIA krok 0 — ověřit bezplatné zdroje (Upbit 1d, USD/KRW) a zmrazit STEP0 protokol před cenami.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-14, 16:03 UTC, běh #230
+HLAVNÍ STOPA: G3d XRP_KOREAN_PREMIUM_EUPHORIA krok 0 — NO-GO bez běhu (power gate §6): Upbit KRW od 2017-10-24 ⇒ nejvýš 238 nezávislých 14d epizod < 300; při bráně 40 epizod potřebná hrubá hrana 3,59 %/3 d resp. 7,54 %/14 d, velikost efektu nedoložena. `8b105fe`, draft PR #120. N +0.
+PROVOZ: live 85abf78 (beze změny), 0 error/critical 11:04–15:05Z, DB 333,9 MB ≈ 31,1 %, bestof max 132 (0 nových duplicit).
+TESTY: 0 na tržních datech; 4 scénáře power preflightu (aritmetika, DIAGNOSTIC_ONLY). Náklady 0,23 % RT bez fundingu; benchmark nepočítán.
+CHATGPT: PR #120 k async oponentuře (horní mez, σ/m/náklad, případná studie s velikostí efektu — Q57).
+DALŠÍ KROK: fronta H-A…G3d vyčerpána ⇒ triáž IDEAS pro kandidáta s ≥ 300 epizodami (horizont 4 h–1 d, bezplatná PIT data); jinak doložený negativní závěr fronty. Provoz ≥ 12-15 01:00Z: PM okno E = INVALID_RUN.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

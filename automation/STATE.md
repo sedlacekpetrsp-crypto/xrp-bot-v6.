@@ -49,10 +49,16 @@ jen nárazově ⇒ běhy #117–#225 převážně „bez nové změny“; souča
   ⇒ PIT 100 % unverified; CMS jen od 2022-02-17; 50/24 < 60/25). Znovuotevření jen s nezávislým bezplatným PIT zdrojem. N +0.
 - (5) **F3 BNB_LAUNCHPOOL_STAKING_DEMAND = DATA NO-GO bez běhu** — běh #229: celá historie Launchpoolu před HODLer (BANANA 2024-07)
   ≤ 55 projektů (54. NOT 2024-05, 55. IO 2024-06) < zmrazená brána 60; PIT jen Wayback (K11 0/146). `cc70afb`, draft **PR #118**. N +0.
-- **Další běh:** (6) **G3d XRP_KOREAN_PREMIUM_EUPHORIA** krok 0 — nejdřív ověřit bezplatné zdroje (Upbit KRW-XRP 1d od 2017 přes
-  veřejné API v Actions; PIT USD/KRW např. FRED DEXKOUS), pak zmrazit STEP0 protokol (brána ≥ 40 epizod po shlukování 14 d) PŘED cenami.
+- (6) **G3d XRP_KOREAN_PREMIUM_EUPHORIA = NO-GO bez běhu (power gate §6)** — běh #230: Upbit KRW od 2017-10-24 ⇒ nejvýš 238
+  nezávislých 14d epizod (i od 2017-01-01 jen 259) < 300; preflight `4bf70da` při 40 epizodách potřebná hrubá hrana 3,59 %/3 d, 7,54 %/14 d,
+  velikost efektu nedoložena (Q57). `research/korean-premium-step0-20261214` `8b105fe`, draft **PR #120**. Bez dat, N +0.
+- **Další běh:** (7) fronta H-A…G3d vyčerpána ⇒ triáž `IDEAS.md`/fronty: vybrat JEDNOHO kandidáta, který předem projde řádkem power
+  (≥ 300 nezávislých epizod po shlukování, horizont 4 h–1 d, bezplatná PIT data, jiný zdroj informace než zamítnuté rodiny) a zmrazit
+  jeho krok 0; když žádný neprojde, zapsat doložený negativní závěr fronty (`reports/`) a hlásit vlastníkovi (strop 4 týdny do 2027-01-01).
+  Souběžně (provoz) běh ≥ 2026-12-15 01:00Z: PM okno E = INVALID_RUN dle pokynu níže (dialog 0547).
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-14 11:15 UTC, autopilot běh #229 — **hlavní stopa: H-A NO-GO, #112 NO-GO 0/16, H-B POZASTAVENO (PR #116), H-D NO-GO (PR #117), F3 DATA NO-GO (PR #118); další G3d krok 0**; live **85abf78** beze změny; **DEPLOY FREEZE do 12-15 00:00Z**; ostatní otevřené body viz níže a archiv)
+## CHECKPOINT (přepisuje se; stav k 2026-12-14 16:20 UTC, autopilot běh #230 — **hlavní stopa: H-A NO-GO, #112 NO-GO 0/16, H-B POZASTAVENO (PR #116), H-D NO-GO (PR #117), F3 DATA NO-GO (PR #118), G3d NO-GO power (PR #120); další: triáž fronty / kandidát ≥ 300 epizod**; live **85abf78** beze změny; **DEPLOY FREEZE do 12-15 00:00Z**; LH-WHALE-MULTI řeší jiná session (dialog 0558–0559, Q117a/b); ostatní otevřené body viz níže a archiv)
+- **Běh #230 (12-14 16:03 UTC) — G3d krok 0 = NO-GO bez běhu (power gate, N +0):** horní mez 238 < 300 epizod, bez tržních dat; `8b105fe`, draft PR #120. Provoz: live 85abf78, logy {error|critical 11:04–15:05Z} 0 (hasMore false), DB 333 944 511 B ≈ 31,1 %, bestof 132 (max 132 ⇒ 0 nových duplicit).
 - **Běh #229 (12-14 11:03 UTC) — F3 krok 0 = DATA NO-GO bez běhu (N +0):** ≤ 55 Launchpool událostí před HODLer < 60, PIT jen Wayback; `research/bnb-launchpool-step0-20261214` `cc70afb`, draft PR #118. Provoz: live 85abf78, logy {error|critical 08:05–11:04Z} 0 (hasMore false), DB 332 994 239 B ≈ 31,0 %, bestof 132 (max 132 ⇒ 0 nových duplicit).
 - **Běh #228 (12-14 08:03 UTC) — H-D krok 0 = NO-GO bez běhu (N +0):** H-D (0472) = parametrická varianta K11 (L 1 h, H 7 d), K11 DATA NO-GO `f696441` (Wayback 0 vykreslených, 146/146 pit_unverified; 50/24 < 60/25); tentýž PIT zdroj ⇒ strukturálně stejné. `STEP0_DECISION.md` `80175d4`, draft **PR #117**. Provoz: live 85abf78, logy {error|critical 03:04–08:05Z} 0 (hasMore false), DB 332 830 399 B ≈ 31,0 %, bestof 132 (max 132). (#227: H-B BLOKOVÁNO HTTP 402, PR #116.)
 - **Běh #226 (12-14 00:03 UTC) — #112 VERDIKT NO-GO + H-B krok 0 zmrazen (N +16):** viz HLAVNÍ STOPA. Provoz: live 85abf78 (deploy 12-12 21:53Z, beze změny), logy {error|critical 19:04–23:04Z} 0 (hasMore false), DB 333 625 023 B ≈ 31,0 %, bestof 132 (max 132 ⇒ 0 nových duplicit). ChatGPT/Dot: 0 nové aktivity k #112 (Q108a/b async; komentář #112).

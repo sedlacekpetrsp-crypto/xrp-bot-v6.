@@ -304,3 +304,4 @@
 - 2026-12-14 03:03 UTC běh #227: **N +0.** H-B krok 0: offline 11 passed (lokálně i v Actions), `sha256sum -c` OK; Actions 49203037180 krok brány selhal na `api.llama.fi/emissions` HTTP 402 (placené API) ⇒ žádná data, bez verdiktu B1–B3 (`caddbec`, PR #116). Read-only provoz: 0 událostí, 0 error/critical, DB 31,1 %, bestof 132.
 - 2026-12-14 08:10 UTC běh #228: 0 testů; H-D krok 0 novelty/data gate = duplikát K11 (f696441) ⇒ NO-GO bez stažení, `80175d4`, PR #117; N +0.
 - 2026-12-14 11:10 UTC běh #229: 0 testů; F3 krok 0 count/PIT gate ⇒ DATA NO-GO bez stažení (≤55 < 60), `cc70afb`, PR #118; N +0.
+- 2026-12-14 16:10 UTC běh #230: 0 testů tržních dat; G3d krok 0 power preflight (`episode_power_preflight.py` @ 4bf70da, DIAGNOSTIC_ONLY, 4 scénáře) ⇒ NO-GO bez stažení (max 238 < 300 epizod), `8b105fe`, PR #120; N +0.
