@@ -1,0 +1,62 @@
+{
+ "days_upbit_krw_xrp_upper": 3338,
+ "max_declustered_episodes_14d": 238,
+ "screens": {
+  "gate40_h3d": {
+   "n": 40,
+   "sigma": 0.069,
+   "n_effective": 40.0,
+   "minimum_detectable_gross_return": 0.03364,
+   "roundtrip_cost": 0.0023,
+   "required_gross_return_for_net_detection": 0.03594,
+   "required_gross_return_for_gate": 0.03594,
+   "small_sample_warning": false,
+   "power_assumption": 0.8,
+   "alpha_assumption": 0.05,
+   "status": "DIAGNOSTIC_ONLY",
+   "assumptions": "preregistered DEFF and sigma; normal approximation; two-sided Bonferroni; no observed returns"
+  },
+  "gate40_h14d": {
+   "n": 40,
+   "sigma": 0.15,
+   "n_effective": 40.0,
+   "minimum_detectable_gross_return": 0.07312,
+   "roundtrip_cost": 0.0023,
+   "required_gross_return_for_net_detection": 0.07542,
+   "required_gross_return_for_gate": 0.07542,
+   "small_sample_warning": false,
+   "power_assumption": 0.8,
+   "alpha_assumption": 0.05,
+   "status": "DIAGNOSTIC_ONLY",
+   "assumptions": "preregistered DEFF and sigma; normal approximation; two-sided Bonferroni; no observed returns"
+  },
+  "ub_h3d": {
+   "n": 238,
+   "sigma": 0.069,
+   "n_effective": 238.0,
+   "minimum_detectable_gross_return": 0.01379,
+   "roundtrip_cost": 0.0023,
+   "required_gross_return_for_net_detection": 0.01609,
+   "required_gross_return_for_gate": 0.01609,
+   "small_sample_warning": false,
+   "power_assumption": 0.8,
+   "alpha_assumption": 0.05,
+   "status": "DIAGNOSTIC_ONLY",
+   "assumptions": "preregistered DEFF and sigma; normal approximation; two-sided Bonferroni; no observed returns"
+  },
+  "ub_h14d": {
+   "n": 238,
+   "sigma": 0.15,
+   "n_effective": 238.0,
+   "minimum_detectable_gross_return": 0.02998,
+   "roundtrip_cost": 0.0023,
+   "required_gross_return_for_net_detection": 0.03228,
+   "required_gross_return_for_gate": 0.03228,
+   "small_sample_warning": false,
+   "power_assumption": 0.8,
+   "alpha_assumption": 0.05,
+   "status": "DIAGNOSTIC_ONLY",
+   "assumptions": "preregistered DEFF and sigma; normal approximation; two-sided Bonferroni; no observed returns"
+  }
+ }
+}
