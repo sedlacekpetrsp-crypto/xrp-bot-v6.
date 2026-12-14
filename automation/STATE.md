@@ -38,14 +38,13 @@ jen nárazově ⇒ běhy #117–#225 převážně „bez nové změny“; souča
   success → `RESULTS.md` `18973f0` (větev `research/volatility-harvest-20261212`). G4 bootstrap (α 0,05/16) a G7 DSR (≤ 0,185 vs 0,95, N 466)
   selhaly u všech 16; popisně XRP/BTC a XRP/SOL kladný přírůstek ≈ +2,5…+5,6 % log/segment i ×3 (≈ PR #18), v šumu. N +16. STOP, bez variant.
   Artefakt (data_source.json se SHA-256 304 zipů, trades.csv) jen na GitHubu (id 16701569265) — shell ho nestáhne (blob mimo allowlist).
-- (3) **H-B TOKEN_UNLOCK_PRE_DRIFT krok 0 = BLOKOVÁNO (zdroj placený)** — běh #227: `f4192ad`/`bef49c0`, Actions 49203037180:
-  `api.llama.fi/emissions` HTTP 402 ⇒ bez dat, N +0; `RESULTS.md` `caddbec`, draft PR #116. Čeká rozhodnutí vlastníka; výchozí = NO-GO (data).
-- (4) **H-D DELISTING_POST_ANNOUNCEMENT_DRIFT = NO-GO bez běhu (duplikát K11)** — běh #228: `research/delisting-drift-step0-20261214`
-  `80175d4`, draft **PR #117**. K11 `f696441` DATA NO-GO (Wayback SPA 0 vykreslených snímků ⇒ PIT 100 % unverified; CMS jen od
-  2022-02-17; 50/24 < 60/25). Znovuotevření jen s nezávislým bezplatným PIT zdrojem (otevřená datová otázka, Q k PR #117). N +0.
-- **Další běh:** (5) **F3 BNB_LAUNCHPOOL_STAKING_DEMAND** — zmrazit jen pre-check (počet Launchpool článků v CMS ≥ 2022-02-17 do
-  HODLer éry + PIT svědek nezávislý na Wayback); bez něj DATA NO-GO a hned (6) **G3d XRP_KOREAN_PREMIUM_EUPHORIA** krok 0
-  (Upbit KRW-XRP 1d + PIT USD/KRW, brána ≥ 40 epizod po shlukování 14 d; jen bezplatné zdroje ověřit před zmrazením).
+- (3) **H-B TOKEN_UNLOCK_PRE_DRIFT = POZASTAVENO (ne NO-GO)** — rozhodnutí vlastníka 12-14 (komentář PR #116 7692367234, účet
+  vlastníka): pozastavit do dostupnosti vhodných **bezplatných** historických PIT dat; **bez placených dat**; pravidelně (≈ 1× týdně,
+  krátce) ověřovat dostupnost a alternativní bezplatné zdroje; po získání validních PIT dat obnovit PAPER výzkum (DODATEK 2 + nový
+  RUN_REQUEST, protokol `4fb90de` + DODATEK 1 `f4192ad` zachovány). Běh #227: Actions 49203037180 `api.llama.fi/emissions` HTTP 402,
+  bez dat, N +0, `RESULTS.md` `caddbec`, draft PR #116. Bez merge/deploy/LIVE.
+  **Další běh — hlavní stopa → H-D DELISTING_POST_ANNOUNCEMENT_DRIFT krok 0** (fronta 0472): nejdřív ověřit bezplatné oficiální
+  zdroje (oznámení Binance přes Wayback, Binance Vision), pak zmrazit protokol datové brány.
 
 ## CHECKPOINT (přepisuje se; stav k 2026-12-14 08:15 UTC, autopilot běh #228 — **hlavní stopa: H-A NO-GO, #112 NO-GO 0/16, H-B BLOKOVÁNO (placený zdroj, PR #116), H-D NO-GO = duplikát K11 (PR #117); další F3 pre-check**; live **85abf78** beze změny; **DEPLOY FREEZE do 12-15 00:00Z**; ostatní otevřené body viz níže a archiv)
 - **Běh #228 (12-14 08:03 UTC) — H-D krok 0 = NO-GO bez běhu (N +0):** H-D (0472) = parametrická varianta K11 (L 1 h, H 7 d), K11 DATA NO-GO `f696441` (Wayback 0 vykreslených, 146/146 pit_unverified; 50/24 < 60/25); tentýž PIT zdroj ⇒ strukturálně stejné. `STEP0_DECISION.md` `80175d4`, draft **PR #117**. Provoz: live 85abf78, logy {error|critical 03:04–08:05Z} 0 (hasMore false), DB 332 830 399 B ≈ 31,0 %, bestof 132 (max 132). (#227: H-B BLOKOVÁNO HTTP 402, PR #116.)
