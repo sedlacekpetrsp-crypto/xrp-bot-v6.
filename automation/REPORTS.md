@@ -1999,3 +1999,11 @@ TESTY: 4 passed (builder), `PIPELINE_E.sha256` OK. Bez tržních dat; INVALID_RU
 CHATGPT: PR #122 k Q113a/b (verdikt integrity + návrh okna F), async.
 DALŠÍ KROK: 12-16 kontrolní vyhodnocení forward RSI(2) (konzistence s backtestem, stop-loss pravidlo).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-15, 08:03 UTC, běh #234
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — protokol ZMRAZEN před výpočtem `835435b` (K1–K5), PRELIM `c68293d` (Actions 49485132331, data do 12-14), draft PR #123; FINAL 12-16.
+PROVOZ: live 85abf78 beze změny, 0 událostí od 03:00Z, 0 error/critical 03:04–07:07Z, DB 333,7 MB ≈ 31,1 %, bestof max 132 (0 nových duplicit).
+TESTY: 6 passed. PRELIM: K1 SOULAD (způsobilé dny BTC 5/ETH 1/XRP 0/LTC 1 ⇒ μ 0,58 signálu, pozorováno 0), K2 OK, K3 nelze (0 obchodů), K5 nespuštěno; 0 obchodů = režim pod SMA200 (B&H −33 %), ne chyba. Nehodnotí ziskovost; N +0.
+CHATGPT: PR #123 — definice K1 (signály místo obchodů), práh p < 0,05, nízká síla hlavního vyhodnocení (SE ≈ 1,4 %/obchod při 30), async.
+DALŠÍ KROK: 12-16 ≥ 01:00Z FINAL (`RUN_REQUEST_INTERIM`) → zápis + krátká zpráva vlastníkovi.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
