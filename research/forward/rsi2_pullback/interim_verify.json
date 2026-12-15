@@ -1,0 +1,49 @@
+{
+ "verifies": "interim_review.json",
+ "verifies_status": "PRELIM",
+ "window": [
+  "2026-11-07",
+  "2026-12-14"
+ ],
+ "archives_checked": 416,
+ "per_symbol": {
+  "BTCUSDT": {
+   "bt_eligible_days": 1308,
+   "bt_signal_days": 111,
+   "fwd_eligible_days": 5,
+   "fwd_signal_days": 0,
+   "fwd_signal_dates": []
+  },
+  "ETHUSDT": {
+   "bt_eligible_days": 1262,
+   "bt_signal_days": 96,
+   "fwd_eligible_days": 1,
+   "fwd_signal_days": 0,
+   "fwd_signal_dates": []
+  },
+  "XRPUSDT": {
+   "bt_eligible_days": 1181,
+   "bt_signal_days": 94,
+   "fwd_eligible_days": 0,
+   "fwd_signal_days": 0,
+   "fwd_signal_dates": []
+  },
+  "LTCUSDT": {
+   "bt_eligible_days": 950,
+   "bt_signal_days": 80,
+   "fwd_eligible_days": 1,
+   "fwd_signal_days": 0,
+   "fwd_signal_dates": []
+  }
+ },
+ "mu": 0.584592183507665,
+ "S": 0,
+ "p_two_sided": 1.0,
+ "ref_n_x1": 203,
+ "ref_mean_pct": 0.6785521539947484,
+ "ref_sd_pct": 7.645521896939869,
+ "x2_return_pct_from_equity": 0.0,
+ "x2_loss_streak": 0,
+ "verdict": "SHODA",
+ "differences": []
+}

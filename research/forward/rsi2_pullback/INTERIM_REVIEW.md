@@ -19,3 +19,5 @@ Protokol `INTERIM_REVIEW_PROTOCOL.md` (zmrazen před výpočtem). Signální dny
 **Rozhodnutí:** pokračovat beze změny do hlavního vyhodnocení (≥ 30 obchodů, nejdřív 2027-01-05).
 
 Výhradně PAPER výzkum. Není to zisková strategie.
+
+**Nezávislý přepočet (DODATEK 1, `interim_verify.py`, 416 archivů se SHA-256):** SHODA
