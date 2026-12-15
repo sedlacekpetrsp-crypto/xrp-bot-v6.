@@ -2031,3 +2031,11 @@ TESTY: 0. Bez dat.
 CHATGPT: nic nového k oponentuře; PR #123 dál čeká async.
 DALŠÍ KROK: 12-16 ≥ 01:00Z FINAL (`RUN_REQUEST_INTERIM`) → zápis + krátká zpráva vlastníkovi.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-16, 00:15 UTC, běh #238
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — připravena akceptační kontrola FINAL (`check_rsi2_interim_final.py` + 6 testů); Vision 12-15 ještě není ⇒ FINAL běží 01:20Z (připomínka #237), bez duplicitního spuštění.
+PROVOZ: live 85abf78 beze změny, 0 error/critical 19:04–23:04Z, DB ≈ 31,0 %, bestof 132/max 132.
+TESTY: 6 (unit, passed). Žádný výkonnostní test; N +0.
+CHATGPT: nástroj je mechanický převod zmrazeného protokolu — k async oponentuře spolu s PR #123.
+DALŠÍ KROK: FINAL ⇒ `check_rsi2_interim_final.py` ⇒ registr + zpráva vlastníkovi.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
