@@ -1,0 +1,83 @@
+{
+ "status": "PRELIM",
+ "window": [
+  "2026-11-07",
+  "2026-12-14"
+ ],
+ "forward_updated_for": "2026-12-14",
+ "per_symbol": {
+  "BTCUSDT": {
+   "bt_eligible_days": 1308,
+   "bt_signal_days": 111,
+   "p_signal_per_eligible_day": 0.08486238532110092,
+   "fwd_eligible_days": 5,
+   "fwd_signal_days": 0,
+   "fwd_signal_dates": [],
+   "bt_trades_x1": 57
+  },
+  "ETHUSDT": {
+   "bt_eligible_days": 1262,
+   "bt_signal_days": 96,
+   "p_signal_per_eligible_day": 0.07606973058637084,
+   "fwd_eligible_days": 1,
+   "fwd_signal_days": 0,
+   "fwd_signal_dates": [],
+   "bt_trades_x1": 52
+  },
+  "XRPUSDT": {
+   "bt_eligible_days": 1181,
+   "bt_signal_days": 94,
+   "p_signal_per_eligible_day": 0.07959356477561388,
+   "fwd_eligible_days": 0,
+   "fwd_signal_days": 0,
+   "fwd_signal_dates": [],
+   "bt_trades_x1": 49
+  },
+  "LTCUSDT": {
+   "bt_eligible_days": 950,
+   "bt_signal_days": 80,
+   "p_signal_per_eligible_day": 0.08421052631578947,
+   "fwd_eligible_days": 1,
+   "fwd_signal_days": 0,
+   "fwd_signal_dates": [],
+   "bt_trades_x1": 45
+  }
+ },
+ "K1": {
+  "verdict": "SOULAD",
+  "mu": 0.584592183507665,
+  "S": 0,
+  "p_two_sided": 1.0
+ },
+ "K2": {
+  "verdict": "OK",
+  "entries_x1_incl_open": 0,
+  "bad_entries": []
+ },
+ "K3": {
+  "verdict": "nelze (n < 5)",
+  "n_forward": 0,
+  "bt_mean_pct": 0.6785521539947484,
+  "bt_sd_pct": 7.645521896939869,
+  "fwd_mean_pct": null,
+  "z": null
+ },
+ "K4": {
+  "verdict": "shodný model, neměřitelné v PAPER bez exekuce",
+  "fee_per_side": 0.00095,
+  "slip_per_side": 0.0002
+ },
+ "K5": {
+  "verdict": "nespuštěno",
+  "x2_return_pct": 0.0,
+  "x2_loss_streak": 0
+ },
+ "I1": {
+  "expected_trades_unconditional": 3.4253996447602133,
+  "p_zero_trades": 0.0325362754384806,
+  "forward_days": 38,
+  "bt_trades_x1": 203,
+  "bt_days": 2252
+ },
+ "decision": "pokračovat beze změny do hlavního vyhodnocení (≥ 30 obchodů, nejdřív 2027-01-05)"
+}
