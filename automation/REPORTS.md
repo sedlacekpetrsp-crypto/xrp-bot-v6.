@@ -1991,3 +1991,11 @@ TESTY: 4 passed (builder); `sha256sum -c PIPELINE_E.sha256` OK (zmrazená pipeli
 CHATGPT: PR #122 k Q113a (INVALID_RUN bez one-shot běhu), async.
 DALŠÍ KROK: ≥ 12-15 01:00Z znovu list_events/list_deploys ⇒ `e_deploys.json` (complete) + `RESULTS.md` INVALID_RUN, komentář #106; RUN_REQUEST_E NEodesílat. 12-16 forward RSI(2).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-15, 03:03 UTC, běh #233
+HLAVNÍ STOPA: PM okno E integrita — **FINÁLNĚ INVALID_RUN** (aa003a9 → 85abf78 mění `polymarket_paper/`, PR #114); `e_deploys.json` complete=true, 0 nových událostí 23:04Z→03:04Z; `RESULTS.md`, `research/pm-e-integrity-20261214` `5cf8f55`, draft PR #122, komentář #106. RUN_REQUEST_E neodeslán. N +0.
+PROVOZ: live 85abf78 beze změny, 0 error/critical 23:04–03:04Z, DB 333,2 MB ≈ 31,0 %, bestof max 132 (0 nových duplicit), pm_paper_events 59/1 h.
+TESTY: 4 passed (builder), `PIPELINE_E.sha256` OK. Bez tržních dat; INVALID_RUN ≠ ztráta, o hraně nic.
+CHATGPT: PR #122 k Q113a/b (verdikt integrity + návrh okna F), async.
+DALŠÍ KROK: 12-16 kontrolní vyhodnocení forward RSI(2) (konzistence s backtestem, stop-loss pravidlo).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

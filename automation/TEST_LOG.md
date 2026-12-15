@@ -307,3 +307,4 @@
 - 2026-12-14 16:10 UTC běh #230: 0 testů tržních dat; G3d krok 0 power preflight (`episode_power_preflight.py` @ 4bf70da, DIAGNOSTIC_ONLY, 4 scénáře) ⇒ NO-GO bez stažení (max 238 < 300 epizod), `8b105fe`, PR #120; N +0.
 - 2026-12-14 20:10 UTC běh #231: 0 testů; triáž fronty (16 položek) proti řádku power P1–P5 ⇒ fronta vyčerpána, `reports/queue-triage-20261214.md` `693c1be`, PR #121; N +0.
 - 2026-12-14 23:10 UTC běh #232: 4 testy (builder e_deploys, passed) + `sha256sum -c PIPELINE_E.sha256` OK; PM okno E integrita předběžně INVALID_RUN (aa003a9→85abf78 mění polymarket_paper/), `e8d1c2a`, PR #122; N +0.
+- 2026-12-15 03:10 UTC běh #233: 4 testy (builder e_deploys, passed) + `PIPELINE_E.sha256` OK; PM okno E FINÁLNĚ INVALID_RUN (integrita, complete=true), `5cf8f55`, PR #122, komentář #106; RUN_REQUEST_E neodeslán; N +0.
