@@ -123,6 +123,31 @@ class Tests(unittest.TestCase):
         self.assertIn('DOGE-USDT-SWAP', seen)
 
 
+class FundingTests(unittest.TestCase):
+    def test_funding_charged_per_crossed_settlement_never_credited(self):
+        H8 = m.FUNDING_STEP
+        for side, stop in (('LONG', 98.), ('SHORT', 102.)):
+            s = m.initial(); s['activated_at'] = 1
+            t0 = 3*H8+T0
+            a = dict(candle=t0-10, signal=side, base_signal=True, data_status='available', futures_provider='binance', stop=stop)
+            s = m.advance(s, {'BTCUSDT': q(100, t0)}, {'BTCUSDT': a}, t0)
+            p = s['positions']['BTCUSDT']
+            notional = p['entry_price']*p['qty']
+            self.assertEqual(m.funding(p, t0+H8//2), 0.)          # no settlement crossed
+            self.assertAlmostEqual(m.funding(p, 4*H8), notional*m.FUNDING_RATE)
+            self.assertAlmostEqual(m.funding(p, 6*H8+1), 3*notional*m.FUNDING_RATE)
+            base = m.net(p, 100.)[0]
+            self.assertAlmostEqual(base-m.net(p, 100., 4*H8)[0], notional*m.FUNDING_RATE)  # cost for both sides
+            s = m.advance(s, {'BTCUSDT': q(stop, 4*H8+5)}, {}, 4*H8+5)  # stop after one settlement
+            t = s['trades'][0]
+            self.assertAlmostEqual(t['funding'], notional*m.FUNDING_RATE)
+            self.assertAlmostEqual(s['balance'], m.START+t['pnl'])
+
+    def test_legacy_position_without_open_time_has_no_funding(self):
+        p = dict(entry_price=100., qty=1., direction=1)
+        self.assertEqual(m.funding(p, 10*m.FUNDING_STEP), 0.)
+
+
 STEP = m.STEP5
 
 if __name__ == '__main__':

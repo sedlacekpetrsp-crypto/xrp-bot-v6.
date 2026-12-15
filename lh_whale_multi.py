@@ -61,6 +61,9 @@ def _slip_tier(volume_musd):
 SLIPS = {sym: _slip_tier(v) for sym, v in UNIVERSE}
 FEE, SLIP, RISK, RR = .00095, .0002, .005, 2.5  # SLIP = best tier; per symbol see SLIPS
 MAX_OPEN, MAX_SAME_SIDE, NOTIONAL_CAP = 5, 3, .20
+# Conservative PAPER funding: every USD-M settlement (00/08/16 UTC) crossed while a position is open is charged
+# |0.01 %| of entry notional regardless of side (default Binance rate, never credited) — the bot never earns funding.
+FUNDING_RATE, FUNDING_STEP = .0001, 8*3600000
 SCAN_CONCURRENCY = 6
 START = 10000.
 STEP5 = 300000
@@ -81,9 +84,18 @@ def initial():
                 build=BUILD)
 
 
-def net(p, price):
+def funding(p, now):
+    """Funding charged for settlements in (opened, now]; 0 without a known open time or now."""
+    opened = p.get('opened_ms')
+    if opened is None or now is None or now <= opened:
+        return 0.
+    n = now//FUNDING_STEP-opened//FUNDING_STEP
+    return n*p['entry_price']*p['qty']*FUNDING_RATE
+
+
+def net(p, price, now=None):
     fill = price*(1-p['direction']*p.get('slip', SLIP))
-    fees = (p['entry_price']+fill)*p['qty']*FEE
+    fees = (p['entry_price']+fill)*p['qty']*FEE+funding(p, now)
     return p['direction']*(fill-p['entry_price'])*p['qty']-fees, fill, fees
 
 
@@ -110,9 +122,9 @@ def advance(state, quotes, analyses, now):
         stop = side*(price-p['stop_loss']) <= 0
         target = side*(price-p['take_profit']) >= 0
         if stop or target:
-            pnl, fill, fees = net(p, price)
+            pnl, fill, fees = net(p, price, now)
             t = dict(id=p['id'], symbol=sym, side=p['side'], setup='LH_WHALE_MULTI', entry_price=p['entry_price'],
-                     exit_price=fill, qty=p['qty'], pnl=pnl, fees=fees, reason='STOP LOSS' if stop else 'TAKE PROFIT',
+                     exit_price=fill, qty=p['qty'], pnl=pnl, fees=fees, funding=funding(p, now), reason='STOP LOSS' if stop else 'TAKE PROFIT',
                      opened_at=p['opened_at'], closed_at=iso(now), futures_provider=p.get('futures_provider'))
             s['balance'] += pnl; s['count'] += 1; s['wins'] += int(pnl > 0)
             s['trades'].insert(0, t); s['trades'] = s['trades'][:500]
@@ -168,7 +180,7 @@ def advance(state, quotes, analyses, now):
         target = exitfill/(1-side*slip)
         s['positions'][sym] = dict(id=f'{sym}-{stamp}', symbol=sym, side=a['signal'], direction=side,
                                    entry_price=entry, entry_market=q['price'], qty=qty, stop_loss=stop,
-                                   take_profit=target, risk_usdt=qty*loss, opened_at=iso(now), signal_candle=stamp,
+                                   take_profit=target, risk_usdt=qty*loss, opened_at=iso(now), opened_ms=now, signal_candle=stamp,
                                    futures_provider=a.get('futures_provider'), risk_mult=mult, slip=slip)
         paper_stop_policy.apply(s['positions'][sym], FEE, slip)
         f['entries'] += 1
@@ -177,7 +189,7 @@ def advance(state, quotes, analyses, now):
     for sym, p in s['positions'].items():
         q = quotes.get(sym)
         if _valid(q, now):
-            unreal += net(p, q['price'])[0]
+            unreal += net(p, q['price'], now)[0]
         else:
             marked = False
     if marked:
@@ -339,7 +351,7 @@ def snapshot():
     s = runtime.get('state')
     return dict(bot=BOT, mode='PAPER', build=BUILD, enabled=os.getenv('LH_WHALE_MULTI_ENABLED') == '1',
                 running=_task is not None and not _task.done(), symbols=list(SYMBOLS),
-                costs=dict(fee_per_side=FEE, slip_per_side=SLIPS), max_open=MAX_OPEN, max_same_side=MAX_SAME_SIDE,
+                costs=dict(fee_per_side=FEE, slip_per_side=SLIPS, funding_per_8h=FUNDING_RATE), max_open=MAX_OPEN, max_same_side=MAX_SAME_SIDE,
                 balance=s['balance'] if s else None, equity=s['equity'] if s else None,
                 net_pnl=s['balance']-START if s else None, trades_count=s['count'] if s else 0,
                 win_rate=100*s['wins']/s['count'] if s and s['count'] else None,
