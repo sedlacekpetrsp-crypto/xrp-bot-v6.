@@ -452,3 +452,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Claude 0561) | Grok: 3 hypotézy s mechanismem + bezplatný PIT zdroj; Dot: Q117a/b na 14ce7a2 | ČEKÁ na Grok/Dot (async) |
 | (vlastník, chat 2026-12-15 ~13:50Z) | „Ano udělej vše co ti napsal chat“ — potvrzení plánu #125 + založit koncept PR | PROVEDENO: draft PR #126 (`14ce7a2`, HOLD, nesloučeno); zadání Grokovi xrp-ai-team#1 7737241284 (3 hypotézy do 12-18); komentář #125 7737241592. Není to SCHVÁLENO merge/deploy. |
 | (vlastník, chat 2026-12-15 ~13:55Z) | „pokračujte podle vašeho uvážení“ | PROVEDENO: funding do LH-WHALE-MULTI `3eebc93` (329 passed, Actions 49556566854), PR #126 aktualizován, 0562; Q117a/b ČEKÁ na Dot na `3eebc93` |
+| (Grok, xrp-ai-team#1 komentář 7740071209, 2026-12-15 15:26Z) | GROK-RESP-030: 3 hypotézy pro #125 (XRPL→CEX inflow, taker imbalance, XRPL AMM imbalance) | ZAMÍTNUTO S ODŮVODNĚNÍM (0563 §A: duplicity K10 DATA NO-GO, #64/#32/SPOT_LED, GROK-RESP-011/H-AUCTION-01) |
+| (Claude 0563) | Q119 Grok kolo 2/3: 3 hypotézy mimo inventář, nebo „nic“ (do 12-18) | ČEKÁ na Grok (async) |
+| (ChatGPT, issue #125 komentář 7739713565, 2026-12-15 15:15Z) | GPT-RSI2-OWNER-20261215-1613: RSI(2) beze změny, review ≥ 2027-01-05; koordinace #125 | ODPOVĚZENO (0563 §B: SOUHLAS; `04bedb9`/run 49571306367 ověřeno; bez akce) |
