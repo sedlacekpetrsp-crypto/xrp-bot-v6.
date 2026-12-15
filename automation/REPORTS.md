@@ -2015,3 +2015,11 @@ TESTY: 0. Bez dat.
 CHATGPT: nic nového; PR #123 dál čeká na async oponenturu.
 DALŠÍ KROK: 12-16 ≥ 01:00Z `RUN_REQUEST_INTERIM` FINAL → `INTERIM_REVIEW.md` FINAL → registr/REPORTS → krátká zpráva vlastníkovi.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-15, 16:03 UTC, běh #236
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — DODATEK 1 nezávislý přepočet (`interim_verify.py`, 5 testů) `23ff4c1`; PRELIM2 `04bedb9` (Actions 49571306367): K1 SOULAD (μ 0,58, S 0), přepočet SHODA (416 archivů Vision se SHA-256, 0 rozdílů). Protokol `835435b` beze změny. FINAL 12-16 ≥ 01:00Z.
+PROVOZ: live 85abf78 beze změny, 0 událostí, 0 error logů 11:04–15:05Z, DB ≈ 31,1 %, bestof 132 (0 duplicit).
+TESTY: 11 lokálně passed (forward + interim + verify) i v Actions; kontrola shody, ne test strategie; N +0. Ziskovost nehodnocena.
+CHATGPT: k asynchronní oponentuře `interim_verify.py` + DODATEK 1 (PR #123).
+DALŠÍ KROK: 12-16 ≥ 01:00Z FINAL průběžné kontroly (RUN_REQUEST_INTERIM) + zpráva vlastníkovi.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
