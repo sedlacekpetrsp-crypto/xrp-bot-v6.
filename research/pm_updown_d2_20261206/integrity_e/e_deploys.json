@@ -1,0 +1,61 @@
+{
+ "any_intermediate_code_change": true,
+ "commit_end": "85abf7892911e0b897bc8cd1e8c5f6494abe7356",
+ "commit_start": "aa003a92036723a9ea8b7c8cb69ecc4b35dbed4d",
+ "complete": true,
+ "deploy_ts": [
+  1796733774,
+  1796733814,
+  1797112361,
+  1797112407,
+  1797165406,
+  1797165436
+ ],
+ "events": [
+  {
+   "id": "evt-dcbvmjmfm2fs738nk720",
+   "ts": 1796733774,
+   "type": "deploy_started"
+  },
+  {
+   "id": "evt-dcbvmtmfm2fs738nkctg",
+   "ts": 1796733814,
+   "type": "deploy_ended"
+  },
+  {
+   "id": "evt-dces4a8d9mgs73cmi5ig",
+   "ts": 1797112361,
+   "type": "deploy_started"
+  },
+  {
+   "id": "evt-dces4lqu0lps73dqth5g",
+   "ts": 1797112407,
+   "type": "deploy_ended"
+  },
+  {
+   "id": "evt-dcf92njtqb8s73cahno0",
+   "ts": 1797165406,
+   "type": "zero_downtime_redeploy_started"
+  },
+  {
+   "id": "evt-dcf92v5ckfvc73bl37c0",
+   "ts": 1797165436,
+   "type": "zero_downtime_redeploy_ended"
+  }
+ ],
+ "instant_pair_code_changed": true,
+ "integrity_verdict": "INVALID_RUN",
+ "intermediate_steps": [
+  {
+   "from": "aa003a92036723a9ea8b7c8cb69ecc4b35dbed4d",
+   "polymarket_paper_changed": false,
+   "to": "bca38a234669f2affa32206b1e1e8307eb1e74a1"
+  },
+  {
+   "from": "bca38a234669f2affa32206b1e1e8307eb1e74a1",
+   "polymarket_paper_changed": true,
+   "to": "85abf7892911e0b897bc8cd1e8c5f6494abe7356"
+  }
+ ],
+ "listed_at": "2026-12-15T03:04:00Z"
+}
