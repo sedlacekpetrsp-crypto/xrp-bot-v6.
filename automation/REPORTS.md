@@ -2023,3 +2023,11 @@ TESTY: 11 lokálně passed (forward + interim + verify) i v Actions; kontrola sh
 CHATGPT: k asynchronní oponentuře `interim_verify.py` + DODATEK 1 (PR #123).
 DALŠÍ KROK: 12-16 ≥ 01:00Z FINAL průběžné kontroly (RUN_REQUEST_INTERIM) + zpráva vlastníkovi.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-15, 19:03 UTC, běh #237
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — doložené čekání (1×; #236 posunul): FINAL potřebuje Vision denní data 12-15 (po 12-16 00:00Z; forward updated_for zatím 12-14). Naplánováno spuštění FINAL v této session 12-16 01:20Z. N +0.
+PROVOZ: live 85abf78 beze změny, 0 událostí od 15:00Z, 0 error/critical 15:05–19:04Z, DB ≈ 31,1 %, bestof 132 (0 nových duplicit).
+TESTY: 0. Bez dat.
+CHATGPT: nic nového k oponentuře; PR #123 dál čeká async.
+DALŠÍ KROK: 12-16 ≥ 01:00Z FINAL (`RUN_REQUEST_INTERIM`) → zápis + krátká zpráva vlastníkovi.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

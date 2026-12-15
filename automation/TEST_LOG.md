@@ -311,3 +311,4 @@
 - 2026-12-15 08:50 UTC běh #234: 6 testů (interim review + forward mechanika, passed lokálně i v Actions 49485132331); forward RSI(2) průběžná kontrola — protokol ZMRAZEN `835435b`, PRELIM `c68293d` (data do 12-14): K1 SOULAD (μ 0,58, S 0, způsobilé dny 5/1/0/1), K2 OK, K3 nelze (n 0), K5 nespuštěno; draft PR #123; forward obnoven 49485130112; N +0 (kontrola, ne test strategie).
 - 2026-12-15 12:10 UTC běh #235: 0 testů; doložené čekání na Vision data 12-15 pro FINAL RSI(2) interim review (12-16 ≥ 01:00Z); provoz OK; N +0.
 - 2026-12-15 16:30 UTC běh #236: 11 testů (forward + interim + 5 nových verify, passed lokálně i v Actions 49571306367); RSI(2) interim DODATEK 1 nezávislý přepočet `23ff4c1`, PRELIM2 `04bedb9`: K1 SOULAD, přepočet SHODA (416 archivů); N +0.
+- 2026-12-15 19:10 UTC běh #237: 0 testů; doložené čekání na Vision 12-15 pro FINAL RSI(2) interim (12-16 01:20Z naplánováno); N +0.
