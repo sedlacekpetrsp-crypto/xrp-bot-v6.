@@ -316,3 +316,4 @@
 - 2026-12-16 01:25 UTC FINAL pokus 1 (follow-up #237): Actions 49691905762 success (offline testy + hashe OK), bez nových dat Vision 12-15 ⇒ bez výsledku, checker WAIT; retry 02:40Z; N +0.
 - 2026-12-16 02:45 UTC FINAL pokus 2: Actions 49703569300 success, Vision 12-15 stále 404 ⇒ WAIT; předáno běžnému autopilotu (~04:03Z); N +0.
 - 2026-12-16 03:10 UTC běh #239: FINAL pokus 3 `9c4c007` ⇒ Actions 49706804008 success (offline testy + hashe OK), Vision 12-15 stále nezveřejněna ⇒ `updated_for` 12-14, checker WAIT rc=2; doložené čekání, další pokus příští běh; N +0.
+- 2026-12-16 08:15 UTC běh #240: FINAL pokus 4 `94b0eae` ⇒ Actions 49740319890 success ⇒ výsledek `e057628` (Vision 12-15 dostupná); `check_rsi2_interim_final.py` = ACCEPT rc 0: K1 SOULAD (μ=0.58, S=0, p=1.000), K2 OK, K3 nelze (n=0), K5 nespuštěno, přepočet SHODA ⇒ pokračovat beze změny do hlavního vyhodnocení (≥ 30 obchodů, ≥ 2027-01-05); N +0; nehodnotí ziskovost.
