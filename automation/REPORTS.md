@@ -2063,3 +2063,11 @@ TESTY: 0 (protokol, žádná data); náklady ×1/×2/×3, benchmark hotovost + E
 CHATGPT: protokol k async oponentuře (Q121a novost, Q121c náklady Dot) v PR #127 + dialog.
 DALŠÍ KROK: engine/fetch/evaluate + testy + workflow ⇒ RUN_REQUEST ⇒ výsledek do pátku 18.12.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-16, 15:55 UTC, běh #242
+HLAVNÍ STOPA: XS_INTRADAY_SEASONALITY_4H — kód + testy + workflow (`1a0df04`) ⇒ RUN_REQUEST `db99814` ⇒ Actions 49832761767 ⇒ RESULTS `c9e0a99`: **NO-GO na G0** (validace/holdout neotevřeny).
+PROVOZ: live 85abf78 beze změny, jen 2× přechodná Binance HTTP 500 (14:00Z), DB ≈ 31,0 %, bestof 132/max 132.
+TESTY: 1 PAPER backtest (ladění 2020-07…2022-12, 934 symbolů PIT): hrubě +4,6 bp/4h blok (NW t 4,37) vs náklad ×1 18,5 bp ⇒ poměr 0,25 < 3; čistý log ×1 −7,76, ×2 −17,93; benchmark hotovost lepší; N +3 (469).
+CHATGPT: výsledek k async oponentuře (dialog 0570, PR #127).
+DALŠÍ KROK: audit hypotéz #125 přes P1–P5, jinak vlastní kandidát s nízkým obratem → protokol.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
