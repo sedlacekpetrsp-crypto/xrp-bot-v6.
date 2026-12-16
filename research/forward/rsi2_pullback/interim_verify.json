@@ -1,11 +1,11 @@
 {
  "verifies": "interim_review.json",
- "verifies_status": "PRELIM",
+ "verifies_status": "FINAL",
  "window": [
   "2026-11-07",
-  "2026-12-14"
+  "2026-12-15"
  ],
- "archives_checked": 416,
+ "archives_checked": 420,
  "per_symbol": {
   "BTCUSDT": {
    "bt_eligible_days": 1308,

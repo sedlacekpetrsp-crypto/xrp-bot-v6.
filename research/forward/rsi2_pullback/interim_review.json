@@ -1,10 +1,10 @@
 {
- "status": "PRELIM",
+ "status": "FINAL",
  "window": [
   "2026-11-07",
-  "2026-12-14"
+  "2026-12-15"
  ],
- "forward_updated_for": "2026-12-14",
+ "forward_updated_for": "2026-12-15",
  "per_symbol": {
   "BTCUSDT": {
    "bt_eligible_days": 1308,
@@ -73,9 +73,9 @@
   "x2_loss_streak": 0
  },
  "I1": {
-  "expected_trades_unconditional": 3.4253996447602133,
-  "p_zero_trades": 0.0325362754384806,
-  "forward_days": 38,
+  "expected_trades_unconditional": 3.515541740674956,
+  "p_zero_trades": 0.029731691723695188,
+  "forward_days": 39,
   "bt_trades_x1": 203,
   "bt_days": 2252
  },

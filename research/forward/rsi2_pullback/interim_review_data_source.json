@@ -417,6 +417,10 @@
 "sha256": "e442561f54b925b231639a980a0fb84e70ab805eb96b50bf14300df9c4f5184b"
 },
 {
+"url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1d/BTCUSDT-1d-2026-12-15.zip",
+"sha256": "368b8ae84b10a516681d9081fd73b4d7200cf377f969ededd7ce250b533d3f41"
+},
+{
 "url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/1d/ETHUSDT-1d-2019-06.zip",
 "sha256": "2447c3549842f4729a86147518ec59643263a4555b95a8369a63d7b18e8ccea2"
 },
@@ -831,6 +835,10 @@
 {
 "url": "https://data.binance.vision/data/spot/daily/klines/ETHUSDT/1d/ETHUSDT-1d-2026-12-14.zip",
 "sha256": "dd8c8a6444828845f260dcf988ae52e30f62cce51ce0c1e72d07736aaa05564a"
+},
+{
+"url": "https://data.binance.vision/data/spot/daily/klines/ETHUSDT/1d/ETHUSDT-1d-2026-12-15.zip",
+"sha256": "d6a1b0dcdc048536c39fd2ec54271ded67d1c67e240a1335145a1d9e0c79c914"
 },
 {
 "url": "https://data.binance.vision/data/spot/monthly/klines/XRPUSDT/1d/XRPUSDT-1d-2019-06.zip",
@@ -1249,6 +1257,10 @@
 "sha256": "4e5709807875de462c755e80d21f7375520e12dc180e040a53073148e5a2a8e0"
 },
 {
+"url": "https://data.binance.vision/data/spot/daily/klines/XRPUSDT/1d/XRPUSDT-1d-2026-12-15.zip",
+"sha256": "21cde594b6d761f70ca0e51d45d75b1611e5256700d51f7a65d04d70744c6221"
+},
+{
 "url": "https://data.binance.vision/data/spot/monthly/klines/LTCUSDT/1d/LTCUSDT-1d-2019-06.zip",
 "sha256": "ef71f6058017ebb2796417189713afb16f5482dc97fbfd5f6c9f2e27a3bf0fb0"
 },
@@ -1663,6 +1675,10 @@
 {
 "url": "https://data.binance.vision/data/spot/daily/klines/LTCUSDT/1d/LTCUSDT-1d-2026-12-14.zip",
 "sha256": "38de6014c7e19a219838a79b1b908dc9946ff65bda94aa489f669fb01cbbb26a"
+},
+{
+"url": "https://data.binance.vision/data/spot/daily/klines/LTCUSDT/1d/LTCUSDT-1d-2026-12-15.zip",
+"sha256": "3486bcfcff9b7658942fe483eed7d69af30c7ad769d024fa35c68412d4a8c71f"
 }
 ]
 }
