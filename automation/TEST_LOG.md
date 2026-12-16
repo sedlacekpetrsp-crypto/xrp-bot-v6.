@@ -313,3 +313,4 @@
 - 2026-12-15 16:30 UTC běh #236: 11 testů (forward + interim + 5 nových verify, passed lokálně i v Actions 49571306367); RSI(2) interim DODATEK 1 nezávislý přepočet `23ff4c1`, PRELIM2 `04bedb9`: K1 SOULAD, přepočet SHODA (416 archivů); N +0.
 - 2026-12-15 19:10 UTC běh #237: 0 testů; doložené čekání na Vision 12-15 pro FINAL RSI(2) interim (12-16 01:20Z naplánováno); N +0.
 - 2026-12-16 00:15 UTC běh #238: 6 testů (nové `tests/test_check_rsi2_interim_final.py`, passed lokálně); akceptační kontrola FINAL RSI(2) interim `tools/autopilot/check_rsi2_interim_final.py` (review ↔ přepočet ↔ SHA-256 ↔ sekce Rozhodnutí); suchý běh na `04bedb9` = WAIT; FINAL 01:20Z; N +0.
+- 2026-12-16 01:25 UTC FINAL pokus 1 (follow-up #237): Actions 49691905762 success (offline testy + hashe OK), bez nových dat Vision 12-15 ⇒ bez výsledku, checker WAIT; retry 02:40Z; N +0.
