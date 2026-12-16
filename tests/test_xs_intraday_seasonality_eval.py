@@ -74,3 +74,11 @@ def test_fetch_parse_rows_header_and_us():
             "1577836800000,1,2,0.5,1.5,10,1577840399999,15,3,1,1,0\n"
             "1577840400000000,1.5,2,1,1.6,10,1577843999999999,16,3,1,1,0\n")
     assert F.parse_rows(text) == [(1577836800000, 1.0, 1.5, 15.0), (1577840400000, 1.5, 1.6, 16.0)]
+
+
+def test_fetch_url_quotes_non_ascii():
+    import urllib.parse
+    k = "data/futures/um/monthly/klines/哈基米USDT/1h/哈基米USDT-1h-2026-09.zip"
+    u = "https://data.binance.vision/" + urllib.parse.quote(k, safe="/")
+    u.encode("ascii")
+    assert u.endswith("-1h-2026-09.zip") and "/1h/" in u

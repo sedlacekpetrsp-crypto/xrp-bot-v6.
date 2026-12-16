@@ -78,7 +78,7 @@ def fetch_symbol(sym, out_dir):
         m = re.search(r"-1h-(\d{4}-\d{2})\.zip$", k)
         if not m or not (FIRST <= m.group(1) <= LAST):
             continue
-        url = FILES + k
+        url = FILES + urllib.parse.quote(k, safe="/")         # i ne-ASCII symboly (např. 哈基米USDT)
         blob = _get(url)
         sha = hashlib.sha256(blob).hexdigest()
         chk = _get(url + ".CHECKSUM").decode().split()[0].strip().lower()
