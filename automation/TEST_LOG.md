@@ -314,3 +314,4 @@
 - 2026-12-15 19:10 UTC běh #237: 0 testů; doložené čekání na Vision 12-15 pro FINAL RSI(2) interim (12-16 01:20Z naplánováno); N +0.
 - 2026-12-16 00:15 UTC běh #238: 6 testů (nové `tests/test_check_rsi2_interim_final.py`, passed lokálně); akceptační kontrola FINAL RSI(2) interim `tools/autopilot/check_rsi2_interim_final.py` (review ↔ přepočet ↔ SHA-256 ↔ sekce Rozhodnutí); suchý běh na `04bedb9` = WAIT; FINAL 01:20Z; N +0.
 - 2026-12-16 01:25 UTC FINAL pokus 1 (follow-up #237): Actions 49691905762 success (offline testy + hashe OK), bez nových dat Vision 12-15 ⇒ bez výsledku, checker WAIT; retry 02:40Z; N +0.
+- 2026-12-16 02:45 UTC FINAL pokus 2: Actions 49703569300 success, Vision 12-15 stále 404 ⇒ WAIT; předáno běžnému autopilotu (~04:03Z); N +0.
