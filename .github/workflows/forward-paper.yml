@@ -1,15 +1,9 @@
 name: Forward PAPER (research only, public data)
 # Výhradně PAPER výzkum: žádné secrets, žádný Render, žádné objednávky.
-# Spouští se při každém běhu autopilota (push automation/RUN_REQUEST, každé 2 h) a ručně.
+# Dříve při každém běhu autopilota; od 2026-12-16 jen ručně.
 # Přepočítá forward z veřejných denních svíček Binance Vision a commitne výsledky do research/autopilot.
+# 2026-12-16: forward RSI(2) ukončen rozhodnutím vlastníka (automation/STATE.md) ⇒ automatický trigger odstraněn, jen ruční spuštění.
 on:
-  push:
-    branches: ["research/autopilot"]
-    paths:
-      - "automation/RUN_REQUEST"
-      - ".github/workflows/forward-paper.yml"
-      - "research/forward/**/run.py"
-      - "research/forward/**/assets.json"
   workflow_dispatch:
 permissions:
   contents: write

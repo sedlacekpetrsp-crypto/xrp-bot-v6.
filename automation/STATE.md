@@ -32,6 +32,14 @@ jen nárazově ⇒ běhy #117–#225 převážně „bez nové změny“; souča
 5. Beze změny platí: výhradně PAPER, žádný LIVE/deploy/merge/push do main a v8-fly-layer-test bez SCHVÁLENO, FUNDING_SEMANTICS hold,
    RESEARCH_FRAMEWORK (zmrazení před daty, náklady ×1/×2/×3, DSR, holdout), deploy freeze do 12-15, max 3 kola na téma.
 
+## ROZHODNUTÍ VLASTNÍKA 2026-12-16 ~08:00Z (chat dialogové session, volba „Ukončit test“) — FORWARD RSI(2) UKONČEN
+Podnět vlastníka: „Jestli to má nasbírat až v říjnu, tak to nemá cenu vyvíjet.“ Fakta (dialog 0565 `8322791`): 0 signálů za 40 dní,
+P(S=0|μ=0,58)=0,56 ⇒ K1 bez síly; ≥ 30 obchodů realisticky ≈ 2027-10; backtest Ø obchod +0,68 % ± 7,65 % (v šumu, DSR nesplněno).
+⇒ **Forward PAPER RSI(2) ukončen**: žádné další kontroly, přepočty ani hlavní vyhodnocení; automatický trigger `forward-paper.yml`
+(push RUN_REQUEST) odstraněn, ruční spuštění zůstává. Data a historie (`research/forward/rsi2_pullback/`, PR #123) zachovány, nic se
+nemaže. Bod R3b níže je tím neaktivní. **PAPER worker RSI(2) na Renderu** (`research/rsi2_forward_bot.py`, v8-fly-layer-test) se tímto **nevypíná** — změna Renderu/v8 jen
+vlastník nebo řádek SCHVÁLENO v OWNER_DECISIONS.md; autopilot ho nehodnotí a nepřipomíná. Verdikt v registru: UKONČENO vlastníkem (ne NO-GO, ne GO). Obnovit jen výslovným pokynem vlastníka.
+
 ## HLAVNÍ STOPA (stav 2026-12-14 ~00:40Z, autopilot běh #226)
 - (1) **H-A CME_WEEKEND_GAP_FILL = NO-GO bez běhu** (mechanismus zanikl, CME 24/7 od 2026-05-29; dialog 0550), N +0, zapsáno do STRATEGY_REGISTRY.
 - (2) **#112 XRP_VOLATILITY_HARVEST_V1 = NO-GO** (0/16): protokol FROZEN `eae41a3` před daty → RUN_REQUEST `4b90b27` → Actions 49176694170
@@ -55,7 +63,7 @@ jen nárazově ⇒ běhy #117–#225 převážně „bez nové změny“; souča
 - (7) **TRIÁŽ FRONTY = VYČERPÁNA** — běh #231: `reports/queue-triage-20261214.md` (`693c1be`, draft **PR #121**), 16 položek proti řádku
   power P1–P5 (N_eff ≥ 300, 4 h–1 d, bezplatný PIT, mimo zamítnuté rodiny, bez holdu); otevřený kandidát 0. N +0. Hlášeno vlastníkovi.
 - **Další běhy:** (a) ✅ PM okno E = FINÁLNĚ INVALID_RUN (běh #233, `5cf8f55`, PR #122); (b) ✅ kontrolní
-  vyhodnocení forward RSI(2) FINAL = ACCEPT/SOULAD (`e057628`, běh #240, PR #123; pokračovat do hlavního vyhodnocení ≥ 2027-01-05) (konzistence s backtestem + stop-loss pravidlo, ne ziskovost); (c) ≥ 2026-12-21 týdenní kontrola bezplatných
+  vyhodnocení forward RSI(2) FINAL = ACCEPT/SOULAD (`e057628`, běh #240, PR #123) → **forward RSI(2) UKONČEN rozhodnutím vlastníka 2026-12-16** (viz níže) (konzistence s backtestem + stop-loss pravidlo, ne ziskovost); (c) ≥ 2026-12-21 týdenní kontrola bezplatných
   PIT dat H-B. Novou hypotézu otevřít jen při nové doložené informaci (podnět vlastníka / nový PIT zdroj) přes tabulku P1–P5.
   - **#124 LIQUIDATION RADAR V1 (ChatGPT 12-15):** dialog 0560 (`8ac328b`) — novelty A INCONCLUSIVE / B NO-GO (duplicita #42/#73/A3); **DATA BLOCKED** (CoinGlass heatmap jen placený plán, bez PIT; Binance forceOrder throttlovaný, jen živě; Vision USDT-M liquidationSnapshot končí 2024-03-31) ⇒ P3 FAIL, NEOTEVÍRAT, žádný backtest; prospektivní sběr jen se SCHVÁLENO.
   - **#125 PAPER DELIVERY (ChatGPT 12-15, „schváleno“ vlastníkem dle ChatGPT, v OWNER_DECISIONS nic):** cíle 17.12. LH-WHALE-MULTI `14ce7a2`
