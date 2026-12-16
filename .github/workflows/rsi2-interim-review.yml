@@ -1,0 +1,37 @@
+name: Forward RSI(2) interim review (PAPER research, public Binance Vision only)
+# research/forward/rsi2_pullback/INTERIM_REVIEW_PROTOCOL.md (FROZEN). No secrets, no Render, no orders.
+on:
+  push:
+    branches: [research/rsi2-interim-review-20261215]
+    paths: ['research/forward/rsi2_pullback/RUN_REQUEST_INTERIM']
+permissions:
+  contents: write
+concurrency:
+  group: rsi2-interim-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_forward_rsi2.py tests/test_forward_rsi2_interim.py tests/test_forward_rsi2_interim_verify.py
+      - name: Verify frozen hashes
+        run: sha256sum -c research/forward/rsi2_pullback/INTERIM_FROZEN.sha256 research/forward/rsi2_pullback/INTERIM_DODATEK1.sha256
+      - name: Forward refresh (rules unchanged)
+        run: python research/forward/rsi2_pullback/run.py --cache /tmp/vision --outdir research/forward/rsi2_pullback
+      - name: Interim review
+        run: python research/forward/rsi2_pullback/interim_review.py --cache /tmp/vision --outdir research/forward/rsi2_pullback
+      - name: Independent recompute (DODATEK 1)
+        run: python research/forward/rsi2_pullback/interim_verify.py --cache /tmp/vision --outdir research/forward/rsi2_pullback
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/forward/rsi2_pullback/
+          git diff --cached --quiet && exit 0
+          git commit -m "RSI(2) interim review: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
