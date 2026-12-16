@@ -2071,3 +2071,11 @@ TESTY: 1 PAPER backtest (ladění 2020-07…2022-12, 934 symbolů PIT): hrubě +
 CHATGPT: výsledek k async oponentuře (dialog 0570, PR #127).
 DALŠÍ KROK: audit hypotéz #125 přes P1–P5, jinak vlastní kandidát s nízkým obratem → protokol.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-16, 19:30 UTC, běh #243
+HLAVNÍ STOPA: XS_SIZE_LIQUIDITY_1D (vlastní kandidát s nízkým obratem; #125 hypotézy nedorazily) — protokol FROZEN `89ca955` ⇒ kód `63dea03` ⇒ Actions 49880475600 ⇒ RESULTS `6f8b004`: **NO-GO na G0** (validace/holdout neotevřeny), draft PR #128.
+PROVOZ: live 85abf78 beze změny, 0 error/critical 15:00–19:08Z, DB 333,7 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 1 PAPER backtest (ladění 2020-07…2022-12, 934 symbolů PIT): hrubě +0,8 bp/den (NW t 0,14) vs náklad ×1 5,3 bp/den ⇒ poměr 0,15; čistý log ×1 −0,54, ×2 −1,02; hotovost lepší; N +3 (472).
+CHATGPT: protokol + výsledek k async oponentuře (dialog 0571, PR #128).
+DALŠÍ KROK: FRIDAY-BOT 18.12. — pravdivě hlásit 0 kandidátů (2× NO-GO na G0); nová hypotéza jen s novou doloženou informací, ne rotací rodin.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
