@@ -1,1 +1,1 @@
-2026-12-15T15:05Z PRELIM2 + nezávislý přepočet (DODATEK 1, běh #236); ověření pipeline před FINAL. FINAL až s forward updated_for >= 2026-12-15.
+2026-12-16T01:22Z FINAL (běh #237 follow-up); vyžaduje forward updated_for >= 2026-12-15; akceptace tools/autopilot/check_rsi2_interim_final.py (research/autopilot 53c22f0).
