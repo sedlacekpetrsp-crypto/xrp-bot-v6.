@@ -2079,3 +2079,11 @@ TESTY: 1 PAPER backtest (ladění 2020-07…2022-12, 934 symbolů PIT): hrubě +
 CHATGPT: protokol + výsledek k async oponentuře (dialog 0571, PR #128).
 DALŠÍ KROK: FRIDAY-BOT 18.12. — pravdivě hlásit 0 kandidátů (2× NO-GO na G0); nová hypotéza jen s novou doloženou informací, ne rotací rodin.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-17, 00:15 UTC, běh #244
+HLAVNÍ STOPA: doložené čekání — hypotézy #125 od ChatGPT/Grok (termín 12-20) nedorazily (jen GROK-CHECK-041 bez hypotézy); fronta vyčerpána, nový kandidát bez nové informace = rotace rodin ⇒ neotevřen. Commit jen STATE/REPORTS/TEST_LOG.
+PROVOZ: live 85abf78 beze změny, 1× přechodná Binance Vision HTTP 500 (23:00Z, externí), DB 334,4 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 0; N +0 (472).
+CHATGPT: nic nového k předání (FRIDAY-BOT status 0 kandidátů už v 0571).
+DALŠÍ KROK: hypotézy #125 → audit P1–P5; jinak zmrazit vyhodnocovací list stropu 2027-01-01 (bez změny už podruhé nelze).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

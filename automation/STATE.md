@@ -77,18 +77,16 @@ vlastník nebo řádek SCHVÁLENO v OWNER_DECISIONS.md; autopilot ho nehodnotí 
     **→ Běh #242: XS_INTRADAY_SEASONALITY_4H = NO-GO na G0** (hrubě 4,6 bp/blok vs náklad 18,5 bp, `c9e0a99`, run 49832761767), N +3.
   - **Běh #243: XS_SIZE_LIQUIDITY_1D = NO-GO na G0** (hrubě 0,8 bp/den, t 0,14, `6f8b004`, run 49880475600, PR #128), N +3.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-16 19:30 UTC, autopilot běh #243 — **hlavní stopa: XS_SIZE_LIQUIDITY_1D = NO-GO (G0, hrana ≈ 0)**; live **85abf78** beze změny; brány SCHVÁLENO trvají)
-- **Běh #243 (12-16 19:03–19:30 UTC):** #125 hypotézy od Groka/ChatGPT nedorazily (Grok 3/3 kola bez nové hypotézy; Q121a/c bez odpovědi) ⇒ vlastní kandidát
-  s nízkým obratem: **XS_SIZE_LIQUIDITY_1D** (prémie za nelikviditu/velikost, LTW 2022; denně long 6 nejméně / short 6 nejvíce likvidních z PIT top-30, G8 anti-β).
-  Protokol FROZEN `89ca955` před daty ⇒ kód `63dea03` (jádro převzato z `1a0df04`, 9 testů) ⇒ RUN_REQUEST `f84c710` ⇒ Actions **49880475600** success ⇒
-  `RESULTS.md` **`6f8b004`** (větev `research/xs-size-liquidity-20261216`, draft **PR #128**). **G0 FAIL:** hrubě +0,8 bp/den, NW t 0,14 (hrana ≈ 0), náklad 5,3 bp/den
-  (obrat 15 %/den), poměr 0,15; 2021 −0,62 log. Validace/holdout neotevřeny. **N +3** (ledger 472). Žádné varianty (§6).
-- **Poučení (2 NO-GO na G0 v řadě, 12-16):** průřezové faktory v PIT top-30 perpů jsou buď pod náklady (sezónnost 4 h), nebo nulové (velikost). Další kandidát jen
-  s **novou doloženou informací** (nový bezplatný PIT zdroj, nový trh, podnět vlastníka/ChatGPT s mechanismem), ne rotací rodin (triáž PR #121).
-- **Další krok (příští běh):** (a) dialog/INBOX: hypotézy #125 (termín 12-20) → audit P1–P5 do 24 h, nejlepší → protokol; (b) FRIDAY-BOT pátek 18.12.: pravdivě hlásit
-  0 kandidátů (XS_INTRADAY i XS_SIZE NO-GO na G0) — žádný bot se nevyrábí bez prošlého testu; (c) bez kandidáta: zapsat doložené čekání na #125 s termínem 12-20.
+## CHECKPOINT (přepisuje se; stav k 2026-12-17 00:15 UTC, autopilot běh #244 — **hlavní stopa: doložené čekání na hypotézy #125 (termín 12-20)**; live **85abf78** beze změny; brány SCHVÁLENO trvají)
+- **Běh #244 (12-17 00:03–00:15 UTC) = bez nové výzkumné změny (1. v řadě, doložené čekání):** dialog od 12-16 19:30Z jen GROK-CHECK-041 (status bez hypotézy);
+  ChatGPT/Dot k #125 a Q121a/c nic. Fronta vyčerpána (triáž PR #121); kontrola registru/inventáře: settlement funding = duplikát (ř. 168), sezónnost, XS momentum/BAB,
+  L-S ratio, likvidace — vše zamítnuté rodiny nebo P4/P3 FAIL. Nový kandidát bez nové doložené informace by byl rotace rodin (poučení #243) ⇒ neotevírám.
+  FRIDAY-BOT 18.12. status (0 kandidátů) už předán v dialogu 0571, nic nového k odeslání. N +0.
+- **Další krok (příští běh, „bez změny“ už NESMÍ):** (a) dorazí-li hypotézy #125 → audit P1–P5 ⇒ nejlepší → protokol FROZEN před daty; (b) jinak připravit
+  a zmrazit **vyhodnocovací list stropu 2027-01-01** (rozhodnutí 12-04: nic s hranou ≥ 3× náklad ⇒ zmenšit na levný PAPER monitoring): výčet všech verdiktů od 12-04
+  s odkazy na commity, kritérium, návrh útlumu bez zásahu do Renderu (ten jen se SCHVÁLENO) — commit do `research/cap-review-20261217`.
 - **Ostatní fronta:** H-B týdenní kontrola bezplatných PIT dat ≥ 2026-12-21; RSI(2) forward UKONČEN vlastníkem 12-16; termín stropu 2027-01-01.
-- **Provoz #243:** live `85abf78` beze změny, 0 error/critical 15:00–19:08Z, DB 333 715 135 B ≈ 31 %, bestof 132/max 132.
+- **Provoz #244:** live `85abf78` beze změny (deploy 12-12), 1× přechodná Binance Vision HTTP 500 (LIQUIDITY-LOCAL 23:00Z, externí), DB 334 354 111 B ≈ 31 %, bestof 132/max 132.
 - **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; historie běhů v `TEST_LOG.md`/`REPORTS.md`.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
