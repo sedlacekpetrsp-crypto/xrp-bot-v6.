@@ -15,8 +15,10 @@ from liquidity_hunter import signal_from_closed_candles
 import paper_epoch
 import risk_guard
 
-BUILD = 'LIQUIDITY-LOCAL-2026-10-23-1'
+BUILD = 'LIQUIDITY-LOCAL-RETIRED-2026-12-14'
 SYMBOL = 'XRPUSDT'
+# Owner retirement 2026-12-14: no new entries; retain existing exit management.
+RETIRED = True
 FEE, SLIP, RISK, RR = .0005, .0002, .005, 2.0
 runtime = {}
 _task = None
@@ -51,7 +53,7 @@ def advance(state, quote, analysis, now):
             s['trades'].insert(0,t); s['trades'] = s['trades'][:500]
             s['position'] = None; s['cooldown'] = now+(20 if pnl<0 else 5)*60000
             just_closed = True
-    if valid and analysis and not s['position'] and not just_closed:
+    if not RETIRED and valid and analysis and not s['position'] and not just_closed:
         stamp = analysis['candle']
         # WAIT data can be retried until closed-candle confirmation.
         if analysis.get('signal') in ('LONG','SHORT') and stamp>s['seen']:
@@ -93,13 +95,21 @@ def tick(url,quote,analysis,now):
     with connect(url) as conn:
         state = conn.execute('SELECT state FROM liquidity_v2_state WHERE id=1 FOR UPDATE').fetchone()[0]
         if state.get('last_cycle_at') and state['last_cycle_at']>=iso(now): return state
-        state = paper_epoch.maybe_reset(conn,'LIQUIDITY_V2',state,initial,iso(now))
+        if RETIRED and not state['position']:
+            return state
+        if not RETIRED:
+            state = paper_epoch.maybe_reset(conn,'LIQUIDITY_V2',state,initial,iso(now))
         previous_count = state['count']; state = advance(state,quote,analysis,now)
         if state['count']>previous_count:
             t = state['trades'][0]
             conn.execute('INSERT INTO liquidity_v2_trades VALUES (%s,%s::jsonb)',(t['id'],json.dumps(t)))
         conn.execute('UPDATE liquidity_v2_state SET state=%s::jsonb WHERE id=1',(json.dumps(state),))
     return state
+
+def load_state(url):
+    with connect(url) as conn:
+        return conn.execute('SELECT state FROM liquidity_v2_state WHERE id=1').fetchone()[0]
+
 
 def closed(raw,minutes,now):
     step = minutes*60000
@@ -133,13 +143,22 @@ async def worker(core):
         while True:
             try:
                 if not ready:
-                    await asyncio.to_thread(init_db,core.DATABASE_URL); ready = True
+                    await asyncio.to_thread(init_db,core.DATABASE_URL)
+                    if RETIRED:
+                        archived = await asyncio.to_thread(load_state,core.DATABASE_URL)
+                        runtime.update(state=archived,persistence='postgres',last_error=None)
+                        if not archived['position']:
+                            return
+                    ready = True
                 # Protect open positions before slower signal/statistics requests.
                 q = dict(price=float(await asyncio.wait_for(core.get_live_price(SYMBOL,max_age=1),timeout=6)),time=int(time.time()*1000))
                 if not math.isfinite(q['price']) or q['price']<=0: raise ValueError('Neplatná cena')
                 s = await asyncio.to_thread(tick,core.DATABASE_URL,q,analysis,int(time.time()*1000))
                 runtime.update(state=s,quote=q,last_error=None,persistence='postgres')
-                if time.monotonic()>=next_scan:
+                if RETIRED:
+                    if not s['position']:
+                        return
+                elif time.monotonic()>=next_scan:
                     try:
                         analysis = await asyncio.wait_for(analyze(core,client),timeout=20)
                         runtime.update(analysis=analysis,data_error=None)
@@ -157,16 +176,17 @@ async def worker(core):
 def snapshot():
     s = runtime.get('state'); q = runtime.get('quote'); now = int(time.time()*1000)
     fresh = bool(q and 0<=now-q['time']<30000)
-    age = (now-datetime.fromisoformat(s['last_cycle_at']).timestamp()*1000) if s else float('inf')
+    age = (now-datetime.fromisoformat(s['last_cycle_at']).timestamp()*1000) if s and s.get('last_cycle_at') else float('inf')
     ps=[]
     if s and s['position']:
         p=s['position']; ps=[dict(p,current_price=q['price'] if fresh else None,
             unrealized_net_pnl=net(p,q['price'])[0] if fresh else None,price_stale=not fresh)]
     return dict(bot='LIQUIDITY HUNTER V2',mode='PAPER',build=BUILD,running=_task is not None and not _task.done(),
         execution='shared-paid-service',signal_source='local',
-        entries_enabled=bool(runtime.get('analysis') and runtime['analysis'].get('data_status') != 'blocked' and not runtime.get('data_error')),
+        retired=RETIRED, retirement_status=('DRAINING' if ps else 'RETIRED') if RETIRED and s else ('UNKNOWN' if RETIRED else None),
+        entries_enabled=not RETIRED and bool(runtime.get('analysis') and runtime['analysis'].get('data_status') != 'blocked' and not runtime.get('data_error')),
         data_status=(runtime.get('analysis') or {}).get('data_status', 'unavailable'),
-        healthy=age<45000 and fresh and not runtime.get('last_error') and not runtime.get('data_error') and (runtime.get('analysis') or {}).get('data_status') != 'blocked',
+        healthy=bool(RETIRED and s and not ps and not runtime.get('last_error')) or (age<45000 and fresh and not runtime.get('last_error') and not runtime.get('data_error') and (runtime.get('analysis') or {}).get('data_status') != 'blocked'),
         balance=s['balance'] if s else None,equity=s['equity'] if s and fresh else None,
         net_pnl=s['balance']-10000 if s else None,trades_count=s['count'] if s else 0,
         win_rate=100*s['wins']/s['count'] if s and s['count'] else None,positions=ps,

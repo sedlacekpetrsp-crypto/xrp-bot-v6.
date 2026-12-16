@@ -10,6 +10,12 @@ import liquidity_local as local
 import liquidity_monitor as monitor
 
 
+@pytest.fixture(autouse=True)
+def _engine_tests_pre_retirement(monkeypatch):
+    """Engine regression tests run with RETIRED=False; retirement is covered in test_liquidity_retirement.py."""
+    monkeypatch.setattr(local, 'RETIRED', False)
+
+
 def candles(minutes):
     step=minutes*60000
     end=int(time.time()*1000)//step*step

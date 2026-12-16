@@ -5,6 +5,12 @@ import liquidity_local as local
 import risk_guard
 
 
+@pytest.fixture(autouse=True)
+def _engine_tests_pre_retirement(monkeypatch):
+    """Engine regression tests run with RETIRED=False; retirement is covered in test_liquidity_retirement.py."""
+    monkeypatch.setattr(local, 'RETIRED', False)
+
+
 def _signal(module, s, now=300010):
     return module.advance(s, dict(price=100, time=now), dict(candle=300000, signal='LONG', stop=98), now)
 
