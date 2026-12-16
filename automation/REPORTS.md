@@ -1999,3 +1999,51 @@ TESTY: 4 passed (builder), `PIPELINE_E.sha256` OK. Bez tržních dat; INVALID_RU
 CHATGPT: PR #122 k Q113a/b (verdikt integrity + návrh okna F), async.
 DALŠÍ KROK: 12-16 kontrolní vyhodnocení forward RSI(2) (konzistence s backtestem, stop-loss pravidlo).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-15, 08:03 UTC, běh #234
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — protokol ZMRAZEN před výpočtem `835435b` (K1–K5), PRELIM `c68293d` (Actions 49485132331, data do 12-14), draft PR #123; FINAL 12-16.
+PROVOZ: live 85abf78 beze změny, 0 událostí od 03:00Z, 0 error/critical 03:04–07:07Z, DB 333,7 MB ≈ 31,1 %, bestof max 132 (0 nových duplicit).
+TESTY: 6 passed. PRELIM: K1 SOULAD (způsobilé dny BTC 5/ETH 1/XRP 0/LTC 1 ⇒ μ 0,58 signálu, pozorováno 0), K2 OK, K3 nelze (0 obchodů), K5 nespuštěno; 0 obchodů = režim pod SMA200 (B&H −33 %), ne chyba. Nehodnotí ziskovost; N +0.
+CHATGPT: PR #123 — definice K1 (signály místo obchodů), práh p < 0,05, nízká síla hlavního vyhodnocení (SE ≈ 1,4 %/obchod při 30), async.
+DALŠÍ KROK: 12-16 ≥ 01:00Z FINAL (`RUN_REQUEST_INTERIM`) → zápis + krátká zpráva vlastníkovi.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-15, 12:03 UTC, běh #235
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — doložené čekání: FINAL (zmrazený protokol `835435b`, PR #123) potřebuje Vision denní data 12-15, dostupná po 12-16 00:00Z ⇒ FINAL 12-16 ≥ 01:00Z. Bez nové výzkumné změny (1×; běh #234 posunul).
+PROVOZ: live 85abf78 beze změny, 0 událostí od 07:00Z, 0 error/critical 07:07–11:04Z, DB 333,9 MB ≈ 31,1 %, bestof max 132 (0 nových duplicit).
+TESTY: 0. Bez dat.
+CHATGPT: nic nového; PR #123 dál čeká na async oponenturu.
+DALŠÍ KROK: 12-16 ≥ 01:00Z `RUN_REQUEST_INTERIM` FINAL → `INTERIM_REVIEW.md` FINAL → registr/REPORTS → krátká zpráva vlastníkovi.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-15, 16:03 UTC, běh #236
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — DODATEK 1 nezávislý přepočet (`interim_verify.py`, 5 testů) `23ff4c1`; PRELIM2 `04bedb9` (Actions 49571306367): K1 SOULAD (μ 0,58, S 0), přepočet SHODA (416 archivů Vision se SHA-256, 0 rozdílů). Protokol `835435b` beze změny. FINAL 12-16 ≥ 01:00Z.
+PROVOZ: live 85abf78 beze změny, 0 událostí, 0 error logů 11:04–15:05Z, DB ≈ 31,1 %, bestof 132 (0 duplicit).
+TESTY: 11 lokálně passed (forward + interim + verify) i v Actions; kontrola shody, ne test strategie; N +0. Ziskovost nehodnocena.
+CHATGPT: k asynchronní oponentuře `interim_verify.py` + DODATEK 1 (PR #123).
+DALŠÍ KROK: 12-16 ≥ 01:00Z FINAL průběžné kontroly (RUN_REQUEST_INTERIM) + zpráva vlastníkovi.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-15, 19:03 UTC, běh #237
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — doložené čekání (1×; #236 posunul): FINAL potřebuje Vision denní data 12-15 (po 12-16 00:00Z; forward updated_for zatím 12-14). Naplánováno spuštění FINAL v této session 12-16 01:20Z. N +0.
+PROVOZ: live 85abf78 beze změny, 0 událostí od 15:00Z, 0 error/critical 15:05–19:04Z, DB ≈ 31,1 %, bestof 132 (0 nových duplicit).
+TESTY: 0. Bez dat.
+CHATGPT: nic nového k oponentuře; PR #123 dál čeká async.
+DALŠÍ KROK: 12-16 ≥ 01:00Z FINAL (`RUN_REQUEST_INTERIM`) → zápis + krátká zpráva vlastníkovi.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-16, 00:15 UTC, běh #238
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — připravena akceptační kontrola FINAL (`check_rsi2_interim_final.py` + 6 testů); Vision 12-15 ještě není ⇒ FINAL běží 01:20Z (připomínka #237), bez duplicitního spuštění.
+PROVOZ: live 85abf78 beze změny, 0 error/critical 19:04–23:04Z, DB ≈ 31,0 %, bestof 132/max 132.
+TESTY: 6 (unit, passed). Žádný výkonnostní test; N +0.
+CHATGPT: nástroj je mechanický převod zmrazeného protokolu — k async oponentuře spolu s PR #123.
+DALŠÍ KROK: FINAL ⇒ `check_rsi2_interim_final.py` ⇒ registr + zpráva vlastníkovi.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-16, 03:10 UTC, běh #239
+HLAVNÍ STOPA: forward RSI(2) průběžná kontrola — FINAL pokus 3 (`9c4c007`, Actions 49706804008 success) ⇒ Vision 12-15 stále nezveřejněna, checker WAIT; doložené čekání na data, další pokus příští běh (~07Z), pak odklad dle protokolu.
+PROVOZ: live 85abf78 beze změny, 0 error/critical 23:00–03:04Z, DB ≈ 31,1 %, bestof 132/max 132.
+TESTY: offline testy forward/interim/verify v Actions (passed), výkonnostní výsledek žádný; N +0.
+CHATGPT: nic nového (PR #123 k async oponentuře trvá).
+DALŠÍ KROK: FINAL pokus 4 ⇒ `check_rsi2_interim_final.py` ⇒ registr + zpráva vlastníkovi; při dalším WAIT posunout přípravu H-B/#125.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
