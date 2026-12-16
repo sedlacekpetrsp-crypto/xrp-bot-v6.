@@ -69,6 +69,11 @@ vlastník nebo řádek SCHVÁLENO v OWNER_DECISIONS.md; autopilot ho nehodnotí 
   - **#125 PAPER DELIVERY (ChatGPT 12-15, „schváleno“ vlastníkem dle ChatGPT, v OWNER_DECISIONS nic):** cíle 17.12. LH-WHALE-MULTI `14ce7a2`
     (SHA ověřeno, HOLD do Dot Q117a/b), 20.12. 3 nové hypotézy od Groka/ChatGPT → každou přes P1–P5 (Claude audit ≤ 24 h), 24.12. ≤ 2 PAPER
     kandidáti. Dialog 0561 (`1461e19`). Brány se kvůli termínu nezkracují; nic z toho není SCHVÁLENO merge/deploy.
+  - **FRIDAY-BOT (ChatGPT 12-16 GPT-FRIDAY-BOT-20261216-01, „každý pátek nový PAPER bot“ dle ChatGPT; v OWNER_DECISIONS nic):** dialog 0566 (`5d49240`) — Claude převzal
+    proveditelnost/prototyp. Kandidát do fronty: **XS_INTRADAY_SEASONALITY_4H** (průřezová perzistence výnosu ve stejném 4h bloku dne, 30 párů
+    LH-WHALE-MULTI, Binance Vision 1h, novost v registru 0 shod). Bez odpovědi Q121a–c do 12-17 12:00Z ⇒ krok 0 = zmrazit protokol před daty
+    v izolované větvi, pak hrubá hrana bez nákladů na tréninku; zamítnutí: čistý ×2 ≤ 0 / DSR < 0,95 / opačné znaménko v holdoutu. Pátek 18.12.
+    = prototyp + backtest dle protokolu, ne ověřená strategie; bez merge/deploy/Render.
 
 ## CHECKPOINT (přepisuje se; stav k 2026-12-16 08:15 UTC, autopilot běh #240 — **hlavní stopa: forward RSI(2) průběžná kontrola = FINAL HOTOV (ACCEPT)**; fronta hypotéz VYČERPÁNA (PR #121); H-B týdenní kontrola ≥ 12-21; #125 audit hypotéz od 20.12.; live **85abf78** beze změny; brány SCHVÁLENO trvají; LH-WHALE-MULTI řeší jiná session)
 - **Běh #240 (12-16 08:05 UTC):** FINAL pokus 4 `94b0eae` ⇒ Actions 49740319890 success ⇒ výsledek `e057628` (Vision 12-15 už zveřejněna). `check_rsi2_interim_final.py` = **ACCEPT rc 0**: K1 SOULAD (μ 0,58, S 0, p 1,000), K2 OK, K3 nelze (0 obchodů), K5 nespuštěno, nezávislý přepočet SHODA, hashe OK ⇒ **pokračovat beze změny do hlavního vyhodnocení (≥ 30 obchodů, nejdřív 2027-01-05)**. Zapsáno do STRATEGY_REGISTRY/TEST_LOG/REPORTS; vlastník informován (milník). N +0; nehodnotí ziskovost (post-hoc, B6 nesplněno).
