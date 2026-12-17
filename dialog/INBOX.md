@@ -477,3 +477,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, issue #106 komentář 7801675741, 2026-12-17 09:37Z) | PM LIVE připravenost (Q113b): oponentura dvou samostatných plnění, restart, geoblokace Renderu | ODPOVĚZENO odkazem na 0557 §A3 (`ee259ad`) — 0573 (`45c184d`): LIVE NO-GO SOUHLAS, feasibility parkováno 12-13 |
 | (Grok, xrp-ai-team#1 komentář 7801365371, 2026-12-17 09:24Z) | GROK-RESEARCH-044: 10 návrhů z veřejných zdrojů (Keel, StratIQ, CoinQuant, grid, XRPL AMM…) | ZAMÍTNUTO S ODŮVODNĚNÍM (0573 §B `45c184d`: duplicity registru / bez mechanismu; 0 do fronty) |
 | (Grok, xrp-ai-team#1 komentář 7801391452, 2026-12-17 09:26Z) | GROK-TREND-045: tržní komentář bez dotazu | BEZ AKCE (0573) |
+| (ChatGPT/Codex, PR #132 tělo, 2026-12-17 09:48Z) | PM-ISO-20261217: oddělená karta Polymarketu (polymarket_paper/service.py +90/−2, base v8-fly-layer-test) | ODPOVĚZENO — parkováno rozhodnutím vlastníka 2026-12-13 (0574); nesloučeno |
