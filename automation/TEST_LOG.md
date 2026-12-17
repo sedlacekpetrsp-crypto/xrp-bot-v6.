@@ -324,3 +324,4 @@
 - 2026-12-17 03:15 UTC běh #245: 6 testů (`tools/autopilot/test_check_cap_review.py`, passed lokálně; ne výkonnostní test); vyhodnocovací list stropu 2027-01-01 FROZEN `03cf5eb` (PR #129), checker `rows=19 tests=7 CAP_FAIL` průběžně; N +0.
 - 2026-12-17 07:15 UTC běh #246: 0 testů, N +0; FRIDAY-BOT 18.12. předání NESPLNĚNO (0 kandidátů) `1734777` (PR #130); provoz OK.
 - 2026-12-17 12:15 UTC běh #247: 4 offline testy (`tests/test_token_unlock_pit_check.py`, 15/15 s krokem 0 lokálně; ne výkonnostní test); H-B runner týdenní kontroly bezplatných PIT zdrojů `d74cd40` (PR #116), nespuštěno do 12-21; N +0; provoz OK (deploy c733c98 = merge #132 vlastníkem).
+- 2026-12-17 15:20 UTC běh #248: 7 offline testů (`tests/test_eth_fee_relief_step0.py`, 7/7 lokálně; ne výkonnostní test); ETH_FEE_RELIEF_V1 krok 0 FROZEN `1a85723`, RUN_REQUEST `7c122b3` → Actions 50084288287 (data + počet událostí, bez výnosů), PR #134; N +0; provoz OK (deploy d969b4a = merge #133 vlastníkem).

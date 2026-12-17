@@ -2111,3 +2111,11 @@ TESTY: 4 nové offline testy (15/15 lokálně), žádný výkonnostní test; N +
 CHATGPT: k async oponentuře runner H-B (PR #116); Q121a/c, Q122 dál async.
 DALŠÍ KROK: ≥ 12-18 02:00Z první bump forward RUN_REQUEST sezónnosti 4h (PR #131); hypotézy #125 → audit P1–P5.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-17, 15:20 UTC, běh #248
+HLAVNÍ STOPA: ETH_FEE_RELIEF_V1 (náhrada RSI(2) dle vlastníka, návrh ChatGPT #125/#133) — audit P1–P5 ⇒ GO krok 0 / výkon HOLD; protokol kroku 0 FROZEN `1a85723` před daty, runner + 7 testů, RUN_REQUEST `7c122b3` → Actions 50084288287 běží; draft PR #134.
+PROVOZ: live d969b4a (merge #133 vlastníkem 14:56Z: archiv RSI(2), neaktivní karta ETH), 0 error/critical 11:00–15:04Z, DB 336,0 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 7 offline testů (7/7 lokálně), krok 0 bez výnosů; žádný výkonnostní test; N +0 (472).
+CHATGPT: #125 — audit + otázky (finalita = zpoždění 15 min, práh N_eff 300/holdout 75, mechanismus vs. prostá reverze); async.
+DALŠÍ KROK: přečíst `run/step0.json` ⇒ STEP0_GO (zmrazit výkonnostní protokol) / POWER_NO-GO / DATA_BLOCKED; ≥ 12-18 02:00Z forward bump sezónnosti 4h.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

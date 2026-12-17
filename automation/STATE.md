@@ -86,18 +86,20 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     **→ Běh #242: XS_INTRADAY_SEASONALITY_4H = NO-GO na G0** (hrubě 4,6 bp/blok vs náklad 18,5 bp, `c9e0a99`, run 49832761767), N +3.
   - **Běh #243: XS_SIZE_LIQUIDITY_1D = NO-GO na G0** (hrubě 0,8 bp/den, t 0,14, `6f8b004`, run 49880475600, PR #128), N +3.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-17 12:15 UTC, autopilot běh #247 — **hlavní stopa: H-B runner týdenní kontroly bezplatných PIT zdrojů připraven (`d74cd40`); hypotézy #125 nedorazily (termín 12-20)**; live **c733c98** (merge #132 vlastníkem 12-17 09:50Z); brány SCHVÁLENO trvají)
-- **Běh #247 (12-17 ~12:03–12:15 UTC):** hypotézy #125 stále nedorazily (GROK-RESEARCH-044 = 10× duplicita, dialog 0573) ⇒ návrh (b) z #246: na větvi
-  `research/token-unlock-step0-20261214` `d74cd40` (PR #116) `pit_source_check.py` + 4 offline testy (15/15 lokálně) + workflow `token-unlock-pit-check.yml`
-  (push `CHECK_REQUEST` / ručně). Jen metadata: C1 DefiLlama emissions HTTP stav, C2 open-source `DefiLlama/emissions-adapters` (licence, vznik ≤ 2023, ≥ 60 definic),
-  C3 Wayback počet snímků. Pravidlo zmrazeno před kontrolou: S1_FREE_AGAIN ⇒ nový RUN_REQUEST; CANDIDATE_C2 ⇒ DODATEK 2 (git historie jako PIT) ; NO_FREE_SOURCE ⇒ dál pozastaveno.
-  **Nespuštěno** (vlastník: 1. kontrola ≥ 12-21). N +0 (472).
-- **Forward prototyp (vlastník 12-17):** sezónnost 4h v Actions (PR #131), start 12-18 00:00Z — **první bump RUN_REQUEST v prvním běhu po 12-18 ~02:00Z**, pak ~1× denně.
-- **Další krok (příští běh):** (a) forward bump RUN_REQUEST (≥ 12-18 02:00Z) + 1 řádka; (b) dorazí-li hypotézy #125 → audit P1–P5 ⇒ nejlepší → protokol FROZEN před daty;
-  (c) ≥ 12-21 vytvořit `research/token_unlock_step0/CHECK_REQUEST` a vyhodnotit `run/pit_check.json` (artefakt). Jinak doložené čekání smí být jen 1× za sebou.
+## CHECKPOINT (přepisuje se; stav k 2026-12-17 15:20 UTC, autopilot běh #248 — **hlavní stopa: ETH_FEE_RELIEF_V1 (kandidát #125/#133 od ChatGPT) audit P1–P5 ⇒ krok 0 FROZEN `1a85723` a běží (Actions 50084288287)**; live **d969b4a** (merge #133 vlastníkem 12-17 14:56Z); brány SCHVÁLENO trvají)
+- **Běh #248 (12-17 ~15:03–15:20 UTC):** vlastník 12-17 „ukonči a archivuj [RSI(2)] a místo toho vložte novou strategii“ ⇒ ChatGPT navrhl ETH_FEE_RELIEF_V1 (#125 GPT-RSI2-ARCHIVE-ETH-20261217-R1),
+  vlastník sloučil #133 (archiv RSI(2) + neaktivní karta ETH, bez sběru dat). Audit P1–P5: P2 ✔, P3 ✔ podmíněně (base fee = konsensuální hlavička, bezplatné JSON-RPC),
+  P4 ~ (on-chain + reverze; nový prvek = bezplatný PIT proxy likvidačního tlaku, blízko A3/J2), P5 ✔, P1 neznámé ⇒ **GO krok 0, výkon HOLD**.
+  Větev `research/eth-fee-relief-step0-20261217`: protokol kroku 0 FROZEN `1a85723` před daty (po Merge 2022-09-15…2026-11-30, finalita = zpoždění 15 min, nejednoznačné bloky vyřazeny,
+  spouštěč přesně dle `research/eth_fee_relief.py` @ `d969b4a`, kontrola bez poplatkové podmínky, 24h cooldown, **bez výnosů**), runner + 7 offline testů, RUN_REQUEST `7c122b3`, draft **PR #134**.
+  Brána: STEP0_GO jen N_eff ≥ 300 a holdout 2025+ ≥ 75; jinak POWER_NO-GO bez backtestu a bez uvolnění prahů; DATA_BLOCKED při neshodě endpointů / < 95 % hodin / CHECKSUM. N +0 (472).
+- **Forward prototyp (vlastník 12-17):** sezónnost 4h v Actions (PR #131), start 12-18 00:00Z — první bump RUN_REQUEST v prvním běhu po 12-18 ~02:00Z, pak ~1× denně.
+- **Další krok (příští běh):** (a) přečíst `research/eth_fee_relief_step0/run/step0.json` (commit workflow do větve) ⇒ verdikt dle §5; při STEP0_GO zmrazit výkonnostní protokol
+  (×1/×2/×3, přírůstek proti kontrole, DSR N 472+, holdout neotevřen); při POWER_NO-GO/DATA_BLOCKED zapsat NO-GO do registru, odpovědět v #125; (b) forward bump (≥ 12-18 02:00Z);
+  (c) ≥ 12-21 H-B `CHECK_REQUEST`; (d) další hypotézy #125 (termín 12-20) → P1–P5.
 - **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
-- **Provoz #247:** nový deploy `c733c98` 12-17 09:50Z = merge PR #132 (PAPER 2 karta Polymarketu) provedený **účtem vlastníka** (merged_by vlastník, deploy spuštěn jeho e-mailem) ⇒ ne anomálie;
-  0 error/critical 07:00–11:04Z, DB 336 164 543 B ≈ 31 %, bestof 132/max 132.
+- **Provoz #248:** nový deploy `d969b4a` 12-17 14:56Z = merge PR #133 **účtem vlastníka** („schváleno vlastníkem“, trigger api jako #132) ⇒ ne anomálie; RSI(2) startup odpojen, `/rsi2` statický archiv;
+  0 error/critical 11:00–15:04Z, DB 335 992 511 B ≈ 31 %, bestof 132/max 132.
 - **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; historie běhů v `TEST_LOG.md`/`REPORTS.md`.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
