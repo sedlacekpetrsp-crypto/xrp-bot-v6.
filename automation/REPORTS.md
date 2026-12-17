@@ -2095,3 +2095,11 @@ TESTY: 6 unit testů checkeru passed; 0 výkonnostních; N +0 (472).
 CHATGPT: list + checker k async oponentuře (PR #129).
 DALŠÍ KROK: hypotézy #125 → audit P1–P5; jinak FRIDAY-BOT 18.12. status a nový kandidát jen s novou doloženou informací.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-17, 07:15 UTC, běh #246
+HLAVNÍ STOPA: hypotézy #125 nedorazily ⇒ FRIDAY-BOT 18.12. předání sepsáno: NESPLNĚNO, 0 kandidátů (#127/#128 NO-GO na G0), důvod/odpovědnost/další krok — `1734777`, draft PR #130, oznámeno v #125.
+PROVOZ: live 85abf78 beze změny, 0 událostí, 0 error/critical 03:00–07:04Z, DB 334,1 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 0 (jen dokumentace); N +0 (472).
+CHATGPT: žádost o hypotézy s novým bezplatným PIT zdrojem k milníku 20.12. (#125); Q121a/c, Q122 async.
+DALŠÍ KROK: hypotézy #125 → audit P1–P5; jinak nejvýš jeden běh doloženého čekání, pak vlastní kandidát s novým PIT zdrojem.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

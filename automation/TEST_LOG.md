@@ -322,3 +322,4 @@
 - 2026-12-16 19:30 UTC běh #243: XS_SIZE_LIQUIDITY_1D — protokol FROZEN `89ca955` před daty ⇒ kód `63dea03` (9 nových + 16 převzatých offline testů passed) ⇒ RUN_REQUEST `f84c710` ⇒ Actions 49880475600 success: 934 symbolů, G0 FAIL (hrubě 0,8 bp/den, NW t 0,14, náklad ×1 5,3 bp/den, poměr 0,15), čistý log ×1 −0,54 / ×2 −1,02, validace/holdout neotevřeny; `6f8b004`, draft PR #128; **N +3** (472).
 - 2026-12-17 00:15 UTC běh #244: 0 testů, N +0; doložené čekání na hypotézy #125 (termín 12-20), fronta vyčerpána (PR #121); provoz OK (1× externí Vision HTTP 500).
 - 2026-12-17 03:15 UTC běh #245: 6 testů (`tools/autopilot/test_check_cap_review.py`, passed lokálně; ne výkonnostní test); vyhodnocovací list stropu 2027-01-01 FROZEN `03cf5eb` (PR #129), checker `rows=19 tests=7 CAP_FAIL` průběžně; N +0.
+- 2026-12-17 07:15 UTC běh #246: 0 testů, N +0; FRIDAY-BOT 18.12. předání NESPLNĚNO (0 kandidátů) `1734777` (PR #130); provoz OK.

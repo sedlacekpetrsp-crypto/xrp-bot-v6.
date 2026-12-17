@@ -77,15 +77,15 @@ vlastník nebo řádek SCHVÁLENO v OWNER_DECISIONS.md; autopilot ho nehodnotí 
     **→ Běh #242: XS_INTRADAY_SEASONALITY_4H = NO-GO na G0** (hrubě 4,6 bp/blok vs náklad 18,5 bp, `c9e0a99`, run 49832761767), N +3.
   - **Běh #243: XS_SIZE_LIQUIDITY_1D = NO-GO na G0** (hrubě 0,8 bp/den, t 0,14, `6f8b004`, run 49880475600, PR #128), N +3.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-17 03:15 UTC, autopilot běh #245 — **hlavní stopa: vyhodnocovací list stropu 2027-01-01 ZMRAZEN; čekání na hypotézy #125 (termín 12-20)**; live **85abf78** beze změny; brány SCHVÁLENO trvají)
-- **Běh #245 (12-17 ~03:05–03:15 UTC):** hypotézy #125 stále nedorazily (poslední aktivita #125 12-16 08:39Z) ⇒ krok (b): `research/cap-review-20261217` `03cf5eb`, draft **PR #129**:
-  `reports/cap-review-20261217/CAP_REVIEW_SHEET.md` **FROZEN** (kritérium 12-04 doslova; třídy TEST/GATE/CHECK/INFRA; 19 verdiktů od 12-04 s ověřenými commity;
-  postup běhu 2027-01-02; návrh útlumu jen jako návrh) + `tools/autopilot/check_cap_review.py` (6 testů passed) ⇒ `rows=19 tests=7 CAP_FAIL` (průběžně, 0× PASS_3X). N +0.
-- **Další krok (příští běh):** (a) dorazí-li hypotézy #125 → audit P1–P5 ⇒ nejlepší → protokol FROZEN před daty; (b) jinak FRIDAY-BOT 18.12. pravdivý status (0 kandidátů)
-  a doplnit do listu řádky jen při novém verdiktu. Nový kandidát jen s novou doloženou informací (ne rotace rodin, poučení #243). Bez změny dvakrát po sobě nelze.
+## CHECKPOINT (přepisuje se; stav k 2026-12-17 07:15 UTC, autopilot běh #246 — **hlavní stopa: FRIDAY-BOT 18.12. předání sepsáno (NESPLNĚNO, 0 kandidátů); čekání na hypotézy #125 (termín 12-20)**; live **85abf78** beze změny; brány SCHVÁLENO trvají)
+- **Běh #246 (12-17 ~07:00–07:15 UTC):** hypotézy #125 stále nedorazily ⇒ krok (b): `research/friday-bot-handover-20261217` `1734777`, draft **PR #130**:
+  `reports/friday-bot-handover-20261218.md` — NESPLNĚNO (prototyp ✔, ověřená strategie ✘, běžící PAPER ✘), tabulka #127/#128 NO-GO na G0, důvod, odpovědnost, další krok.
+  Oznámeno v #125 (komentář 7798093970) s žádostí o hypotézy s novým bezplatným PIT zdrojem k 20.12. N +0 (472). Vyhodnocovací list stropu (PR #129) bez nového verdiktu ⇒ beze změny.
+- **Další krok (příští běh):** (a) dorazí-li hypotézy #125 → audit P1–P5 ⇒ nejlepší → protokol FROZEN před daty; (b) jinak doložené čekání (termín 12-20) — **#247 smí být bez změny jen jednou**, #248 pak musí mít commit
+  (návrh: vlastní hypotéza Clauda jen s novým bezplatným PIT zdrojem přes P1–P5, nebo připravit runner týdenní kontroly H-B dat na 12-21).
 - **Pravidlo listu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez jeho potvrzení.
 - **Ostatní fronta:** H-B týdenní kontrola bezplatných PIT dat ≥ 2026-12-21; RSI(2) forward UKONČEN vlastníkem 12-16; termín stropu 2027-01-01.
-- **Provoz #245:** live `85abf78` beze změny, 0 událostí od 12-16 23:00Z, 0 error/critical 00:04–03:04Z, DB 334 501 567 B ≈ 31 %, bestof 132/max 132.
+- **Provoz #246:** live `85abf78` beze změny, 0 událostí od 12-17 03:00Z, 0 error/critical 03:00–07:04Z, DB 334 132 927 B ≈ 31 %, bestof 132/max 132.
 - **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; historie běhů v `TEST_LOG.md`/`REPORTS.md`.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
