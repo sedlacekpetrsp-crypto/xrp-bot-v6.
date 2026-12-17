@@ -93,35 +93,74 @@ def vision_closes(rows):
 
 # ---------- síť ----------
 
-def rpc(calls, prefer=0, tries=6, exclude=None):
-    eps = [e for e in ENDPOINTS if e != exclude]
+ERRORS = {}      # endpoint -> {"n": počet chyb, "last": poslední zpráva}
+RANGE_LIMITED = set()  # endpointy, které odmítly blockCount 1024 (DODATEK 1)
+XCHECK_BLOCKS = 10     # křížová kontrola: prvních 10 bloků vzorku (DODATEK 1)
+
+
+def _range_error(msg):
+    m = msg.lower()
+    return "range" in m or "too large" in m or "-32047" in m or "exceed" in m
+
+
+def rpc(calls, prefer=0, tries=16, exclude=None, big_range=False):
     body = json.dumps([{"jsonrpc": "2.0", "id": k, "method": m, "params": p}
                        for k, (m, p) in enumerate(calls)]).encode()
     last = None
     for t in range(tries):
+        eps = [e for e in ENDPOINTS if e != exclude and not (big_range and e in RANGE_LIMITED)]
+        if not eps:
+            break
         ep = eps[(prefer + t) % len(eps)]
         try:
             req = urllib.request.Request(ep, data=body, headers=UA)
             with urllib.request.urlopen(req, timeout=60) as r:
                 res = json.loads(r.read())
             if not isinstance(res, list):
-                raise ValueError(str(res)[:200])
+                raise ValueError(str(res)[:300])
             res = sorted(res, key=lambda x: x["id"])
             if any("error" in x or x.get("result") is None for x in res):
-                raise ValueError(str([x.get("error") for x in res])[:200])
+                raise ValueError(str([x.get("error") for x in res])[:300])
             return ep, [x["result"] for x in res]
-        except Exception as e:  # noqa: BLE001 — log a zkusit další endpoint
+        except Exception as e:  # noqa: BLE001 — zaznamenat a zkusit další endpoint
             last = f"{ep}: {e}"
-            time.sleep(min(30, 2 ** t))
+            rec = ERRORS.setdefault(ep, {"n": 0, "last": ""})
+            rec["n"] += 1
+            rec["last"] = str(e)[:300]
+            if big_range and _range_error(str(e)):
+                RANGE_LIMITED.add(ep)
+                continue
+            time.sleep(min(30, 2 ** min(t, 5)))
     raise RuntimeError(last)
 
 
-def fetch_chunk(s, prefer=0, exclude=None):
+def fetch_chunk(s, prefer=0, exclude=None, cache=None):
+    path = f"{cache}/chunks/{s}.json" if cache else None
+    if path and exclude is None:
+        try:
+            with open(path) as fh:
+                d = json.load(fh)
+            return d["ep"], d["ts"], d["fees"]
+        except (FileNotFoundError, ValueError, KeyError):
+            pass
     ep, (fh, blk) = rpc([("eth_feeHistory", [hex(CHUNK), hex(s + CHUNK - 1), []]),
-                         ("eth_getBlockByNumber", [hex(s), False])], prefer, exclude=exclude)
+                         ("eth_getBlockByNumber", [hex(s), False])], prefer, exclude=exclude, big_range=True)
     if int(fh["oldestBlock"], 16) != s or len(fh["baseFeePerGas"]) < CHUNK:
         raise ValueError(f"feeHistory {s}: neočekávaný rozsah")
-    return ep, int(blk["timestamp"], 16), [int(x, 16) for x in fh["baseFeePerGas"][:CHUNK]]
+    out = (ep, int(blk["timestamp"], 16), [int(x, 16) for x in fh["baseFeePerGas"][:CHUNK]])
+    if path:
+        with open(path, "w") as fh2:
+            json.dump({"ep": out[0], "ts": out[1], "fees": out[2]}, fh2)
+    return out
+
+
+def fetch_sample(s, exclude):
+    """Křížová kontrola: ts(s) a prvních XCHECK_BLOCKS base fee z jiného endpointu (blockCount 10)."""
+    ep, (fh, blk) = rpc([("eth_feeHistory", [hex(XCHECK_BLOCKS), hex(s + XCHECK_BLOCKS - 1), []]),
+                         ("eth_getBlockByNumber", [hex(s), False])], exclude=exclude)
+    if int(fh["oldestBlock"], 16) != s:
+        raise ValueError(f"feeHistory vzorek {s}: neočekávaný rozsah")
+    return ep, int(blk["timestamp"], 16), [int(x, 16) for x in fh["baseFeePerGas"][:XCHECK_BLOCKS]]
 
 
 def block_ts(n):
@@ -159,10 +198,12 @@ def run(outdir, cache):
         rep["blocks"] = [MERGE_BLOCK, starts[-1] + CHUNK - 1]
         res, served, by = {}, {}, {}
 
-        def job(s):
-            return s, fetch_chunk(s, prefer=(s // CHUNK) % 2)
+        os.makedirs(f"{cache}/chunks", exist_ok=True)
 
-        with ThreadPoolExecutor(6) as ex:
+        def job(s):
+            return s, fetch_chunk(s, prefer=(s // CHUNK) % 2, cache=cache)
+
+        with ThreadPoolExecutor(4) as ex:
             for s, (ep, ts, fees) in ex.map(job, starts):
                 res[s] = (ts, fees)
                 by[s] = ep
@@ -173,11 +214,11 @@ def run(outdir, cache):
         # křížová kontrola každého 100. bloku délky 1024 z jiného endpointu
         mism, checked, xs = 0, 0, {}
         for s in starts[::100]:
-            ep, ts, fees = fetch_chunk(s, exclude=by[s])
+            ep, ts, fees = fetch_sample(s, exclude=by[s])
             assert ep != by[s]
             xs[ep] = xs.get(ep, 0) + 1
             checked += 1
-            mism += int((ts, fees) != res[s])
+            mism += int((ts, fees) != (res[s][0], res[s][1][:XCHECK_BLOCKS]))
         rep["crosscheck"] = {"chunks": checked, "mismatch": mism, "served": xs}
         chunks = [(s, res[s][0], res[s + CHUNK][0] if s + CHUNK in res else ts_tail, res[s][1])
                   for s in starts]
@@ -241,11 +282,13 @@ def run(outdir, cache):
     except Exception as e:  # noqa: BLE001
         rep["error"] = repr(e)[:500]
         verdict = "DATA_BLOCKED"
+    rep["endpoint_errors"] = ERRORS
+    rep["range_limited"] = sorted(RANGE_LIMITED)
     rep["verdict"] = verdict
     rep["finished_utc"] = datetime.now(timezone.utc).isoformat()
     with open(f"{outdir}/step0.json", "w") as fh:
         json.dump(rep, fh, indent=1, sort_keys=True)
-    print(json.dumps({k: rep.get(k) for k in ("verdict", "hours", "crosscheck", "error")}, indent=1))
+    print(json.dumps({k: rep.get(k) for k in ("verdict", "hours", "crosscheck", "error", "endpoint_errors", "served")}, indent=1))
     print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != "trigger_hour_ends_utc"}
                       for k, v in rep.get("triggers", {}).items()}, indent=1))
 

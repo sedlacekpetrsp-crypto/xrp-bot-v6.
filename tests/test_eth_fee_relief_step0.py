@@ -55,6 +55,28 @@ class Step0(unittest.TestCase):
         c = m.vision_closes([["1700000000000", 0, 0, 0, "5"], ["1740000000000000", 0, 0, 0, "6"]])
         self.assertEqual(c, {1700000000 + 3600: 5.0, 1740000000 + 3600: 6.0})
 
+    def test_range_limited_endpoint_skipped(self):
+        import io as _io, json as _json
+        from unittest import mock
+        calls = []
+
+        def fake(req, timeout=0):
+            calls.append(req.full_url)
+            if "cloudflare" in req.full_url:
+                body = [{"id": 0, "error": {"code": -32047, "message": "Block range too large. Max range: 10"}},
+                        {"id": 1, "result": {"timestamp": "0x1"}}]
+            else:
+                body = [{"id": 0, "result": {"oldestBlock": hex(5), "baseFeePerGas": ["0x7"] * 1025}},
+                        {"id": 1, "result": {"timestamp": "0x10"}}]
+            return mock.MagicMock(__enter__=lambda s_: _io.BytesIO(_json.dumps(body).encode()),
+                                  __exit__=lambda *a: False)
+        m.RANGE_LIMITED.clear()
+        with mock.patch.object(m.urllib.request, "urlopen", fake), mock.patch.object(m.time, "sleep"):
+            ep, ts, fees = m.fetch_chunk(5, prefer=2)  # začne na cloudflare
+        self.assertNotIn("cloudflare", ep)
+        self.assertIn("https://cloudflare-eth.com", m.RANGE_LIMITED)
+        self.assertEqual((ts, len(fees), fees[0]), (16, 1024, 7))
+
 
 if __name__ == "__main__":
     unittest.main()

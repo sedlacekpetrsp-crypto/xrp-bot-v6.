@@ -21,6 +21,11 @@ jobs:
         with: {python-version: '3.13'}
       - name: Offline tests
         run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_eth_fee_relief_step0.py
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/vision
+          key: eth-step0-${{ github.run_id }}
+          restore-keys: eth-step0-
       - name: Step 0 (fees + trigger counts only)
         run: python -I research/eth_fee_relief_step0/step0.py run --outdir research/eth_fee_relief_step0/run --cache /tmp/vision
       - name: Commit results (retry on concurrent pushes)

@@ -55,3 +55,15 @@ Výstup obsahuje jen časy spouštěčů, ne ceny po nich.
 - **POWER_NO-GO:** N_eff < 300 nebo holdout < 75 ⇒ dle P1 se backtest **nespouští** (ani s uvolněnými prahy — změna
   prahů 3×/1,5×/−2 % po pohledu na počty by byla ladění). Kandidát se uzavře jako NO-GO power, N +0.
 - Výsledek kroku 0 se nezávisle přepočte z `hourly_fee.csv.gz` + Vision (testy `tests/test_eth_fee_relief_step0.py`).
+
+## DODATEK 1 (2026-12-17 ~15:55 UTC, po neúspěšném 1. běhu, **před jakýmikoli daty**) — jen implementace
+
+1. běh (Actions 50084288287, `f4401b1`) skončil `DATA_BLOCKED` výjimkou ve stahování: `cloudflare-eth.com` odmítá
+`eth_feeHistory` s blockCount > 10 (−32047) a jeden blok délky 1024 vyčerpal 6 pokusů. Nevznikla žádná hodinová řada,
+žádné ceny ani počty spouštěčů (`hours`, `vision`, `triggers` = null) ⇒ nic nebylo viděno. Opravy (signál, data, období,
+přiřazení, brány §5 **beze změny**):
+- endpoint, který odmítne blockCount 1024 kvůli rozsahu, se pro stahování po 1024 vyřadí (zapisuje se `range_limited`);
+  pokusů 16 místo 6, 4 vlákna místo 6, chyby po endpointech v `endpoint_errors`, bloky se ukládají do cache (pokračování);
+- křížová kontrola (§2) porovná u každého 100. bloku délky 1024 čas prvního bloku a **prvních 10** hodnot base fee
+  z jiného endpointu (blockCount 10, aby ji zvládly i omezené endpointy); bit-shoda, 0 neshod — beze změny.
+Verdikt 1. běhu je neplatný jako technická chyba runneru, ne jako DATA_BLOCKED zdroje.
