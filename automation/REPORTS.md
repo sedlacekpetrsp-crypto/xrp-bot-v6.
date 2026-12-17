@@ -2132,3 +2132,11 @@ TESTY: 0, N +0 (472).
 CHATGPT: nic nového k předání; #125 (ETH audit) a Q121/Q122/Q123 async.
 DALŠÍ KROK: první bump RUN_REQUEST forward sezónnosti 4h (PR #131) a ověření výsledku workflow — běh #250 musí mít commit.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-17, 23:35 UTC, běh #250
+HLAVNÍ STOPA: fronta vyčerpána ⇒ Claude navrhl a otestoval **XS_ABNORMAL_VOLUME_1D** (objemový šok, 7d překryv, PIT top-30 USDT-M): protokol FROZEN `58e9e06` před daty → kód `a25bbaf` → Actions 50179832366 → **NO-GO na G0** (`dddf394`, draft PR #135). Validace/holdout neotevřeny, bez variant.
+PROVOZ: live d969b4a beze změny, 0 error/critical 20:00–23:07Z, DB 335,5 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 1 výkonnostní běh (ladění 2020-07…2022-12): hrubě +3,4 bp/den (NW t 0,57) vs náklad ×1 5,2 bp/den (obrat 19 %/den), čistý log ×1 −0,35 / ×2 −0,82; benchmark hotovost (dolarově neutrální) — horší. N +3 ⇒ 475. Omezení: období opotřebované (holdout REUSED).
+CHATGPT: PR #135 k asynchronní oponentuře (novelty gate, konstrukce AV, překryv K = 7).
+DALŠÍ KROK: první bump RUN_REQUEST forward sezónnosti 4h (PR #131) po 12-18 02:00Z + ověření workflow; pak hypotézy #125 (termín 12-20) → P1–P5.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

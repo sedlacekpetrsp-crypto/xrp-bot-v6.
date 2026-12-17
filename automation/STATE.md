@@ -86,23 +86,17 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     **→ Běh #242: XS_INTRADAY_SEASONALITY_4H = NO-GO na G0** (hrubě 4,6 bp/blok vs náklad 18,5 bp, `c9e0a99`, run 49832761767), N +3.
   - **Běh #243: XS_SIZE_LIQUIDITY_1D = NO-GO na G0** (hrubě 0,8 bp/den, t 0,14, `6f8b004`, run 49880475600, PR #128), N +3.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-17 20:10 UTC, autopilot běh #249 — **hlavní stopa: doložené čekání** (ETH_FEE_RELIEF_V1 = POWER_NO-GO `7546346`; forward bump ≥ 12-18 02:00Z; hypotézy #125 termín 12-20); live **d969b4a**; brány SCHVÁLENO trvají)
-- **Běh #249 (12-17 ~20:03–20:10 UTC): doložené čekání (1×; #248 měl commit ⇒ pravidlo „ne 2× po sobě“ splněno, #250 MUSÍ mít commit).** Hlavní stopa vyčerpána (H-A, #112, H-B, H-D, F3, G3d, triáž, XS×2, ETH); od 15:38Z žádná nová zpráva ChatGPT/Groka/vlastníka (dialog `bbedccc`), žádná nová doložená informace ⇒ novou hypotézu neotevírám (triáž PR #121 §3). Čeká se na: (a) **forward bump sezónnosti 4h ≥ 12-18 02:00Z** (PR #131), (b) **hypotézy #125 do 12-20** → P1–P5, (c) H-B CHECK_REQUEST ≥ 12-21. Provoz OK (viz níže).
-- **Běh #248 (12-17 ~15:03–15:20 UTC):** vlastník 12-17 „ukonči a archivuj [RSI(2)] a místo toho vložte novou strategii“ ⇒ ChatGPT navrhl ETH_FEE_RELIEF_V1 (#125 GPT-RSI2-ARCHIVE-ETH-20261217-R1),
-  vlastník sloučil #133 (archiv RSI(2) + neaktivní karta ETH, bez sběru dat). Audit P1–P5: P2 ✔, P3 ✔ podmíněně (base fee = konsensuální hlavička, bezplatné JSON-RPC),
-  P4 ~ (on-chain + reverze; nový prvek = bezplatný PIT proxy likvidačního tlaku, blízko A3/J2), P5 ✔, P1 neznámé ⇒ **GO krok 0, výkon HOLD**.
-  Větev `research/eth-fee-relief-step0-20261217`: protokol kroku 0 FROZEN `1a85723` před daty (po Merge 2022-09-15…2026-11-30, finalita = zpoždění 15 min, nejednoznačné bloky vyřazeny,
-  spouštěč přesně dle `research/eth_fee_relief.py` @ `d969b4a`, kontrola bez poplatkové podmínky, 24h cooldown, **bez výnosů**), runner + 7 offline testů, RUN_REQUEST `7c122b3`, draft **PR #134**.
-  1. běh 50084288287 (`f4401b1`) selhal na runneru (cloudflare-eth max rozsah 10, vyčerpané pokusy; žádná data neviděna) ⇒ DODATEK 1 `684ba0c` (jen implementace, 8 testů) ⇒ 2. běh 50092751272 ⇒ **POWER_NO-GO** (`7546346`): N_eff 17 (vývoj 3 / holdout 14) ≪ 300; data OK (36 868/36 901 hodin, křížová kontrola 0 neshod). Backtest nespuštěn, N +0. Uzavřeno.
-  Brána: STEP0_GO jen N_eff ≥ 300 a holdout 2025+ ≥ 75; jinak POWER_NO-GO bez backtestu a bez uvolnění prahů; DATA_BLOCKED při neshodě endpointů / < 95 % hodin / CHECKSUM. N +0 (472).
-- **Forward prototyp (vlastník 12-17):** sezónnost 4h v Actions (PR #131), start 12-18 00:00Z — první bump RUN_REQUEST v prvním běhu po 12-18 ~02:00Z, pak ~1× denně.
-- **Další krok (příští běh):** (a) ✅ ETH_FEE_RELIEF verdikt POWER_NO-GO zapsán; (b) forward bump (≥ 12-18 02:00Z);
-  (c) ≥ 12-21 H-B `CHECK_REQUEST`; (d) další hypotézy #125 (termín 12-20) → P1–P5.
+## CHECKPOINT (přepisuje se; stav k 2026-12-17 23:35 UTC, autopilot běh #250 — **hlavní stopa: XS_ABNORMAL_VOLUME_1D = NO-GO na G0** (`dddf394`, PR #135); live **d969b4a**; brány SCHVÁLENO trvají)
+- **Běh #250 (12-17 ~23:03–23:35 UTC, plán 00:03 SEČ):** fronta vyčerpána (H-A, #112, H-B pozast., H-D, F3, G3d, triáž, XS×2, ETH), #125 hypotézy nedorazily ⇒ Claude navrhl
+  **XS_ABNORMAL_VOLUME_1D** (high-volume return premium GKM 2001; AV = ln(qv(D−1)/průměr D−31…D−2), long 6 nejvyšších / short 6 nejnižších AV v PIT top-30 USDT-M,
+  překryv 7 tranší). Novelty 0 shod. Větev `research/xs-abnormal-volume-20261218`: protokol FROZEN `58e9e06` před daty → kód `a25bbaf` (9 testů, FROZEN.sha256) →
+  RUN_REQUEST `eea751f` → Actions 50179832366 → **NO-GO na G0**: hrubě 3,4 bp/den (NW t 0,57) vs náklad 5,2 bp/den, poměr 0,66; RESULTS `dddf394`, draft **PR #135**. N +3 ⇒ **475**. Bez variant.
+- **Poučení XS rodiny (3 testy):** v PIT top-30 USDT-M ani sezónnost 4h, ani velikost, ani objemový šok nedávají hrubou hranu ≥ 3× náklad. Další XS charakteristiky z OHLCV otevírat jen s novým silným zdůvodněním.
+- **Forward prototyp (vlastník 12-17):** sezónnost 4h v Actions (PR #131), start 12-18 00:00Z — první bump RUN_REQUEST v prvním běhu po 12-18 ~02:00Z (běh #250 byl před tím), pak ~1× denně.
+- **Další krok (příští běh):** (a) forward bump PR #131 + ověření workflow (commit); (b) hypotézy #125 (termín 12-20) → P1–P5; (c) ≥ 12-21 H-B `CHECK_REQUEST`.
 - **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
-- **Provoz #249:** live d969b4a beze změny, 0 error/critical 15:00–20:04Z, DB 334 771 903 B ≈ 31 %, bestof 132/max 132.
-- **Provoz #248:** nový deploy `d969b4a` 12-17 14:56Z = merge PR #133 **účtem vlastníka** („schváleno vlastníkem“, trigger api jako #132) ⇒ ne anomálie; RSI(2) startup odpojen, `/rsi2` statický archiv;
-  0 error/critical 11:00–15:04Z, DB 335 992 511 B ≈ 31 %, bestof 132/max 132.
-- **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; historie běhů v `TEST_LOG.md`/`REPORTS.md`.
+- **Provoz #250:** live d969b4a beze změny, 0 error/critical 20:00–23:07Z, DB 335 517 375 B ≈ 31 %, bestof 132/max 132.
+- **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; ETH_FEE_RELIEF_V1 POWER_NO-GO `7546346` (PR #134); historie běhů v `TEST_LOG.md`/`REPORTS.md`.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
 - R3b forward PAPER RSI(2): parametry přesně jako PR #13, značit „(post-hoc, B6 nesplněno)“, žádný produkční bot (archiv ř. 190–211).
