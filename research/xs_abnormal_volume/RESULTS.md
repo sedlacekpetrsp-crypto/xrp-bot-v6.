@@ -1,7 +1,7 @@
 # XS_ABNORMAL_VOLUME_1D — VÝSLEDEK: **NO-GO (G0: hrana pod náklady a statisticky nulová)**
 
 Výhradně PAPER. Protokol FROZEN `58e9e06` (před daty) · kód FROZEN `a25bbaf` (`FROZEN.sha256`, ověřeno v Actions) · `RUN_REQUEST` `eea751f` ·
-GitHub Actions run **50179832366** (success, 2026-12-17 23:0x–23:25Z). Artefakt `xs-abnormal-volume-run` (id 17177010497, SHA-256 zipu
+GitHub Actions run **50179832366** (success, 2026-12-17 23:07–23:25Z). Artefakt `xs-abnormal-volume-run` (id 17177010497, SHA-256 zipu
 `2d6d5592…8f4e9c`; results.json, trades.csv, data_source.json se SHA-256 všech zipů) je u runu; čísla níže přepsána z logu kroku „Evaluate“.
 
 ## Data (G1)
