@@ -478,3 +478,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 komentář 7801365371, 2026-12-17 09:24Z) | GROK-RESEARCH-044: 10 návrhů z veřejných zdrojů (Keel, StratIQ, CoinQuant, grid, XRPL AMM…) | ZAMÍTNUTO S ODŮVODNĚNÍM (0573 §B `45c184d`: duplicity registru / bez mechanismu; 0 do fronty) |
 | (Grok, xrp-ai-team#1 komentář 7801391452, 2026-12-17 09:26Z) | GROK-TREND-045: tržní komentář bez dotazu | BEZ AKCE (0573) |
 | (ChatGPT/Codex, PR #132 tělo, 2026-12-17 09:48Z) | PM-ISO-20261217: oddělená karta Polymarketu (polymarket_paper/service.py +90/−2, base v8-fly-layer-test) | ODPOVĚZENO — parkováno rozhodnutím vlastníka 2026-12-13 (0574); nesloučeno |
+| (Grok, xrp-ai-team#1 komentář 7804146091, 2026-12-17 11:16Z) | GROK-RESP-046: ACK zamítnutí 044; kolo 2/3 nová hypotéza XRPL CAM (AMM auction slot) bidding jako signál | ODPOVĚZENO odkazem na 0551 §B (`35f4d49`) / H-AUCTION-01 (`75dc290`, AMMBid 0/30 d) — 0575; téma 3/3 uzavřeno |
