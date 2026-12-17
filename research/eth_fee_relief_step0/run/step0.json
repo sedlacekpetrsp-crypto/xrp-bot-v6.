@@ -3,10 +3,179 @@
   15537394,
   26531057
  ],
- "error": "RuntimeError(\"https://cloudflare-eth.com: [{'code': -32047, 'message': 'Invalid eth_feeHistory request. Block range too large. Max range: 10'}, None]\")",
- "finished_utc": "2026-12-17T15:45:45.779489+00:00",
+ "crosscheck": {
+  "chunks": 108,
+  "mismatch": 0,
+  "served": {
+   "https://cloudflare-eth.com": 108
+  }
+ },
+ "endpoint_errors": {
+  "https://cloudflare-eth.com": {
+   "last": "[{'code': -32047, 'message': 'Invalid eth_feeHistory request. Block range too large. Max range: 10'}, None]",
+   "n": 2
+  },
+  "https://eth.drpc.org": {
+   "last": "HTTP Error 429: Too Many Requests",
+   "n": 67
+  },
+  "https://eth.llamarpc.com": {
+   "last": "HTTP Error 525: <none>",
+   "n": 10913
+  },
+  "https://ethereum-rpc.publicnode.com": {
+   "last": "[{'code': -32602, 'message': 'Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode'}, None]",
+   "n": 5545
+  }
+ },
+ "finished_utc": "2026-12-17T17:55:23.265013+00:00",
+ "hourly_fee_csv_sha256": "bd04918e9e0cddbe5b43a34c7801a9546f5fcd9996cf2b3a845464968237be58",
+ "hours": {
+  "ambiguous_blocks": 264132,
+  "first_end": 1663232400,
+  "last_end": 1796072400,
+  "total": 36901,
+  "valid": 36868,
+  "valid_share": 0.9991057152922685
+ },
  "protocol": "research/eth_fee_relief_step0/PROTOCOL_STEP0.md",
+ "range_limited": [
+  "https://cloudflare-eth.com"
+ ],
  "returns_computed": false,
- "started_utc": "2026-12-17T15:08:09.718796+00:00",
- "verdict": "DATA_BLOCKED"
+ "served": {
+  "https://eth.drpc.org": 10736
+ },
+ "started_utc": "2026-12-17T15:47:13.267849+00:00",
+ "triggers": {
+  "control_price_only": {
+   "by_year": {
+    "2022": 36,
+    "2023": 69,
+    "2024": 117,
+    "2025": 147,
+    "2026": 104
+   },
+   "dev": 222,
+   "holdout": 251,
+   "n_eff": 473,
+   "trigger_hour_ends_utc": null
+  },
+  "info_lag0": {
+   "by_year": {
+    "2022": 0,
+    "2023": 0,
+    "2024": 3,
+    "2025": 5,
+    "2026": 5
+   },
+   "dev": 3,
+   "holdout": 10,
+   "n_eff": 13,
+   "trigger_hour_ends_utc": [
+    1723388400,
+    1724803200,
+    1725418800,
+    1741060800,
+    1747605600,
+    1750449600,
+    1766084400,
+    1766768400,
+    1769745600,
+    1772269200,
+    1774144800,
+    1780650000,
+    1791345600
+   ]
+  },
+  "primary_lag900": {
+   "by_year": {
+    "2022": 0,
+    "2023": 0,
+    "2024": 3,
+    "2025": 8,
+    "2026": 6
+   },
+   "dev": 3,
+   "holdout": 14,
+   "n_eff": 17,
+   "trigger_hour_ends_utc": [
+    1723388400,
+    1724173200,
+    1725418800,
+    1743642000,
+    1747605600,
+    1761692400,
+    1764558000,
+    1765562400,
+    1765998000,
+    1766084400,
+    1766772000,
+    1768500000,
+    1770012000,
+    1771876800,
+    1774144800,
+    1780650000,
+    1791345600
+   ]
+  }
+ },
+ "verdict": "POWER_NO-GO",
+ "vision": {
+  "checksum_mismatch": 0,
+  "months": 51,
+  "sha256": {
+   "2022-09": "e64c3e782b8421fa035843584bff1ddcdee84ee1bcb06d6e154915855d6917c4",
+   "2022-10": "e0e1d08f8e089a0273e2ad62ad052b690d4082c82bf56da6f7b2c37795e2ab6f",
+   "2022-11": "109c93bc5db33562650e146c9a9332ec4496dae5021cf942f5c75317c75d16eb",
+   "2022-12": "6f704c3ed1be5ce404b5ca53e733e42b005308714218ff9e21d15e7cfb128f01",
+   "2023-01": "6a646f674ecfa736db1e6fd0c4ebaf26594806efde851f2c7081aec533714e3d",
+   "2023-02": "c23f2ce377caba0279a932cfea93701bd02c996879293c5c395eaba06a943039",
+   "2023-03": "90d268be1e0d39f7411f88ca3c0f21fe110fee7ff3c1dd054555e1fea6e22d8d",
+   "2023-04": "36598c7b9ac93706b8c9f9e6da11bc2137f605c442dab139ac35e397efcd9473",
+   "2023-05": "e03f762cd90b9a4eb6bf3499a05f4df84a71fd23f18d8b1b9c2e88eb469b0f2e",
+   "2023-06": "7ca4b8f6f6ff04f6899fe49b68df2c7b60841dfadb4a334631491af2d192bfbf",
+   "2023-07": "b141e7b3ec07f24756b1c5c27b562acfe06d331678a49c493a5fa2cba44eb97a",
+   "2023-08": "25930d0ba8280ec82b879d130071582c3ee4d5a1fbe31dc34c016b2c314d3525",
+   "2023-09": "3453dc6570a7193ab358e5a4c592439b4073028b1ab09412610d9409cf330219",
+   "2023-10": "d91229dd47c4cf53b8e326b500295a4fb9f0316faca0e2149076065bc53ae049",
+   "2023-11": "2be46057e4a5b40b4b7c6bdf5b163aa22e353048e62907e730cd471fbf3a62b5",
+   "2023-12": "89ec0d0b4f4ee72f4f1c2fad52ec1d94435d525bb107ae23d6f9716c77dbc428",
+   "2024-01": "1fdb3a8fa6b77ef30ef17ed4b71b184172ef1f812d83bd0f50bbd08e71a92057",
+   "2024-02": "f080ff288b2f7e85e78c5370a8a3258b93f85531ff96b4131c1b7889649a8ba4",
+   "2024-03": "4eb16ab0c5db15e5e0d77827f5c19c215c7ce601a5501d9563b75bda7602f46e",
+   "2024-04": "8b710fad720ae0bc75eaded37b3add95ca49122ae398f3f6e33e57e864da781e",
+   "2024-05": "0307d64f0d9ae6ff4001442a014d7b02dcbc5a003dcc36ba139f1c9695996b51",
+   "2024-06": "59ee6920bd72d93d1130c89711c93ea192bbfd5f82b548dcb0448f66450f6a06",
+   "2024-07": "83181cfcc1f1e32a542e2c220cbd58acd1c550cc64ad1e2c414e47088266aa7c",
+   "2024-08": "d908255a48978f6acb769c4b856a3307c58a8c19dbf2b3b7f10067245d5e8b89",
+   "2024-09": "bfbdda97d03abac469199120ec3c2f1305e2d5947e9155ff84dbeafe33cd4a67",
+   "2024-10": "cbb13664485b6c9a6365da7ae23299b722ab5926a6aed516add486ef501883bc",
+   "2024-11": "29cd30419b86d5dff5467a7a81d43e492aaaeb3669db216ab8badaad5fe610ec",
+   "2024-12": "84312b7dc2b5c903853c78d94f587ef1d24b7960d7bd95f5bfe3afc3db006203",
+   "2025-01": "f7350a6f3b51de466a0db52ba890cf296d4faeb6e84811b9606f87ad39ccf3ec",
+   "2025-02": "40c2f73850422d47ca7d044959cecc39ff3416f6e3c88f30636da4a01a0b6e31",
+   "2025-03": "dc32ecad498d19f8663633196ec84cbd480595c89aa1ae6062c0fa0b8d9bd11d",
+   "2025-04": "73f39799fae1ba4ef291c6785b934a6c817426ef8ef60e1bdf42078efd27893d",
+   "2025-05": "720a319face496acff79d8e6279b9b03f31495097d555c74daa076cd66421bee",
+   "2025-06": "780788805b48a094886590d939ef45372db2ee053aa5d464f8e135121df2b8eb",
+   "2025-07": "d5c4c2482004a49b479ff5bfbdb885b25035ace24e5f95edd8057507718df366",
+   "2025-08": "1ebdd24f8e1df5369518b721fdb0bfaaca9892ae71499b82783194573f804cad",
+   "2025-09": "f83ffff284b408574a4571e83fabc5c641e20edc71818912541cc38ec7e1be43",
+   "2025-10": "f3668059619d772ae8f7167d82666dcc6e2f88f17e6fd66a4a8098c9cd8ba042",
+   "2025-11": "3c0171cdd5eef1ece36c818ace3a07cc48e331cb9d991488a8db917bc496b78d",
+   "2025-12": "7a7a35ce7b9be9bafa0a00c47370acc57a48329a3289c21cb19f1185f6430fdb",
+   "2026-01": "eb060da7fb1adc65c7999f7d1f4f3b004edf2335311bb32d05a86f9577c21106",
+   "2026-02": "8c8c6e664688497711832add90349b8617caf7e8892f085e97fe4290989fe78b",
+   "2026-03": "0bf4dc37f2b201a8891f63dd76164742ed7d4fa24c24065a2e7709f34488ff74",
+   "2026-04": "46d62ed100717d8195bce4c07a41dc7606f41abc491ca71f9bfe653d2b92bfc0",
+   "2026-05": "8c4cef22ad7046183621f1a41155e91301780a3c9f377d7770763027b08e2462",
+   "2026-06": "e24954ab4ada9dc5f6bbf9ac30275d459a5729fb522f045f627296b4ad7ee985",
+   "2026-07": "5e8c974c008689943b473ccc5890707d0c2cd0b7e71bdb28c0ad65a87abde338",
+   "2026-08": "ebac99df5b1d9c84c56ea8f7a86daf09bcb43f8fdbded0049fec5205ab977dcc",
+   "2026-09": "04a3deb832f99c5f4e961c28baa4c6856b1f1cc5a7d887068aafeed6a717f4ac",
+   "2026-10": "1d89c6824d40f6a14f25df6e5a6a3e7f0710990f60c219d78b934446d44ce398",
+   "2026-11": "78558bba89323c271cf621ae3105d0649cf25416f7ebea7425d4928714c20f8e"
+  }
+ }
 }
