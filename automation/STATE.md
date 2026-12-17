@@ -40,6 +40,15 @@ P(S=0|μ=0,58)=0,56 ⇒ K1 bez síly; ≥ 30 obchodů realisticky ≈ 2027-10; b
 nemaže. Bod R3b níže je tím neaktivní. **PAPER worker RSI(2) na Renderu** (`research/rsi2_forward_bot.py`, v8-fly-layer-test) se tímto **nevypíná** — změna Renderu/v8 jen
 vlastník nebo řádek SCHVÁLENO v OWNER_DECISIONS.md; autopilot ho nehodnotí a nepřipomíná. Verdikt v registru: UKONČENO vlastníkem (ne NO-GO, ne GO). Obnovit jen výslovným pokynem vlastníka.
 
+## ROZHODNUTÍ VLASTNÍKA 2026-12-17 ~07:30Z (chat této plánované session) — FORWARD PAPER PROTOTYP SEZÓNNOSTI 4h
+Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě pro sběr dat“ vlastník: „Ano souhlasím“; volba strategie
+**XS_INTRADAY_SEASONALITY_4H** (doporučená); místo běhu ponechal na Claudovi („Co bys navrhoval?“) ⇒ **GitHub Actions**, ne Render.
+- Větev `research/forward-xs-seasonality-20261217` (`62701cf`), draft **PR #131**; workflow `forward-xs-seasonality.yml` (push RUN_REQUEST / ručně),
+  výstupy `research/forward/xs_seasonality_4h/` (STATUS.md, summary.json, trades.csv, blocks.csv, data_source.json). Start forward **2026-12-18 00:00 UTC**.
+- Je to **prototyp pro sběr dat, ne ověřená strategie** (PR #127 NO-GO na G0) — nezvyšuje N, nepočítá se jako PASS stropu 2027-01-01.
+- **Autopilot: ~1× denně (první běh po ~02:00Z) bumpnout RUN_REQUEST na té větvi** a ověřit výsledek workflow; v reportu jedna řádka (dny, hrubě bp/blok, čistý ×1/×2).
+- Render/v8/merge beze změny jen se SCHVÁLENO; pool zmrazen ex ante (top 60 dle objemu 2026-11), jádro a parametry se NEMĚNÍ.
+
 ## HLAVNÍ STOPA (stav 2026-12-14 ~00:40Z, autopilot běh #226)
 - (1) **H-A CME_WEEKEND_GAP_FILL = NO-GO bez běhu** (mechanismus zanikl, CME 24/7 od 2026-05-29; dialog 0550), N +0, zapsáno do STRATEGY_REGISTRY.
 - (2) **#112 XRP_VOLATILITY_HARVEST_V1 = NO-GO** (0/16): protokol FROZEN `eae41a3` před daty → RUN_REQUEST `4b90b27` → Actions 49176694170
@@ -81,6 +90,7 @@ vlastník nebo řádek SCHVÁLENO v OWNER_DECISIONS.md; autopilot ho nehodnotí 
 - **Běh #246 (12-17 ~07:00–07:15 UTC):** hypotézy #125 stále nedorazily ⇒ krok (b): `research/friday-bot-handover-20261217` `1734777`, draft **PR #130**:
   `reports/friday-bot-handover-20261218.md` — NESPLNĚNO (prototyp ✔, ověřená strategie ✘, běžící PAPER ✘), tabulka #127/#128 NO-GO na G0, důvod, odpovědnost, další krok.
   Oznámeno v #125 (komentář 7798093970) s žádostí o hypotézy s novým bezplatným PIT zdrojem k 20.12. N +0 (472). Vyhodnocovací list stropu (PR #129) bez nového verdiktu ⇒ beze změny.
+- **Forward prototyp (vlastník 12-17):** sezónnost 4h běží v Actions od 12-18 (PR #131) — denně bumpnout RUN_REQUEST, viz rozhodnutí výše.
 - **Další krok (příští běh):** (a) dorazí-li hypotézy #125 → audit P1–P5 ⇒ nejlepší → protokol FROZEN před daty; (b) jinak doložené čekání (termín 12-20) — **#247 smí být bez změny jen jednou**, #248 pak musí mít commit
   (návrh: vlastní hypotéza Clauda jen s novým bezplatným PIT zdrojem přes P1–P5, nebo připravit runner týdenní kontroly H-B dat na 12-21).
 - **Pravidlo listu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez jeho potvrzení.
