@@ -92,6 +92,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   P4 ~ (on-chain + reverze; nový prvek = bezplatný PIT proxy likvidačního tlaku, blízko A3/J2), P5 ✔, P1 neznámé ⇒ **GO krok 0, výkon HOLD**.
   Větev `research/eth-fee-relief-step0-20261217`: protokol kroku 0 FROZEN `1a85723` před daty (po Merge 2022-09-15…2026-11-30, finalita = zpoždění 15 min, nejednoznačné bloky vyřazeny,
   spouštěč přesně dle `research/eth_fee_relief.py` @ `d969b4a`, kontrola bez poplatkové podmínky, 24h cooldown, **bez výnosů**), runner + 7 offline testů, RUN_REQUEST `7c122b3`, draft **PR #134**.
+  1. běh 50084288287 (`f4401b1`) selhal na runneru (cloudflare-eth max rozsah 10, vyčerpané pokusy; žádná data neviděna) ⇒ DODATEK 1 `684ba0c` (jen implementace, 8 testů) ⇒ **2. běh 50092751272** (RUN_REQUEST `5f413ea`).
   Brána: STEP0_GO jen N_eff ≥ 300 a holdout 2025+ ≥ 75; jinak POWER_NO-GO bez backtestu a bez uvolnění prahů; DATA_BLOCKED při neshodě endpointů / < 95 % hodin / CHECKSUM. N +0 (472).
 - **Forward prototyp (vlastník 12-17):** sezónnost 4h v Actions (PR #131), start 12-18 00:00Z — první bump RUN_REQUEST v prvním běhu po 12-18 ~02:00Z, pak ~1× denně.
 - **Další krok (příští běh):** (a) přečíst `research/eth_fee_relief_step0/run/step0.json` (commit workflow do větve) ⇒ verdikt dle §5; při STEP0_GO zmrazit výkonnostní protokol
