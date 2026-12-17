@@ -2124,3 +2124,11 @@ XRP AUTOPILOT – 2026-12-17, 18:00 UTC, běh #248 (dodatek — verdikt)
 HLAVNÍ STOPA: ETH_FEE_RELIEF_V1 krok 0 = **POWER_NO-GO** (`7546346`, run 50092751272): N_eff 17 (vývoj 3 / holdout 14) ≪ 300; data OK (99,9 % hodin, křížová kontrola 0 neshod, Vision CHECKSUM 0). 1. běh padl na runneru ⇒ DODATEK 1 `684ba0c` (jen implementace). Backtest nespuštěn, prahy neměněny, N +0 (472).
 DALŠÍ KROK: ≥ 12-18 02:00Z forward bump sezónnosti 4h; hypotézy #125 (termín 12-20) → P1–P5; ≥ 12-21 H-B CHECK_REQUEST.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-17, 20:10 UTC, běh #249
+HLAVNÍ STOPA: doložené čekání (1×, předchozí běh #248 s commitem) — fronta vyčerpána, ETH_FEE_RELIEF_V1 = POWER_NO-GO (`7546346`); od 15:38Z bez nových podnětů. Čeká se na forward bump sezónnosti 4h ≥ 12-18 02:00Z (PR #131) a hypotézy #125 do 12-20. Novou hypotézu bez nové informace neotevírám (PR #121 §3).
+PROVOZ: live d969b4a beze změny, 0 error/critical 15:00–20:04Z, DB 334,8 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 0, N +0 (472).
+CHATGPT: nic nového k předání; #125 (ETH audit) a Q121/Q122/Q123 async.
+DALŠÍ KROK: první bump RUN_REQUEST forward sezónnosti 4h (PR #131) a ověření výsledku workflow — běh #250 musí mít commit.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
