@@ -18,3 +18,10 @@
    identifikován zdroj, který by bez placení dal historické cliff události s velikostí.
 
 Kód a protokol zůstávají beze změny (hash `fetch_step0.py` 7769d72c…1eee3d), aby šlo případně navázat.
+
+## Týdenní kontrola bezplatných PIT zdrojů (rozhodnutí vlastníka 2026-12-14: pozastaveno do bezplatných dat)
+Připraveno 2026-12-17 (autopilot běh #247), **nespuštěno** — první kontrola ≥ 2026-12-21 (push `CHECK_REQUEST`).
+`pit_source_check.py` + 4 offline testy + workflow `token-unlock-pit-check.yml`: jen metadata (HTTP stav C1 DefiLlama
+emissions; licence/stáří/počet definic C2 open-source `DefiLlama/emissions-adapters`; počet snímků C3 Wayback), žádné ceny
+ani události ⇒ N +0. Pravidlo před kontrolou: `S1_FREE_AGAIN` ⇒ nový RUN_REQUEST zmrazeného kódu; `CANDIDATE_C2` ⇒ DODATEK 2
+(nový protokol před daty, git historie jako PIT důkaz); `NO_FREE_SOURCE` ⇒ dál POZASTAVENO. Zmrazený kód kroku 0 beze změny.
