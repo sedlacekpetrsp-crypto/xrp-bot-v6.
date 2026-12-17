@@ -86,16 +86,18 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     **→ Běh #242: XS_INTRADAY_SEASONALITY_4H = NO-GO na G0** (hrubě 4,6 bp/blok vs náklad 18,5 bp, `c9e0a99`, run 49832761767), N +3.
   - **Běh #243: XS_SIZE_LIQUIDITY_1D = NO-GO na G0** (hrubě 0,8 bp/den, t 0,14, `6f8b004`, run 49880475600, PR #128), N +3.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-17 07:15 UTC, autopilot běh #246 — **hlavní stopa: FRIDAY-BOT 18.12. předání sepsáno (NESPLNĚNO, 0 kandidátů); čekání na hypotézy #125 (termín 12-20)**; live **85abf78** beze změny; brány SCHVÁLENO trvají)
-- **Běh #246 (12-17 ~07:00–07:15 UTC):** hypotézy #125 stále nedorazily ⇒ krok (b): `research/friday-bot-handover-20261217` `1734777`, draft **PR #130**:
-  `reports/friday-bot-handover-20261218.md` — NESPLNĚNO (prototyp ✔, ověřená strategie ✘, běžící PAPER ✘), tabulka #127/#128 NO-GO na G0, důvod, odpovědnost, další krok.
-  Oznámeno v #125 (komentář 7798093970) s žádostí o hypotézy s novým bezplatným PIT zdrojem k 20.12. N +0 (472). Vyhodnocovací list stropu (PR #129) bez nového verdiktu ⇒ beze změny.
-- **Forward prototyp (vlastník 12-17):** sezónnost 4h běží v Actions od 12-18 (PR #131) — denně bumpnout RUN_REQUEST, viz rozhodnutí výše.
-- **Další krok (příští běh):** (a) dorazí-li hypotézy #125 → audit P1–P5 ⇒ nejlepší → protokol FROZEN před daty; (b) jinak doložené čekání (termín 12-20) — **#247 smí být bez změny jen jednou**, #248 pak musí mít commit
-  (návrh: vlastní hypotéza Clauda jen s novým bezplatným PIT zdrojem přes P1–P5, nebo připravit runner týdenní kontroly H-B dat na 12-21).
-- **Pravidlo listu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez jeho potvrzení.
-- **Ostatní fronta:** H-B týdenní kontrola bezplatných PIT dat ≥ 2026-12-21; RSI(2) forward UKONČEN vlastníkem 12-16; termín stropu 2027-01-01.
-- **Provoz #246:** live `85abf78` beze změny, 0 událostí od 12-17 03:00Z, 0 error/critical 03:00–07:04Z, DB 334 132 927 B ≈ 31 %, bestof 132/max 132.
+## CHECKPOINT (přepisuje se; stav k 2026-12-17 12:15 UTC, autopilot běh #247 — **hlavní stopa: H-B runner týdenní kontroly bezplatných PIT zdrojů připraven (`d74cd40`); hypotézy #125 nedorazily (termín 12-20)**; live **c733c98** (merge #132 vlastníkem 12-17 09:50Z); brány SCHVÁLENO trvají)
+- **Běh #247 (12-17 ~12:03–12:15 UTC):** hypotézy #125 stále nedorazily (GROK-RESEARCH-044 = 10× duplicita, dialog 0573) ⇒ návrh (b) z #246: na větvi
+  `research/token-unlock-step0-20261214` `d74cd40` (PR #116) `pit_source_check.py` + 4 offline testy (15/15 lokálně) + workflow `token-unlock-pit-check.yml`
+  (push `CHECK_REQUEST` / ručně). Jen metadata: C1 DefiLlama emissions HTTP stav, C2 open-source `DefiLlama/emissions-adapters` (licence, vznik ≤ 2023, ≥ 60 definic),
+  C3 Wayback počet snímků. Pravidlo zmrazeno před kontrolou: S1_FREE_AGAIN ⇒ nový RUN_REQUEST; CANDIDATE_C2 ⇒ DODATEK 2 (git historie jako PIT) ; NO_FREE_SOURCE ⇒ dál pozastaveno.
+  **Nespuštěno** (vlastník: 1. kontrola ≥ 12-21). N +0 (472).
+- **Forward prototyp (vlastník 12-17):** sezónnost 4h v Actions (PR #131), start 12-18 00:00Z — **první bump RUN_REQUEST v prvním běhu po 12-18 ~02:00Z**, pak ~1× denně.
+- **Další krok (příští běh):** (a) forward bump RUN_REQUEST (≥ 12-18 02:00Z) + 1 řádka; (b) dorazí-li hypotézy #125 → audit P1–P5 ⇒ nejlepší → protokol FROZEN před daty;
+  (c) ≥ 12-21 vytvořit `research/token_unlock_step0/CHECK_REQUEST` a vyhodnotit `run/pit_check.json` (artefakt). Jinak doložené čekání smí být jen 1× za sebou.
+- **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
+- **Provoz #247:** nový deploy `c733c98` 12-17 09:50Z = merge PR #132 (PAPER 2 karta Polymarketu) provedený **účtem vlastníka** (merged_by vlastník, deploy spuštěn jeho e-mailem) ⇒ ne anomálie;
+  0 error/critical 07:00–11:04Z, DB 336 164 543 B ≈ 31 %, bestof 132/max 132.
 - **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; historie běhů v `TEST_LOG.md`/`REPORTS.md`.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)

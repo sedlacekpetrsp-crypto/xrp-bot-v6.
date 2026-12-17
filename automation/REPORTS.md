@@ -2103,3 +2103,11 @@ TESTY: 0 (jen dokumentace); N +0 (472).
 CHATGPT: žádost o hypotézy s novým bezplatným PIT zdrojem k milníku 20.12. (#125); Q121a/c, Q122 async.
 DALŠÍ KROK: hypotézy #125 → audit P1–P5; jinak nejvýš jeden běh doloženého čekání, pak vlastní kandidát s novým PIT zdrojem.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-17, 12:15 UTC, běh #247
+HLAVNÍ STOPA: hypotézy #125 nedorazily ⇒ H-B (pozastaveno vlastníkem do bezplatných dat): runner týdenní kontroly bezplatných PIT zdrojů (C1 DefiLlama stav, C2 open-source emissions-adapters, C3 Wayback; jen metadata, pravidlo zmrazeno předem) — `d74cd40`, PR #116; 1. spuštění ≥ 12-21.
+PROVOZ: live c733c98 (merge PR #132 PAPER 2 karta, provedl vlastník 09:50Z), 0 error/critical 07:00–11:04Z, DB 336,2 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 4 nové offline testy (15/15 lokálně), žádný výkonnostní test; N +0 (472).
+CHATGPT: k async oponentuře runner H-B (PR #116); Q121a/c, Q122 dál async.
+DALŠÍ KROK: ≥ 12-18 02:00Z první bump forward RUN_REQUEST sezónnosti 4h (PR #131); hypotézy #125 → audit P1–P5.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

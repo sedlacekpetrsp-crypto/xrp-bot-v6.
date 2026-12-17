@@ -323,3 +323,4 @@
 - 2026-12-17 00:15 UTC běh #244: 0 testů, N +0; doložené čekání na hypotézy #125 (termín 12-20), fronta vyčerpána (PR #121); provoz OK (1× externí Vision HTTP 500).
 - 2026-12-17 03:15 UTC běh #245: 6 testů (`tools/autopilot/test_check_cap_review.py`, passed lokálně; ne výkonnostní test); vyhodnocovací list stropu 2027-01-01 FROZEN `03cf5eb` (PR #129), checker `rows=19 tests=7 CAP_FAIL` průběžně; N +0.
 - 2026-12-17 07:15 UTC běh #246: 0 testů, N +0; FRIDAY-BOT 18.12. předání NESPLNĚNO (0 kandidátů) `1734777` (PR #130); provoz OK.
+- 2026-12-17 12:15 UTC běh #247: 4 offline testy (`tests/test_token_unlock_pit_check.py`, 15/15 s krokem 0 lokálně; ne výkonnostní test); H-B runner týdenní kontroly bezplatných PIT zdrojů `d74cd40` (PR #116), nespuštěno do 12-21; N +0; provoz OK (deploy c733c98 = merge #132 vlastníkem).
