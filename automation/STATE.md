@@ -92,11 +92,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   P4 ~ (on-chain + reverze; nový prvek = bezplatný PIT proxy likvidačního tlaku, blízko A3/J2), P5 ✔, P1 neznámé ⇒ **GO krok 0, výkon HOLD**.
   Větev `research/eth-fee-relief-step0-20261217`: protokol kroku 0 FROZEN `1a85723` před daty (po Merge 2022-09-15…2026-11-30, finalita = zpoždění 15 min, nejednoznačné bloky vyřazeny,
   spouštěč přesně dle `research/eth_fee_relief.py` @ `d969b4a`, kontrola bez poplatkové podmínky, 24h cooldown, **bez výnosů**), runner + 7 offline testů, RUN_REQUEST `7c122b3`, draft **PR #134**.
-  1. běh 50084288287 (`f4401b1`) selhal na runneru (cloudflare-eth max rozsah 10, vyčerpané pokusy; žádná data neviděna) ⇒ DODATEK 1 `684ba0c` (jen implementace, 8 testů) ⇒ **2. běh 50092751272** (RUN_REQUEST `5f413ea`).
+  1. běh 50084288287 (`f4401b1`) selhal na runneru (cloudflare-eth max rozsah 10, vyčerpané pokusy; žádná data neviděna) ⇒ DODATEK 1 `684ba0c` (jen implementace, 8 testů) ⇒ 2. běh 50092751272 ⇒ **POWER_NO-GO** (`7546346`): N_eff 17 (vývoj 3 / holdout 14) ≪ 300; data OK (36 868/36 901 hodin, křížová kontrola 0 neshod). Backtest nespuštěn, N +0. Uzavřeno.
   Brána: STEP0_GO jen N_eff ≥ 300 a holdout 2025+ ≥ 75; jinak POWER_NO-GO bez backtestu a bez uvolnění prahů; DATA_BLOCKED při neshodě endpointů / < 95 % hodin / CHECKSUM. N +0 (472).
 - **Forward prototyp (vlastník 12-17):** sezónnost 4h v Actions (PR #131), start 12-18 00:00Z — první bump RUN_REQUEST v prvním běhu po 12-18 ~02:00Z, pak ~1× denně.
-- **Další krok (příští běh):** (a) přečíst `research/eth_fee_relief_step0/run/step0.json` (commit workflow do větve) ⇒ verdikt dle §5; při STEP0_GO zmrazit výkonnostní protokol
-  (×1/×2/×3, přírůstek proti kontrole, DSR N 472+, holdout neotevřen); při POWER_NO-GO/DATA_BLOCKED zapsat NO-GO do registru, odpovědět v #125; (b) forward bump (≥ 12-18 02:00Z);
+- **Další krok (příští běh):** (a) ✅ ETH_FEE_RELIEF verdikt POWER_NO-GO zapsán; (b) forward bump (≥ 12-18 02:00Z);
   (c) ≥ 12-21 H-B `CHECK_REQUEST`; (d) další hypotézy #125 (termín 12-20) → P1–P5.
 - **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
 - **Provoz #248:** nový deploy `d969b4a` 12-17 14:56Z = merge PR #133 **účtem vlastníka** („schváleno vlastníkem“, trigger api jako #132) ⇒ ne anomálie; RSI(2) startup odpojen, `/rsi2` statický archiv;

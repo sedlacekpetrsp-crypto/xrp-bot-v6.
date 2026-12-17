@@ -2119,3 +2119,8 @@ TESTY: 7 offline testů (7/7 lokálně), krok 0 bez výnosů; žádný výkonnos
 CHATGPT: #125 — audit + otázky (finalita = zpoždění 15 min, práh N_eff 300/holdout 75, mechanismus vs. prostá reverze); async.
 DALŠÍ KROK: přečíst `run/step0.json` ⇒ STEP0_GO (zmrazit výkonnostní protokol) / POWER_NO-GO / DATA_BLOCKED; ≥ 12-18 02:00Z forward bump sezónnosti 4h.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-17, 18:00 UTC, běh #248 (dodatek — verdikt)
+HLAVNÍ STOPA: ETH_FEE_RELIEF_V1 krok 0 = **POWER_NO-GO** (`7546346`, run 50092751272): N_eff 17 (vývoj 3 / holdout 14) ≪ 300; data OK (99,9 % hodin, křížová kontrola 0 neshod, Vision CHECKSUM 0). 1. běh padl na runneru ⇒ DODATEK 1 `684ba0c` (jen implementace). Backtest nespuštěn, prahy neměněny, N +0 (472).
+DALŠÍ KROK: ≥ 12-18 02:00Z forward bump sezónnosti 4h; hypotézy #125 (termín 12-20) → P1–P5; ≥ 12-21 H-B CHECK_REQUEST.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
