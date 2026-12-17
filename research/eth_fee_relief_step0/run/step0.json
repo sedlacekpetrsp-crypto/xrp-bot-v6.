@@ -1,0 +1,12 @@
+{
+ "blocks": [
+  15537394,
+  26531057
+ ],
+ "error": "RuntimeError(\"https://cloudflare-eth.com: [{'code': -32047, 'message': 'Invalid eth_feeHistory request. Block range too large. Max range: 10'}, None]\")",
+ "finished_utc": "2026-12-17T15:45:45.779489+00:00",
+ "protocol": "research/eth_fee_relief_step0/PROTOCOL_STEP0.md",
+ "returns_computed": false,
+ "started_utc": "2026-12-17T15:08:09.718796+00:00",
+ "verdict": "DATA_BLOCKED"
+}
