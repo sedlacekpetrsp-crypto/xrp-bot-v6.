@@ -1,0 +1,44 @@
+name: Forward PAPER XS_INTRADAY_SEASONALITY_4H (prototyp, public Binance Vision only)
+# Výhradně PAPER sběr dat (rozhodnutí vlastníka 2026-12-17). Žádné secrets, žádný Render, žádné objednávky.
+# Spouští se pushem RUN_REQUEST (autopilot ~1× denně) nebo ručně; výsledky commitne do této větve.
+on:
+  push:
+    branches: [research/forward-xs-seasonality-20261217]
+    paths: ['research/forward/xs_seasonality_4h/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: forward-xs-seasonality
+  cancel-in-progress: false
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/forward-xs-seasonality-20261217
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest numpy && python -m pytest -q -p no:cacheprovider tests/test_forward_xs_seasonality.py tests/test_xs_intraday_seasonality.py
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/vision
+          key: xs-fwd-${{ github.run_id }}
+          restore-keys: xs-fwd-
+      - name: Forward PAPER update
+        run: python research/forward/xs_seasonality_4h/run.py --cache /tmp/vision --outdir research/forward/xs_seasonality_4h
+      - name: Commit results (retry on concurrent pushes)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/forward/xs_seasonality_4h/
+          git diff --cached --quiet && exit 0
+          git commit -m "Forward XS_SEASONALITY_4H: update (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/forward-xs-seasonality-20261217 && git push origin HEAD:research/forward-xs-seasonality-20261217 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
