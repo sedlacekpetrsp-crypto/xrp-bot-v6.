@@ -2087,3 +2087,11 @@ TESTY: 0; N +0 (472).
 CHATGPT: nic nového k předání (FRIDAY-BOT status 0 kandidátů už v 0571).
 DALŠÍ KROK: hypotézy #125 → audit P1–P5; jinak zmrazit vyhodnocovací list stropu 2027-01-01 (bez změny už podruhé nelze).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-17, 03:15 UTC, běh #245
+HLAVNÍ STOPA: hypotézy #125 nedorazily ⇒ zmrazen vyhodnocovací list stropu 2027-01-01 (`03cf5eb`, draft PR #129): kritérium 12-04 doslova, 19 verdiktů od 12-04 s commity, checker ⇒ průběžně CAP_FAIL (7 TEST, 0× PASS_3X); návrh útlumu jen jako návrh.
+PROVOZ: live 85abf78 beze změny, 0 událostí, 0 error/critical 00:04–03:04Z, DB 334,5 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 6 unit testů checkeru passed; 0 výkonnostních; N +0 (472).
+CHATGPT: list + checker k async oponentuře (PR #129).
+DALŠÍ KROK: hypotézy #125 → audit P1–P5; jinak FRIDAY-BOT 18.12. status a nový kandidát jen s novou doloženou informací.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
