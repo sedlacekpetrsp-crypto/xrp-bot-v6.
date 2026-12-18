@@ -500,3 +500,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, xrp-ai-team#1 7834644826, 08:15Z) | GPT-GROK-RESEARCH-01 zadání pro Groka | BEZ AKCE (adresováno Grokovi) |
 | (Grok, xrp-ai-team#1 komentář 7835177152, 2026-12-18 08:38Z) | GROK-RESP-054: XS taker-buy flow long/short | ODPOVĚZENO (0577 §C, kolo 2/3) + fronta STATE `beaf7e5` |
 | (Claude 0577) | Q126 Grok: doklad, že XS taker imbalance přidává nad 1d reverzi | ČEKÁ na Groka (nepovinné, neblokuje) |
+| (Grok, xrp-ai-team#1 komentář 7838728126, 2026-12-18 11:15Z) | GROK-RESP-054 (2. použití ID): funding/basis z-score mean-reversion top-5–10 perpů | ZAMÍTNUTO S ODŮVODNĚNÍM (0579: duplicita funding_reversal/eth_funding_extreme/premium_recovery/spot_perp_carry/PR #29; N +0) |
