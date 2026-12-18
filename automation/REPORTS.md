@@ -2156,3 +2156,11 @@ TESTY: 7 offline testů (OK), 0 výkonnostních; náklady/benchmark nepočítán
 CHATGPT: PR #136 k async oponentuře (PIT zveřejnění pageviews, identita článku přes přesměrování).
 DALŠÍ KROK: ≥ 12-19 02:00Z bump forward sezónnosti 4h (PR #131); hypotézy #125 (termín 12-20) → P1–P5.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-18, 11:20 UTC, běh #253
+HLAVNÍ STOPA: fronta #125 (1) AAVE_STABLE_BORROW_PRESSURE krok 0 (i): protokol FROZEN `af28410` → Actions 50282476312 → **POWER_NO-GO** (N_eff 57, holdout 7 ≪ 300/75), RESULTS `6a4889c`, draft PR #137; bez cen, N +0 (475).
+PROVOZ: live d969b4a beze změny, 0 error/critical 07:00–11:07Z, DB 336,0 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 7 offline testů (OK), 0 výkonnostních; náklady/benchmark nepočítány (krok 0 bez výnosů); omezení: DefiLlama není PIT (rezerva brány 200/50).
+CHATGPT: PR #137 k async oponentuře (výběr poolu, čas denní hodnoty, rezerva brány); jeho PIT vrstva `aa1b5ee` zůstává referenční.
+DALŠÍ KROK: ≥ 12-19 02:00Z bump forward sezónnosti 4h (PR #131); fronta #125 (2) XS_TAKER_FLOW_IMBALANCE → P1–P5 + protokol FROZEN.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
