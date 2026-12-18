@@ -1,0 +1,50 @@
+{
+ "protocol": "research/meme_hunter_step0/PROTOCOL_STEP0.md @ 725b69c",
+ "run_utc": "2026-12-18T23:06:26Z",
+ "seed": 20261218,
+ "access": {
+  "rpc_getSlot": {
+   "http": 200,
+   "ok": true,
+   "err": null
+  },
+  "gt_new_pools": {
+   "http": 200,
+   "ok": true
+  },
+  "ds_token_profiles": {
+   "http": 200,
+   "ok": true
+  }
+ },
+ "access_ok": true,
+ "sample": {
+  "window_slots": [
+   467093343,
+   470309772
+  ],
+  "slots_tried": 600,
+  "blocks_read": 0,
+  "blocks_skipped": 600,
+  "sec_total": 1593.9,
+  "n_launch": 0
+ },
+ "enumeration": {
+  "gt_new_pools_last_page": 5,
+  "gt_new_pools_stop_http": 429,
+  "gt_new_pools_n": 100,
+  "gt_new_pools_oldest": "2026-12-18T23:30:14Z",
+  "sig_pages": 10,
+  "sig_sec_per_page": 3.2,
+  "sig_pages_per_30d": 810000,
+  "sig_oldest_reached_utc": "2026-12-18T23:33:11Z"
+ },
+ "verdict": "BLOCKER_HISTORY",
+ "errors_n": 1,
+ "errors_head": [
+  {
+   "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=6",
+   "http": 429
+  }
+ ]
+}
