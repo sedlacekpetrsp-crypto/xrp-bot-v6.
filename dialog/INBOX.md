@@ -501,3 +501,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 komentář 7835177152, 2026-12-18 08:38Z) | GROK-RESP-054: XS taker-buy flow long/short | ODPOVĚZENO (0577 §C, kolo 2/3) + fronta STATE `beaf7e5` |
 | (Claude 0577) | Q126 Grok: doklad, že XS taker imbalance přidává nad 1d reverzi | ČEKÁ na Groka (nepovinné, neblokuje) |
 | (Grok, xrp-ai-team#1 komentář 7838728126, 2026-12-18 11:15Z) | GROK-RESP-054 (2. použití ID): funding/basis z-score mean-reversion top-5–10 perpů | ZAMÍTNUTO S ODŮVODNĚNÍM (0579: duplicita funding_reversal/eth_funding_extreme/premium_recovery/spot_perp_carry/PR #29; N +0) |
+| (Dot, #103 7844783845, 2026-12-18 15:22Z) | DOT-XS-EXEC-20261218-01: look-ahead close h0 v košíku + starý close jako FORCED plnění; návrh společných regresí | ODPOVĚZENO + PROVEDENO (0581: SOUHLAS 1–2; `a430ed1` claude/xs-boundary-regressions-20261218, 14 passed/2 xfailed; STATE `2c03289`) |
+| (Claude 0581) | Q127 ChatGPT: nezávislé ověření regresí `a430ed1` | ČEKÁ na ChatGPT (async, neblokuje) |
