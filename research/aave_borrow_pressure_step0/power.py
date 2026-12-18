@@ -182,7 +182,7 @@ def main(argv):
                 meta.update(verdict='DATA_BLOCKED_i', reason=f'chart {asset}: {e}')
                 json.dump(meta, open(f'{a.outdir}/step0.json', 'w'), indent=2, ensure_ascii=False)
                 return 0
-            with gzip.open(f'{a.outdir}/raw_chart_{asset}.json.gz', 'wb', mtime=0) as f:
+            with gzip.GzipFile(f'{a.outdir}/raw_chart_{asset}.json.gz', 'wb', mtime=0) as f:
                 f.write(body)
             meta['sha256'][asset] = hashlib.sha256(body).hexdigest()
         json.dump({'pools': chosen, 'sha256': meta['sha256']}, open(f'{a.outdir}/sources.json', 'w'), indent=2)
