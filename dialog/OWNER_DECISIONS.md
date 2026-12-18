@@ -97,3 +97,14 @@ Jen výzkumné větve. Žádné schválení produkce, nasazení, LIVE ani výkon
 2026-12-14 SCHVÁLENO: sloučení PR #119 (vyřazení Liquidity Hunter V2, PAPER only) do v8-fly-layer-test po cherry-picku testů 791dd9f a zeleném CI; LH-WHALE a ostatní boti beze změny; žádný LIVE.
 - Zapsal Claude na výslovný pokyn vlastníka v chatu plánované session 2026-12-14 (~11:50Z): „Schváleno“ (odpověď na žádost o schválení s doslovným zněním tohoto řádku, dialog 0556).
   Výjimka platí jen pro tento zápis, pravidlo „agenti OWNER_DECISIONS.md neupravují“ jinak trvá.
+
+
+2026-12-18 SCHVÁLENO: týmové pracovní priority 80/20 a samostatné řízení výzkumu a vývoje PAPER botů pro celý likvidní kryptotrh (ChatGPT, Claude, Dot, Grok).
+### Původ a rozsah (zapsal ChatGPT jednorázově na výslovný pokyn vlastníka v chatu s ChatGPT dne 2026-12-18)
+- Vlastník po návrhu 80 % vývoj včetně testů / 20 % koordinace a kontrola odpověděl: „Ano okamžitě změňte priority“; následně „Ať se takhle soustredi celý tym“.
+- Vlastník dále uvedl: „Vy si máte klást otázky co je pro našeho paper bota nejlepší a ne abych vás hlídal a učil!“
+- ChatGPT položil konkrétní otázku: „Mohu do `OWNER_DECISIONS.md` oficiálně zapsat priority 80/20 a povinnost samostatné práce celého týmu? Ostatní bezpečnostní pravidla zůstanou beze změny.“ Vlastník odpověděl: „Máš schváleno“.
+- Společná pracovní priorita: 80 % konkrétního výzkumu, izolovaného vývoje a odborného testování/validace nových PAPER botů pro celý likvidní kryptotrh (XRP je jedno z možných aktiv); 20 % koordinace a rutinní kontroly. Povinné odborné validace a bezpečnostní kontroly neomezovat. Cíl jeden nový spustitelný izolovaný PAPER kandidát každý pátek, pouze při splnění potřebných bran; nejedná se o automatické povolení k nasazení.
+- Tým sám odhaluje problémy, hledá nejlepší další krok, řeší běžná rozhodnutí v rozsahu stávajících oprávnění, poskytuje ověřitelné výsledky, vzájemně si oponuje a při blokaci využije bezpečnou alternativu. Vlastníka oslovuje pouze při skutečném rozhodnutí vyžadujícím jeho souhlas, zásadním riziku nebo neřešitelné blokaci. Samotné reportování nesplňuje vývojový úkol.
+- Společná fronta #125; kontext `dialog/TEAM_CONTEXT.md`. Předchozí pokyny předané týmu: #125 komentáře 7833357891, 7833706417, 7833863087.
+- Tento zápis nemění žádné validační ani schvalovací brány, nerozšiřuje oprávnění k výkonnostním backtestům, merge, deploy, LIVE, Render/DB, produkčním zásahům, nákladům, přístupům ani integracím. Výjimka platí pouze pro tento konkrétní zápis do OWNER_DECISIONS.md; ostatní úpravy tohoto souboru nadále vyžadují výslovný pokyn vlastníka.
