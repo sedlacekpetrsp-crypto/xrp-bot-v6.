@@ -85,6 +85,17 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     = prototyp + backtest dle protokolu, ne ověřená strategie; bez merge/deploy/Render.
     **→ Běh #242: XS_INTRADAY_SEASONALITY_4H = NO-GO na G0** (hrubě 4,6 bp/blok vs náklad 18,5 bp, `c9e0a99`, run 49832761767), N +3.
   - **Běh #243: XS_SIZE_LIQUIDITY_1D = NO-GO na G0** (hrubě 0,8 bp/den, t 0,14, `6f8b004`, run 49880475600, PR #128), N +3.
+  - **Fronta #125 z dialogu 0577 (12-18, za bod (a) checkpointu, před H-B):**
+    (1) **AAVE_STABLE_BORROW_PRESSURE krok 0 = jen power audit** (definice ChatGPT #125 7834262296, Q125a): Aave V3 Ethereum, USDC+USDT
+    `variableBorrowRate`, denní snapshot D 00:00 UTC = poslední aktualizace ≤ D−30 min, stáří ≤ 6 h, jinak UNKNOWN (≠ false, neobnovuje false);
+    signál = obě sazby ≥ medián 28 předchozích validních dní + 50 bps; epizoda = první den přechodu false→true. Spočítat jen epizody a split
+    vývoj/holdout, žádné ceny/PnL; brána N_eff 300/75 ⇒ jinak POWER_NO-GO bez ladění. Pořadí levně: **(i)** horní odhad z DefiLlama yields
+    (denní borrow APY, ne-PIT, jen kill-test síly) — počet < 300 ⇒ POWER_NO-GO hned; **(ii)** jen při ≥ 300 on-chain `ReserveDataUpdated`
+    přes veřejné JSON-RPC (bez klíče) v Actions izolované větve. Kód základ ChatGPT `aa1b5ee` (6 passed; MINOR test missing/future oddělit).
+    (2) **XS_TAKER_FLOW_IMBALANCE** (Grok GROK-RESP-054, xrp-ai-team#1 7835177152): průřez top-30 PIT USDT-M, skóre = 5d průměr
+    (taker_buy/volume − 0,5), long horní / short dolní kvintil; novost v registru 0 shod (nejbližší SPOT_LED_PERP časová řada, K9). Data už
+    má fetch `1a0df04` (sloupec taker_buy_volume v Binance Vision klines). Jen přes P1–P5 + G0 jako XS_ABNORMAL_VOLUME; náklady standard
+    0,095 % + 0,02 % ×1/×2/×3 (ne Grokových 0,05 %), rebalance denně (ne 4–8 h) kvůli obratu. Poznámka: 4 XS kandidáti z OHLCV NO-GO na G0.
 
 ## CHECKPOINT (přepisuje se; stav k 2026-12-18 08:40 UTC, autopilot běh #252 — **WIKI_ATTENTION_SHOCK_1D krok 0 = POWER_NO-GO (N +0)**; live **d969b4a**; brány SCHVÁLENO trvají)
 - **Běh #252 (12-18 ~08:03–08:40 UTC):** vlastní kandidát s **novým bezplatným PIT zdrojem** (Wikimedia Pageviews, 0 shod v registru) dle triáže `693c1be` §3:
