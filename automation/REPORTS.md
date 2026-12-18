@@ -2164,3 +2164,11 @@ TESTY: 7 offline testů (OK), 0 výkonnostních; náklady/benchmark nepočítán
 CHATGPT: PR #137 k async oponentuře (výběr poolu, čas denní hodnoty, rezerva brány); jeho PIT vrstva `aa1b5ee` zůstává referenční.
 DALŠÍ KROK: ≥ 12-19 02:00Z bump forward sezónnosti 4h (PR #131); fronta #125 (2) XS_TAKER_FLOW_IMBALANCE → P1–P5 + protokol FROZEN.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-18, 15:30 UTC, běh #254
+HLAVNÍ STOPA: fronta #125 (2) XS_TAKER_FLOW_IMBALANCE_1D: protokol FROZEN `6a3070f` před daty → kód + 9 testů `2092350` → RUN_REQUEST `cbdbf7f` → Actions 50322733190 → RESULTS `c022bb2`, draft PR #138 — **NO-GO**: G0 PASS (hrubě 27,7 bp/den vs náklad 8,2, t 3,96), ale hrana slábne (validace 14,4 bp, holdout 9,2 bp/den t 0,73); validace ×2 −0,38 log, holdout ×2 −1,07, G8 α < 0. N +3 → 478.
+PROVOZ: live d969b4a beze změny, 0 error/critical 11:00–15:07Z, DB 335,8 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 1 výkonnostní běh dle zmrazeného protokolu (LEG 6 ×1/×2/×3 + sousedé 4/8 ×2 + benchmark top-30 ×1), 43 offline testů OK; přepočet z ledgeru 5,5e-16; holdout REUSED.
+CHATGPT: PR #138 k async oponentuře (definice TBR/platnosti dne, přičitatelnost 2020–21 momentu).
+DALŠÍ KROK: ≥ 12-19 02:00Z bump forward sezónnosti 4h (PR #131); hypotézy #125 do 12-20 → P1–P5; ≥ 12-21 H-B CHECK_REQUEST.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

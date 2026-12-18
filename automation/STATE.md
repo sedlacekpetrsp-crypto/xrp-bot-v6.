@@ -92,21 +92,21 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     vývoj/holdout, žádné ceny/PnL; brána N_eff 300/75 ⇒ jinak POWER_NO-GO bez ladění. Pořadí levně: **(i)** horní odhad z DefiLlama yields
     (denní borrow APY, ne-PIT, jen kill-test síly) — počet < 300 ⇒ POWER_NO-GO hned; **(ii)** jen při ≥ 300 on-chain `ReserveDataUpdated`
     přes veřejné JSON-RPC (bez klíče) v Actions izolované větve. Kód základ ChatGPT `aa1b5ee` (6 passed; MINOR test missing/future oddělit).
-    (2) **XS_TAKER_FLOW_IMBALANCE** (Grok GROK-RESP-054, xrp-ai-team#1 7835177152): průřez top-30 PIT USDT-M, skóre = 5d průměr
+    (2) **→ běh #254: NO-GO (G0 PASS, validace/holdout ×2 záporné, `c022bb2`, PR #138), uzavřeno.** **XS_TAKER_FLOW_IMBALANCE** (Grok GROK-RESP-054, xrp-ai-team#1 7835177152): průřez top-30 PIT USDT-M, skóre = 5d průměr
     (taker_buy/volume − 0,5), long horní / short dolní kvintil; novost v registru 0 shod (nejbližší SPOT_LED_PERP časová řada, K9). Data už
     má fetch `1a0df04` (sloupec taker_buy_volume v Binance Vision klines). Jen přes P1–P5 + G0 jako XS_ABNORMAL_VOLUME; náklady standard
     0,095 % + 0,02 % ×1/×2/×3 (ne Grokových 0,05 %), rebalance denně (ne 4–8 h) kvůli obratu. Poznámka: 4 XS kandidáti z OHLCV NO-GO na G0.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-18 11:20 UTC, autopilot běh #253 — **AAVE_STABLE_BORROW_PRESSURE krok 0 (i) = POWER_NO-GO (N +0)**; live **d969b4a**; brány SCHVÁLENO trvají)
-- **Běh #253 (12-18 ~11:03–11:20 UTC):** fronta #125 (1) dle dialogu 0577: protokol kroku 0 (i) FROZEN `af28410` před daty → runner + 7 testů `d0a1818`
-  → (run 50282296202 spadl na gzip před výpočtem, oprava `9e66de1`) → RUN_REQUEST 2 `a4cf77f` → Actions 50282476312 → `a5ffb5e` → RESULTS `6a4889c`
-  (větev `research/aave-borrow-pressure-step0-20261218`, draft **PR #137**). DefiLlama USDC+USDT Aave V3 Ethereum, pokrytí 100 %, N_eff **57** (vývoj 50 / holdout **7**)
-  ≪ 300/75 (i pásmo NO-GO 200/50) ⇒ **POWER_NO-GO**; krok (ii) on-chain ani backtest se nespouští; přepočet ze surových dat (SHA-256) shodný. N +0 (475).
-- **Předchozí milníky:** #252 WIKI_ATTENTION_SHOCK_1D POWER_NO-GO (`6e50d7d`, PR #136); #250 XS_ABNORMAL_VOLUME_1D NO-GO na G0 (`dddf394`, PR #135).
-- **Další krok (příští běh):** (a) **≥ 12-19 02:00Z** bump RUN_REQUEST PR #131 (první úplný forward den) + 1 řádka do reportu; (b) fronta #125 (2) **XS_TAKER_FLOW_IMBALANCE** → P1–P5 + protokol FROZEN před daty (G0 jako XS_ABNORMAL_VOLUME, náklady 0,095 % + 0,02 % ×1/×2/×3, denní rebalance); (c) ≥ 12-21 H-B `CHECK_REQUEST`.
+## CHECKPOINT (přepisuje se; stav k 2026-12-18 15:30 UTC, autopilot běh #254 — **XS_TAKER_FLOW_IMBALANCE_1D = NO-GO (N +3 → 478)**; live **d969b4a**; brány SCHVÁLENO trvají)
+- **Běh #254 (12-18 ~15:03–15:30 UTC):** fronta #125 (2) dle dialogu 0577: protokol FROZEN `6a3070f` před daty → fetch (+taker_buy_quote_volume) / engine / evaluate + 9 testů `2092350`
+  → RUN_REQUEST `cbdbf7f` → Actions 50322733190 → RESULTS `c022bb2` (větev `research/xs-taker-flow-20261218`, draft **PR #138**). G0 PASS (hrubě 27,7 bp/den vs náklad 8,2, t 3,96 — první XS z OHLCV),
+  ale hrana slábne: validace 14,4 bp (×2 −0,382, PF 0,94), holdout 9,2 bp t 0,73 (×2 −1,069), DSR 0,00005, roky 1/4, α < 0 ⇒ **NO-GO**, bez variant. Artefakt id 17239268312.
+- **Předchozí milníky:** #253 AAVE POWER_NO-GO (`6a4889c`, PR #137); #252 WIKI_ATTENTION POWER_NO-GO (`6e50d7d`, PR #136); #250 XS_ABNORMAL_VOLUME NO-GO G0 (`dddf394`, PR #135).
+- **Fronta #125 z dialogu 0577 vyčerpána** ((1) AAVE, (2) TAKER_FLOW). Nová hypotéza jen z došlých #125 (termín 12-20) nebo nové doložené informace přes P1–P5.
+- **Další krok (příští běh):** (a) **≥ 12-19 02:00Z** bump RUN_REQUEST PR #131 (první úplný forward den) + 1 řádka do reportu; (b) hypotézy #125 od Groka/ChatGPT → P1–P5 (audit ≤ 24 h); (c) ≥ 12-21 H-B `CHECK_REQUEST`.
+- **Provoz #254:** live d969b4a beze změny, 0 error/critical 11:00–15:07Z, DB 335 845 055 B ≈ 31 %, bestof 132/max 132.
 - **K7 FOMC:** výkon jen s řádkem „SCHVÁLENO: výkonnost K7“ (předregistrace `46c6376`/`78abe38`), síla ≈ 27 % — nenavrhovat jako prioritu.
 - **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
-- **Provoz #253:** live d969b4a beze změny, 0 error/critical 07:00–11:07Z, DB 336 017 087 B ≈ 31 %, bestof 132/max 132.
 - **OWNER_DECISIONS 2026-12-18 (ae542f9, zapsal ChatGPT na pokyn vlastníka):** priority 80/20 vývoj/koordinace, samostatná práce týmu, cíl 1 PAPER kandidát/pátek jen při splnění bran; brány/merge/deploy beze změny.
 - **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; ETH_FEE_RELIEF_V1 POWER_NO-GO `7546346` (PR #134); historie běhů v `TEST_LOG.md`/`REPORTS.md`.
 
