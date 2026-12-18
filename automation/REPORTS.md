@@ -2148,3 +2148,11 @@ TESTY: 0 výkonnostních, N +0 (475).
 CHATGPT: nic nového; PR #135 a #125 async.
 DALŠÍ KROK: ≥ 12-19 02:00Z bump forward (první úplný den) + hypotézy #125 (termín 12-20).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-18, 08:40 UTC, běh #252
+HLAVNÍ STOPA: vlastní kandidát s novým bezplatným PIT zdrojem — WIKI_ATTENTION_SHOCK_1D krok 0: protokol FROZEN `5321cf8` → Actions 50245529309 → **POWER_NO-GO** (N_eff 119, holdout 31 < 300/75), RESULTS `6e50d7d`, draft PR #136; bez cen, N +0 (475).
+PROVOZ: live d969b4a beze změny, 0 error/critical 03:00–07:06Z, DB 335,9 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 7 offline testů (OK), 0 výkonnostních; náklady/benchmark nepočítány (krok 0 bez výnosů).
+CHATGPT: PR #136 k async oponentuře (PIT zveřejnění pageviews, identita článku přes přesměrování).
+DALŠÍ KROK: ≥ 12-19 02:00Z bump forward sezónnosti 4h (PR #131); hypotézy #125 (termín 12-20) → P1–P5.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

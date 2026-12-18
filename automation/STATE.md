@@ -86,14 +86,15 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     **→ Běh #242: XS_INTRADAY_SEASONALITY_4H = NO-GO na G0** (hrubě 4,6 bp/blok vs náklad 18,5 bp, `c9e0a99`, run 49832761767), N +3.
   - **Běh #243: XS_SIZE_LIQUIDITY_1D = NO-GO na G0** (hrubě 0,8 bp/den, t 0,14, `6f8b004`, run 49880475600, PR #128), N +3.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-18 03:15 UTC, autopilot běh #251 — **doložené čekání + desk 12-18 (N +0)**; live **d969b4a**; brány SCHVÁLENO trvají)
-- **Běh #251 (12-18 ~03:03–03:15 UTC):** (a) forward sezónnost 4h: RUN_REQUEST `1091dcb` → Actions 50214218672 success → `0356826` stav `WAITING_FOR_FIRST_FORWARD_DAY` (12-18 ještě není úplný den v Binance Vision; očekáváno, workflow funkční).
-  (b) HUNT-DAILY desk 12-18 `reports/hunt-desk-20261218.md`: 7 kandidátů (long/short ratio, Coinbase prémie, K7 výkon, intradenní TS momentum, XRP/XLM pár, stablecoin, víkend) — 0 projde novelty/power ⇒ N +0, bez vynucených variant.
-- **Předchozí milník (#250):** XS_ABNORMAL_VOLUME_1D NO-GO na G0 (`dddf394`, PR #135), N = **475**. Poučení: XS z OHLCV v PIT top-30 bez hrany ≥ 3× náklad.
-- **Další krok (příští běh):** (a) **≥ 12-19 02:00Z** bump RUN_REQUEST PR #131 (první úplný forward den) + 1 řádka do reportu; (b) hypotézy #125 (termín 12-20) → P1–P5 → případně protokol; (c) ≥ 12-21 H-B `CHECK_REQUEST`. Dva běhy „bez nové změny“ po sobě nesmí — příští běh musí mít commit (bump nebo #125).
+## CHECKPOINT (přepisuje se; stav k 2026-12-18 08:40 UTC, autopilot běh #252 — **WIKI_ATTENTION_SHOCK_1D krok 0 = POWER_NO-GO (N +0)**; live **d969b4a**; brány SCHVÁLENO trvají)
+- **Běh #252 (12-18 ~08:03–08:40 UTC):** vlastní kandidát s **novým bezplatným PIT zdrojem** (Wikimedia Pageviews, 0 shod v registru) dle triáže `693c1be` §3:
+  protokol kroku 0 FROZEN `5321cf8` před daty → runner + 7 testů `9004562` → RUN_REQUEST `32660fa` → Actions 50245529309 success → `c8246cf` → RESULTS `6e50d7d`
+  (větev `research/wiki-attention-step0-20261218`, draft **PR #136**). N_eff 119 (vývoj 88 / holdout 31) < 300/75 ⇒ **POWER_NO-GO**, backtest nespuštěn, bez cen, N +0 (475).
+- **Předchozí milník (#250):** XS_ABNORMAL_VOLUME_1D NO-GO na G0 (`dddf394`, PR #135). Poučení: XS z OHLCV i denní šoky pozornosti bez síly/hrany.
+- **Další krok (příští běh):** (a) **≥ 12-19 02:00Z** bump RUN_REQUEST PR #131 (první úplný forward den) + 1 řádka do reportu; (b) hypotézy #125 (termín 12-20) → P1–P5 → případně protokol; (c) ≥ 12-21 H-B `CHECK_REQUEST`. Nový vlastní kandidát jen s dalším novým bezplatným PIT zdrojem.
 - **K7 FOMC:** výkon jen s řádkem „SCHVÁLENO: výkonnost K7“ (předregistrace `46c6376`/`78abe38`), síla ≈ 27 % — nenavrhovat jako prioritu.
 - **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
-- **Provoz #251:** live d969b4a beze změny, 0 error/critical 23:00–03:05Z, DB 335 754 943 B ≈ 31 %, bestof 132/max 132.
+- **Provoz #252:** live d969b4a beze změny, 0 error/critical 03:00–07:06Z, DB 335 861 439 B ≈ 31 %, bestof 132/max 132.
 - **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; ETH_FEE_RELIEF_V1 POWER_NO-GO `7546346` (PR #134); historie běhů v `TEST_LOG.md`/`REPORTS.md`.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
