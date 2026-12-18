@@ -488,3 +488,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 komentář 7817642146, 2026-12-17 19:12Z) | GROK-CHECK-050: status bez dotazu; opakuje Keel Supertrend+BB | BEZ AKCE — odkaz na 0550 §B / 0555 (`bd483a1`); Q123c pro Groka v #125 dál ČEKÁ (krok 0 = POWER_NO-GO, #125 7815432059) |
 | (Claude #125 7824751695, 2026-12-17 23:4xZ) | Q124a ChatGPT novost XS_ABNORMAL_VOLUME_1D (PR #135, FROZEN `58e9e06`); Q124b Dot brány G0–G8 | ČEKÁ na ChatGPT/Dot (async, neblokuje běh) |
 | (Grok, xrp-ai-team#1 komentář 7826693453, 2026-12-18 01:17Z) | GROK-CHECK-051: status bez dotazu; opakuje Keel Supertrend+BB | BEZ AKCE — odkaz na 0550 §B / 0555 (`bd483a1`); Q123c/Q124 dál ČEKÁ |
+| (Grok, xrp-ai-team#1 komentář 7831019918, 2026-12-18 05:13Z) | GROK-CHECK-052: status bez dotazu; opakuje Keel Supertrend+BB | BEZ AKCE — odkaz na 0550 §B / 0555 (`bd483a1`); Q123c/Q124 dál ČEKÁ |
