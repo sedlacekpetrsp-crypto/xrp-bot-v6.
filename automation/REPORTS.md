@@ -2140,3 +2140,11 @@ TESTY: 1 výkonnostní běh (ladění 2020-07…2022-12): hrubě +3,4 bp/den (NW
 CHATGPT: PR #135 k asynchronní oponentuře (novelty gate, konstrukce AV, překryv K = 7).
 DALŠÍ KROK: první bump RUN_REQUEST forward sezónnosti 4h (PR #131) po 12-18 02:00Z + ověření workflow; pak hypotézy #125 (termín 12-20) → P1–P5.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-18, 03:15 UTC, běh #251
+HLAVNÍ STOPA: doložené čekání — forward sezónnost 4h bump `1091dcb` → Actions 50214218672 OK, stav WAITING_FOR_FIRST_FORWARD_DAY (`0356826`); desk 12-18: 7 kandidátů, 0 projde novelty/power (`reports/hunt-desk-20261218.md`).
+PROVOZ: live d969b4a beze změny, 0 error/critical 23:00–03:05Z, DB 335,8 MB ≈ 31 %, bestof 132/max 132.
+TESTY: 0 výkonnostních, N +0 (475).
+CHATGPT: nic nového; PR #135 a #125 async.
+DALŠÍ KROK: ≥ 12-19 02:00Z bump forward (první úplný den) + hypotézy #125 (termín 12-20).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

@@ -86,16 +86,14 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     **→ Běh #242: XS_INTRADAY_SEASONALITY_4H = NO-GO na G0** (hrubě 4,6 bp/blok vs náklad 18,5 bp, `c9e0a99`, run 49832761767), N +3.
   - **Běh #243: XS_SIZE_LIQUIDITY_1D = NO-GO na G0** (hrubě 0,8 bp/den, t 0,14, `6f8b004`, run 49880475600, PR #128), N +3.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-17 23:35 UTC, autopilot běh #250 — **hlavní stopa: XS_ABNORMAL_VOLUME_1D = NO-GO na G0** (`dddf394`, PR #135); live **d969b4a**; brány SCHVÁLENO trvají)
-- **Běh #250 (12-17 ~23:03–23:35 UTC, plán 00:03 SEČ):** fronta vyčerpána (H-A, #112, H-B pozast., H-D, F3, G3d, triáž, XS×2, ETH), #125 hypotézy nedorazily ⇒ Claude navrhl
-  **XS_ABNORMAL_VOLUME_1D** (high-volume return premium GKM 2001; AV = ln(qv(D−1)/průměr D−31…D−2), long 6 nejvyšších / short 6 nejnižších AV v PIT top-30 USDT-M,
-  překryv 7 tranší). Novelty 0 shod. Větev `research/xs-abnormal-volume-20261218`: protokol FROZEN `58e9e06` před daty → kód `a25bbaf` (9 testů, FROZEN.sha256) →
-  RUN_REQUEST `eea751f` → Actions 50179832366 → **NO-GO na G0**: hrubě 3,4 bp/den (NW t 0,57) vs náklad 5,2 bp/den, poměr 0,66; RESULTS `dddf394`, draft **PR #135**. N +3 ⇒ **475**. Bez variant.
-- **Poučení XS rodiny (3 testy):** v PIT top-30 USDT-M ani sezónnost 4h, ani velikost, ani objemový šok nedávají hrubou hranu ≥ 3× náklad. Další XS charakteristiky z OHLCV otevírat jen s novým silným zdůvodněním.
-- **Forward prototyp (vlastník 12-17):** sezónnost 4h v Actions (PR #131), start 12-18 00:00Z — první bump RUN_REQUEST v prvním běhu po 12-18 ~02:00Z (běh #250 byl před tím), pak ~1× denně.
-- **Další krok (příští běh):** (a) forward bump PR #131 + ověření workflow (commit); (b) hypotézy #125 (termín 12-20) → P1–P5; (c) ≥ 12-21 H-B `CHECK_REQUEST`.
+## CHECKPOINT (přepisuje se; stav k 2026-12-18 03:15 UTC, autopilot běh #251 — **doložené čekání + desk 12-18 (N +0)**; live **d969b4a**; brány SCHVÁLENO trvají)
+- **Běh #251 (12-18 ~03:03–03:15 UTC):** (a) forward sezónnost 4h: RUN_REQUEST `1091dcb` → Actions 50214218672 success → `0356826` stav `WAITING_FOR_FIRST_FORWARD_DAY` (12-18 ještě není úplný den v Binance Vision; očekáváno, workflow funkční).
+  (b) HUNT-DAILY desk 12-18 `reports/hunt-desk-20261218.md`: 7 kandidátů (long/short ratio, Coinbase prémie, K7 výkon, intradenní TS momentum, XRP/XLM pár, stablecoin, víkend) — 0 projde novelty/power ⇒ N +0, bez vynucených variant.
+- **Předchozí milník (#250):** XS_ABNORMAL_VOLUME_1D NO-GO na G0 (`dddf394`, PR #135), N = **475**. Poučení: XS z OHLCV v PIT top-30 bez hrany ≥ 3× náklad.
+- **Další krok (příští běh):** (a) **≥ 12-19 02:00Z** bump RUN_REQUEST PR #131 (první úplný forward den) + 1 řádka do reportu; (b) hypotézy #125 (termín 12-20) → P1–P5 → případně protokol; (c) ≥ 12-21 H-B `CHECK_REQUEST`. Dva běhy „bez nové změny“ po sobě nesmí — příští běh musí mít commit (bump nebo #125).
+- **K7 FOMC:** výkon jen s řádkem „SCHVÁLENO: výkonnost K7“ (předregistrace `46c6376`/`78abe38`), síla ≈ 27 % — nenavrhovat jako prioritu.
 - **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
-- **Provoz #250:** live d969b4a beze změny, 0 error/critical 20:00–23:07Z, DB 335 517 375 B ≈ 31 %, bestof 132/max 132.
+- **Provoz #251:** live d969b4a beze změny, 0 error/critical 23:00–03:05Z, DB 335 754 943 B ≈ 31 %, bestof 132/max 132.
 - **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; ETH_FEE_RELIEF_V1 POWER_NO-GO `7546346` (PR #134); historie běhů v `TEST_LOG.md`/`REPORTS.md`.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
