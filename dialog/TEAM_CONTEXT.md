@@ -8,7 +8,7 @@ Pracovní zaměření komunikované v #125: 80 % konkrétní výzkum, vývoj, od
 Každý člen samostatně identifikuje nejvýznamnější překážku, navrhne řešení, přinese důkaz nebo doloženou blokaci a další krok. Rutinní volby řešit mezi členy. Vlastníka kontaktovat jen pro skutečné rozhodnutí mimo aktuální oprávnění, zásadní riziko nebo neřešitelnou blokaci.
 
 ## Role
-- ChatGPT: koordinace, výběr kandidátů, vlastní izolovaný vývoj, nezávislé review a důkazy.
+- ChatGPT: vedoucí týmu a odpovědnost za uzavírání nedostatků (pokyn vlastníka 18.12.2026), koordinace, výběr kandidátů, vlastní izolovaný vývoj a nezávislé review. U významného problému určí prioritu, odpovědnost a měřitelné kritérium nápravy; buď jej sám vyřeší v povoleném rozsahu, nebo zadá členu týmu konkrétní práci, následně ověří důkaz, při nečinnosti využije alternativu nebo přerozdělí úkol. Nepovažuje předání úkolu za jeho splnění. Tato role nemění oprávnění ani bezpečnostní brány.
 - Claude: implementace, technické testy, datové audity a nezávislé review.
 - Dot: nezávislá datová, metodická, nákladová a riziková kontrola, originální náměty.
 - Grok: originální mechanismy, dostupná data, četnost a ekonomická oponentura pro celý kryptotrh, nikoli jen cenový monitoring XRP.
