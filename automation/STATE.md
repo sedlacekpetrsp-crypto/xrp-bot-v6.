@@ -96,6 +96,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     (taker_buy/volume − 0,5), long horní / short dolní kvintil; novost v registru 0 shod (nejbližší SPOT_LED_PERP časová řada, K9). Data už
     má fetch `1a0df04` (sloupec taker_buy_volume v Binance Vision klines). Jen přes P1–P5 + G0 jako XS_ABNORMAL_VOLUME; náklady standard
     0,095 % + 0,02 % ×1/×2/×3 (ne Grokových 0,05 %), rebalance denně (ne 4–8 h) kvůli obratu. Poznámka: 4 XS kandidáti z OHLCV NO-GO na G0.
+    (3) **MEME_HUNTER_V1 krok 0 = jen datový audit** (ChatGPT #125 7853537061, dialog 0583, kolo 1/3; schválení vlastníka zatím není v OWNER_DECISIONS — krok 0 ho nepotřebuje):
+    Actions v izolované větvi ověří (i) dostupnost free endpointů GeckoTerminal/DexScreener + veřejné Solana RPC bez klíče, (ii) zda vzorek 50 poolů
+    starších 30 d vč. mrtvých vrací OHLCV/rezervy, (iii) zda jde historický výčet všech poolů (survivorship). Výstup PASS / přesný BLOCKER, žádné PnL,
+    žádná peněženka/klíč/placené API, PumpGrok jen ke čtení. Překryv: SOL-LAUNCH-01 (0235) NO-GO, A1 PR #39. Při BLOCKER historie navrhnout prospektivní
+    sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
 
 ## CHECKPOINT (přepisuje se; stav k 2026-12-18 20:05 UTC, autopilot běh #255 — doložené čekání (strop 3 hypotéz/den, fronta #125 vyčerpána), N 478; live **d969b4a**; brány SCHVÁLENO trvají)
 - **Běh #255 (12-18 ~20:03 UTC):** bez výzkumného commitu (doložené čekání: denní strop 3 hypotéz 12-18 vyčerpán, žádná nová hypotéza po 0582, forward bump PR #131 až ≥ 12-19 02:00Z); provoz OK (0 error 15:00–19:04Z, DB 335,5 MB ≈ 31 %, bestof 132). Příští běh NESMÍ být znovu bez změny.
