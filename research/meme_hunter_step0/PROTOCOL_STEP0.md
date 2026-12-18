@@ -59,3 +59,10 @@ nasbírat (`launch_per_6h`).
 ## 4. Co krok 0 NEDĚLÁ
 Žádné ceny → výnosy, žádné P&L, žádné ladění prahů, žádné varianty, žádné obchody, žádná peněženka, žádné placené API,
 žádná změna Renderu / produkce / main. Výsledek: `run/step0.json`, `run/launches.csv`, `RESULTS.md`.
+
+## DODATEK 1 (2026-12-18 ~23:40 UTC, po běhu 50407355121) — jen diagnostika, rozhodovací pravidlo §3 BEZE ZMĚNY
+Běh 50407355121: (i) RPC/GT/DS OK; (ii) `getBlock` selhal u 600/600 slotů okna, ale runner nezapsal kód JSON-RPC chyby
+(vada instrumentace). Verdikt dle §3 = **BLOCKER_HISTORY** (`n_launch` 0 < 40) platí a nemění se. Aby blokátor byl „přesný“ (zadání
+0583), jednorázová diagnostika `diag`: `getBlock` (full / signatures) pro slot −100, −1 d, −7 d a 3 sloty okna (ii); zapíše
+kód chyby a dobu. Žádné nové vzorkování, žádné prahy, žádné výnosy. Pokud by diagnostika ukázala, že historické bloky dostupné JSOU,
+jde o vadu runneru ⇒ výsledek se označí INVALID_RUN a opravený běh (ii) se zopakuje beze změny §2–§3.

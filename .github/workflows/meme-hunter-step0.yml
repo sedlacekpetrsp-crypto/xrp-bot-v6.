@@ -22,7 +22,7 @@ jobs:
       - name: Offline tests
         run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_meme_hunter_step0.py
       - name: Step 0 (data audit only)
-        run: python -I research/meme_hunter_step0/step0.py run --outdir research/meme_hunter_step0/run
+        run: python -I research/meme_hunter_step0/step0.py $(grep -q "^diag" research/meme_hunter_step0/RUN_REQUEST && echo diag || echo run) --outdir research/meme_hunter_step0/run
       - name: Commit results (retry on concurrent pushes)
         if: always()
         run: |

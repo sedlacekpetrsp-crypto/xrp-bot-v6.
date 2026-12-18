@@ -290,15 +290,46 @@ def step_enum(out: dict, launches: list):
     out["enumeration"] = en
 
 
+def diag(outdir: Path) -> int:
+    """DODATEK 1: jen diagnostika chyby getBlock (kódy JSON-RPC); rozhodovací pravidlo beze změny."""
+    res = {"protocol": "PROTOCOL_STEP0.md DODATEK 1 (diagnostika)", "run_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    _, s_now, err = rpc("getSlot", [])
+    res["slot_now"] = s_now
+    old = [467093343 + k * 1000003 for k in range(3)]
+    probes = [("recent_minus_100", (s_now or 0) - 100), ("minus_1d", (s_now or 0) - 216000),
+              ("minus_7d", (s_now or 0) - 1512000)] + [(f"window_{i}", s) for i, s in enumerate(old)]
+    out = []
+    for name, s in probes:
+        for td in ("full", "signatures"):
+            t0 = time.time()
+            st, blk, err = rpc("getBlock", [s, {"encoding": "json", "transactionDetails": td, "rewards": False,
+                                                "maxSupportedTransactionVersion": 0}])
+            row = {"probe": name, "slot": s, "details": td, "http": st, "ok": blk is not None, "err": err,
+                   "sec": round(time.time() - t0, 2)}
+            if blk is not None:
+                row["block_time"] = blk.get("blockTime")
+                row["n_tx"] = len(blk.get("transactions") or blk.get("signatures") or [])
+                if td == "full":
+                    row["n_launch"] = len(launches_in_block(blk))
+            out.append(row)
+    res["probes"] = out
+    res["errors_head"] = ERRORS[:20]
+    (outdir / "diag.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    print(json.dumps(res, ensure_ascii=False)[:3000])
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run"])
+    ap.add_argument("cmd", choices=["run", "diag"])
     ap.add_argument("--outdir", required=True)
     a = ap.parse_args(argv)
     outdir = Path(a.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     out = {"protocol": "research/meme_hunter_step0/PROTOCOL_STEP0.md @ 725b69c", "run_utc":
            time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seed": SEED}
+    if a.cmd == "diag":
+        return diag(outdir)
     launches = []
     try:
         s_now = step_access(out)
