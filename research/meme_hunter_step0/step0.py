@@ -128,6 +128,8 @@ def rpc(method: str, params: list):
     if js is None:
         return st, None, None
     if "error" in js:
+        if method == "getBlock":
+            ERRORS.append({"rpc": method, "code": (js["error"] or {}).get("code")})
         return st, None, js["error"]
     return st, js.get("result"), None
 
@@ -190,7 +192,7 @@ def step_sample(out: dict, s_now: int, outdir: Path):
         if len(launches) >= TARGET_LAUNCH:
             break
         _, blk, err = rpc("getBlock", [s, {"encoding": "json", "transactionDetails": "full", "rewards": False,
-                                           "maxSupportedTransactionVersion": 0}])
+                                           "maxSupportedTransactionVersion": 1}])
         if blk is None:
             skipped += 1
             continue
@@ -303,7 +305,7 @@ def diag(outdir: Path) -> int:
         for td in ("full", "signatures"):
             t0 = time.time()
             st, blk, err = rpc("getBlock", [s, {"encoding": "json", "transactionDetails": td, "rewards": False,
-                                                "maxSupportedTransactionVersion": 0}])
+                                                "maxSupportedTransactionVersion": 1}])
             row = {"probe": name, "slot": s, "details": td, "http": st, "ok": blk is not None, "err": err,
                    "sec": round(time.time() - t0, 2)}
             if blk is not None:
