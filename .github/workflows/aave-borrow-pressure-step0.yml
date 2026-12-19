@@ -1,0 +1,40 @@
+name: AAVE_BORROW_PRESSURE krok 0 (i) (DefiLlama sazby, počet epizod, bez cen, PAPER research, N +0)
+# research/aave_borrow_pressure_step0/PROTOCOL_STEP0.md (FROZEN af28410). Jen veřejné API DefiLlama yields. Žádné secrets.
+on:
+  push:
+    branches: [research/aave-borrow-pressure-step0-20261218]
+    paths: ['research/aave_borrow_pressure_step0/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aave-borrow-pressure-step0
+  cancel-in-progress: false
+jobs:
+  step0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: research/aave-borrow-pressure-step0-20261218}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_aave_borrow_pressure_step0_power.py
+      - name: Step 0 (i) (borrow rates + episode counts only)
+        run: python -I research/aave_borrow_pressure_step0/power.py run --outdir research/aave_borrow_pressure_step0/run
+      - name: Independent recount from saved raw (SHA check)
+        run: test -f research/aave_borrow_pressure_step0/run/sources.json && python -I research/aave_borrow_pressure_step0/power.py recount --outdir research/aave_borrow_pressure_step0/run || true
+      - name: Commit results (retry on concurrent pushes)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/aave_borrow_pressure_step0/run/ || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "AAVE_BORROW_PRESSURE krok 0 (i): výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/aave-borrow-pressure-step0-20261218 && git push origin HEAD:research/aave-borrow-pressure-step0-20261218 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

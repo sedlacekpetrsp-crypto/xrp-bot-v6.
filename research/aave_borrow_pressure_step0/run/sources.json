@@ -1,0 +1,10 @@
+{
+  "pools": {
+    "USDC": "aa70268e-4b52-42bf-a116-608b370f9501",
+    "USDT": "f981a304-bb6c-45b8-b0c5-fd2f515ad23a"
+  },
+  "sha256": {
+    "USDC": "a76053407f47f9d9d15b0e427351599db62b98aa92e8cd597463a99cb4a6342c",
+    "USDT": "1501772f9518916aa5dc188049a305756c617cb1bf7ed75844c767fa35dcff7b"
+  }
+}
