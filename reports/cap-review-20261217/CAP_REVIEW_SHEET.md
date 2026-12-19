@@ -44,10 +44,25 @@ Upřesnění (ne zmírnění):
 | C17 | 2026-12-16 | RSI(2) forward průběžná kontrola FINAL (shoda, n = 0; ne test ziskovosti) | CHECK | DONE | e057628 |
 | C18 | 2026-12-16 | XS_INTRADAY_SEASONALITY_4H — G0 hrubě/náklad 0,25 | TEST | NO-GO | b12bf8e c9e0a99 |
 | C19 | 2026-12-16 | XS_SIZE_LIQUIDITY_1D — G0 hrubě/náklad 0,15 | TEST | NO-GO | 89ca955 6f8b004 |
+| C20 | 2026-12-17 | FRIDAY-BOT předání 18.12. — NESPLNĚNO, 0 kandidátů | INFRA | DONE | 1734777 |
+| C21 | 2026-12-17 | ETH_FEE_RELIEF_V1 krok 0 power (N_eff 17 ≪ 300) | GATE | NO-GO | 1a85723 7546346 |
+| C22 | 2026-12-18 | XS_ABNORMAL_VOLUME_1D — G0 hrubě 3,4 bp/den | TEST | NO-GO | 58e9e06 dddf394 |
+| C23 | 2026-12-18 | WIKI_ATTENTION_SHOCK_1D krok 0 power (N_eff 119, holdout 31) | GATE | NO-GO | 5321cf8 6e50d7d |
+| C24 | 2026-12-18 | AAVE_STABLE_BORROW_PRESSURE krok 0 power (N_eff 57, holdout 7) | GATE | NO-GO | af28410 6a4889c |
+| C25 | 2026-12-18 | XS_TAKER_FLOW_IMBALANCE_1D — G0 PASS, validace/holdout ×2 záporné | TEST | NO-GO | 6a3070f c022bb2 |
+| C26 | 2026-12-19 | MEME_HUNTER_V1 krok 0 datový audit — BLOCKER_HISTORY (OHLCV 24 h 0,38) | GATE | NO-GO | 725b69c a828050 |
+| C27 | 2026-12-19 | MEME_HUNTER_V1 krok 0b — BLOCKER_HISTORY_0B (rezervy 0,673) | GATE | NO-GO | e008797 669f692 |
+| C28 | 2026-12-19 | MEME_HUNTER_V1 krok 0c — BLOCKER_HISTORY_0C (AMM 0/58), MEME uzavřen | GATE | NO-GO | b0ef685 3bf2026 |
+| C29 | 2026-12-19 | H-B týdenní kontrola bezplatných PIT zdrojů — NO_FREE_SOURCE (H-B dál pozastaveno) | GATE | INCONCLUSIVE | 4fca63f 1b66401 |
 <!-- CAP-TABLE-END -->
 
 Průběžný stav k 2026-12-17: **0 řádků `TEST` s `PASS_3X` ⇒ průběžně CAP_FAIL.** Zbývá 15 dní; jediná otevřená
 cesta jsou hypotézy z #125 (termín 12-20) a FRIDAY-BOT, každá musí stihnout zmrazení protokolu i OOS běh před termínem.
+
+Doplněk 2026-12-20 00:10 UTC (autopilot běh #262, jen přidány řádky C20–C29, existující beze změny): **0 řádků `TEST`
+s `PASS_3X` ⇒ průběžně CAP_FAIL** (9 TEST: 0 PASS). Forward PAPER prototyp XS_INTRADAY_SEASONALITY_4H (PR #131) není OOS
+test — do listu se nepočítá. Zbývá 12 dní; otevřená cesta jen nová hypotéza týmu (#125, termín 12-20) se zmrazeným
+protokolem i OOS během před 2027-01-01 23:59 UTC.
 
 ## 3. Postup prvního běhu po termínu (2027-01-02, beze změny proti rozhodnutí 12-04)
 1. Doplnit chybějící řádky, spustit checker, verdikt CAP_PASS/CAP_FAIL zapsat do STATE/REPORTS s commity.
