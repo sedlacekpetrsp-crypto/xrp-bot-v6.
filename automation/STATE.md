@@ -102,8 +102,9 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     žádná peněženka/klíč/placené API, PumpGrok jen ke čtení. Překryv: SOL-LAUNCH-01 (0235) NO-GO, A1 PR #39. Při BLOCKER historie navrhnout prospektivní
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-19 20:20 UTC, autopilot běh #261 — H-B: předregistrován nástupce C2 = C2b, N 478; live **d969b4a**; brány SCHVÁLENO trvají)
-- **Běh #261 (12-19 20:03 – 20:20 UTC):** žádné nové #125 hypotézy (poslední 0591 ARBOR STOP) ⇒ hlavní stopa H-B: splněn bod (b) „nástupce C2 zvolit a zapsat PŘED kontrolou“ — **C2b = veřejné forky `*/emissions-adapters`** (deterministický výběr ≤ 5, stejné brány jako C2, fail closed), kód + 3 testy (12 passed) `085c8aa`, zápis v `PIT_CHECKS.md` (větev `research/token-unlock-step0-20261214`, PR #116). Bez dat, bez CHECK_REQUEST (kontrola ≥ 12-26), N +0.
+## CHECKPOINT (přepisuje se; stav k 2026-12-20 00:15 UTC, autopilot běh #262 — list stropu doplněn C20–C29, průběžně CAP_FAIL, N 478; live **d969b4a**; brány SCHVÁLENO trvají)
+- **Běh #262 (12-20 00:03 – 00:15 UTC):** hypotézy #125 nedorazily ⇒ vyhodnocovací list stropu 2027-01-01 doplněn o verdikty 12-17…12-19 (C20–C29) `2b74357` (větev `research/cap-review-20261217`, PR #129); checker `rows=29 tests=9 CAP_FAIL` (0× PASS_3X). Pravidlo listu: jen přidávat řádky.
+- **Běh #261:** H-B předregistrován nástupce C2 = **C2b veřejné forky `*/emissions-adapters`** `085c8aa` (PR #116), kontrola ≥ 12-26.
 - **Běh #260:** H-B kontrola 12-19 = NO_FREE_SOURCE (C1 402, C2 repo veřejně neexistuje; `da1061b`/`1b66401`).
 - **Forward 4h (PR #131):** 12-18 zpracován (run 50479637842 `04c88eb`): 1 den, hrubě +31,4 bp/blok, čistý ×1/×2 +0,74 %/−0,37 % (šum, 1 den). Zip 12-19 až po 03:05Z 12-20 ⇒ bump až v běhu po ~08:00Z 12-20.
 - **Předchozí milníky:** #259 H-B 1. kontrola C2_UNMEASURED (`60eeff6`); #258 MEME 0c BLOCKER (PR #141) ⇒ MEME uzavřen; #254 XS_TAKER_FLOW NO-GO (PR #138); #253 AAVE POWER_NO-GO (PR #137).
