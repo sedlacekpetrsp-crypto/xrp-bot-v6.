@@ -34,11 +34,11 @@ MIN_PROTOCOL_FILES = 60          # = B1_TOTAL kroku 0 (jinak by B1 nemohla proj�
 MAX_CREATED = "2023-12-31"
 
 
-def _get(url, timeout=60):
+def _get(url, timeout=60, auth=True):
     """Vrátí (http_status, bytes|None). Žádná výjimka ven — kontrola dostupnosti nesmí padat na síti."""
     hdr = dict(UA)
     tok = os.environ.get("GITHUB_TOKEN")
-    if tok and url.startswith("https://api.github.com/"):
+    if auth and tok and url.startswith("https://api.github.com/"):
         hdr["Authorization"] = "Bearer " + tok
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=timeout) as r:
@@ -69,18 +69,31 @@ def evaluate(c1_status, repo_meta, protocol_files, cdx_pages):
         out["verdict"] = "S1_FREE_AGAIN"          # stačí nový RUN_REQUEST se zmrazeným kódem
     elif out["c2"] and out["c2"]["candidate"]:
         out["verdict"] = "CANDIDATE_C2"           # další krok: DODATEK 2 před daty
+    elif repo_meta is None or protocol_files is None:
+        # Oprava 2026-12-19 (běh #259): 1. kontrola dostala od GitHub API 404 s tokenem Actions ⇒ C2 nebylo
+        # změřeno. Nezměřené C2 se nesmí vydávat za „žádný zdroj“; H-B zůstává POZASTAVENO (fail closed).
+        out["verdict"] = "C2_UNMEASURED"
     else:
         out["verdict"] = "NO_FREE_SOURCE"         # H-B zůstává POZASTAVENO, další kontrola za týden
     return out
 
 
+def _gh(url):
+    """GitHub API: nejdřív s tokenem Actions, při ne-200 znovu anonymně (veřejné repo; token instalace může mít 404)."""
+    st, blob = _get(url)
+    if st != 200:
+        st, blob = _get(url, auth=False)
+    return st, blob
+
+
 def run():
     c1, _ = _get(C1_URL)
-    st, blob = _get(C2_API)
+    st, blob = _gh(C2_API)
     meta = json.loads(blob) if st == 200 and blob else None
     files = None
+    st2 = None
     if meta is not None:
-        st2, blob2 = _get(C2_API + "/contents/protocols")
+        st2, blob2 = _gh(C2_API + "/contents/protocols")
         if st2 == 200 and blob2:
             files = sum(1 for x in json.loads(blob2) if x.get("type") == "file")
     st3, blob3 = _get(C3_CDX)
@@ -93,6 +106,7 @@ def run():
     res = evaluate(c1, meta, files, pages)
     res["checked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     res["c2_api_status"] = st
+    res["c2_contents_status"] = st2
     os.makedirs("run", exist_ok=True)
     with open("run/pit_check.json", "w", encoding="utf-8") as fh:
         json.dump(res, fh, ensure_ascii=False, indent=2)
