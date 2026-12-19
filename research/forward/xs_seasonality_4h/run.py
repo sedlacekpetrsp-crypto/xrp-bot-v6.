@@ -141,10 +141,14 @@ def keys_for(sym, last_day):
     return ks
 
 
-def last_complete_day(cache, prov, today):
+def last_complete_day(cache, prov, today, probes=None):
+    """Poslední den s denním zipem BTCUSDT i ETHUSDT; `probes` zaznamená výsledek každé zkoušky (diagnostika)."""
     d = today - timedelta(days=1)
     while d >= FORWARD_START - timedelta(days=1):
-        if all(fetch_zip(f"{ROOT_D}{s}/1h/{s}-1h-{d.isoformat()}.zip", cache, prov) for s in REF_SYMS):
+        ok = all(fetch_zip(f"{ROOT_D}{s}/1h/{s}-1h-{d.isoformat()}.zip", cache, prov) for s in REF_SYMS)
+        if probes is not None:
+            probes[d.isoformat()] = bool(ok)
+        if ok:
             return d
         d -= timedelta(days=1)
     return None
@@ -246,8 +250,9 @@ def main(argv=None):
             sys.exit("pool.json chybí a forward už začal — pool se smí sestavit jen ex ante")
         pool = build_pool(a.cache, prov)
         json.dump(pool, open(pool_path, "w"), indent=1, sort_keys=True)
-    last = last_complete_day(a.cache, prov, today)
-    status = {"run_at": datetime.now(timezone.utc).isoformat(), "pool_n": len(pool["pool"])}
+    probes = {}
+    last = last_complete_day(a.cache, prov, today, probes)
+    status = {"run_at": datetime.now(timezone.utc).isoformat(), "pool_n": len(pool["pool"]), "daily_probes": probes}
     if last is None or last < FORWARD_START:
         status["state"] = "WAITING_FOR_FIRST_FORWARD_DAY"
         json.dump(status, open(os.path.join(a.outdir, "summary.json"), "w"), indent=1, sort_keys=True)
