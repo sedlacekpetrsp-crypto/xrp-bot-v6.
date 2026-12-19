@@ -46,7 +46,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - Větev `research/forward-xs-seasonality-20261217` (`62701cf`), draft **PR #131**; workflow `forward-xs-seasonality.yml` (push RUN_REQUEST / ručně),
   výstupy `research/forward/xs_seasonality_4h/` (STATUS.md, summary.json, trades.csv, blocks.csv, data_source.json). Start forward **2026-12-18 00:00 UTC**.
 - Je to **prototyp pro sběr dat, ne ověřená strategie** (PR #127 NO-GO na G0) — nezvyšuje N, nepočítá se jako PASS stropu 2027-01-01.
-- **Autopilot: ~1× denně (první běh po ~02:00Z) bumpnout RUN_REQUEST na té větvi** a ověřit výsledek workflow; v reportu jedna řádka (dny, hrubě bp/blok, čistý ×1/×2).
+- **Autopilot: ~1× denně (první běh po ~08:00Z — Binance Vision zveřejní denní zip D až po 03:05Z dne D+1, ověřeno 12-19 `491e0ce`: 12-17 true, 12-18 false v 03:05Z; když `summary.json` ukáže, že poslední den ještě chybí, bumpnout znovu v dalším běhu) bumpnout RUN_REQUEST na té větvi** a ověřit výsledek workflow; v reportu jedna řádka (dny, hrubě bp/blok, čistý ×1/×2).
 - Render/v8/merge beze změny jen se SCHVÁLENO; pool zmrazen ex ante (top 60 dle objemu 2026-11), jádro a parametry se NEMĚNÍ.
 
 ## HLAVNÍ STOPA (stav 2026-12-14 ~00:40Z, autopilot běh #226)
@@ -111,7 +111,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Běh #255:** doložené čekání (strop 3 hypotéz 12-18). **Běh #254:** XS_TAKER_FLOW NO-GO (`c022bb2`, PR #138).
 - **Předchozí milníky:** #253 AAVE POWER_NO-GO (`6a4889c`, PR #137); #252 WIKI_ATTENTION POWER_NO-GO (`6e50d7d`, PR #136); #250 XS_ABNORMAL_VOLUME NO-GO G0 (`dddf394`, PR #135).
 - **Fronta #125 vyčerpána** ((1) AAVE, (2) TAKER_FLOW, (3) MEME krok 0 BLOCKER_HISTORY). Nová hypotéza jen z došlých #125 (termín 12-20) nebo nové doložené informace přes P1–P5.
-- **Další krok (příští běh):** (a) **≥ 12-19 02:00Z** bump RUN_REQUEST PR #131 (první úplný forward den) + 1 řádka do reportu; (b) hypotézy #125 od Groka/ChatGPT → P1–P5 (audit ≤ 24 h); (c) ≥ 12-21 H-B `CHECK_REQUEST`.
+- **Další krok (příští běh):** (a) **≥ 12-19 08:00Z** bump RUN_REQUEST PR #131 (první úplný forward den 12-18; v 03:05Z ještě nebyl zveřejněn — viz `daily_probes`) + 1 řádka do reportu; (b) hypotézy #125 od Groka/ChatGPT → P1–P5 (audit ≤ 24 h); (c) ≥ 12-21 H-B `CHECK_REQUEST`.
 - **K7 FOMC:** výkon jen s řádkem „SCHVÁLENO: výkonnost K7“ (předregistrace `46c6376`/`78abe38`), síla ≈ 27 % — nenavrhovat jako prioritu.
 - **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
 - **OWNER_DECISIONS 2026-12-18 (ae542f9, zapsal ChatGPT na pokyn vlastníka):** priority 80/20 vývoj/koordinace, samostatná práce týmu, cíl 1 PAPER kandidát/pátek jen při splnění bran; brány/merge/deploy beze změny.
