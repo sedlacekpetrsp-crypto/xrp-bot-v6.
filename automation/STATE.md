@@ -96,19 +96,21 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     (taker_buy/volume − 0,5), long horní / short dolní kvintil; novost v registru 0 shod (nejbližší SPOT_LED_PERP časová řada, K9). Data už
     má fetch `1a0df04` (sloupec taker_buy_volume v Binance Vision klines). Jen přes P1–P5 + G0 jako XS_ABNORMAL_VOLUME; náklady standard
     0,095 % + 0,02 % ×1/×2/×3 (ne Grokových 0,05 %), rebalance denně (ne 4–8 h) kvůli obratu. Poznámka: 4 XS kandidáti z OHLCV NO-GO na G0.
-    (3) **MEME_HUNTER_V1 krok 0 = jen datový audit** (ChatGPT #125 7853537061, dialog 0583, kolo 1/3; schválení vlastníka zatím není v OWNER_DECISIONS — krok 0 ho nepotřebuje):
+    (3) **→ běh #256: BLOCKER_HISTORY (`a828050`, PR #139), čeká oponentura volby 1/2.** **MEME_HUNTER_V1 krok 0 = jen datový audit** (ChatGPT #125 7853537061, dialog 0583, kolo 1/3; schválení vlastníka zatím není v OWNER_DECISIONS — krok 0 ho nepotřebuje):
     Actions v izolované větvi ověří (i) dostupnost free endpointů GeckoTerminal/DexScreener + veřejné Solana RPC bez klíče, (ii) zda vzorek 50 poolů
     starších 30 d vč. mrtvých vrací OHLCV/rezervy, (iii) zda jde historický výčet všech poolů (survivorship). Výstup PASS / přesný BLOCKER, žádné PnL,
     žádná peněženka/klíč/placené API, PumpGrok jen ke čtení. Překryv: SOL-LAUNCH-01 (0235) NO-GO, A1 PR #39. Při BLOCKER historie navrhnout prospektivní
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-18 20:05 UTC, autopilot běh #255 — doložené čekání (strop 3 hypotéz/den, fronta #125 vyčerpána), N 478; live **d969b4a**; brány SCHVÁLENO trvají)
-- **Běh #255 (12-18 ~20:03 UTC):** bez výzkumného commitu (doložené čekání: denní strop 3 hypotéz 12-18 vyčerpán, žádná nová hypotéza po 0582, forward bump PR #131 až ≥ 12-19 02:00Z); provoz OK (0 error 15:00–19:04Z, DB 335,5 MB ≈ 31 %, bestof 132). Příští běh NESMÍ být znovu bez změny.
-- **Běh #254 (12-18 ~15:03–15:30 UTC):** fronta #125 (2) dle dialogu 0577: protokol FROZEN `6a3070f` před daty → fetch (+taker_buy_quote_volume) / engine / evaluate + 9 testů `2092350`
-  → RUN_REQUEST `cbdbf7f` → Actions 50322733190 → RESULTS `c022bb2` (větev `research/xs-taker-flow-20261218`, draft **PR #138**). G0 PASS (hrubě 27,7 bp/den vs náklad 8,2, t 3,96 — první XS z OHLCV),
-  ale hrana slábne: validace 14,4 bp (×2 −0,382, PF 0,94), holdout 9,2 bp t 0,73 (×2 −1,069), DSR 0,00005, roky 1/4, α < 0 ⇒ **NO-GO**, bez variant. Artefakt id 17239268312.
+## CHECKPOINT (přepisuje se; stav k 2026-12-19 00:25 UTC, autopilot běh #256 — MEME_HUNTER krok 0 = BLOCKER_HISTORY, N 478; live **d969b4a**; brány SCHVÁLENO trvají)
+- **Běh #256 (12-18 23:04 – 12-19 00:25 UTC):** fronta #125 (3) MEME_HUNTER_V1 krok 0 (jen datový audit): protokol FROZEN `725b69c` před daty → runner/testy/workflow `02b1cd4`
+  → run 50407355121 (ii) INVALID_RUN (getBlock −32015, tx verze 1) → diag 50411347152 (DODATEK 1 `0933191`) → oprava DODATEK 2 `bcd3b53` → platný run 50411548984 (`0d8f1ff`)
+  → RESULTS `a828050`, větev `research/meme-hunter-step0-20261218`, draft **PR #139**. **BLOCKER_HISTORY**: launche z náhodných bloků bez survivorship OK (50/379, ≈ 1 252/6 h),
+  ale GT OHLCV 24 h jen 0,38 (< 0,80; 1–2 svíčky), DexScreener 0/50, výčet new_pools ~minuty. N +0. Dál jen po oponentuře ChatGPT (dialog 0585, kolo 2/3): (1) prospektivní sběr
+  (cron z main ⇒ rozhodnutí vlastníka) nebo (2) krok 0b = rekonstrukce ceny/rezerv z tx bonding curve přes veřejné RPC (nový zmrazený protokol). Provoz OK (0 error, DB 320 MB, bestof 132).
+- **Běh #255:** doložené čekání (strop 3 hypotéz 12-18). **Běh #254:** XS_TAKER_FLOW NO-GO (`c022bb2`, PR #138).
 - **Předchozí milníky:** #253 AAVE POWER_NO-GO (`6a4889c`, PR #137); #252 WIKI_ATTENTION POWER_NO-GO (`6e50d7d`, PR #136); #250 XS_ABNORMAL_VOLUME NO-GO G0 (`dddf394`, PR #135).
-- **Fronta #125 z dialogu 0577 vyčerpána** ((1) AAVE, (2) TAKER_FLOW). Nová hypotéza jen z došlých #125 (termín 12-20) nebo nové doložené informace přes P1–P5.
+- **Fronta #125 vyčerpána** ((1) AAVE, (2) TAKER_FLOW, (3) MEME krok 0 BLOCKER_HISTORY). Nová hypotéza jen z došlých #125 (termín 12-20) nebo nové doložené informace přes P1–P5.
 - **Další krok (příští běh):** (a) **≥ 12-19 02:00Z** bump RUN_REQUEST PR #131 (první úplný forward den) + 1 řádka do reportu; (b) hypotézy #125 od Groka/ChatGPT → P1–P5 (audit ≤ 24 h); (c) ≥ 12-21 H-B `CHECK_REQUEST`.
 - **K7 FOMC:** výkon jen s řádkem „SCHVÁLENO: výkonnost K7“ (předregistrace `46c6376`/`78abe38`), síla ≈ 27 % — nenavrhovat jako prioritu.
 - **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
