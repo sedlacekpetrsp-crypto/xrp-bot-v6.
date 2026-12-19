@@ -76,3 +76,42 @@ def test_not_public_repo_is_measured_no_source():
     assert p.classify_not_public(dict(base), 403, err)["verdict"] == "C2_UNMEASURED"      # limit API ≠ neexistence
     assert p.classify_not_public(dict(base), 404, "TimeoutExpired")["verdict"] == "C2_UNMEASURED"
     assert p.classify_not_public(p.evaluate(200, None, None, 3), 404, err)["verdict"] == "S1_FREE_AGAIN"
+
+
+# --- C2b (předregistrace běh #261, 2026-12-19) ---
+def _it(n, pushed, private=False):
+    return {"name": n.split("/")[1], "full_name": n, "pushed_at": pushed, "private": private}
+
+
+def test_c2b_pick_filters_name_private_and_sorts():
+    js = {"items": [_it("a/emissions-adapters", "2025-01-01"), _it("b/Emissions-Adapters", "2026-01-01"),
+                    _it("c/emissions-adapters-x", "2026-06-01"), _it("d/emissions-adapters", "2026-07-01", True)]}
+    assert p.c2b_pick_forks(js) == ["b/Emissions-Adapters", "a/emissions-adapters"]
+    assert p.c2b_pick_forks({"items": [_it(f"u{i}/emissions-adapters", f"2026-01-{i+1:02d}") for i in range(9)]},
+                            max_n=5)[0] == "u8/emissions-adapters"
+    assert p.c2b_pick_forks(None) == []
+
+
+def test_c2b_select_deterministic_and_fail_closed():
+    good = lambda f, c: {"candidate": True, "protocol_files": f, "created": c}
+    best, summ = p.c2b_select([("z/e", good(100, "2022-01-01")), ("a/e", good(100, "2022-01-01")),
+                                ("m/e", good(90, "2021-01-01")), ("x/e", None),
+                                ("y/e", {"candidate": False, "protocol_files": 500, "created": "2021-01-01"})])
+    assert best == "a/e" and len(summ) == 5 and summ[3]["reasons"] == ["nezměřeno"]
+    assert p.c2b_select([("x/e", None)])[0] is None
+
+
+def test_c2b_run_verdicts(monkeypatch):
+    import json as _j
+    monkeypatch.setattr(p, "_gh", lambda url: (403, None))
+    assert p.run_c2b(402, 3)["c2b_verdict"] == "C2B_UNMEASURED"
+    monkeypatch.setattr(p, "_gh", lambda url: (200, _j.dumps({"items": []}).encode()))
+    assert p.run_c2b(402, 3)["c2b_verdict"] == "NO_FREE_SOURCE"
+    monkeypatch.setattr(p, "_gh", lambda url: (200, _j.dumps({"items": [_it("a/emissions-adapters", "2026")]}).encode()))
+    monkeypatch.setattr(p, "c2_via_git", lambda url: (META, 300, 10, None))
+    r = p.run_c2b(402, 3)
+    assert r["c2b_verdict"] == "CANDIDATE_C2B" and r["c2b_selected"] == "a/emissions-adapters"
+    monkeypatch.setattr(p, "c2_via_git", lambda url: (META, 10, 1, None))
+    assert p.run_c2b(402, 3)["c2b_verdict"] == "NO_FREE_SOURCE"
+    monkeypatch.setattr(p, "c2_via_git", lambda url: (None, None, None, "RuntimeError: x"))
+    assert p.run_c2b(402, 3)["c2b_verdict"] == "C2B_UNMEASURED"

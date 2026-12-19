@@ -8,6 +8,7 @@ Zdroje (pevné, zvolené před kontrolou):
   C1 DefiLlama `api.llama.fi/emissions` — HTTP stav (12-14: 402 Payment Required).
   C2 GitHub `DefiLlama/emissions-adapters` — veřejný open-source repozitář definic vestingu: licence, datum
      vzniku, počet souborů v `protocols/`. Git historie by mohla sloužit jako PIT důkaz (definice existovala před D−7).
+  C2b (od 2026-12-19, běh #261) veřejné forky `*/emissions-adapters`, když C2 neprojde — viz blok C2b níže.
   C3 Wayback CDX `token.unlocks.app` — počet snímků 2021–2026 (jen počet, obsah se nečte).
 Pravidlo (fail closed): kandidát = C2 dostupný ∧ licence v ALLOWED_LICENSES ∧ ≥ MIN_PROTOCOL_FILES souborů ∧
 repo vzniklo ≤ 2023-12-31 (aby git historie pokryla aspoň část okna 2021–2026). Kandidát NEZNAMENÁ GO: další krok je
@@ -151,6 +152,63 @@ def classify_not_public(res, api_status, git_err):
     return res
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# C2b — nástupce C2, PŘEDREGISTROVÁNO 2026-12-19 ~20:15Z (běh #261) PŘED kontrolou ≥ 2026-12-26 (bez dat, N +0).
+# Důvod: C2 `DefiLlama/emissions-adapters` je od 12-19 veřejně nedostupné (API 404 + clone žádá přihlášení). Veřejné
+# forky na GitHubu po zneveřejnění/smazání upstreamu zůstávají veřejné a nesou jeho git historii (root commit stejný).
+# Pravidlo (pevné, deterministické, fail closed):
+#   1. GitHub search `emissions-adapters in:name fork:true`, per_page=100, jen repo s name == "emissions-adapters"
+#      (bez ohledu na velikost písmen), ne archivované i archivované; seřadit pushed_at sestupně, vzít nejvýš C2B_MAX.
+#   2. Každé anonymně `git clone --bare --filter=blob:none` (c2_via_git) a ověřit stejné brány jako C2
+#      (licence ∈ ALLOWED_LICENSES, ≥ MIN_PROTOCOL_FILES souborů v protocols/, root commit ≤ MAX_CREATED).
+#   3. Výběr mezi projitými: nejvíc souborů v protocols/, pak nejdřívější root commit, pak full_name abecedně.
+#   Kandidát NEZNAMENÁ GO: PIT důkaz z commit dat forku je slabší (committer date lze přepsat) ⇒ DODATEK 2 musí
+#   to řešit (např. křížová kontrola s Wayback C3 nebo GH Archive událostmi push) a projde asynchronní oponenturou.
+C2B_QUERY = "https://api.github.com/search/repositories?q=emissions-adapters+in:name+fork:true&per_page=100"
+C2B_NAME = "emissions-adapters"
+C2B_MAX = 5
+
+
+def c2b_pick_forks(search_json, max_n=C2B_MAX):
+    """Z odpovědi GitHub search vybere kandidátní forky (krok 1). Čistá funkce, testovaná offline."""
+    items = [x for x in (search_json or {}).get("items", [])
+             if (x.get("name") or "").lower() == C2B_NAME and not x.get("private")]
+    items.sort(key=lambda x: (x.get("pushed_at") or ""), reverse=True)
+    return [x["full_name"] for x in items[:max_n]]
+
+
+def c2b_select(measured):
+    """measured = [(full_name, evaluate(...)["c2"] | None)]. Vrátí (vybraný full_name | None, souhrn). Krok 3."""
+    ok = [(n, c) for n, c in measured if c and c.get("candidate")]
+    ok.sort(key=lambda nc: (-(nc[1].get("protocol_files") or 0), nc[1].get("created") or "9999", nc[0]))
+    summary = [{"repo": n, **(c or {"candidate": False, "reasons": ["nezměřeno"]})} for n, c in measured]
+    return (ok[0][0] if ok else None), summary
+
+
+def run_c2b(c1_status, cdx_pages):
+    st, blob = _gh(C2B_QUERY)
+    if st != 200 or not blob:
+        return {"c2b_search_status": st, "c2b_verdict": "C2B_UNMEASURED", "c2b_forks": []}
+    names = c2b_pick_forks(json.loads(blob))
+    measured = []
+    for n in names:
+        meta, files, _dirs, err = c2_via_git("https://github.com/" + n + ".git")
+        c2 = evaluate(c1_status, meta, files, cdx_pages)["c2"] if meta is not None else None
+        if c2 is not None and err:
+            c2["git_error"] = err
+        measured.append((n, c2))
+    best, summary = c2b_select(measured)
+    if not names:
+        v = "NO_FREE_SOURCE"
+    elif best:
+        v = "CANDIDATE_C2B"
+    elif any(c is None for _, c in measured):
+        v = "C2B_UNMEASURED"
+    else:
+        v = "NO_FREE_SOURCE"
+    return {"c2b_search_status": st, "c2b_verdict": v, "c2b_selected": best, "c2b_forks": summary}
+
+
 def run():
     c1, _ = _get(C1_URL)
     st, blob = _gh(C2_API)
@@ -176,6 +234,10 @@ def run():
             pages = None
     res = evaluate(c1, meta, files, pages)
     res = classify_not_public(res, st, git_err)
+    if res["verdict"] == "NO_FREE_SOURCE" and not (res.get("c2") or {}).get("candidate"):
+        res.update(run_c2b(c1, pages))          # C2b jen když C2 neprošlo (předregistrace běh #261)
+        if res["c2b_verdict"] in ("CANDIDATE_C2B", "C2B_UNMEASURED"):
+            res["verdict"] = res["c2b_verdict"]
     res["checked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     res["c2_api_status"] = st
     res["c2_contents_status"] = st2
