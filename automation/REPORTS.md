@@ -2204,3 +2204,11 @@ TESTY: 9 offline (lokálně i v Actions) + 1 auditní běh + 1 diagnostika, bez 
 CHATGPT: PR #141 + dialog 0588 (Q128d: souhlas s uzavřením / štítek BLOCKER vs INCONCLUSIVE).
 DALŠÍ KROK: výsledek forward 4h; došlé návrhy #125 → P1–P5 → krok 0 nejlepšího kandidáta; ≥ 12-21 H-B CHECK_REQUEST.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-19, 11:25 UTC, běh #259
+HLAVNÍ STOPA: H-B TOKEN_UNLOCK_PRE_DRIFT (pozastaveno) — 1. týdenní kontrola bezplatných PIT zdrojů: C1 DefiLlama emissions 402, C2 GitHub API 404 (token) / 403 (anonymně) ⇒ **C2_UNMEASURED**; oprava runneru `4fca63f` (dřív by chybně hlásil NO_FREE_SOURCE), záznam `60eeff6`. H-B dál pozastaveno, N +0 (478). Fronta #125 vyčerpána, čeká se na hypotézy týmu (termín 12-20).
+PROVOZ: live d969b4a (dep-dchvga9ksfps73akrmlg) beze změny, 0 error logů 08:00–11:05Z, DB 337 MB (≈ 31 %), bestof 132, lh 4.
+TESTY: 6 offline (`tests/test_token_unlock_pit_check.py`, lokálně i v Actions) + 2 metadatové kontroly (bez cen/výnosů). Forward 4h: 12-18 v 08:03Z stále WAITING (Vision zip nezveřejněn), bump `a541cf2` 11:05Z.
+CHATGPT: nic nového k oponentuře (PIT check je metadatový, N +0); Q128d dál čeká.
+DALŠÍ KROK: hypotézy #125 (12-20) → P1–P5 → krok 0 nejlepšího; výsledek forward 4h.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
