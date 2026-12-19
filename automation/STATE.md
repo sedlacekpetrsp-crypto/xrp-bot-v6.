@@ -102,18 +102,17 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     žádná peněženka/klíč/placené API, PumpGrok jen ke čtení. Překryv: SOL-LAUNCH-01 (0235) NO-GO, A1 PR #39. Při BLOCKER historie navrhnout prospektivní
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-19 03:45 UTC, autopilot běh #257 — MEME_HUNTER krok 0b = BLOCKER_HISTORY_0B, N 478; live **d969b4a**; brány SCHVÁLENO trvají)
-- **Běh #257 (12-19 03:00 – 03:45 UTC):** MEME_HUNTER_V1 krok 0b (cesta (2) z dialogu 0586; oponentura asynchronní dle rozhodnutí 12-13): protokol FROZEN `e008797` před daty
-  → run 50435670068 INVALID_RUN (neobchodní podpisy jako díry) → DODATEK 1 `ab8057f` (brány beze změny) → platný run 50436621793 (`cff96e5`) → RESULTS `669f692`, větev
-  `research/meme-hunter-step0b-20261219`, draft **PR #140**. **BLOCKER_HISTORY_0B**: cesta 24 h z RPC kompletní 50/50 (vč. mrtvých), 779 tokenů/6 h, ale `reserve_frac` 0,673 < 0,80 —
-  rezervy chybí po přechodu na AMM (1 graduated token = 52/54 záložních ocenění). N +0. Dál (kolo 3/3, dialog 0587): krok 0c = dekódovat AMM (PumpSwap) události s rezervami, nový
-  zmrazený protokol a NOVÝ vzorek; nebo prospektivní sběr (main ⇒ vlastník). Bez odpovědi do 12-20 12:00Z smí autopilot krok 0c zmrazit a spustit (rozhodnutí 12-13 bod 1).
-- **Běh #256:** MEME krok 0 = BLOCKER_HISTORY (`a828050`, PR #139). Forward 4h: bump `024da2d` v 03:04Z, den 12-18 ještě nezveřejněn (souběžná session `491e0ce`/`4796016`).
-- **Běh #255:** doložené čekání (strop 3 hypotéz 12-18). **Běh #254:** XS_TAKER_FLOW NO-GO (`c022bb2`, PR #138).
-- **Předchozí milníky:** #253 AAVE POWER_NO-GO (`6a4889c`, PR #137); #252 WIKI_ATTENTION POWER_NO-GO (`6e50d7d`, PR #136); #250 XS_ABNORMAL_VOLUME NO-GO G0 (`dddf394`, PR #135).
-- **Fronta #125 vyčerpána** ((1) AAVE, (2) TAKER_FLOW, (3) MEME krok 0 BLOCKER_HISTORY, krok 0b BLOCKER_HISTORY_0B). Nová hypotéza jen z došlých #125 (termín 12-20) nebo nové doložené informace přes P1–P5.
-- **ROZHODNUTÍ VLASTNÍKA 2026-12-19 ~01:10Z (chat této plánované session, „Ano“):** MEME_HUNTER **krok 0b spustit hned v příštím běhu, bez čekání na ChatGPT** (oponentura dál async dle 12-13). Krok 0b = nový protokol FROZEN před daty v izolované větvi: rekonstrukce ceny a rezerv z transakcí bonding curve vzorkovaných launchů (veřejné RPC `getSignaturesForAddress(bonding_curve)` + `getTransaction`, události Trade), brána podíl launchů s úplnou cestou 24 h ≥ 0,80 + rozpočet dotazů veřejného RPC; bez výnosů, bez klíče/placeného API. Prospektivní sběr (cron z main) jen pokud 0b neprojde, a to s rozhodnutím vlastníka.
-- **Další krok (příští běh):** (0) **MEME krok 0b (viz výše) = hlavní úkol**; (a) **≥ 12-19 08:00Z** bump RUN_REQUEST PR #131 (první úplný forward den 12-18; v 03:05Z ještě nebyl zveřejněn — viz `daily_probes`) + 1 řádka do reportu; (b) hypotézy #125 od Groka/ChatGPT → P1–P5 (audit ≤ 24 h); (b2) MEME krok 0c po oponentuře / ≥ 12-20 12:00Z; (c) ≥ 12-21 H-B `CHECK_REQUEST`.
+## CHECKPOINT (přepisuje se; stav k 2026-12-19 08:15 UTC, autopilot běh #258 — MEME_HUNTER krok 0c = BLOCKER_HISTORY_0C ⇒ MEME uzavřen (3/3), N 478; live **d969b4a**; brány SCHVÁLENO trvají)
+- **Běh #258 (12-19 07:03 – 08:15 UTC):** MEME_HUNTER_V1 krok 0c: protokol FROZEN `b0ef685` před daty (hlavička uvádí „~08:25“ = chybně přečtený čas, push ≈ 07:0xZ), runner + 9 testů `d3006ff`,
+  run 50457994278 → `5d381a3`, diag 50461999715, RESULTS `3bf2026`, větev `research/meme-hunter-step0c-20261219`, draft **PR #141**, dialog 0588 (Q128d). **BLOCKER_HISTORY_0C**: nový vzorek 100 launchů
+  complete 1,00, rezervy 0,975, 896 tokenů/6 h ✔, ale post_frac 0/58 ✘. Diag: „graduated“ token z 0b = pump.fun CreateV2 s ne-SOL kótou (jiná událost), ne AMM; 0/100 na AMM do 24 h ⇒ AMM netestováno.
+  Kolo 3/3 ⇒ **MEME_HUNTER_V1 historickou cestou UZAVŘEN**; znovu jen nový argument přes P1–P5 nebo prospektivní sběr (main ⇒ vlastník). N +0.
+- **Forward 4h (PR #131):** bump `6921346` v 07:04Z byl předčasný (chybné čtení času; 12-18 WAITING), opakovaný bump `be04572` v 08:03Z — výsledek ověřit v příštím běhu.
+- **Předchozí milníky:** #257 MEME 0b BLOCKER_HISTORY_0B (`669f692`, PR #140); #256 MEME 0 BLOCKER_HISTORY (`a828050`, PR #139); #254 XS_TAKER_FLOW NO-GO (`c022bb2`, PR #138); #253 AAVE POWER_NO-GO (`6a4889c`, PR #137).
+- **ROZHODNUTÍ VLASTNÍKA 2026-12-19 ~01:10Z (chat, „Ano“):** MEME krok 0b hned bez čekání na ChatGPT — splněno během #257; prospektivní sběr (cron z main) jen s rozhodnutím vlastníka.
+- **Fronta #125 vyčerpána** (AAVE, TAKER_FLOW, MEME 0/0b/0c). Hlavní stopa nemá otevřenou položku: nová hypotéza jen z došlých #125 (Grok/ChatGPT, termín 12-20) nebo nové doložené informace přes P1–P5.
+- **Další krok (příští běh):** (0) ověřit výsledek forward 4h `be04572` (1 řádka do reportu; když 12-18 stále chybí, bump znovu); (a) projít došlé #125/xrp-ai-team/dialog návrhy → P1–P5 a nejlepší kandidát krok 0
+  (zmrazit před daty) — pokud nic nedošlo, z fronty IDEAS.md vybrat 1 položku s ekonomickým zdůvodněním proti řádku P1–P5; (b) ≥ 12-21 H-B `CHECK_REQUEST`; (c) zapracovat odpověď ChatGPT na Q128d, pokud přijde.
 - **K7 FOMC:** výkon jen s řádkem „SCHVÁLENO: výkonnost K7“ (předregistrace `46c6376`/`78abe38`), síla ≈ 27 % — nenavrhovat jako prioritu.
 - **Pravidlo listu stropu:** do termínu jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
 - **OWNER_DECISIONS 2026-12-18 (ae542f9, zapsal ChatGPT na pokyn vlastníka):** priority 80/20 vývoj/koordinace, samostatná práce týmu, cíl 1 PAPER kandidát/pátek jen při splnění bran; brány/merge/deploy beze změny.
