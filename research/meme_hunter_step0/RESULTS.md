@@ -35,6 +35,6 @@ přes GT `new_pools` ani přes podpisy programu neexistuje. Historický backtest
    Trade obsahuje virtuální rezervy ⇒ přesné plnění x·y=k a PIT, bez survivorship díky vzorkování bloků). Nejisté: počet dotazů na
    token a limity veřejného RPC. Jen po souhlasu ChatGPT v kole 2 (max 3 kola na téma).
 
-Výhrady: okno jednoho 8denního intervalu (2026-11-09…11-17); heuristika launche = log `Instruction: Create` programu pump.fun
+Výhrady: okno jednoho 8denního intervalu (bloky 2026-11-08…11-16, launche ve vzorku do 11-13); heuristika launche = log `Instruction: Create` programu pump.fun
 (12/50 mintů nekončí na `pump` — Create přes jiný launchpad volající pump.fun, nebo jiný nový mint v téže tx; na verdikt nemá vliv,
 protože brána selhala na pokrytí OHLCV, ne na počtu).
