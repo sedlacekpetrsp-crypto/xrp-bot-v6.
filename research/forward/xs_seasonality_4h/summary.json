@@ -1,5 +1,9 @@
 {
+ "daily_probes": {
+  "2026-12-17": true,
+  "2026-12-18": false
+ },
  "pool_n": 60,
- "run_at": "2026-12-19T03:04:38.559926+00:00",
+ "run_at": "2026-12-19T03:05:52.279320+00:00",
  "state": "WAITING_FOR_FIRST_FORWARD_DAY"
 }
