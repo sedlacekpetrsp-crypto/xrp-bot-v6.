@@ -141,6 +141,16 @@ def c2_via_git(url=C2_GIT):
         return None, None, None, f"{type(e).__name__}: {str(e)[:300]}"
 
 
+def classify_not_public(res, api_status, git_err):
+    """Běh #260 (Actions 50502536094): API 404 s tokenem + anonymní git clone žádá přihlášení ⇒ repo pod tímto jménem
+    veřejně neexistuje (smazané/soukromé). To je změřený stav, ne výpadek ⇒ C2 není kandidát (fail closed)."""
+    if (res.get("verdict") == "C2_UNMEASURED" and api_status == 404 and git_err
+            and "could not read Username" in git_err):
+        res["c2"] = {"candidate": False, "reasons": [f"{C2_REPO} veřejně nedostupné (API 404, git clone vyžaduje přihlášení)"]}
+        res["verdict"] = "NO_FREE_SOURCE"
+    return res
+
+
 def run():
     c1, _ = _get(C1_URL)
     st, blob = _gh(C2_API)
@@ -165,6 +175,7 @@ def run():
         except ValueError:
             pages = None
     res = evaluate(c1, meta, files, pages)
+    res = classify_not_public(res, st, git_err)
     res["checked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     res["c2_api_status"] = st
     res["c2_contents_status"] = st2

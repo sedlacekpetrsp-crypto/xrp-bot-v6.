@@ -67,3 +67,12 @@ def test_git_fallback_on_local_repo(tmp_path):
     assert meta["license"]["spdx_id"] == "MIT" and meta["created_at"].startswith("2023-02-01")
     r = p.evaluate(402, meta, files, 1)
     assert r["verdict"] == "NO_FREE_SOURCE" and r["c2"]["created"] == "2023-02-01"
+
+
+def test_not_public_repo_is_measured_no_source():
+    base = p.evaluate(402, None, None, 3)
+    err = "RuntimeError: rc=128: fatal: could not read Username for 'https://github.com': No such device"
+    assert p.classify_not_public(dict(base), 404, err)["verdict"] == "NO_FREE_SOURCE"
+    assert p.classify_not_public(dict(base), 403, err)["verdict"] == "C2_UNMEASURED"      # limit API ≠ neexistence
+    assert p.classify_not_public(dict(base), 404, "TimeoutExpired")["verdict"] == "C2_UNMEASURED"
+    assert p.classify_not_public(p.evaluate(200, None, None, 3), 404, err)["verdict"] == "S1_FREE_AGAIN"
