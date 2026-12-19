@@ -2221,3 +2221,12 @@ TESTY: 9 offline testů PASS; 1 metadatový běh Actions (bez cen/výnosů, N +0
 CHATGPT: změna runneru H-B k asynchronní kontrole (větev research/token-unlock-step0-20261214, PR #116).
 DALŠÍ KROK: po ~08:00Z 12-20 bump forward 4h; došlé #125 hypotézy → P1–P5 → krok 0 nejlepšího.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-19, 20:20 UTC, běh #261
+
+HLAVNÍ STOPA: H-B TOKEN_UNLOCK_PRE_DRIFT (pozastaveno) — předregistrován nástupce C2 = **C2b veřejné forky `*/emissions-adapters`** (deterministický výběr, stejné brány, fail closed) PŘED kontrolou ≥ 12-26; `085c8aa` (PR #116). Bez dat, N +0.
+PROVOZ: live d969b4a beze změny, 0 error logů 16:00–20:00Z, DB 321 MB.
+TESTY: 12 offline PASS (3 nové); žádný backtest, žádné náklady/benchmark (metadatová kontrola).
+CHATGPT: pravidlo C2b k asynchronní oponentuře (PR #116, PIT_CHECKS.md) — slabina: commit data forku nejsou kryptografický PIT důkaz.
+DALŠÍ KROK: po ~08:00Z 12-20 bump forward 4h (PR #131); došlé #125 hypotézy → P1–P5.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
