@@ -17,7 +17,9 @@ Použití: python -I research/token_unlock_step0/pit_source_check.py run   → r
 """
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -86,16 +88,75 @@ def _gh(url):
     return st, blob
 
 
+C2_GIT = "https://github.com/" + C2_REPO + ".git"
+
+
+def license_spdx_from_text(text):
+    """Hrubé určení SPDX z textu LICENSE (fallback bez GitHub API). Neznámé ⇒ NOASSERTION ⇒ fail closed."""
+    t = " ".join((text or "").split()).lower()
+    if not t:
+        return None
+    if "apache license" in t and "version 2.0" in t:
+        return "Apache-2.0"
+    if "permission is hereby granted, free of charge" in t and "mit" in t[:200]:
+        return "MIT"
+    if "this is free and unencumbered software released into the public domain" in t:
+        return "Unlicense"
+    if "cc0 1.0 universal" in t:
+        return "CC0-1.0"
+    if "permission to use, copy, modify, and/or distribute this software for any purpose" in t:
+        return "ISC"
+    if "redistribution and use in source and binary forms" in t:
+        return "BSD-3-Clause" if "neither the name" in t else "BSD-2-Clause"
+    return "NOASSERTION"
+
+
+def _sh(args, cwd=None, timeout=300):
+    r = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    if r.returncode != 0:
+        raise RuntimeError(f"{args[:3]} rc={r.returncode}: {r.stderr[-300:]}")
+    return r.stdout
+
+
+def c2_via_git(url=C2_GIT):
+    """Fallback 2026-12-19 (běh #260): anonymní git clone bez blobů (nejde přes REST API ⇒ bez jeho limitu sdílené IP).
+    Vrací (meta ve tvaru GitHub API, počet souborů v protocols/, počet podadresářů, chyba|None)."""
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            _sh(["git", "clone", "-q", "--bare", "--filter=blob:none", url, d + "/r"], timeout=600)
+            g = d + "/r"
+            roots = _sh(["git", "rev-list", "--max-parents=0", "HEAD"], cwd=g).split()
+            created = min(_sh(["git", "log", "-1", "--format=%cI", r], cwd=g).strip() for r in roots)
+            pushed = _sh(["git", "log", "-1", "--format=%cI", "HEAD"], cwd=g).strip()
+            tree = _sh(["git", "ls-tree", "HEAD", "protocols/"], cwd=g).splitlines()
+            files = sum(1 for ln in tree if ln.split()[1] == "blob")
+            dirs = sum(1 for ln in tree if ln.split()[1] == "tree")
+            names = _sh(["git", "ls-tree", "--name-only", "HEAD"], cwd=g).split()
+            lic_name = next((n for n in names if n.upper().startswith(("LICENSE", "LICENCE", "COPYING"))), None)
+            spdx = license_spdx_from_text(_sh(["git", "show", "HEAD:" + lic_name], cwd=g)) if lic_name else None
+            meta = {"license": {"spdx_id": spdx} if spdx else None, "created_at": created, "pushed_at": pushed,
+                    "archived": False, "_source": "git_clone", "_license_file": lic_name}
+            return meta, files, dirs, None
+    except Exception as e:  # noqa: BLE001
+        return None, None, None, f"{type(e).__name__}: {str(e)[:300]}"
+
+
 def run():
     c1, _ = _get(C1_URL)
     st, blob = _gh(C2_API)
     meta = json.loads(blob) if st == 200 and blob else None
     files = None
     st2 = None
+    git_err = None
+    dirs = None
     if meta is not None:
         st2, blob2 = _gh(C2_API + "/contents/protocols")
         if st2 == 200 and blob2:
             files = sum(1 for x in json.loads(blob2) if x.get("type") == "file")
+    if meta is None or files is None:
+        gmeta, gfiles, dirs, git_err = c2_via_git()
+        if gmeta is not None:
+            meta, files = gmeta, gfiles
     st3, blob3 = _get(C3_CDX)
     pages = None
     if st3 == 200 and blob3:
@@ -107,6 +168,9 @@ def run():
     res["checked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     res["c2_api_status"] = st
     res["c2_contents_status"] = st2
+    res["c2_source"] = (meta or {}).get("_source", "github_api" if meta else None)
+    res["c2_protocol_dirs"] = dirs
+    res["c2_git_error"] = git_err
     os.makedirs("run", exist_ok=True)
     with open("run/pit_check.json", "w", encoding="utf-8") as fh:
         json.dump(res, fh, ensure_ascii=False, indent=2)

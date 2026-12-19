@@ -40,3 +40,30 @@ def test_gh_retries_anonymously(monkeypatch):
         return (404, None) if auth else (200, b"{}")
     monkeypatch.setattr(p, "_get", fake)
     assert p._gh(p.C2_API) == (200, b"{}") and calls == [True, False]
+
+
+def test_license_text_detection_fail_closed():
+    mit = "MIT License\n\nCopyright (c) 2023 X\n\nPermission is hereby granted, free of charge, to any person"
+    assert p.license_spdx_from_text(mit) == "MIT"
+    assert p.license_spdx_from_text("Apache License\n Version 2.0, January 2004") == "Apache-2.0"
+    assert p.license_spdx_from_text("GNU GENERAL PUBLIC LICENSE Version 3") == "NOASSERTION"
+    assert p.license_spdx_from_text("") is None
+
+
+def test_git_fallback_on_local_repo(tmp_path):
+    import subprocess
+    src = tmp_path / "src"
+    (src / "protocols" / "sub").mkdir(parents=True)
+    for i in range(3):
+        (src / "protocols" / f"a{i}.ts").write_text("x")
+    (src / "protocols" / "sub" / "b.ts").write_text("y")
+    (src / "LICENSE").write_text("MIT License\n\nPermission is hereby granted, free of charge, to any person")
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
+           "GIT_AUTHOR_DATE": "2023-02-01T00:00:00Z", "GIT_COMMITTER_DATE": "2023-02-01T00:00:00Z", "PATH": "/usr/bin:/bin"}
+    for c in (["git", "init", "-q"], ["git", "add", "-A"], ["git", "commit", "-q", "-m", "i"]):
+        subprocess.run(c, cwd=src, check=True, env=env)
+    meta, files, dirs, err = p.c2_via_git("file://" + str(src))
+    assert err is None and files == 3 and dirs == 1
+    assert meta["license"]["spdx_id"] == "MIT" and meta["created_at"].startswith("2023-02-01")
+    r = p.evaluate(402, meta, files, 1)
+    assert r["verdict"] == "NO_FREE_SOURCE" and r["c2"]["created"] == "2023-02-01"
