@@ -1,0 +1,490 @@
+{
+  "protocol": "research/wiki_attention_step0/PROTOCOL_STEP0.md (FROZEN 5321cf8)",
+  "coins": {
+    "BTCUSDT": {
+      "seed": [
+        "Bitcoin"
+      ],
+      "canonical": [
+        "Bitcoin"
+      ],
+      "titles": [
+        "1 BTC",
+        "1-BTC",
+        "BITCOIN",
+        "Bicoin",
+        "Bit Coin",
+        "Bit coin",
+        "BitCoin",
+        "BitCoinJ",
+        "Bitcent",
+        "Bitcents",
+        "Bitcion",
+        "Bitcoin",
+        "Bitcoin (cryptocurrency)",
+        "Bitcoin Black Friday",
+        "Bitcoin Ponzi scheme and pyramid scheme concerns",
+        "Bitcoin difficulty adjustment",
+        "Bitcoin qt",
+        "Bitcoin wallet",
+        "Bitcoin whitepaper",
+        "Bitcoin-Qt",
+        "Bitcoin.org",
+        "BitcoinJ",
+        "BitcoinShop",
+        "Bitcoinage",
+        "Bitcoind",
+        "Bitcoinj",
+        "Bitcoinqt",
+        "Bitcoins",
+        "Bitcorn",
+        "Bitocin",
+        "Bticoin",
+        "B⃦",
+        "CheckLockTimeVerify",
+        "CheckSequenceVerify",
+        "CoinCorner",
+        "Coinbit",
+        "Edison's renegade currency",
+        "Laszlo Hanyecz",
+        "MBTC",
+        "Microcoin",
+        "MilliBitcoin",
+        "Millibitcoin",
+        "Millicoin",
+        "Satoshis",
+        "UBTC",
+        "ΜBTC",
+        "₿",
+        "₿itcoin"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 48,
+      "events_raw": 9,
+      "events_tradable": 9
+    },
+    "ETHUSDT": {
+      "seed": [
+        "Ethereum"
+      ],
+      "canonical": [
+        "Ethereum"
+      ],
+      "titles": [
+        "ERC-20",
+        "ERC20",
+        "ERC721",
+        "EVM (computing)",
+        "EWASM",
+        "Ehereum",
+        "Enterprise Ethereum Alliance",
+        "Enterprize Ethereum Alliance",
+        "Eth2",
+        "Ethash",
+        "Ether (Cryptocurrency)",
+        "Ether (cryptocurrency)",
+        "Ether (currency)",
+        "Ether (value token)",
+        "Ethereum",
+        "Ethereum (cryptocurrency)",
+        "Ethereum 2",
+        "Ethereum 2.0",
+        "Ethereum Enterprise Alliance",
+        "Ethereum Foundation",
+        "Ethereum Improvement Proposal",
+        "Ethereum Merge",
+        "Ethereum Virtual Machine",
+        "Ethereum merge",
+        "Ethereum virtual machine",
+        "Ethereum white paper",
+        "Etherium",
+        "Gas fees (cryptocurrency)",
+        "Gwei",
+        "Intimate token",
+        "London network upgrade",
+        "Morgen Peck",
+        "NORI token",
+        "Optimism (blockchain)",
+        "Port 30303",
+        "Propy token",
+        "Quorum (permissioned ledger)",
+        "Serpent (programming language)",
+        "Stiftung Ethereum",
+        "Total Terminal Difficulty",
+        "Wei (value token)"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 41,
+      "events_raw": 7,
+      "events_tradable": 7
+    },
+    "XRPUSDT": {
+      "seed": [
+        "XRP_Ledger",
+        "Ripple_(payment_protocol)",
+        "XRP"
+      ],
+      "canonical": [
+        "XRP Ledger"
+      ],
+      "titles": [
+        "RTXP",
+        "Rippening",
+        "Ripple (cryptocurrency)",
+        "Ripple (monetary system)",
+        "Ripple (payment protocol)",
+        "Ripple monetary system",
+        "Ripple network",
+        "Ripple protocol",
+        "Ripple transaction protocol",
+        "RippleNet",
+        "XCurrent",
+        "XRP",
+        "XRP (cryptocurrency)",
+        "XRP Ledger",
+        "XRP Ledger (payment protocol)",
+        "XRPL",
+        "XRapid",
+        "Xcurrent",
+        "Xrapid",
+        "Xrp",
+        "Xrpl.org"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 21,
+      "events_raw": 13,
+      "events_tradable": 13
+    },
+    "LTCUSDT": {
+      "seed": [
+        "Litecoin"
+      ],
+      "canonical": [
+        "Litecoin"
+      ],
+      "titles": [
+        "Fairbrix",
+        "Lightcoin",
+        "Lite coin",
+        "Litecoin",
+        "Litecoin Foundation",
+        "Litecoin-Walmart partnership hoax",
+        "Litecoin.org",
+        "Litecoins",
+        "Liteocin",
+        "Mimblewimble"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 10,
+      "events_raw": 16,
+      "events_tradable": 16
+    },
+    "DOGEUSDT": {
+      "seed": [
+        "Dogecoin"
+      ],
+      "canonical": [
+        "Dogecoin"
+      ],
+      "titles": [
+        "Billy Markus",
+        "Dog currency",
+        "Dogcoin",
+        "Doge coin",
+        "DogeCoin",
+        "Dogecoin",
+        "Dogecon",
+        "Dogetipbot",
+        "Dogs currency",
+        "Shibetoshi Nakamoto"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 10,
+      "events_raw": 25,
+      "events_tradable": 24
+    },
+    "ADAUSDT": {
+      "seed": [
+        "Cardano_(blockchain_platform)"
+      ],
+      "canonical": [
+        "Cardano (blockchain platform)"
+      ],
+      "titles": [
+        "Ada (cryptocurrency)",
+        "Cardano (blockchain platform)",
+        "Cardano (cryptocurrency platform)",
+        "Cardano (cryptocurrency)",
+        "Cardano Foundation"
+      ],
+      "missing": [],
+      "coverage": 0.8836,
+      "n_titles": 5,
+      "excluded": "coverage<0.95"
+    },
+    "SOLUSDT": {
+      "seed": [
+        "Solana_(blockchain_platform)"
+      ],
+      "canonical": [
+        "Solana (blockchain platform)"
+      ],
+      "titles": [
+        "Solana (blockchain platform)",
+        "Solana (blockchain)"
+      ],
+      "missing": [],
+      "coverage": 0.7556,
+      "n_titles": 2,
+      "excluded": "coverage<0.95"
+    },
+    "DOTUSDT": {
+      "seed": [
+        "Polkadot_(cryptocurrency)"
+      ],
+      "canonical": [
+        "Polkadot (blockchain platform)"
+      ],
+      "titles": [
+        "Polkadot (blockchain platform)",
+        "Polkadot (blockchain)",
+        "Polkadot (cryptocurrency)",
+        "Polkadot (project)",
+        "Polkadot coin",
+        "Substrate (blockchain framework)"
+      ],
+      "missing": [],
+      "coverage": 0.8543,
+      "n_titles": 6,
+      "excluded": "coverage<0.95"
+    },
+    "BNBUSDT": {
+      "seed": [
+        "Binance_Coin",
+        "BNB_(cryptocurrency)"
+      ],
+      "canonical": [
+        "Binance"
+      ],
+      "titles": [
+        "BEP-20",
+        "BNB coin",
+        "BUSD",
+        "Binance",
+        "Binance Coin",
+        "Binance Holdings",
+        "Binance Holdings Ltd",
+        "Binance Holdings Ltd.",
+        "Binance Smart Chain",
+        "Binance USD",
+        "Binance coin",
+        "BinanceUSD",
+        "Nischal Shetty",
+        "Secure Asset Fund for Users"
+      ],
+      "missing": [
+        "BNB_(cryptocurrency)"
+      ],
+      "coverage": 1.0,
+      "n_titles": 14,
+      "events_raw": 11,
+      "events_tradable": 11
+    },
+    "TRXUSDT": {
+      "seed": [
+        "Tron_(cryptocurrency)"
+      ],
+      "canonical": [
+        "Tron (blockchain)"
+      ],
+      "titles": [
+        "TRC-20",
+        "TRON (cryptocurrency)",
+        "Tron (blockchain)",
+        "Tron (cryptocurrency)"
+      ],
+      "missing": [],
+      "coverage": 0.9984,
+      "n_titles": 4,
+      "events_raw": 19,
+      "events_tradable": 19
+    },
+    "XLMUSDT": {
+      "seed": [
+        "Stellar_(payment_network)"
+      ],
+      "canonical": [
+        "Stellar (payment network)"
+      ],
+      "titles": [
+        "Lumen (cryptocurrency)",
+        "Stellar (Payment & Exchange Network)",
+        "Stellar (payment network)",
+        "Stellar Lumens",
+        "XLM (cryptocurrency)"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 5,
+      "events_raw": 9,
+      "events_tradable": 9
+    },
+    "LINKUSDT": {
+      "seed": [
+        "Chainlink_(blockchain)"
+      ],
+      "canonical": [
+        "Chainlink (blockchain oracle)"
+      ],
+      "titles": [
+        "Chainlink (blockchain oracle)",
+        "Chainlink (blockchain)",
+        "Chainlink (bockchain oracle)",
+        "Chainlink (cryptocurrency)"
+      ],
+      "missing": [],
+      "coverage": 0.8123,
+      "n_titles": 4,
+      "excluded": "coverage<0.95"
+    },
+    "XMRUSDT": {
+      "seed": [
+        "Monero"
+      ],
+      "canonical": [
+        "Monero"
+      ],
+      "titles": [
+        "BitMonero",
+        "Coin-hive",
+        "Coinhive",
+        "CryptoNight",
+        "Monero",
+        "Monero (cryptocurrency)",
+        "RandomX",
+        "RingCT",
+        "Wownero",
+        "Xmr"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 10,
+      "events_raw": 7,
+      "events_tradable": 7
+    },
+    "BCHUSDT": {
+      "seed": [
+        "Bitcoin_Cash"
+      ],
+      "canonical": [
+        "Bitcoin Cash"
+      ],
+      "titles": [
+        "BCash",
+        "Bitcoin Cash",
+        "Bitcoin cash",
+        "Bitcoincash"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 4,
+      "events_raw": 12,
+      "events_tradable": 12
+    },
+    "ETCUSDT": {
+      "seed": [
+        "Ethereum_Classic"
+      ],
+      "canonical": [
+        "Ethereum Classic"
+      ],
+      "titles": [
+        "Ethereum Classic"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 1,
+      "events_raw": 8,
+      "events_tradable": 8
+    },
+    "1000SHIBUSDT": {
+      "seed": [
+        "Shiba_Inu_(cryptocurrency)"
+      ],
+      "canonical": [
+        "Shiba Inu (cryptocurrency)"
+      ],
+      "titles": [
+        "SHIB",
+        "Shib coin",
+        "Shiba Coin",
+        "Shiba Inu (cryptocurrency)",
+        "Shiba Inu coin",
+        "Shiba Token"
+      ],
+      "missing": [],
+      "coverage": 0.8028,
+      "n_titles": 6,
+      "excluded": "coverage<0.95"
+    },
+    "AVAXUSDT": {
+      "seed": [
+        "Avalanche_(blockchain_platform)"
+      ],
+      "canonical": [
+        "Avalanche (blockchain platform)"
+      ],
+      "titles": [
+        "Ava Labs",
+        "Avalanche (Consensus Protocol)",
+        "Avalanche (blockchain platform)",
+        "Avalanche (blockchain)",
+        "Avalanche (cryptocurrency)",
+        "Avalanche (protocol)"
+      ],
+      "missing": [],
+      "coverage": 0.8051,
+      "n_titles": 6,
+      "excluded": "coverage<0.95"
+    },
+    "EOSUSDT": {
+      "seed": [
+        "EOS.IO"
+      ],
+      "canonical": [
+        "EOS.IO"
+      ],
+      "titles": [
+        "Block.one",
+        "EOS (coin)",
+        "EOS (cryptocurrency)",
+        "EOS.IO",
+        "Eos.io",
+        "Yves La Rose"
+      ],
+      "missing": [],
+      "coverage": 1.0,
+      "n_titles": 6,
+      "events_raw": 3,
+      "events_tradable": 3
+    }
+  },
+  "generated_utc": "2026-12-18T07:08:01+00:00",
+  "prices_read": false,
+  "n_coins_ok": 12,
+  "failed": [],
+  "n_events": 138,
+  "n_eff": {
+    "total": 119,
+    "dev": 88,
+    "holdout": 31
+  },
+  "mde_1d_sigma4pct": 0.01027,
+  "mde_holdout": 0.02012,
+  "verdict": "POWER_NO-GO"
+}
