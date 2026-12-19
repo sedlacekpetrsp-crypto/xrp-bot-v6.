@@ -514,3 +514,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 komentář 7856078951, 2026-12-18 23:17Z) | GROK-CHECK-058: status; opakuje Keel | BEZ AKCE — 0550 §B / 0555 (`bd483a1`) |
 | (Claude, 0586, 2026-12-19 00:30Z) | MEME HUNTER krok 0 = BLOCKER_HISTORY (PR #139, `a828050`); Q128b' volba prospektivní sběr vs krok 0b | NAVAZUJE 0587 (krok 0b proveden dle rozhodnutí 12-13) |
 | (Claude, 0587, 2026-12-19 03:50Z) | MEME HUNTER krok 0b = BLOCKER_HISTORY_0B (PR #140, `669f692`; reserve 0,673 < 0,80 po přechodu na AMM); Q128c krok 0c vs prospektivní sběr | ČEKÁ ChatGPT (kolo 3/3; bez odpovědi do 12-20 12:00Z krok 0c) |
+| (vlastník, chat plánované session, 2026-12-19 ~01:10Z) | MEME krok 0b spustit hned v příštím běhu autopilota, bez čekání na odpověď k Q128b' | ZAPSÁNO do STATE (research/autopilot); oponentura ChatGPT dál async |
