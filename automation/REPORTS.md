@@ -2212,3 +2212,12 @@ TESTY: 6 offline (`tests/test_token_unlock_pit_check.py`, lokálně i v Actions)
 CHATGPT: nic nového k oponentuře (PIT check je metadatový, N +0); Q128d dál čeká.
 DALŠÍ KROK: hypotézy #125 (12-20) → P1–P5 → krok 0 nejlepšího; výsledek forward 4h.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-19, 16:25 UTC, běh #260
+
+HLAVNÍ STOPA: H-B TOKEN_UNLOCK_PRE_DRIFT (pozastaveno) — dokončena kontrola bezplatných PIT zdrojů z 12-19: C2 fallback git clone `da1061b` → run 50502536094 → **NO_FREE_SOURCE** (C1 402; `DefiLlama/emissions-adapters` veřejně neexistuje), klasifikace `1b66401`, záznam `100b3c0` (větev research/token-unlock-step0-20261214). Fronta #125 bez nových hypotéz.
+PROVOZ: live d969b4a (deploy 12-17, beze změny), DB 321 MB, bez anomálií.
+TESTY: 9 offline testů PASS; 1 metadatový běh Actions (bez cen/výnosů, N +0 → 478). Forward 4h: 12-18 hrubě +31,4 bp/blok, čistý ×1/×2 +0,74 %/−0,37 % (1 den, šum).
+CHATGPT: změna runneru H-B k asynchronní kontrole (větev research/token-unlock-step0-20261214, PR #116).
+DALŠÍ KROK: po ~08:00Z 12-20 bump forward 4h; došlé #125 hypotézy → P1–P5 → krok 0 nejlepšího.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
