@@ -1,0 +1,54 @@
+{
+ "protocol": "research/meme_hunter_step0/PROTOCOL_STEP0.md @ 725b69c",
+ "run_utc": "2026-12-18T23:36:18Z",
+ "seed": 20261218,
+ "access": {
+  "rpc_getSlot": {
+   "http": 200,
+   "ok": true,
+   "err": null
+  },
+  "gt_new_pools": {
+   "http": 200,
+   "ok": true
+  },
+  "ds_token_profiles": {
+   "http": 200,
+   "ok": true
+  }
+ },
+ "access_ok": true,
+ "sample": {
+  "window_slots": [
+   467101692,
+   470318112
+  ],
+  "slots_tried": 380,
+  "blocks_read": 379,
+  "blocks_skipped": 1,
+  "sec_total": 864.8,
+  "n_launch": 50,
+  "launch_per_block": 0.1319,
+  "sec_per_block": 2.276,
+  "launch_per_6h": 1252.1,
+  "gt_pool_frac": 0.84,
+  "gt_ohlcv24_frac": 0.38,
+  "ds_frac": 0.0,
+  "gt_dex_counts": {
+   "pump-fun": 41,
+   "none": 8,
+   "meteora-damm-v2": 1
+  }
+ },
+ "enumeration": {
+  "gt_new_pools_n": 200,
+  "gt_new_pools_oldest": "2026-12-19T00:04:40Z",
+  "sig_pages": 10,
+  "sig_sec_per_page": 0.7,
+  "sig_pages_per_30d": 3702857,
+  "sig_oldest_reached_utc": "2026-12-19T00:10:44Z"
+ },
+ "verdict": "BLOCKER_HISTORY",
+ "errors_n": 0,
+ "errors_head": []
+}

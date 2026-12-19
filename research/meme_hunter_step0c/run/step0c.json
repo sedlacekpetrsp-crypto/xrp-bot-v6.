@@ -1,0 +1,74 @@
+{
+ "protocol": "research/meme_hunter_step0c/PROTOCOL_STEP0C.md @ b0ef685",
+ "run_utc": "2026-12-19T07:50:31Z",
+ "seed": 20261219,
+ "launches0b_sha256": "9af792f839e625cdcb39fb78e14a6fd390b08db2125b55f452d6219da0ef5ffc",
+ "tokens0b_sha256": "f6f6d230dae9810a29acf8b474b7508a50c89619ee1fd40fb9166af5ce69c2a5",
+ "sample_A": {
+  "window_slots": [
+   467227820,
+   470444150
+  ],
+  "blocks_read": 789,
+  "blocks_skipped": 0,
+  "excluded_0b": 0,
+  "sec_total": 1719.2,
+  "n_launch": 100,
+  "launch_per_6h": 1256.4
+ },
+ "layer_B": [
+  "7opzvr9xT4kKnffznzLCePbwHnkqnBgK7nL3o471pump",
+  "HpMUxY9hnvQNGLqBQ6YVQcU5JBw45yBe1zTP2kbLpump",
+  "7Z4mw7wUziU9JvbrYbVkArZ7KJpRs8dKibaWdherpump"
+ ],
+ "access_ok": true,
+ "rpc_err_tokens_A": 0,
+ "n_launch_A": 100,
+ "complete_n_A": 100,
+ "complete_frac_A": 1.0,
+ "reserve_frac_A": 0.975,
+ "post_den": 58,
+ "post_frac": 0.0,
+ "mean_sec_per_token_A": 6.91,
+ "tokens_per_6h_A": 896.2,
+ "sanity_n": 0,
+ "sanity_med": null,
+ "verdict": "BLOCKER_HISTORY_0C",
+ "caveats": {
+  "A_tokens_with_post_buckets": 4,
+  "amm_buckets_pumpswap": 0,
+  "amm_buckets_total": 0,
+  "B": {
+   "7opzvr9xT4kKnffznzLCePbwHnkqnBgK7nL3o471pump": {
+    "n_event": 4,
+    "n_amm": 0,
+    "n_amm_pumpswap": 0,
+    "n_fallback": 1,
+    "n_unresolved": 0,
+    "complete": true
+   },
+   "HpMUxY9hnvQNGLqBQ6YVQcU5JBw45yBe1zTP2kbLpump": {
+    "n_event": 1,
+    "n_amm": 0,
+    "n_amm_pumpswap": 0,
+    "n_fallback": 1,
+    "n_unresolved": 0,
+    "complete": true
+   },
+   "7Z4mw7wUziU9JvbrYbVkArZ7KJpRs8dKibaWdherpump": {
+    "n_event": 0,
+    "n_amm": 0,
+    "n_amm_pumpswap": 0,
+    "n_fallback": 52,
+    "n_unresolved": 0,
+    "complete": true
+   }
+  },
+  "median_n_sig_W_A": 24.5,
+  "hit_page_cap": 0,
+  "zero_bucket_tokens_A": 13,
+  "unresolved_buckets": 0
+ },
+ "errors_n": 0,
+ "errors_head": []
+}

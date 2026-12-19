@@ -1,0 +1,26 @@
+{
+ "protocol": "research/meme_hunter_step0b/PROTOCOL_STEP0B.md @ e008797 + DODATEK 1 ab8057f",
+ "run_utc": "2026-12-19T03:25:42Z",
+ "launches_csv_sha256": "9af792f839e625cdcb39fb78e14a6fd390b08db2125b55f452d6219da0ef5ffc",
+ "n": 50,
+ "rpc_err_tokens": 0,
+ "access_ok": true,
+ "complete_n": 50,
+ "complete_frac": 1.0,
+ "reserve_frac": 0.6727,
+ "mean_sec_per_token": 10.49,
+ "mean_calls_per_token": 9.8,
+ "tokens_per_6h": 778.7,
+ "caveats": {
+  "complete_with_fallback": 3,
+  "median_n_sig_W": 33.0,
+  "hit_page_cap": 0,
+  "covered_n": 50,
+  "zero_bucket_tokens": 8,
+  "no_trade_buckets": 34,
+  "unresolved_buckets": 0
+ },
+ "verdict": "BLOCKER_HISTORY_0B",
+ "errors_n": 0,
+ "errors_head": []
+}
