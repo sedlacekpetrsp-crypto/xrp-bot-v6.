@@ -58,3 +58,21 @@ Jen `https://api.mainnet-beta.solana.com` (JSON-RPC): `getSignaturesForAddress`,
 Žádné výnosy, P&L, simulace vstupů/výstupů, ladění prahů ani varianty; žádný opakovaný běh kvůli výsledku (jen při doložené vadě
 runneru, jako DODATEK s pravidlem §3 beze změny). Žádná změna Renderu / produkce / main. Výstup: `run/step0b.json`,
 `run/tokens.csv`, `RESULTS.md`.
+
+## DODATEK 1 (2026-12-19 ~03:35 UTC, po běhu 50435670068) — vada definice koše, §3 (brány) BEZE ZMĚNY
+Běh 50435670068 (`run/step0b.json`): RPC OK (0 chyb), `covered` 50/50, strop stran 0×, `reserve_frac` 0,966, `tokens_per_6h` 822, ale
+`complete_frac` 0,46 ⇒ dle §3 **BLOCKER_HISTORY_0B** (zapsáno jako fakt tohoto běhu). Rozbor `run/tokens.csv`: nepřiřazené koše jsou
+z velké části koše, jejichž **poslední podpis není obchod** (převod tokenu, zavření účtu, samotné `Create` bez dev-buy — např. 9 tokenů
+s jediným podpisem = Create bez obchodu). §2 krok 3 bral slepě poslední podpis koše a §2 krok 5 počítal koš bez obchodu jako díru v datech,
+přestože v koši bez obchodu se cena (rezervy bonding curve) nemění — není co rekonstruovat. Měřicí vada definice, ne nedostupnost dat
+(obdoba DODATKU 2 kroku 0). ⇒ běh 50435670068 se pro `complete_frac` označí **INVALID_RUN (vada definice)**; ostatní metriky zůstávají fakty.
+
+Oprava (pevná před opakovaným během, bez znalosti jeho výsledku):
+- §2 krok 3/4: v každém koši se prochází podpisy od nejnovějšího ke staršímu a vezme se **první oceněná** transakce (událost (a), jinak
+  záloha (b)), nejvýš **20 `getTransaction` na koš**.
+- Klasifikace koše: `PRICED` (nalezena), `NO_TRADE` (prošly se všechny podpisy koše a žádný není obchod ⇒ cena beze změny, koš se
+  **nepočítá** do `n_bucket`), `UNRESOLVED` (strop 20 vyčerpán bez obchodu nebo chyba RPC ⇒ **díra**, počítá se).
+- `n_bucket` = PRICED + UNRESOLVED; COMPLETE ⇔ `covered` a (`n_bucket = 0` nebo PRICED / `n_bucket` ≥ 0,95) — beze změny.
+- Brány §3 (0,80 / 0,80 / 300), vzorek (týchž 50 launchů, SHA-256 launches.csv `9af792f8…`), zdroj a tempo **beze změny**.
+  `tokens_per_6h` se počítá ze skutečné doby opakovaného běhu (víc dotazů ⇒ přísnější). Verdikt opakovaného běhu je konečný;
+  další opakování jen při nové doložené vadě runneru.
