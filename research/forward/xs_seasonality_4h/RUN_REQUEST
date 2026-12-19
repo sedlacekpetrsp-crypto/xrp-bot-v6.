@@ -3,3 +3,4 @@
 2026-12-19 04:1xZ autopilot běh #257: denní bump (první úplný forward den 2026-12-18)
 2026-12-19 03:15Z diagnostika: záznam zkoušek denních zipů (daily_probes) — 12-18 zatím WAITING
 2026-12-19 08:0xZ autopilot běh #258: denní bump po 08:00Z (Vision zip 12-18 by měl být zveřejněn)
+2026-12-19 08:03Z autopilot běh #258: opakovaný bump po 08:00Z (bump 07:04Z byl předčasný — chybné čtení času, 12-18 ještě WAITING)
