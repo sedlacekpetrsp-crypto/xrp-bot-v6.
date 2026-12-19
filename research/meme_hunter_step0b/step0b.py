@@ -24,6 +24,7 @@ RPC_GAP = 0.25
 MAX_PAGES = 40
 WIN = 86400
 BUCKET = 900
+MAX_TX_PER_BUCKET = 20  # DODATEK 1
 N_SAMPLE = 50
 LAUNCH_PER_6H_STEP0 = 1252.1
 MIN_COMPLETE, MIN_RESERVE, MIN_PER_6H, MIN_PRICED = 0.80, 0.80, 300, 0.95
@@ -195,6 +196,23 @@ def rpc(method: str, params: list, tries: int = 3):
     return None, {"exc": "retries"}
 
 
+def classify_bucket(lst: list[dict], mint: str, fetch=None) -> str:
+    """DODATEK 1: podpisy koše od nejnovějšího, první oceněná tx; ≤ MAX_TX_PER_BUCKET getTransaction."""
+    fetch = fetch or (lambda sig: rpc("getTransaction", [sig, {"encoding": "json", "maxSupportedTransactionVersion": 1,
+                                                              "commitment": "finalized"}])[0])
+    for i, sg in enumerate(lst):
+        if i >= MAX_TX_PER_BUCKET:
+            return "UNRESOLVED"
+        tx = fetch(sg["signature"])
+        if tx is None:
+            return "UNRESOLVED"
+        if event_price(tx, mint):
+            return "PRICED_EVENT"
+        if fallback_price(tx, mint):
+            return "PRICED_FALLBACK"
+    return "NO_TRADE"
+
+
 def process_token(mint: str, t_create: int) -> dict:
     t0, c0 = time.time(), CALLS["n"]
     row = {"mint": mint, "t_create": t_create, "covered": False, "pages": 0, "hit_cap": False, "rpc_err": False,
@@ -223,26 +241,26 @@ def process_token(mint: str, t_create: int) -> dict:
         row["hit_cap"] = True
     ok = [s for s in sigs if s.get("err") is None]
     row["n_sig_W"] = sum(1 for s in ok if s.get("blockTime") is not None and t_create <= s["blockTime"] < t_create + WIN)
-    row["n_bucket"] = n_buckets(ok, t_create)
     priced_buckets: set[int] = set()
-    bt_of = {s["signature"]: s["blockTime"] for s in ok if s.get("blockTime") is not None}
-    for sig in select_sigs(ok, t_create):
-        tx, err = rpc("getTransaction", [sig, {"encoding": "json", "maxSupportedTransactionVersion": 1,
-                                               "commitment": "finalized"}])
-        if tx is None:
-            continue
-        b = (bt_of[sig] - t_create) // BUCKET
-        ep = event_price(tx, mint)
-        if ep:
-            if b not in priced_buckets:
-                row["n_event"] += 1
+    by_bucket: dict[int, list[dict]] = {}
+    for sg in ok:  # nejnovější první
+        bt = sg.get("blockTime")
+        if bt is not None and t_create <= bt < t_create + WIN:
+            by_bucket.setdefault((bt - t_create) // BUCKET, []).append(sg)
+    row["n_no_trade"] = row["n_unresolved"] = 0
+    for b, lst in sorted(by_bucket.items()):
+        status = classify_bucket(lst, mint)
+        if status == "PRICED_EVENT":
+            row["n_event"] += 1
             priced_buckets.add(b)
-            continue
-        fp = fallback_price(tx, mint)
-        if fp:
-            if b not in priced_buckets:
-                row["n_fallback"] += 1
+        elif status == "PRICED_FALLBACK":
+            row["n_fallback"] += 1
             priced_buckets.add(b)
+        elif status == "NO_TRADE":
+            row["n_no_trade"] += 1
+        else:
+            row["n_unresolved"] += 1
+    row["n_bucket"] = len(priced_buckets) + row["n_unresolved"]
     row["n_priced"] = len(priced_buckets)
     row["complete"] = is_complete(row["covered"], row["n_bucket"], row["n_priced"])
     row["calls"] = CALLS["n"] - c0
@@ -275,7 +293,7 @@ def main():
     mean_sec = statistics.mean(r["sec"] for r in rows) if rows else None
     per_6h = 21600 / (mean_sec + 21600 / LAUNCH_PER_6H_STEP0) if mean_sec is not None else None
     res = {
-        "protocol": "research/meme_hunter_step0b/PROTOCOL_STEP0B.md @ e008797",
+        "protocol": "research/meme_hunter_step0b/PROTOCOL_STEP0B.md @ e008797 + DODATEK 1 ab8057f",
         "run_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "launches_csv_sha256": launches_sha,
         "n": n, "rpc_err_tokens": rpc_err_n, "access_ok": access_ok,
@@ -290,6 +308,8 @@ def main():
             "hit_page_cap": sum(r["hit_cap"] for r in rows),
             "covered_n": sum(r["covered"] for r in rows),
             "zero_bucket_tokens": sum(1 for r in rows if r["n_bucket"] == 0),
+            "no_trade_buckets": sum(r["n_no_trade"] for r in rows),
+            "unresolved_buckets": sum(r["n_unresolved"] for r in rows),
         },
         "verdict": verdict(access_ok, complete_frac, reserve_frac, per_6h),
         "errors_n": len(ERRORS), "errors_head": ERRORS[:20],

@@ -83,3 +83,15 @@ def test_complete_and_verdict():
     assert s.verdict(True, 0.9, 0.5, 900) == "BLOCKER_HISTORY_0B"
     assert s.verdict(True, 0.9, 0.9, 299) == "BLOCKER_HISTORY_0B"
     assert s.verdict(False, 1, 1, 1000) == "BLOCKER_ACCESS"
+
+
+def test_classify_bucket_dodatek1():
+    ev_tx = {"meta": {"logMessages": ["Program data: " + base64.b64encode(_event()).decode()]}}
+    nontrade = {"meta": {"logMessages": []}}
+    txs = {"t_new": nontrade, "t_old": ev_tx}
+    lst = [{"signature": "t_new"}, {"signature": "t_old"}]
+    assert s.classify_bucket(lst, MINT, fetch=txs.get) == "PRICED_EVENT"
+    assert s.classify_bucket([{"signature": "t_new"}], MINT, fetch=txs.get) == "NO_TRADE"
+    assert s.classify_bucket([{"signature": "missing"}], MINT, fetch=txs.get) == "UNRESOLVED"
+    many = [{"signature": "t_new"}] * (s.MAX_TX_PER_BUCKET + 1)
+    assert s.classify_bucket(many, MINT, fetch=txs.get) == "UNRESOLVED"
