@@ -1,0 +1,27 @@
+name: H-B weekly free PIT source check (metadata only, PAPER research, N +0)
+# research/token_unlock_step0/pit_source_check.py — no prices, no events, no secrets except read-only GITHUB_TOKEN.
+on:
+  push:
+    branches: [research/token-unlock-step0-20261214]
+    paths: ['research/token_unlock_step0/CHECK_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q tests/test_token_unlock_pit_check.py
+      - name: Free PIT source check (C1 DefiLlama status, C2 emissions-adapters metadata, C3 Wayback count)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -I research/token_unlock_step0/pit_source_check.py run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: token-unlock-pit-check, path: run/, if-no-files-found: warn}
