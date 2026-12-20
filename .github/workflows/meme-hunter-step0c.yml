@@ -1,0 +1,38 @@
+name: MEME_HUNTER_V1 krok 0c (rezervy AMM po přechodu, bez výnosů, PAPER research, N +0)
+# research/meme_hunter_step0c/PROTOCOL_STEP0C.md (FROZEN b0ef685). Jen veřejné Solana RPC bez klíče. Žádné secrets.
+on:
+  push:
+    branches: [research/meme-hunter-step0c-20261219]
+    paths: ['research/meme_hunter_step0c/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: meme-hunter-step0c
+  cancel-in-progress: false
+jobs:
+  step0c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: research/meme-hunter-step0c-20261219}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_meme_hunter_step0b.py tests/test_meme_hunter_step0c.py
+      - name: Step 0c (data audit only)
+        run: python -I research/meme_hunter_step0c/step0c.py --outdir research/meme_hunter_step0c/run
+      - name: Commit results (retry on concurrent pushes)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/meme_hunter_step0c/run/ || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "MEME_HUNTER krok 0c: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/meme-hunter-step0c-20261219 && git push origin HEAD:research/meme-hunter-step0c-20261219 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
