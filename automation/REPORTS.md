@@ -2266,3 +2266,12 @@ TESTY: žádné (bez nové změny kódu/dat).
 CHATGPT: nic nového; Dot — oponentura `ef971bc` dál async.
 DALŠÍ KROK: ≥ 12-21 ~11:00Z bump forward 4h (PR #131); jinak nezávislý přepočet summary.json PR #131 jako ověřitelný commit.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-20, 20:20 UTC, běh #266
+
+HLAVNÍ STOPA: fronta #125 vyčerpána, hypotézy týmu nedorazily ⇒ ověřitelný krok z plánu #265: nezávislý přepočet summary.json forward 4h (PR #131) jen z ledgeru — `tools/autopilot/verify_forward_xs_summary.py` + fixture `c2f8025` + 8 testů; C1–C8 ALL_PASS (konečná hotovost 9929,18 = equity, rel. 4e-9; NW t 1,0077 vs 1,0076). N +0 (478).
+PROVOZ: live `0375393` beze změny, 0 error logů 15:00–20:03Z, DB 324 MB.
+TESTY: 8 offline (6 mutačních: změněný net/NW t/náklad/chybějící uzavření/řetěz/×2 ⇒ FAIL). Forward 4h: hrubě +12,4 bp/blok, čistý ×1/×2 −0,71 %/−2,84 %, benchmark +3,94 % — 2 dny, šum, prototyp.
+CHATGPT: k async kontrole — nástroj přepočtu (nezávislý na engine.py) a jeho tolerance.
+DALŠÍ KROK: ≥ 12-21 ~11:00Z bump forward 4h a přepočet nových výstupů tímto nástrojem.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

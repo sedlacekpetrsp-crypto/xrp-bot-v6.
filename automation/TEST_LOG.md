@@ -342,3 +342,4 @@
 - 2026-12-20 00:15 UTC běh #262: 6 offline testů (`tools/autopilot/test_check_cap_review.py`, lokálně) + checker listu stropu: řádky C20–C29 přidány `2b74357` (PR #129), `rows=29 tests=9 CAP_FAIL`; žádný běh Actions, N +0 → 478.
 - 2026-12-20 11:25 UTC běh #264: 26 offline testů (`tests/test_token_unlock_pit_check.py`, lokálně; +14 regresí C2b dle GPT-Q129-FIX) — DODATEK C2b-1 `ef971bc` (PR #116); forward 4h run 50616891470 (`c2f8025`, 2 dny, prototyp, nezvyšuje N); N +0 → 478.
 - 2026-12-20 15:10 UTC běh #265: doložené čekání (1×) — 0 testů, 0 běhů Actions; #125 hypotézy nedorazily; provoz: live 0375393 (PR #142, jen zobrazení); N +0 → 478.
+- 2026-12-20 20:20 UTC běh #266: 8 offline testů (`tests/test_verify_forward_xs_summary.py`, lokálně; 6 mutačních) — nezávislý přepočet summary.json forward 4h (PR #131) z trades.csv+blocks.csv @ `c2f8025`, C1–C8 ALL_PASS (hotovostní replay rel. 4e-9); žádný běh Actions, prototyp, N +0 → 478.
