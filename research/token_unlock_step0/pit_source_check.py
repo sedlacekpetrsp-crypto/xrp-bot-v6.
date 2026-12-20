@@ -169,12 +169,53 @@ C2B_NAME = "emissions-adapters"
 C2B_MAX = 5
 
 
+# DODATEK C2b-1 (2026-12-20, běh #264; MAJOR oponentura ChatGPT GPT-Q129-FIX-20261220-01 k 085c8aa; stále PŘED
+# kontrolou ≥ 2026-12-26, bez dat, N +0). Opravuje 4 reprodukované chyby: (1) shodný pushed_at ⇒ výběr závisel na
+# pořadí API → tie-break full_name; (2) fork=False byl přijat → jen přesně fork=True ∧ private=False; (3) neúplné
+# hledání (incomplete_results≠False, total_count≠len(items), tj. i > 1 stránka) vracelo NO_FREE_SOURCE → fail closed
+# C2B_UNMEASURED; (4) nevalidní JSON padal výjimkou → C2B_UNMEASURED. Dále: chybějící/neplatná metadata, duplicitní
+# repo a jakýkoli nezměřený klon ⇒ C2B_UNMEASURED (nezměřený fork mohl být vítězem); když je způsobilých forků víc
+# než C2B_MAX a žádný z prvních C2B_MAX neprojde ⇒ C2B_TOP5_NO_CANDIDATE (kapacitní limit, NE globální NO_FREE_SOURCE).
+def c2b_eligible(search_json):
+    """Všechny způsobilé forky z JEDNÉ úplné odpovědi search, deterministicky seřazené (pushed_at ↓, full_name ↑).
+    Neúplná/neplatná odpověď ⇒ ValueError (volající vrací C2B_UNMEASURED)."""
+    if not isinstance(search_json, dict) or search_json.get("incomplete_results") is not False:
+        raise ValueError("search incomplete or missing completeness marker")
+    items = search_json.get("items")
+    total = search_json.get("total_count")
+    if not isinstance(items, list) or type(total) is not int or total != len(items):
+        raise ValueError("search result truncated or invalid")
+    eligible, seen = [], set()
+    for x in items:
+        if not isinstance(x, dict) or not isinstance(x.get("name"), str):
+            raise ValueError("invalid repository item")
+        if x["name"].lower() != C2B_NAME:
+            continue
+        if type(x.get("private")) is not bool or type(x.get("fork")) is not bool:
+            raise ValueError("missing public/fork status")
+        if x["private"] or not x["fork"]:
+            continue
+        n, pushed = x.get("full_name"), x.get("pushed_at")
+        parts = n.split("/") if isinstance(n, str) else []
+        if len(parts) != 2 or not parts[0] or parts[1].lower() != C2B_NAME:
+            raise ValueError("invalid full_name")
+        if not isinstance(pushed, str):
+            raise ValueError("missing pushed_at")
+        when = datetime.fromisoformat(pushed.replace("Z", "+00:00"))
+        if when.tzinfo is None:
+            raise ValueError("naive timestamp")
+        if n.casefold() in seen:
+            raise ValueError("duplicate repository")
+        seen.add(n.casefold())
+        eligible.append((n, when))
+    eligible.sort(key=lambda nw: nw[0].casefold())
+    eligible.sort(key=lambda nw: nw[1], reverse=True)          # stabilní ⇒ shoda času řešena full_name
+    return [n for n, _ in eligible]
+
+
 def c2b_pick_forks(search_json, max_n=C2B_MAX):
-    """Z odpovědi GitHub search vybere kandidátní forky (krok 1). Čistá funkce, testovaná offline."""
-    items = [x for x in (search_json or {}).get("items", [])
-             if (x.get("name") or "").lower() == C2B_NAME and not x.get("private")]
-    items.sort(key=lambda x: (x.get("pushed_at") or ""), reverse=True)
-    return [x["full_name"] for x in items[:max_n]]
+    """Krok 1: prvních max_n způsobilých forků (viz c2b_eligible). Čistá funkce, testovaná offline."""
+    return c2b_eligible(search_json)[:max_n]
 
 
 def c2b_select(measured):
@@ -188,25 +229,33 @@ def c2b_select(measured):
 def run_c2b(c1_status, cdx_pages):
     st, blob = _gh(C2B_QUERY)
     if st != 200 or not blob:
-        return {"c2b_search_status": st, "c2b_verdict": "C2B_UNMEASURED", "c2b_forks": []}
-    names = c2b_pick_forks(json.loads(blob))
+        return {"c2b_search_status": st, "c2b_verdict": "C2B_UNMEASURED", "c2b_selected": None, "c2b_forks": []}
+    try:
+        eligible = c2b_eligible(json.loads(blob))
+    except (ValueError, TypeError) as err:                     # JSONDecodeError i UnicodeError jsou ValueError
+        return {"c2b_search_status": st, "c2b_verdict": "C2B_UNMEASURED", "c2b_selected": None,
+                "c2b_forks": [], "c2b_search_error": f"{type(err).__name__}: {str(err)[:200]}"}
+    names = eligible[:C2B_MAX]
     measured = []
     for n in names:
         meta, files, _dirs, err = c2_via_git("https://github.com/" + n + ".git")
-        c2 = evaluate(c1_status, meta, files, cdx_pages)["c2"] if meta is not None else None
-        if c2 is not None and err:
-            c2["git_error"] = err
+        c2 = None
+        if meta is not None and files is not None and not err:
+            c2 = evaluate(c1_status, meta, files, cdx_pages)["c2"]
         measured.append((n, c2))
     best, summary = c2b_select(measured)
     if not names:
-        v = "NO_FREE_SOURCE"
+        v = "NO_FREE_SOURCE"                                   # úplné hledání, 0 způsobilých forků (změřeno)
+    elif any(c is None for _, c in measured):
+        v, best = "C2B_UNMEASURED", None                       # nezměřený fork mohl být vítězem ⇒ fail closed
     elif best:
         v = "CANDIDATE_C2B"
-    elif any(c is None for _, c in measured):
-        v = "C2B_UNMEASURED"
+    elif len(eligible) > C2B_MAX:
+        v = "C2B_TOP5_NO_CANDIDATE"                            # kapacitní limit, ne důkaz neexistence zdroje
     else:
         v = "NO_FREE_SOURCE"
-    return {"c2b_search_status": st, "c2b_verdict": v, "c2b_selected": best, "c2b_forks": summary}
+    return {"c2b_search_status": st, "c2b_verdict": v, "c2b_selected": best, "c2b_forks": summary,
+            "c2b_eligible_n": len(eligible), "c2b_scope": f"úplné hledání; změřeno nejvýš {C2B_MAX} způsobilých forků"}
 
 
 def run():
@@ -236,7 +285,7 @@ def run():
     res = classify_not_public(res, st, git_err)
     if res["verdict"] == "NO_FREE_SOURCE" and not (res.get("c2") or {}).get("candidate"):
         res.update(run_c2b(c1, pages))          # C2b jen když C2 neprošlo (předregistrace běh #261)
-        if res["c2b_verdict"] in ("CANDIDATE_C2B", "C2B_UNMEASURED"):
+        if res["c2b_verdict"] in ("CANDIDATE_C2B", "C2B_UNMEASURED", "C2B_TOP5_NO_CANDIDATE"):
             res["verdict"] = res["c2b_verdict"]
     res["checked_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     res["c2_api_status"] = st

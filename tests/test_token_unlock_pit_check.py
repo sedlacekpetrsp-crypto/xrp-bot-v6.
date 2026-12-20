@@ -78,18 +78,35 @@ def test_not_public_repo_is_measured_no_source():
     assert p.classify_not_public(p.evaluate(200, None, None, 3), 404, err)["verdict"] == "S1_FREE_AGAIN"
 
 
-# --- C2b (předregistrace běh #261, 2026-12-19) ---
-def _it(n, pushed, private=False):
-    return {"name": n.split("/")[1], "full_name": n, "pushed_at": pushed, "private": private}
+# --- C2b (předregistrace běh #261, 2026-12-19; DODATEK C2b-1 běh #264, 2026-12-20 dle GPT-Q129-FIX-20261220-01) ---
+import json as _j
+
+import pytest
+
+
+def _it(n, pushed, private=False, fork=True):
+    return {"name": n.split("/")[1], "full_name": n, "pushed_at": pushed, "private": private, "fork": fork}
+
+
+def _sr(items, total=None, incomplete=False):
+    return {"total_count": len(items) if total is None else total, "incomplete_results": incomplete, "items": items}
+
+
+T1, T2, T3 = "2025-01-01T00:00:00Z", "2026-01-01T00:00:00Z", "2026-06-01T00:00:00Z"
+
+
+def _gh_ok(monkeypatch, obj):
+    monkeypatch.setattr(p, "_gh", lambda url: (200, (obj if isinstance(obj, bytes) else _j.dumps(obj).encode())))
 
 
 def test_c2b_pick_filters_name_private_and_sorts():
-    js = {"items": [_it("a/emissions-adapters", "2025-01-01"), _it("b/Emissions-Adapters", "2026-01-01"),
-                    _it("c/emissions-adapters-x", "2026-06-01"), _it("d/emissions-adapters", "2026-07-01", True)]}
+    js = _sr([_it("a/emissions-adapters", T1), _it("b/Emissions-Adapters", T2),
+              _it("c/emissions-adapters-x", T3), _it("d/emissions-adapters", T3, private=True)])
     assert p.c2b_pick_forks(js) == ["b/Emissions-Adapters", "a/emissions-adapters"]
-    assert p.c2b_pick_forks({"items": [_it(f"u{i}/emissions-adapters", f"2026-01-{i+1:02d}") for i in range(9)]},
-                            max_n=5)[0] == "u8/emissions-adapters"
-    assert p.c2b_pick_forks(None) == []
+    many = _sr([_it(f"u{i}/emissions-adapters", f"2026-01-{i+1:02d}T00:00:00Z") for i in range(9)])
+    assert p.c2b_pick_forks(many, max_n=5)[0] == "u8/emissions-adapters" and len(p.c2b_pick_forks(many)) == 5
+    with pytest.raises(ValueError):
+        p.c2b_pick_forks(None)
 
 
 def test_c2b_select_deterministic_and_fail_closed():
@@ -101,17 +118,69 @@ def test_c2b_select_deterministic_and_fail_closed():
     assert p.c2b_select([("x/e", None)])[0] is None
 
 
-def test_c2b_run_verdicts(monkeypatch):
-    import json as _j
-    monkeypatch.setattr(p, "_gh", lambda url: (403, None))
-    assert p.run_c2b(402, 3)["c2b_verdict"] == "C2B_UNMEASURED"
-    monkeypatch.setattr(p, "_gh", lambda url: (200, _j.dumps({"items": []}).encode()))
+# R1 shodný pushed_at v obou pořadích API ⇒ stejný výběr (tie-break full_name)
+def test_r1_tie_independent_of_api_order():
+    a, b = _it("b/emissions-adapters", T2), _it("A/emissions-adapters", T2)
+    assert p.c2b_pick_forks(_sr([a, b]), max_n=1) == p.c2b_pick_forks(_sr([b, a]), max_n=1) == ["A/emissions-adapters"]
+
+
+# R2 nefork (fork=False) se nevybere
+def test_r2_nonfork_rejected():
+    assert p.c2b_pick_forks(_sr([_it("u/emissions-adapters", T2, fork=False)])) == []
+
+
+@pytest.mark.parametrize("obj", [
+    _sr([_it("a/emissions-adapters", T2)], incomplete=True),                        # R3 incomplete_results=true
+    _sr([], total=10, incomplete=True),                                             # R3b incomplete + prázdné items
+    _sr([_it("a/emissions-adapters", T2)], total=150),                              # R4 total_count > items (stránka)
+    b"{not json",                                                                   # R5 nevalidní JSON
+    _sr([{**_it("a/emissions-adapters", T2), "pushed_at": None}]),                  # R7 chybějící pushed_at
+    _sr([_it("a/emissions-adapters", T2), _it("A/Emissions-Adapters", T1)]),        # R8 duplicitní repo
+    {"items": [_it("a/emissions-adapters", T2)], "total_count": 1},                 # chybí značka úplnosti
+    _sr([{k: v for k, v in _it("a/emissions-adapters", T2).items() if k != "fork"}]),  # chybí fork
+])
+def test_r3_to_r8_incomplete_or_invalid_is_unmeasured(monkeypatch, obj):
+    _gh_ok(monkeypatch, obj)
+    monkeypatch.setattr(p, "c2_via_git", lambda url: (META, 300, 10, None))
+    r = p.run_c2b(402, 3)
+    assert r["c2b_verdict"] == "C2B_UNMEASURED" and r["c2b_selected"] is None and r["c2b_forks"] == []
+
+
+# R6 úplné prázdné hledání = změřeno, žádný fork ⇒ NO_FREE_SOURCE
+def test_r6_complete_empty_is_no_free_source(monkeypatch):
+    _gh_ok(monkeypatch, _sr([]))
     assert p.run_c2b(402, 3)["c2b_verdict"] == "NO_FREE_SOURCE"
-    monkeypatch.setattr(p, "_gh", lambda url: (200, _j.dumps({"items": [_it("a/emissions-adapters", "2026")]}).encode()))
+
+
+# R9 validní kandidát
+def test_r9_valid_candidate(monkeypatch):
+    _gh_ok(monkeypatch, _sr([_it("a/emissions-adapters", T2)]))
     monkeypatch.setattr(p, "c2_via_git", lambda url: (META, 300, 10, None))
     r = p.run_c2b(402, 3)
     assert r["c2b_verdict"] == "CANDIDATE_C2B" and r["c2b_selected"] == "a/emissions-adapters"
     monkeypatch.setattr(p, "c2_via_git", lambda url: (META, 10, 1, None))
     assert p.run_c2b(402, 3)["c2b_verdict"] == "NO_FREE_SOURCE"
-    monkeypatch.setattr(p, "c2_via_git", lambda url: (None, None, None, "RuntimeError: x"))
+
+
+# R10 jeden klon nezměřen ⇒ C2B_UNMEASURED i když jiný fork projde (nezměřený mohl vyhrát)
+def test_r10_one_clone_unmeasured_blocks_candidate(monkeypatch):
+    _gh_ok(monkeypatch, _sr([_it("a/emissions-adapters", T3), _it("b/emissions-adapters", T2)]))
+    monkeypatch.setattr(p, "c2_via_git", lambda url: (META, 300, 10, None) if "/a/" in url
+                        else (None, None, None, "RuntimeError: x"))
+    r = p.run_c2b(402, 3)
+    assert r["c2b_verdict"] == "C2B_UNMEASURED" and r["c2b_selected"] is None
+    monkeypatch.setattr(p, "c2_via_git", lambda url: (META, 300, 10, "partial"))   # meta s chybou = nezměřeno
+    assert p.run_c2b(402, 3)["c2b_verdict"] == "C2B_UNMEASURED"
+
+
+# Kapacitní limit: > C2B_MAX způsobilých a žádný z top 5 neprojde ⇒ ne globální NO_FREE_SOURCE
+def test_top5_limit_is_not_global_no_source(monkeypatch):
+    _gh_ok(monkeypatch, _sr([_it(f"u{i}/emissions-adapters", f"2026-01-{i+1:02d}T00:00:00Z") for i in range(7)]))
+    monkeypatch.setattr(p, "c2_via_git", lambda url: (META, 10, 1, None))
+    r = p.run_c2b(402, 3)
+    assert r["c2b_verdict"] == "C2B_TOP5_NO_CANDIDATE" and r["c2b_eligible_n"] == 7 and len(r["c2b_forks"]) == 5
+
+
+def test_c2b_search_http_failure_unmeasured(monkeypatch):
+    monkeypatch.setattr(p, "_gh", lambda url: (403, None))
     assert p.run_c2b(402, 3)["c2b_verdict"] == "C2B_UNMEASURED"
