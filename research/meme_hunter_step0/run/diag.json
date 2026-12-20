@@ -1,0 +1,146 @@
+{
+ "protocol": "PROTOCOL_STEP0.md DODATEK 1 (diagnostika)",
+ "run_utc": "2026-12-18T23:35:08Z",
+ "slot_now": 483188235,
+ "probes": [
+  {
+   "probe": "recent_minus_100",
+   "slot": 483188135,
+   "details": "full",
+   "http": 200,
+   "ok": false,
+   "err": {
+    "code": -32015,
+    "message": "Transaction version (1) is not supported by the requesting client. Please try the request again with the following configuration parameter: \"maxSupportedTransactionVersion\": 1"
+   },
+   "sec": 0.17
+  },
+  {
+   "probe": "recent_minus_100",
+   "slot": 483188135,
+   "details": "signatures",
+   "http": 200,
+   "ok": true,
+   "err": null,
+   "sec": 0.31,
+   "block_time": 1797636886,
+   "n_tx": 670
+  },
+  {
+   "probe": "minus_1d",
+   "slot": 482972235,
+   "details": "full",
+   "http": 200,
+   "ok": false,
+   "err": {
+    "code": -32015,
+    "message": "Transaction version (1) is not supported by the requesting client. Please try the request again with the following configuration parameter: \"maxSupportedTransactionVersion\": 1"
+   },
+   "sec": 2.07
+  },
+  {
+   "probe": "minus_1d",
+   "slot": 482972235,
+   "details": "signatures",
+   "http": 200,
+   "ok": true,
+   "err": null,
+   "sec": 2.63,
+   "block_time": 1797589996,
+   "n_tx": 249
+  },
+  {
+   "probe": "minus_7d",
+   "slot": 481676235,
+   "details": "full",
+   "http": 200,
+   "ok": false,
+   "err": {
+    "code": -32015,
+    "message": "Transaction version (1) is not supported by the requesting client. Please try the request again with the following configuration parameter: \"maxSupportedTransactionVersion\": 1"
+   },
+   "sec": 2.07
+  },
+  {
+   "probe": "minus_7d",
+   "slot": 481676235,
+   "details": "signatures",
+   "http": 200,
+   "ok": true,
+   "err": null,
+   "sec": 2.34,
+   "block_time": 1797309216,
+   "n_tx": 305
+  },
+  {
+   "probe": "window_0",
+   "slot": 467093343,
+   "details": "full",
+   "http": 200,
+   "ok": false,
+   "err": {
+    "code": -32015,
+    "message": "Transaction version (1) is not supported by the requesting client. Please try the request again with the following configuration parameter: \"maxSupportedTransactionVersion\": 1"
+   },
+   "sec": 12.81
+  },
+  {
+   "probe": "window_0",
+   "slot": 467093343,
+   "details": "signatures",
+   "http": 200,
+   "ok": true,
+   "err": null,
+   "sec": 1.85,
+   "block_time": 1794179176,
+   "n_tx": 303
+  },
+  {
+   "probe": "window_1",
+   "slot": 468093346,
+   "details": "full",
+   "http": 200,
+   "ok": false,
+   "err": {
+    "code": -32015,
+    "message": "Transaction version (1) is not supported by the requesting client. Please try the request again with the following configuration parameter: \"maxSupportedTransactionVersion\": 1"
+   },
+   "sec": 1.82
+  },
+  {
+   "probe": "window_1",
+   "slot": 468093346,
+   "details": "signatures",
+   "http": 200,
+   "ok": true,
+   "err": null,
+   "sec": 2.03,
+   "block_time": 1794393640,
+   "n_tx": 300
+  },
+  {
+   "probe": "window_2",
+   "slot": 469093349,
+   "details": "full",
+   "http": 200,
+   "ok": false,
+   "err": {
+    "code": -32015,
+    "message": "Transaction version (1) is not supported by the requesting client. Please try the request again with the following configuration parameter: \"maxSupportedTransactionVersion\": 1"
+   },
+   "sec": 2.55
+  },
+  {
+   "probe": "window_2",
+   "slot": 469093349,
+   "details": "signatures",
+   "http": 200,
+   "ok": true,
+   "err": null,
+   "sec": 1.65,
+   "block_time": 1794608869,
+   "n_tx": 298
+  }
+ ],
+ "errors_head": []
+}
