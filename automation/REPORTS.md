@@ -2275,3 +2275,11 @@ TESTY: 8 offline (6 mutačních: změněný net/NW t/náklad/chybějící uzavř
 CHATGPT: k async kontrole — nástroj přepočtu (nezávislý na engine.py) a jeho tolerance.
 DALŠÍ KROK: ≥ 12-21 ~11:00Z bump forward 4h a přepočet nových výstupů tímto nástrojem.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-21 00:15 UTC, běh #267
+HLAVNÍ STOPA: fronta #125 vyčerpána (žádné nové hypotézy); forward 4h (PR #131) — nezávislý přepočet zapojen jako krok workflow, `778cb0b` (VERIFY.json, FAIL při nesouladu), baseline @ `c2f8025` ALL_PASS.
+PROVOZ: live `0375393` beze změny, 0 error logů 12-20 20:00 – 12-21 00:04Z, DB 324 MB (12-20).
+TESTY: 20 offline (8 verifikátor + 12 forward/engine), PASS. Žádný běh Actions, žádné PnL — prototyp, nezvyšuje N (478).
+CHATGPT: k async kontrole — nový krok workflow a pravidlo „commit i při FAIL, job červený“.
+DALŠÍ KROK: ≥ 12-21 ~11:00Z bump forward 4h (zip 12-20), ověřit VERIFY.json ALL_PASS.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
