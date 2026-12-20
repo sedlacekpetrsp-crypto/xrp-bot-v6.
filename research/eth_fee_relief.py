@@ -71,7 +71,7 @@ def install(app):
                     "<p>BTC, ETH, XRP, LTC · 40 000 USDT · 0 obchodů · 0 otevřených pozic. "
                     "Výnos 0 % · maximální propad 0 % · držení −35,59 %.</p>"
                     "<p>Stav podle snímku vlastníka. Výzkum ukončen. Ziskovost neověřena.</p>",
-                    '<a href="/eth-fee-relief">Nový návrh pro ETH</a>')
+                    '<a href="/eth-fee-relief">Archiv ETH</a>')
 
     @app.get("/rsi2/status")
     async def archived_status():
@@ -80,11 +80,25 @@ def install(app):
                             headers={"Cache-Control": "no-store"})
 
     @app.get("/eth-fee-relief", include_in_schema=False)
-    async def candidate():
-        return page("ETH · Ústup síťových poplatků", "<p>PAPER · Prototyp · Nespouští obchody</p>"
-                    "<p>Po špičce poplatků na Ethereu hledáme návrat ceny ETH po poklesu. "
-                    "Čeká na ověření dat, četnosti a výsledků po nákladech.</p>"
-                    "<p>Modelový účet 10 000 USDT · spot bez páky · vstup 10 % účtu. "
-                    "Výstup za 24 hodin nebo při poklesu o 3 % na hodinové kontrole. "
-                    "Skutečná ztráta může být vyšší.</p>",
-                    '<a href="/rsi2">Archiv RSI(2)</a>')
+    async def eth_archive():
+        return page("ETH · Ústup síťových poplatků · Archiv",
+                    "<p>Výzkum ukončen · POWER_NO-GO · Bez obchodů</p>"
+                    "<p>Po poklesu ETH a odeznění špičky síťových poplatků jsme hledali "
+                    "návrat ceny. Našli jsme jen 17 nezávislých signálů z požadovaných 300, "
+                    "z toho 14 ze 75 potřebných v ověřovacím období.</p>"
+                    "<p>Test výnosů neproběhl. Ziskovost neznáme.</p>",
+                    '<a href="/paper-seasonality">Sezónnost 4 h</a> · <a href="/rsi2">Archiv RSI(2)</a>')
+
+    @app.get("/paper-seasonality", include_in_schema=False)
+    async def seasonality():
+        return page("Sezónnost kryptoměn · 4 h",
+                    "<p>PAPER · Sběr dat · Virtuální účet 10 000 USD</p>"
+                    "<p>Sledujeme, zda se ve stejných čtyřhodinových intervalech opakují "
+                    "rozdíly ve výnosech kryptoměn. V historickém testu náklady převýšily výnos.</p>"
+                    "<h2>18.–19. 12. 2026</h2>"
+                    "<p>12 bloků · po nákladech <strong>−0,71 %</strong> · "
+                    "maximální propad 1,56 %.</p>"
+                    "<p>Jde o snímek externí simulace. Dva dny nestačí k posouzení ziskovosti. "
+                    "Tato stránka nespouští obchody.</p>"
+                    '<p><a href="https://github.com/sedlacekpetrsp-crypto/xrp-bot-v6./blob/research/forward-xs-seasonality-20261217/research/forward/xs_seasonality_4h/STATUS.md">Průběžný report na GitHubu</a></p>',
+                    '<a href="/eth-fee-relief">Archiv ETH</a> · <a href="/rsi2">Archiv RSI(2)</a>')

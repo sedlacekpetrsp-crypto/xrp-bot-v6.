@@ -39,8 +39,15 @@ class TestRelief(unittest.TestCase):
             def get(self, path, **kwargs):
                 return lambda fn: routes.setdefault(path, fn)
         install(App())
-        self.assertEqual(set(routes), {"/rsi2", "/rsi2/status", "/eth-fee-relief"})
+        self.assertEqual(set(routes), {"/rsi2", "/rsi2/status", "/eth-fee-relief", "/paper-seasonality"})
         for path, fn in routes.items():
             body = asyncio.run(fn()).body.decode()
             self.assertIn({"/rsi2": "Archiv", "/rsi2/status": "archived",
-                           "/eth-fee-relief": "Prototyp"}[path], body)
+                           "/eth-fee-relief": "POWER_NO-GO", "/paper-seasonality": "−0,71 %"}[path], body)
+
+            if path == "/eth-fee-relief":
+                self.assertIn("Archiv", body)
+                self.assertNotIn("Čeká na ověření", body)
+            if path == "/paper-seasonality":
+                self.assertIn('href="/eth-fee-relief"', body)
+                self.assertIn("STATUS.md", body)
