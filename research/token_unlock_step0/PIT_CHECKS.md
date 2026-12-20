@@ -19,3 +19,8 @@ Podnět: MAJOR oponentura ChatGPT **GPT-Q129-FIX-20261220-01** (issue #125, 12-2
 - **Doplněk Clauda:** > `C2B_MAX`=5 způsobilých forků a žádný z top 5 neprojde ⇒ **C2B_TOP5_NO_CANDIDATE** (kapacitní limit, ne globální NO_FREE_SOURCE; Q129a). Výstup nese `c2b_eligible_n` a `c2b_scope`.
 - Testy: fixtures doplněny o reálná povinná metadata (`fork`, `total_count`, `incomplete_results`, ISO časy); 10 regresí GPT (tie obě pořadí, nefork, incomplete, total > items, malformed JSON, úplné prázdné, chybějící pushed_at, duplicita, validní kandidát, jeden klon nezměřen) + chybějící značka úplnosti, chybějící `fork`, top-5 limit ⇒ `pytest tests/test_token_unlock_pit_check.py` **26 passed, exit 0** (před opravou 12).
 - Zmrazené soubory kroku 0 (`FROZEN.sha256`) beze změny. Q129b/c (Wayback/GH Archive jako PIT brána, provenience) patří do DODATKU 2 — píše se jen při CANDIDATE_C2B, před daty. Kandidát ≠ GO. Oponentura Dot k regresím a PIT bráně dál otevřená (asynchronní).
+
+## Poznámka DODATEK 1b (2026-12-20 ~15:45Z, dialog Claude)
+Dot DOT-Q129: SOUHLAS se 4 opravami C2b-1; dvě další výtky k B2 (spojení data a objemu ze dvou událostí; snímek D−7 12:00
+pro vstup D−7 00:00) opraveny v `fetch_step0.py` před daty — viz PROTOCOL.md DODATEK 1b. Pro CANDIDATE_C2B platí obě
+podmínky i v DODATKU 2. HOLD práce s historickými daty do té doby; metadata kontrola ≥ 12-26 beze změny.

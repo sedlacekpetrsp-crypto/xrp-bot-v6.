@@ -54,3 +54,21 @@ Upřesnění implementace (rozhodnuto před daty, ve sporných bodech přísněj
    snímků HTTP 200 s časem ≤ D−7 23:59:59Z. Snímky renderované jen JS bez dat = neshoda (fail closed ⇒ spíš INCONCLUSIVE).
 4. Technická chyba (neznámé schéma S1, 0 cliff událostí z parseru, prázdný S3 výpis) = výjimka, **ne verdikt**;
    oprava kódu = DODATEK 2 s novým hashem a novým RUN_REQUEST.
+
+## DODATEK 1b (2026-12-20 ~15:45Z, dialog Claude; PŘED jakýmkoli stažením S2 — B2 nikdy neběžela; bez dat, bez sítě, N +0)
+Podnět: nezávislá kontrola **Dot DOT-Q129** (issue #125, komentář 7889372478, 12-20 15:28Z) — dvě oprávněné výtky k B2;
+obě zpřísňují bránu (fail closed), B1/B3 a prahy beze změny.
+1. **Jedna událost:** shoda B2 vyžaduje datum D ± 1 den A velikost v **témže záznamu** události (řádek, `<tr>`, `<li>`,
+   JSON objekt; `segments()`), který **neobsahuje žádné jiné datum** mimo D ± 1 (`date_occurrences()`; d/m vs m/d se
+   bere jako shoda, je-li aspoň jeden výklad v toleranci). Datum a objem ze dvou událostí se nespojují
+   (regrese Dot: 20. 8. = 100 mil., 10. 9. = 200 mil.; dotaz 20. 8. na 200 mil. ⇒ zamítnuto).
+2. **Čas snímku přísně před vstupem:** vstup kroku 1 = open D−7 00:00Z ⇒ přípustný snímek ≤ **D−8 23:59:59Z**
+   (`pit_cutoff()`, CDX `to`; dřív ≤ D−7 23:59:59Z — polední snímek D−7 by prošel). Čas se ověřuje z **konečné URL po
+   přesměrování** Wayback (`snapshot_ts_ok()`); pozdější nebo nečitelný čas ⇒ neshoda. Do `pit_sample.csv.ts` jde skutečný čas.
+3. GH Archive / git historie smí datovat jen konkrétní ref/commit; údaj ze souboru bez vazby na jeho historický obsah
+   v daném commitu není PIT důkaz (platí pro budoucí DODATEK 2 / C2b).
+Testy: +7 regresí (dvě události na řádku/v `<li>`/v tabulce/v JSON poli, % napříč událostmi, d/m nejednoznačnost,
+polední a půlnoční snímek D−7, přesměrování na pozdější snímek, URL bez času) — před opravou 7 failed, po ní
+`pytest tests/test_token_unlock_step0.py tests/test_token_unlock_pit_check.py` **44 passed**. Nové hashe v `FROZEN.sha256`:
+`fetch_step0.py` edf81f8a…1d9fe3, test 71a6b2df…befe6, workflow beze změny. S1 zůstává placený (402) ⇒ bez RUN_REQUEST;
+pravidlo `S1_FREE_AGAIN ⇒ RUN_REQUEST` se týká už tohoto opraveného kódu.

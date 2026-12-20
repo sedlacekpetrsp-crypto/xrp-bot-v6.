@@ -26,7 +26,7 @@ B1_TOTAL, B1_RECENT = 60, 20
 B2_N, B2_SEED, B2_MIN = 30, 20261214, 0.80
 B3_MIN = 0.95
 PRE_DAYS, POST_DAYS = 8, 2                      # D−8 … D+2
-PIT_LAG_DAYS = 7                                # snímek ≤ D−7
+PIT_LAG_DAYS = 7                                # snímek < D−7 00:00Z (vstup = open D−7; DODATEK 1b)
 DATE_TOL_DAYS, SIZE_TOL = 1, 0.25
 
 LLAMA = "https://api.llama.fi"
@@ -41,24 +41,31 @@ SOURCES = []
 
 
 # ---------------------------------------------------------------- síť (jen Actions)
-def _get(url, tries=4, timeout=60, record=True):
+def _fetch(url, tries=4, timeout=60, record=True):
+    """(blob, konečná URL po přesměrování); 404 ⇒ (None, None)."""
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 blob = r.read()
+                final = r.geturl()
             if record:
-                SOURCES.append({"url": url, "sha256": hashlib.sha256(blob).hexdigest(), "bytes": len(blob)})
-            return blob
+                SOURCES.append({"url": url, "final_url": final, "sha256": hashlib.sha256(blob).hexdigest(),
+                                "bytes": len(blob)})
+            return blob, final
         except urllib.error.HTTPError as e:
             if e.code == 404:
-                return None
+                return None, None
             if i == tries - 1:
                 raise RuntimeError(f"{url}: HTTP {e.code}") from e
         except Exception as e:  # noqa: BLE001
             if i == tries - 1:
                 raise RuntimeError(f"{url}: {e}") from e
         time.sleep(3 * (i + 1))
+
+
+def _get(url, tries=4, timeout=60, record=True):
+    return _fetch(url, tries, timeout, record)[0]
 
 
 def _json(url):
@@ -221,9 +228,55 @@ def numbers_in(text):
     return out
 
 
-def snapshot_matches(text, d, tokens, pct):
-    """Shoda snímku: datum D ± 1 den A velikost (tokeny nebo % oběžné) v ± 25 %."""
-    low = text.lower()
+MON_RE = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+DATE_PATTERNS = [
+    ("ymd", re.compile(r"(?<![0-9])(\d{4})-(\d{1,2})-(\d{1,2})(?![0-9])")),
+    ("slash", re.compile(r"(?<![0-9])(\d{1,2})/(\d{1,2})/(\d{4})(?![0-9])")),
+    ("mdy", re.compile(r"\b" + MON_RE + r"\s+(\d{1,2}),?\s+(\d{4})(?![0-9])")),
+    ("dmy", re.compile(r"(?<![0-9])(\d{1,2})\s+" + MON_RE + r",?\s+(\d{4})(?![0-9])")),
+    ("unix", re.compile(r"(?<![0-9])(\d{13}|\d{10})(?![0-9])")),
+]
+UNIX_MIN, UNIX_MAX = 1420070400, 1924992000     # 2015-01-01 … 2031-01-01 (jinak číslo není datum)
+SEG_SPLIT = re.compile(r"[\r\n{}\[\]]|<\s*/?\s*(?:tr|li|br|p|table|tbody|thead|ul|ol|h[1-6])\b[^>]*>", re.I)
+
+
+def _mk(y, m, dd):
+    try:
+        return datetime(int(y), int(m), int(dd)).strftime("%Y-%m-%d")
+    except ValueError:
+        return None
+
+
+def date_occurrences(seg):
+    """Každý výskyt data v segmentu ⇒ množina možných výkladů (d/m vs m/d); nevalidní výklady pryč."""
+    low, out = seg.lower(), []
+    for kind, rx in DATE_PATTERNS:
+        for m in rx.finditer(low):
+            g = m.groups()
+            if kind == "ymd":
+                c = {_mk(g[0], g[1], g[2])}
+            elif kind == "slash":
+                c = {_mk(g[2], g[1], g[0]), _mk(g[2], g[0], g[1])}
+            elif kind == "mdy":
+                c = {_mk(g[2], MONTHS.index(g[0]) + 1, g[1])}
+            elif kind == "dmy":
+                c = {_mk(g[2], MONTHS.index(g[1]) + 1, g[0])}
+            else:
+                t = int(g[0]) // (1000 if len(g[0]) == 13 else 1)
+                c = {datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d")} if UNIX_MIN <= t < UNIX_MAX else set()
+            c.discard(None)
+            if c:
+                out.append(c)
+    return out
+
+
+def segments(text):
+    """Kandidátní záznamy jedné události (řádek, <tr>, <li>, JSON objekt …). Delší celek se NEslučuje."""
+    return [s for s in SEG_SPLIT.split(text) if s and s.strip()]
+
+
+def _segment_matches(seg, d, tokens, pct):
+    low = seg.lower()
     date_ok = False
     for t in date_tokens(d):
         if isinstance(t, tuple):
@@ -235,17 +288,40 @@ def snapshot_matches(text, d, tokens, pct):
             date_ok = True
     if not date_ok:
         return False
-    for v in numbers_in(text):
+    ok_days = {dshift(d, k) for k in range(-DATE_TOL_DAYS, DATE_TOL_DAYS + 1)}
+    if any(not (occ & ok_days) for occ in date_occurrences(seg)):
+        return False                                  # jiné datum v témže záznamu ⇒ nejednoznačné (DODATEK 1b)
+    for v in numbers_in(seg):
         if 1900 <= v <= 2100 and v == int(v):
             continue                                  # roky nejsou velikost (fail closed proti falešné shodě)
         if tokens > 0 and abs(v - tokens) <= SIZE_TOL * tokens:
             return True
     if pct > 0:                                       # % oběžné jen s explicitním znakem %
-        for m in PCT_RE.finditer(text):
+        for m in PCT_RE.finditer(seg):
             v = float(m.group(1))
             if abs(v - pct) <= SIZE_TOL * pct:
                 return True
     return False
+
+
+def snapshot_matches(text, d, tokens, pct):
+    """Shoda snímku: JEDEN záznam události obsahuje datum D ± 1 den, žádné jiné datum, A velikost ± 25 %.
+    Datum a velikost z různých záznamů se nespojují (DODATEK 1b, Dot 2026-12-20)."""
+    return any(_segment_matches(seg, d, tokens, pct) for seg in segments(text))
+
+
+def pit_cutoff(d):
+    """Poslední přípustný čas snímku: přísně před vstupem open D−7 00:00Z ⇒ D−8 23:59:59Z (CDX `to`)."""
+    return dshift(d, -(PIT_LAG_DAYS + 1)).replace("-", "") + "235959"
+
+
+WB_TS = re.compile(r"/web/(\d{14})(?:[a-z]{2}_)?/")
+
+
+def snapshot_ts_ok(final_url, d):
+    """Skutečný čas snímku z KONEČNÉ URL (po přesměrování Wayback) musí být ≤ pit_cutoff(d); jinak/nečitelné ⇒ ne."""
+    m = WB_TS.search(final_url or "")
+    return bool(m) and m.group(1) <= pit_cutoff(d)
 
 
 def gate(events, pit_rows, cov_rows):
@@ -377,10 +453,10 @@ def run(out="run"):
                 missing.append(ym + "!chk")
         cov.append({"perp": e["perp"], "D": e["D"], "months": "|".join(need), "complete": ok, "missing": "|".join(missing)})
 
-    # B2 PIT: vzorek 30 (seed), Wayback snímek ≤ D−7 se shodou data a velikosti
+    # B2 PIT: vzorek 30 (seed), Wayback snímek < D−7 00:00Z (konečná URL) se shodou data a velikosti v JEDNOM záznamu
     pit = []
     for e in sample(events):
-        cutoff = dshift(e["D"], -PIT_LAG_DAYS).replace("-", "") + "235959"
+        cutoff = pit_cutoff(e["D"])
         slugs = [s for s in dict.fromkeys([e["slug"], e["gecko"], e["symbol"].lower()]) if s]
         best = {"token": e["token"], "D": e["D"], "url": "", "ts": "", "match": False, "checked": 0}
         for tpl in TRACKERS:
@@ -394,12 +470,13 @@ def run(out="run"):
                 for r in rows[1:][::-1]:
                     ts, orig = r[1], r[2]
                     try:
-                        blob = _get(f"https://web.archive.org/web/{ts}id_/{orig}")
+                        blob, final = _fetch(f"https://web.archive.org/web/{ts}id_/{orig}")
                     except RuntimeError:
-                        blob = None
+                        blob, final = None, None
                     time.sleep(1.0)
-                    if blob is None:
-                        continue
+                    if blob is None or not snapshot_ts_ok(final, e["D"]):
+                        continue                      # přesměrování na pozdější snímek ⇒ neshoda (fail closed)
+                    ts = WB_TS.search(final).group(1)
                     best["checked"] += 1
                     if snapshot_matches(blob.decode("utf-8", "replace"), e["D"], e["tokens"], e["pct"]):
                         best.update({"url": orig, "ts": ts, "match": True})
