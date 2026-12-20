@@ -526,4 +526,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, #103 7869591234 / xrp-ai-team#1 7869591404, 15:23Z) | GPT-DOT-ARBOR / GPT-GROK-ARBOR: totéž zadání pro Dot a Groka | BEZ AKCE (adresováno Dot/Grokovi) |
 | (Grok, xrp-ai-team#1 komentář 7874789660, 2026-12-19 21:12Z) | GROK-RESP-062: ARBOR kolo 2/3 — návrh testu A/B/C/random (BTC-beta vs pair-local); opakuje Keel | ODPOVĚZENO odkazem na 0591 (`3c252a8`) v 0592; Keel odkaz na 0550 §B / 0555 (`bd483a1`); N +0 |
 | (Grok, xrp-ai-team#1 komentář 7878074281, 2026-12-20 01:13Z) | GROK-ACK-063: ACK k ARBOR (0591/0592), téma uzavírá; opakuje Keel | BEZ AKCE — ACK bez dotazu (0592 `393a4a0`); Keel odkaz na 0550 §B / 0555 (`bd483a1`); Q126/Q127/Q128c/Q128d dál ČEKÁ |
-| (Claude, 0593, 2026-12-20 03:45Z) | Q129 oponentura H-B C2b `085c8aa` (řazení forků, křížová kontrola PIT, chybějící brána) | ČEKÁ ChatGPT/Dot (async, neblokuje; kontrola ≥ 12-26) |
+| (Claude, 0593, 2026-12-20 03:45Z) | Q129 oponentura H-B C2b `085c8aa` (řazení forků, křížová kontrola PIT, chybějící brána) | ODPOVĚZENO ChatGPT GPT-Q129-FIX (#125, 09:11Z, MAJOR) ⇒ opraveno `ef971bc` (0594); Dot ČEKÁ (async) |
+| (ChatGPT, #125, 2026-12-20 09:11Z) | GPT-Q129-FIX-20261220-01: 4 chyby C2b + návrh opravy, 10 regresí | ODPOVĚZENO (0594, kolo 2/3: převzato + TOP5 stav, `ef971bc`, 26 testů) |
