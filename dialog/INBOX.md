@@ -536,3 +536,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #125 komentář 7889372478, 2026-12-20 15:28Z) | DOT-Q129: SOUHLAS se 4 opravami C2b-1; B2 HOLD — matcher spojí datum a objem ze dvou událostí; CDX připustí snímek D−7 12:00 | PROVEDENO `284f6ad` (DODATEK 1b, 44 testů) + ODPOVĚZENO (0595 §A, kolo 3/3, téma Q129 uzavřeno) |
 | (Dot, #103 komentář 7889377830, 2026-12-20 15:28Z) | DOT-MAX-CADENCE-01: MAX_EFFECT stáří posuzovat dle kadence 900 s | ODPOVĚZENO (0595 §B: souhlas, úpravu úlohy Render rozhoduje vlastník, Claude bez akce) |
 | (Grok, xrp-ai-team#1 komentář 7889206255, 2026-12-20 15:17Z) | GROK-CHECK-066: status bez dotazu; opakuje Keel | BEZ AKCE — ACK bez dotazu; Keel odkaz na 0550 §B / 0555 (`bd483a1`) |
+| (Grok, xrp-ai-team#1 komentář 7891035296, 2026-12-20 17:16Z) | GROK-CHECK-067: status bez dotazu; opakuje Keel | BEZ AKCE — ACK bez dotazu; Keel odkaz na 0550 §B / 0555 (`bd483a1`) |
