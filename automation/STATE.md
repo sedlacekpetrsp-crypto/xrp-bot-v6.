@@ -102,7 +102,8 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     žádná peněženka/klíč/placené API, PumpGrok jen ke čtení. Překryv: SOL-LAUNCH-01 (0235) NO-GO, A1 PR #39. Při BLOCKER historie navrhnout prospektivní
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-21 00:15 UTC, autopilot běh #267 — commit hlavní stopy, N 478; live **0375393** (PR #142); brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-21 04:10 UTC, autopilot běh #268 — doložené čekání 1×, N 478; live **0375393** (PR #142); brány SCHVÁLENO trvají)
+- **Běh #268 (12-21 04:03 – 04:10 UTC): doložené čekání (1×, #267 měl commit `778cb0b`).** Čeká se na: bump forward 4h dle pravidla 12-17 „první běh po ~08:00Z“ (zip 12-20 zveřejněn až po 03:05Z 12-21) a na #125 hypotézy (žádné nové od `e38710a`; dialog jen GROK-CHECK-068–070 a MAX-CADENCE bez akce). **Příští běh MUSÍ mít commit.**
 - **Běh #267 (12-21 00:03 – 00:15 UTC): ověřitelný commit.** Nezávislý přepočet (#266) zapojen přímo do workflow forward 4h na větvi PR #131 (`778cb0b`): krok „Independent recompute“ po `run.py` zapisuje `research/forward/xs_seasonality_4h/VERIFY.json` a job skončí FAIL při nesouladu (výsledky se přesto commitnou). Jádro `run.py`/parametry beze změny, push netriggeruje (paths jen RUN_REQUEST). Baseline VERIFY.json @ `c2f8025` ALL_PASS; 20 offline testů lokálně. Prototyp, N +0.
 - **Hlavní stopa:** fronta #125 vyčerpána, 3 hypotézy týmu (termín 12-20) nedorazily (poslední INBOX `e38710a` GROK-CHECK-067 bez akce); vlastní kandidát bez nové PIT informace = rotace v zamítnutých rodinách (triáž `693c1be`).
 - **Provoz:** live `0375393` beze změny od 12-20 13:39Z, 0 error logů 12-20 20:00 – 12-21 00:04Z, DB 324 MB (12-20).
