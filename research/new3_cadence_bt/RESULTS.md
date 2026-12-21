@@ -19,7 +19,7 @@ Hrubá hrana je kladná, ale v šumu (t 1,13) a ≈ 1,6× menší než samotný 
 stresových úrovních. G1 data: forced/unresolved výstupy 6/2 940 noh (0,2 %), funding fallback 42/2 940 (1,4 %), přepočet MATCH ⇒ PASS.
 
 ## Popisně (nehodnotí se, nic se nevybírá)
-- Dny bez obchodu (ladění + mimo): strict `univ_lt20` 43, `incomplete` 442, `few` 317 (filtr S5 Dot (i) často nechá < 5 kandidátů
+- Dny bez obchodu (ladění, 1 096 kal. dní = 294 obchodovaných + zbytek): strict `univ_lt20` 43, `incomplete` 442, `few` 317 (filtr S5 Dot (i) často nechá < 5 kandidátů
   na straně); relaxed: 43 / 215 / 484.
 - Mezi top-5/bottom-5 podle cad bez filtru (6 110 noh): S5 = 0 u 0 %, opačné znaménko S5 u **35 %** ⇒ filtr Dot je podstatný.
 - Koše jen podle S4 / jen podle S6 (kontroly): hrubě −7,4 / −2,9 bp/den ⇒ 5min skóre je lepší než kontroly, ale pořád v šumu.
