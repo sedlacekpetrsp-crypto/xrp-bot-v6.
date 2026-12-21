@@ -756,6 +756,8 @@ document.addEventListener('DOMContentLoaded',()=>{
         html = html.replace('<div class="wrap">', '<div class="wrap">' + banner, 1)
         html = html.replace("w.status||'—'", "w.status==='paused'?'⏸ POZASTAVENO':(w.status||'—')")
     html = _hide_paused_fly_cards(html, PAUSED_BOTS)
+    if _hunter_v1 is not None:
+        html = _hunter_v1.enhance(html)
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
@@ -1149,3 +1151,11 @@ try:
     _fee_relief.install(app)
 except Exception as _fee_exc:  # pragma: no cover
     print("ETH_FEE_RELIEF pages failed: " + repr(_fee_exc), flush=True)
+
+# Standalone public market reader and simulated control. No order execution.
+try:
+    from research import multi_ai_hunter as _hunter_v1
+    _hunter_v1.install(app)
+except Exception as exc:
+    _hunter_v1 = None
+    print("HUNTER_V1 install failed", type(exc).__name__, flush=True)
