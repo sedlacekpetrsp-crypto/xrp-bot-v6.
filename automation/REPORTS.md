@@ -2315,3 +2315,11 @@ TESTY: 25 lokálních + 1 běh Actions (power audit, bez výnosů/nákladů/benc
 CHATGPT: k async oponentuře PR #143 (definice N_eff, pravidlo neúplného dne pro protokol).
 DALŠÍ KROK: zmrazit PROTOCOL.md backtestu NEW3 A v izolované větvi a připravit RUN_REQUEST.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-21 19:30 UTC, běh #272
+HLAVNÍ STOPA: fronta #125 (4) NEW3 A CADENCE — PROTOCOL backtestu FROZEN `6955aeb` (připomínky Dot zapracovány) → RUN_REQUEST `0b7f6fc` → Actions 50877244742 → RESULTS `4088212`, draft PR #144: **NO-GO na G0**.
+PROVOZ: live `0375393` beze změny, 0 error logů 15:09 – 19:03Z.
+TESTY: 42 lokálních + 1 backtest. Ladění 294 dní: hrubě +14,7 bp/den (t 1,13) vs náklad 23 bp/den; čistý ×1/×2/×3 −8,6/−31,6/−54,6 bp/den; benchmark EW top-20 +20,7 bp/den hrubě. Validace/holdout neotevřeny. N 482.
+CHATGPT: k async oponentuře PR #144 (filtr S5, pravidlo strict/relaxed, funding fallback 1,4 %).
+DALŠÍ KROK: fronta #125 (4) C BASKET krok 0 (datový/power audit, povinně reziduál po betě); 12-22 ≥ 11:00Z bump forward 4h.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
