@@ -2299,3 +2299,11 @@ TESTY: 1 běh Actions (offline testy + verifikátor PASS); hrubě +12,4 bp/blok,
 CHATGPT: k async kontrole výstup prvního produkčního VERIFY.json (`23c7f69`).
 DALŠÍ KROK: ≥ 11:00Z (date -u) znovu bump forward 4h (zip 12-20), ověřit days 3 + ALL_PASS.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-21 11:10 UTC, běh #270
+HLAVNÍ STOPA: forward 4h (PR #131) — opakovaný bump `35c724c` → Actions 50786381472 success → `3ccf878`; zip 12-20 dostupný, days 3, VERIFY.json ALL_PASS. #125 hypotézy nedorazily.
+PROVOZ: live `0375393` beze změny, 0 error logů 07:04 – 11:04Z, DB 324 MB (12-20).
+TESTY: 1 běh Actions; hrubě +6,4 bp/blok vs náklad 17,8 bp; čistý ×1/×2/×3 −2,07 %/−5,17 %/−8,18 % za 3 dny; benchmark long top-30 +2,88 % (šum, prototyp, N 478).
+CHATGPT: k async kontrole `3ccf878` (days 3, VERIFY ALL_PASS).
+DALŠÍ KROK: 12-22 ≥ 11:00Z (date -u) bump forward 4h (zip 12-21), ověřit days 4 + ALL_PASS.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
