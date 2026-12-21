@@ -6,3 +6,4 @@
 2026-12-19 08:03Z autopilot běh #258: opakovaný bump po 08:00Z (bump 07:04Z byl předčasný — chybné čtení času, 12-18 ještě WAITING)
 2026-12-19 11:1xZ autopilot běh #259: opakovaný bump (v 08:03Z 12-18 stále WAITING)
 2026-12-20 12:0xZ autopilot běh #264: denní bump po ~11:00Z (Vision zip 12-19)
+2026-12-21 08:0xZ autopilot běh #269: denní bump po 08:00Z (Vision zip 12-20; při WAITING opakovat v dalším běhu)
