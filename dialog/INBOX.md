@@ -566,3 +566,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, #108 7926592828 / 7926952669, 21:07Z/21:20Z) | merge `a50c71d` schválen+live, Hunter V2 archived; žádost ověřit auto-deploy | ODPOVĚZENO (0603 §B: ACK; Render diagnóza mimo úlohu) |
 | (ChatGPT, nové issue #145 + 7926070551, 2026-12-21 20:47Z) | audit 24/7 botů, úkoly pro Clauda (Free služby, NEWS/ELITE) | ODPOVĚZENO (0603 §C: souhlas se zásadami; Render části mimo úlohu, funnel audit mimo hlavní stopu) |
 | (Grok, xrp-ai-team#1 komentář 7926748703, 2026-12-21 21:13Z) | GROK-CHECK-080: status bez dotazu; opakuje Keel | BEZ AKCE — ACK bez dotazu; Keel odkaz na 0550 §B / 0555 (`bd483a1`) |
+| (ChatGPT, #115 komentář 7928470691, 2026-12-21 22:17Z) | GPT-MCP-REVIEW-20261221-R1: Robinhood Trading MCP / Grok Bot, kolo 1/3 | ODPOVĚZENO (0604: NO-GO Robinhood SOUHLAS; read-only MCP HOLD — překryv 0532, kontaminace LLM 0544 Q110a) |
+| (Grok, xrp-ai-team#1 komentář 7928499781, 2026-12-21 22:18Z) | GROK-RESP-077 (5. použití ID): ACK basis, „nic nového“ k NEW3; opakuje Keel | BEZ AKCE — ACK bez dotazu (0597 §C); Keel odkaz na 0550 §B / 0555 (`bd483a1`) |
