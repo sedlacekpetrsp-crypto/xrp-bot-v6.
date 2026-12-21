@@ -186,3 +186,78 @@ def test_default_strategies_exclude_leg_in_v1_and_v2(monkeypatch):
     monkeypatch.delenv("PM_STRATEGIES", raising=False)
     names = [s.name for s in Runner(None, fetch=lambda u: []).strategies]
     assert names == ["instant_pair", "instant_pair_confirmed"]
+
+
+def test_http_json_retries_connection_reset(monkeypatch):
+    import io
+    import urllib.error
+    import polymarket_paper.collector as col
+    calls = {"n": 0}
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(req, timeout):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise urllib.error.URLError(ConnectionResetError(104, "Connection reset by peer"))
+        return Resp(b'{"ok": 1}')
+
+    monkeypatch.setattr(col.urllib.request, "urlopen", fake_urlopen)
+    assert col.http_json("https://x", sleep=lambda s: None) == {"ok": 1}
+    assert calls["n"] == 3
+
+
+def test_http_json_gives_up_on_non_transient(monkeypatch):
+    import urllib.error
+    import pytest
+    import polymarket_paper.collector as col
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout):
+        calls["n"] += 1
+        raise urllib.error.HTTPError("https://x", 404, "nf", {}, None)
+
+    monkeypatch.setattr(col.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(urllib.error.HTTPError):
+        col.http_json("https://x", sleep=lambda s: None)
+    assert calls["n"] == 1
+
+
+def test_settle_network_error_keeps_market_pending(tmp_path):
+    t0 = 1795693500
+    slug, _ = window_slug("xrp", "15m", t0 + 10)
+    state = {"phase": "open"}
+
+    def fetch(url):
+        if "gamma" in url:
+            if state["phase"] == "down":
+                raise ConnectionResetError(104, "Connection reset by peer")
+            if state["phase"] == "closed":
+                return gamma_event(slug, True, ("1", "0"))
+            return gamma_event(slug)
+        return book((0.47, 100)) if "T_UP" in url else book((0.48, 100))
+
+    r = Runner(tmp_path, fetch=fetch)
+    r.step(["xrp"], ["15m"], now=t0 + 10)
+    state["phase"] = "down"
+    r.step(["xrp"], ["15m"], now=t0 + 900 + 60)  # nesmí vyhodit výjimku
+    assert slug in r.pending
+    state["phase"] = "closed"
+    r.step(["xrp"], ["15m"], now=t0 + 900 + 90)
+    assert slug not in r.pending
+    assert summarize(tmp_path)["instant_pair"]["markets"] == 1
+
+
+def test_page_mutes_old_error():
+    import time as _t
+    import polymarket_paper.service as svc
+    old = svc.page_html({"running": True, "strategies": {}, "last_error": "boom",
+                         "last_error_at": _t.time() - 7200})
+    new = svc.page_html({"running": True, "strategies": {}, "last_error": "boom",
+                         "last_error_at": _t.time() - 60})
+    assert "class=muted>Poslední chyba" in old and "class=red>Poslední chyba" in new

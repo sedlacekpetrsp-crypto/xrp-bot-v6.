@@ -19,7 +19,7 @@ from collections import defaultdict
 from .collector import Runner
 
 STATE = {"started_at": None, "last_step": None, "steps": 0, "errors": 0,
-         "last_error": None, "runner": None}
+         "last_error": None, "last_error_at": None, "runner": None}
 _thread = None
 
 
@@ -62,6 +62,7 @@ def _loop(assets, tfs, poll) -> None:
         except Exception as e:
             STATE["errors"] += 1
             STATE["last_error"] = repr(e)[:300]
+            STATE["last_error_at"] = round(time.time())
         time.sleep(max(0.5, poll - (time.time() - t0)))
 
 
@@ -76,6 +77,7 @@ def start() -> bool:
         init_db()
     except Exception as e:
         STATE["last_error"] = f"init_db: {e!r}"[:300]
+        STATE["last_error_at"] = round(time.time())
     assets = os.getenv("PM_ASSETS", "btc,eth,sol,xrp").split(",")
     tfs = os.getenv("PM_TFS", "5m,15m").split(",")
     poll = float(os.getenv("PM_POLL_SEC", "4"))
@@ -137,6 +139,92 @@ def _esc(x) -> str:
     return html.escape(str(x))
 
 
+# PM-ISO-20261217: market start in [17 Dec 11:00, 16 Jan 11:00) CET.
+_ISO_SQL = """
+WITH e AS (
+SELECT id,kind,row->>'slug' s,row->>'side' side,(row->>'cost')::numeric c,(row->>'shares')::numeric n,(row->>'ts')::numeric t,row->>'winner' w
+FROM pm_paper_events WHERE id>141319
+    AND row->>'strategy'='instant_pair_confirmed'
+    AND kind IN ('fills','settlements')
+    AND row->>'slug' ~ '^(btc|eth|sol|xrp)-updown-(5m|15m)-[0-9]+$'
+    AND substring(row->>'slug' from '-([0-9]{10})$')::bigint BETWEEN 1797501600
+    AND 1800093599),
+m AS (SELECT s,min(t) FILTER(WHERE kind='fills') t,min(c) FILTER(WHERE kind='fills') lowcost,count(*) FILTER(WHERE w in ('UP','DOWN')) settled,max(w) winner,max(t) FILTER(WHERE w in ('UP','DOWN')) closed,
+(array_agg(c ORDER BY id) FILTER(WHERE side='UP'))[1] u,(array_agg(c ORDER BY id) FILTER(WHERE side='DOWN'))[1] d,
+(array_agg(n ORDER BY id) FILTER(WHERE side='UP'))[1] nu,(array_agg(n ORDER BY id) FILTER(WHERE side='DOWN'))[1] nd,
+min(t) FILTER(WHERE side='DOWN')-min(t) FILTER(WHERE side='UP') gap FROM e GROUP BY s),
+p AS (SELECT * FROM m WHERE t IS NOT NULL)
+SELECT t,closed,u,d,nu,nd,gap,settled FROM p ORDER BY t,s
+"""
+
+
+def _iso_balance(rows):
+    from decimal import Decimal
+    import heapq
+
+    cash = Decimal("10000")
+    pnl = Decimal("0")
+    pending = []
+    skipped = done = 0
+
+    def settle(now):
+        nonlocal cash, pnl, done
+        while pending and pending[0][0].is_finite() and (now is None or pending[0][0] <= now):
+            _, cost = heapq.heappop(pending)
+            cash += 10
+            pnl += 10 - cost
+            done += 1
+
+    for opened, closed, up, down, nu, nd, gap, count in rows:
+        settle(opened)
+        if (nu != 10 or nd != 10 or up is None or down is None
+                or gap is None or not 0 <= gap <= 1 or count > 1
+                or (count and (closed is None or closed < opened))):
+            skipped += 1
+            continue
+        cost = up + down + Decimal("0.20")
+        if cost > cash:
+            skipped += 1
+            continue
+        cash -= cost
+        heapq.heappush(pending, (Decimal(closed) if count else Decimal("Infinity"), cost))
+    settle(None)
+    return cash, pnl, done, len(pending), skipped
+
+
+def _iso_card():
+    now = time.time()
+    state = ("Čeká na začátek" if now < 1797501600 else
+             "Sběr ukončen" if now >= 1800093600 else "Testovací období")
+    header = f"""<section class=card style="border-color:#5ce68b;margin-top:12px">
+<h1>Polymarket · PAPER 2</h1>
+<div>{state} · 17. 12. 2026 11:00 – 16. 1. 2027 11:00 SEČ</div>
+<p>Počáteční kapitál <b>10 000 USDC</b></p>"""
+    try:
+        if not _db_url():
+            return header + "<p>Chybí připojení k datům.</p></section>"
+        with _connect() as conn:
+            conn.execute("SET TRANSACTION READ ONLY")
+            conn.execute("SET LOCAL statement_timeout = '4s'")
+            rows = conn.execute(_ISO_SQL).fetchall()
+        cash, pnl, done, pending, skipped = _iso_balance(rows)
+    except Exception:
+        return header + "<p class=red>Výsledky se nepodařilo načíst.</p></section>"
+
+    def money(value):
+        return f"{value:,.2f}".replace(",", " ").replace(".", ",")
+
+    color = "green" if pnl > 0 else "red" if pnl < 0 else ""
+    return header + f"""
+<div>Realizovaný výsledek <b class="{color}">{money(pnl)} USDC</b></div>
+<p>Volné prostředky <b>{money(cash)} USDC</b></p>
+<div>Vyhodnoceno <b>{done} / 1 000</b> trhů</div>
+<p>Čeká na vypořádání {pending} · Vynecháno {skipped}</p>
+<small>Samostatná simulace z potvrzených signálů. První pár 10 + 10 na trh,
+po poplatcích a přirážce 1 cent za kus na každé straně. Bez skutečných objednávek.</small>
+</section>"""
+
+
 def page_html(d: dict) -> str:
     """Čitelná stránka v češtině, obnovuje se každých 30 s."""
     import datetime as _dt
@@ -166,7 +254,13 @@ def page_html(d: dict) -> str:
         rows += (f"<tr><td>{label}</td><td>{s['markets']}</td><td class={cls}><b>{s['pnl']:+.2f}</b></td>"
                  f"<td>{s['roi_on_cost'] * 100:+.2f} %</td><td>{wr} %</td><td>{s['unmatched_markets']}</td>"
                  f"<td class=red>{s['worst']:.2f}</td></tr>")
-    err = f"<p class=red>Poslední chyba: {_esc(d.get('last_error'))}</p>" if d.get("last_error") else ""
+    err = ""
+    if d.get("last_error"):
+        at = d.get("last_error_at")
+        fresh = bool(at) and time.time() - at < 3600  # červeně jen chyba z poslední hodiny
+        cls = "red" if fresh else "muted"
+        err = (f"<p class={cls}>Poslední chyba ({t(at)}): {_esc(d.get('last_error'))}"
+               + ("" if fresh else " – starší než hodina, bot od té doby běží bez potíží") + "</p>")
     dberr = f"<p class=red>Chyba databáze: {_esc(d.get('db_error'))}</p>" if d.get("db_error") else ""
     return f"""<!doctype html><html lang=cs><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=refresh content=30>
@@ -178,7 +272,9 @@ h1{{font-size:22px;margin:0 0 6px}} a{{color:#7dd3fc}} .muted{{color:#8b98a5}}
 td,th{{padding:8px 6px;border-bottom:1px solid #223;text-align:left}}
 .wrap{{overflow-x:auto}}</style></head><body>
 <a href="/">← Přehled všech botů</a>
-<div class=card><h1>🎰 Polymarket UP/DOWN · PAPER</h1>
+{_iso_card()}
+<details><summary style="cursor:pointer;padding:12px 0">Původní PAPER · souhrn všech období a stav sběru</summary>
+<div class=card><h2>Polymarket UP/DOWN · původní přehled</h2>
 <div class=muted>BTC / ETH / SOL / XRP • 5 a 15min trhy • nákup obou stran pod 1 USDC • žádné skutečné objednávky</div>
 <p>{run} • start {t(d.get('started_at'))} • poslední krok {t(d.get('last_step'))} • kroků {d.get('steps', 0)} • chyb {d.get('errors', 0)} • otevřené trhy {d.get('open_markets', 0)}</p>
 {err}{dberr}</div>
@@ -191,4 +287,4 @@ td,th{{padding:8px 6px;border-bottom:1px solid #223;text-align:left}}
 <p class=muted>Okamžitá arbitráž vyžaduje součet pod 1,00 i po poplatcích.</p></div>
 <div class=card><h2 style="margin-top:0">Kritérium úspěchu</h2>
 <p class=muted>Aspoň 7 dní a 300 vyhodnocených trhů na strategii, zisk po poplatcích v obou polovinách období. Stránka se obnovuje každých 30 s.</p></div>
-</body></html>"""
+</details></body></html>"""
