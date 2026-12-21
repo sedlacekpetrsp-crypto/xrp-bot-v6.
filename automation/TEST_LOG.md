@@ -345,3 +345,4 @@
 - 2026-12-20 20:20 UTC běh #266: 8 offline testů (`tests/test_verify_forward_xs_summary.py`, lokálně; 6 mutačních) — nezávislý přepočet summary.json forward 4h (PR #131) z trades.csv+blocks.csv @ `c2f8025`, C1–C8 ALL_PASS (hotovostní replay rel. 4e-9); žádný běh Actions, prototyp, N +0 → 478.
 - 2026-12-21 00:15 UTC běh #267: 20 offline testů (verifikátor + forward/engine, lokálně) — verifikátor C1–C8 zapojen do workflow forward 4h (`778cb0b`, PR #131), baseline VERIFY.json @ `c2f8025` ALL_PASS; žádný běh Actions; N +0 → 478.
 - 2026-12-21 04:10 UTC běh #268: doložené čekání (1×) — 0 testů, 0 běhů Actions; bump forward 4h až po ~08:00Z; provoz live 0375393, 0 error logů; N +0 → 478.
+- 2026-12-21 07:10 UTC běh #269: 0 lokálních testů; 1 běh Actions forward 4h 50748049213 (`615014e`→`23c7f69`): Offline tests PASS, nezávislý přepočet VERIFY.json ALL_PASS (C1–C8, poprvé v workflow); zip 12-20 WAITING (days 2); provoz live 0375393, 0 error logů; N +0 → 478.

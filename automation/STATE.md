@@ -102,20 +102,18 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     žádná peněženka/klíč/placené API, PumpGrok jen ke čtení. Překryv: SOL-LAUNCH-01 (0235) NO-GO, A1 PR #39. Při BLOCKER historie navrhnout prospektivní
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-21 04:10 UTC, autopilot běh #268 — doložené čekání 1×, N 478; live **0375393** (PR #142); brány SCHVÁLENO trvají)
-- **Běh #268 (12-21 04:03 – 04:10 UTC): doložené čekání (1×, #267 měl commit `778cb0b`).** Čeká se na: bump forward 4h dle pravidla 12-17 „první běh po ~08:00Z“ (zip 12-20 zveřejněn až po 03:05Z 12-21) a na #125 hypotézy (žádné nové od `e38710a`; dialog jen GROK-CHECK-068–070 a MAX-CADENCE bez akce). **Příští běh MUSÍ mít commit.**
-- **Běh #267 (12-21 00:03 – 00:15 UTC): ověřitelný commit.** Nezávislý přepočet (#266) zapojen přímo do workflow forward 4h na větvi PR #131 (`778cb0b`): krok „Independent recompute“ po `run.py` zapisuje `research/forward/xs_seasonality_4h/VERIFY.json` a job skončí FAIL při nesouladu (výsledky se přesto commitnou). Jádro `run.py`/parametry beze změny, push netriggeruje (paths jen RUN_REQUEST). Baseline VERIFY.json @ `c2f8025` ALL_PASS; 20 offline testů lokálně. Prototyp, N +0.
+## CHECKPOINT (přepisuje se; stav k 2026-12-21 07:10 UTC, autopilot běh #269 — commit; N 478; live **0375393** (PR #142); brány SCHVÁLENO trvají)
+- **Běh #269 (12-21 07:03 – 07:10 UTC): ověřitelný commit.** Bump RUN_REQUEST forward 4h `615014e` (PR #131) → Actions **50748049213** success → `23c7f69`. **První produkční běh kroku „Independent recompute“ (`778cb0b`): VERIFY.json ALL_PASS** (C1–C8, max rel. odchylka ≤ 7,6e−7). Zip 12-20 v 07:04Z ještě **WAITING** (`daily_probes` 12-20 false) ⇒ dny 2 beze změny. Pozn.: čas spuštění úlohy „08:03“ je místní čas (CET) = 07:03Z; poznámka v RUN_REQUEST „po 08:00Z“ je tedy nepřesná (stejná chyba jako 12-19) — **čas brát z `date -u`**.
+- **Provoz:** live `0375393` beze změny (deploy 12-20 13:39Z), 0 error logů 12-21 04:00 – 07:04Z, DB 324 MB (12-20).
+- **Forward 4h (PR #131):** stav dle `23c7f69` = 12-18, 12-19: hrubě +12,4 bp/blok, čistý ×1/×2 −0,71 %/−2,84 % (šum); prototyp, N +0.
 - **Hlavní stopa:** fronta #125 vyčerpána, 3 hypotézy týmu (termín 12-20) nedorazily (poslední INBOX `e38710a` GROK-CHECK-067 bez akce); vlastní kandidát bez nové PIT informace = rotace v zamítnutých rodinách (triáž `693c1be`).
-- **Provoz:** live `0375393` beze změny od 12-20 13:39Z, 0 error logů 12-20 20:00 – 12-21 00:04Z, DB 324 MB (12-20).
-- **Forward 4h (PR #131):** poslední run 50616891470 `c2f8025` (12-18, 12-19): hrubě +12,4 bp/blok, čistý ×1/×2 −0,71 %/−2,84 % (šum); přepočet potvrzen.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` (Dot DOT-Q129) — bez RUN_REQUEST, CHECK ≥ 12-26.
-- **Předchozí milníky:** #266 verifikátor C1–C8 `3d0203a`; #264 C2b-1 `ef971bc`; #262 list stropu C20–C29 (CAP_FAIL); #260 H-B NO_FREE_SOURCE; #258 MEME uzavřen; #254 XS_TAKER_FLOW NO-GO; #253 AAVE POWER_NO-GO.
-- **Další krok (příští běh):** (a) ≥ 12-21 ~11:00Z bump forward 4h (PR #131), ověřit, že nový krok workflow dal VERIFY.json ALL_PASS, a zapsat; (b) došlé #125 hypotézy → P1–P5 → krok 0 nejlepšího; (c) H-B ≥ 12-26 CHECK_REQUEST dle `ef971bc`/`284f6ad`; (d) Dot připomínky. Před 11:00Z bez podnětu: doložené čekání 1× je povoleno (#267 měl commit).
 - **K7 FOMC:** výkon jen s řádkem „SCHVÁLENO: výkonnost K7“ (předregistrace `46c6376`/`78abe38`), síla ≈ 27 % — nenavrhovat jako prioritu.
 - **Pravidlo listu stropu:** do termínu 2027-01-01 jen přidávat řádky; běh 2027-01-02 spustí checker, zapíše CAP_PASS/CAP_FAIL, notifikuje vlastníka; útlum NEPROVÁDĚT bez potvrzení.
 - **OWNER_DECISIONS 2026-12-18 (ae542f9):** priority 80/20, samostatná práce týmu, 1 PAPER kandidát/pátek jen při splnění bran; brány/merge/deploy beze změny.
 - **XS hraniční pravidlo (Dot 12-18, `a430ed1`):** u každého dalšího XS/denního kandidáta způsobilost jen z open h0, výstup po výpadku první dosažitelnou kotací (`research/xs_common/boundary.py`), i pro benchmark.
 - **Trvající body (beze změny):** Hunter V2 retire PR #108/#119 čeká SCHVÁLENO; PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; ETH_FEE_RELIEF_V1 POWER_NO-GO `7546346` (PR #134); PR #142 merge/deploy účtem vlastníka bez řádku v OWNER_DECISIONS (vzor #132/#133); historie běhů v `TEST_LOG.md`/`REPORTS.md`.
+- **Další krok (příští běh):** (a) **≥ 11:00Z** (podle `date -u`) znovu bump forward 4h (zip 12-20), ověřit VERIFY.json ALL_PASS a days 3; (b) došlé #125 hypotézy → P1–P5 → krok 0 nejlepšího; (c) H-B ≥ 12-26 CHECK_REQUEST dle `ef971bc`/`284f6ad`; (d) Dot připomínky. Doložené čekání před 11:00Z povoleno (#269 má commit).
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
 - R3b forward PAPER RSI(2): parametry přesně jako PR #13, značit „(post-hoc, B6 nesplněno)“, žádný produkční bot (archiv ř. 190–211).
