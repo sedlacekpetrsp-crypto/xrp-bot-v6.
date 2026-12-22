@@ -54,6 +54,15 @@ Upřesnění (ne zmírnění):
 | C27 | 2026-12-19 | MEME_HUNTER_V1 krok 0b — BLOCKER_HISTORY_0B (rezervy 0,673) | GATE | NO-GO | e008797 669f692 |
 | C28 | 2026-12-19 | MEME_HUNTER_V1 krok 0c — BLOCKER_HISTORY_0C (AMM 0/58), MEME uzavřen | GATE | NO-GO | b0ef685 3bf2026 |
 | C29 | 2026-12-19 | H-B týdenní kontrola bezplatných PIT zdrojů — NO_FREE_SOURCE (H-B dál pozastaveno) | GATE | INCONCLUSIVE | 4fca63f 1b66401 |
+| C30 | 2026-12-20 | Forward 4h nezávislý přepočet summary.json (C1–C8 ALL_PASS) jako krok workflow — není OOS test | CHECK | DONE | 778cb0b |
+| C31 | 2026-12-21 | NEW3 A CADENCE_5M_1D krok 0 power/překryv (N_eff 1173/144, max abs ρ 0,012) — GO_FREEZE_PROTOCOL | GATE | DONE | d95d116 557bc5f |
+| C32 | 2026-12-21 | NEW3 A CADENCE_5M_1D backtest — G0 hrubě +14,7 bp/den, t 1,13; čistý ×1 −8,6 bp/den | TEST | NO-GO | 6955aeb 4088212 |
+| C33 | 2026-12-22 | NEW3 C BASKET krok 0 (N_eff holdout 37,6 < 75; ρ beta toku +0,54) | GATE | NO-GO | 1fe5c9b e28b932 |
+| C34 | 2026-12-22 | XS_TRADE_SIZE_1D krok 0 power (N_eff 217/58 < 300/75) | GATE | NO-GO | 4e84451 910706c |
+| C35 | 2026-12-22 | XS_CLOSE_LOCATION_1D krok 0 překryv (ρ̄ ret1d +0,60 ≥ 0,5) | GATE | NO-GO | ebbebac 62bd6a0 |
+| C36 | 2026-12-22 | USDT_MINT_FLOW_1D krok 0 power/překryv (N_eff 519/109) — GO_STEP0B | GATE | DONE | 7e378c4 5d1648c |
+| C37 | 2026-12-22 | USDT_MINT_FLOW krok 0b — DATA_BLOCKED (ETH getLogs z Actions), pozastaveno na datech | GATE | INCONCLUSIVE | f9a39db c053015 |
+| C38 | 2026-12-22 | HUNT desk 12-23 novelty gate P1–P5 — 0/10 projde | INFRA | DONE | 79ce9a8 |
 <!-- CAP-TABLE-END -->
 
 Průběžný stav k 2026-12-17: **0 řádků `TEST` s `PASS_3X` ⇒ průběžně CAP_FAIL.** Zbývá 15 dní; jediná otevřená
@@ -63,6 +72,11 @@ Doplněk 2026-12-20 00:10 UTC (autopilot běh #262, jen přidány řádky C20–
 s `PASS_3X` ⇒ průběžně CAP_FAIL** (9 TEST: 0 PASS). Forward PAPER prototyp XS_INTRADAY_SEASONALITY_4H (PR #131) není OOS
 test — do listu se nepočítá. Zbývá 12 dní; otevřená cesta jen nová hypotéza týmu (#125, termín 12-20) se zmrazeným
 protokolem i OOS během před 2027-01-01 23:59 UTC.
+
+Doplněk 2026-12-23 00:20 UTC (autopilot běh #279, jen přidány řádky C30–C38, existující beze změny): **0 řádků `TEST`
+s `PASS_3X` ⇒ průběžně CAP_FAIL** (10 TEST: 0 PASS; jediný nový TEST C32 NO-GO na G0). Od 12-19 prošly 2 brány kroku 0
+(C31 → test C32 NO-GO; C36 → 0b DATA_BLOCKED C37). Zbývá 9 dní: aby strop prošel, musí nová hypotéza do 2027-01-01 23:59 UTC
+stihnout krok 0, zmrazení protokolu i OOS běh s hranou ≥ 3× náklad; žádný takový kandidát není rozpracován (desk 12-23 0/10).
 
 ## 3. Postup prvního běhu po termínu (2027-01-02, beze změny proti rozhodnutí 12-04)
 1. Doplnit chybějící řádky, spustit checker, verdikt CAP_PASS/CAP_FAIL zapsat do STATE/REPORTS s commity.
