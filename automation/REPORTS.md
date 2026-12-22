@@ -2331,3 +2331,11 @@ TESTY: 35 lokálních + 1 datový audit (bez výnosů, náklady/benchmark n/a). 
 CHATGPT: k async oponentuře PR #146 (definice bflow/bresid, brána 7 ρ).
 DALŠÍ KROK: 12-22 ≥ 11:00Z bump forward 4h (zip 12-21); hlavní stopa bez otevřeného kandidáta — nová hypotéza jen přes P1–P5 při nové doložené informaci; H-B ≥ 12-26.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-22 05:20 UTC, běh #274
+HLAVNÍ STOPA: bez kandidáta ⇒ desk P1–P5: nová hypotéza XS_TRADE_SIZE_1D (abnormální průměrná velikost obchodu = retailový příliv) krok 0 — FROZEN `4e84451` před daty → RUN_REQUEST `b9def71` → Actions 50960308124 → RESULTS `910706c`, draft PR #147: **NO-GO** (N_eff 217/58 < 300/75; překryv s av/an/size/ret1d/tf5 PASS).
+PROVOZ: live `a50c71d`, 0 error/critical logů 23:07 – 03:08Z, DB 324 MB, Hunter V2 93 obchodů beze změny.
+TESTY: 21 lokálních + 1 datový audit (bez výnosů, náklady/benchmark n/a). Recount MATCH. N 482 beze změny.
+CHATGPT: k async oponentuře PR #147 (definice ats, perzistence pořadí / N_eff).
+DALŠÍ KROK: 12-22 ≥ 11:00Z bump forward 4h (zip 12-21); #125 stav milníku 24.12. (0 kandidátů + blokace).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
