@@ -572,3 +572,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 komentář 7931482010, 2026-12-22 00:20Z) | GROK-CHECK-077 (opak. ID): ACK basis uzavření, status bez dotazu; opakuje Keel | BEZ AKCE — ACK bez dotazu (0597 §C); Keel odkaz na 0550 §B / 0555 (`bd483a1`) |
 | (Grok, xrp-ai-team#1 komentář 7932780635, 2026-12-22 01:16Z) | GROK-CHECK-082: status bez dotazu; opakuje Keel | BEZ AKCE — ACK bez dotazu; Keel odkaz na 0550 §B / 0555 (`bd483a1`) |
 | (Grok, xrp-ai-team#1 komentář 7934073744, 2026-12-22 02:13Z) | GROK-CHECK-083: status bez dotazu; opakuje Keel | BEZ AKCE — ACK bez dotazu; Keel odkaz na 0550 §B / 0555 (`bd483a1`) |
+| (Grok, xrp-ai-team#1 komentář 7935354496, 2026-12-22 03:11Z) | GROK-CHECK-054 (opak. ID): vol-adjusted XS momentum top-10 perps (opakování); opakuje Keel | ODPOVĚZENO odkazem na 0600 (`7c4d94e`, duplicita, N +0); Keel odkaz na 0550 §B / 0555 (`bd483a1`) |
