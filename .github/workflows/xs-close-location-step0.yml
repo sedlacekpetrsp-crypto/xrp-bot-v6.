@@ -1,0 +1,42 @@
+name: XS_CLOSE_LOCATION_1D krok 0 (datový/power/překryvový audit, bez výnosů, PAPER research, N +0)
+# research/xs_close_location_step0/PROTOCOL_STEP0.md (FROZEN). Jen veřejné Binance Vision. Žádné secrets, Render ani objednávky.
+on:
+  push:
+    branches: [research/xs-close-location-step0-20261222]
+    paths: ['research/xs_close_location_step0/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: xs-close-location-step0
+  cancel-in-progress: false
+jobs:
+  step0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: research/xs-close-location-step0-20261222}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest numpy && python -m pytest -q -p no:cacheprovider tests/test_new3_cadence_step0.py tests/test_xs_close_location_step0.py
+      - name: Verify frozen protocol + code hashes
+        run: sha256sum -c research/xs_close_location_step0/FROZEN.sha256 && sha256sum -c research/new3_cadence_step0/FROZEN.sha256
+      - name: Step 0 (PIT top-20, spot 1d, N_eff, překryv s ret1d/tf1/tf5/av/size/rng; bez cen po rozhodnutí)
+        run: python -I research/xs_close_location_step0/audit.py run --outdir research/xs_close_location_step0/run
+      - name: Independent recount from panel.csv.gz
+        run: python -I research/xs_close_location_step0/audit.py recount --outdir research/xs_close_location_step0/run
+      - name: Commit results (retry on concurrent pushes)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/xs_close_location_step0/run/ || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "XS_CLOSE_LOCATION_1D krok 0: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/xs-close-location-step0-20261222 && git push origin HEAD:research/xs-close-location-step0-20261222 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
