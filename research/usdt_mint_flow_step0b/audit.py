@@ -38,6 +38,7 @@ LLAMA_CHAIN = 'https://stablecoins.llama.fi/stablecoincharts/{}?stablecoin=1'
 BTC_FILE = 'research/usdt_mint_flow_step0/run/btc_1d.csv.gz'
 BTC_SHA = 'b773893ed64f1da53d6c782252343725bbd51a21041992d59e9c6b9867cf8eaf'
 STEP0_LLAMA = 'research/usdt_mint_flow_step0/run/raw_usdt_supply.json.gz'
+REUSE_DIR = 'research/usdt_mint_flow_step0b/run_attempt1'  # DODATEK 1
 
 
 # ---------- Keccak-256 (pro topic0; bez závislostí) ----------
@@ -399,7 +400,7 @@ class Eth:
         self.used = {}
 
     def rpc(self, method, params, endpoints=None):
-        err = None
+        err = ''
         for ep in endpoints or ETH_RPCS:
             for i in range(2):
                 try:
@@ -410,7 +411,7 @@ class Eth:
                     self.used[ep] = self.used.get(ep, 0) + 1
                     return r['result']
                 except Exception as e:  # noqa: BLE001
-                    err = f'{ep}: {e}'
+                    err = (err + ' | ' if err else '') + f'{ep}: {str(e)[:160]}'
                     time.sleep(1 + 2 * i)
         raise RuntimeError(err)
 
@@ -462,7 +463,110 @@ class Eth:
         return out
 
 
+BLOCKSCOUT = 'https://eth.blockscout.com/api'   # DODATEK 1: keyless Etherscan-kompatibilní API (s timeStamp bloku)
+BS_CAP = 1000
+
+
+def _hex(v):
+    v = str(v or '').strip()
+    return 0 if v in ('', '0x') else int(v, 16) if v.lower().startswith('0x') else int(v)
+
+
+def parse_blockscout(js):
+    """Seznam logů z odpovědi Blockscout getLogs; prázdný výsledek = []; jinak chyba ⇒ RuntimeError."""
+    res = js.get('result')
+    if isinstance(res, list):
+        return res
+    msg = str(js.get('message', ''))
+    if js.get('status') == '0' and ('no logs' in msg.lower() or 'no records' in msg.lower()) and not res:
+        return []
+    raise RuntimeError(f'blockscout: {msg[:120]} {str(res)[:120]}')
+
+
+def _bs_get(params, log):
+    q = '&'.join(f'{k}={v}' for k, v in params.items())
+    err = None
+    for i in range(5):
+        try:
+            time.sleep(0.25)
+            return parse_blockscout(_http(f'{BLOCKSCOUT}?{q}', timeout=120))
+        except Exception as e:  # noqa: BLE001
+            err = e
+            time.sleep(3 * (i + 1))
+    raise RuntimeError(f'blockscout {q[:160]}: {err}')
+
+
+def blockscout_logs(frm, to, topics, log):
+    """Všechny logy USDT v [frm, to] pro topics {0: t0, 1: t1 | 2: t2}; rozsah se půlí, dokud výsledek < BS_CAP."""
+    base = {'module': 'logs', 'action': 'getLogs', 'address': ETH_USDT, 'topic0': topics[0]}
+    for k in (1, 2):
+        if topics.get(k):
+            base[f'topic{k}'] = topics[k]
+            base[f'topic0_{k}_opr'] = 'and'
+    out, cur, size = [], frm, 500_000
+    while cur <= to:
+        end = min(to, cur + size - 1)
+        res = _bs_get({**base, 'fromBlock': cur, 'toBlock': end}, log)
+        if len(res) >= BS_CAP:
+            if size <= 1:
+                raise RuntimeError(f'blockscout: > {BS_CAP} logů v jednom bloku {cur}')
+            size = max(1, size // 4)
+            continue
+        out.extend(res)
+        cur = end + 1
+        if len(res) < BS_CAP // 4:
+            size = min(size * 2, 2_000_000)
+    return out
+
+
 def fetch_eth(outdir, log):
+    try:
+        return fetch_eth_blockscout(outdir, log)
+    except Exception as e:  # noqa: BLE001
+        log(f'ETH blockscout selhal ({str(e)[:300]}); záloha veřejné RPC')
+        return fetch_eth_rpc(outdir, log)
+
+
+def fetch_eth_blockscout(outdir, log):
+    eth = Eth()
+    t0 = int(datetime(2018, 12, 31, 23, 30, tzinfo=timezone.utc).timestamp())
+    t1 = int(datetime(2026, 11, 30, 23, 30, tzinfo=timezone.utc).timestamp())
+    owner = '0x' + eth.rpc('eth_call', [{'to': ETH_USDT, 'data': '0x8da5cb5b'}, 'latest'])[-40:].lower()
+    treasury = sorted({ETH_TREASURY, owner})
+    b0, b1 = eth.block_at(t0), eth.block_at(t1) - 1
+    log(f'ETH (blockscout) owner {owner}, bloky {b0}..{b1}')
+    raw = []
+    for a in treasury:
+        pad = '0x' + '0' * 24 + a[2:]
+        raw += blockscout_logs(b0, b1, {0: TOPIC_TRANSFER, 1: pad}, log)
+        log(f'  from {a}: {len(raw)}')
+        raw += blockscout_logs(b0, b1, {0: TOPIC_TRANSFER, 2: pad}, log)
+        log(f'  to {a}: {len(raw)}')
+    raw += blockscout_logs(b0, b1, {0: TOPIC_DBF}, log)
+    log(f'  +DBF: {len(raw)}')
+    seen, events = set(), []
+    for lg in raw:
+        n, idx = _hex(lg['blockNumber']), _hex(lg.get('logIndex'))
+        k = (lg['transactionHash'], idx)
+        if k in seen:
+            continue
+        seen.add(k)
+        ts = _hex(lg['timeStamp'])
+        tp = [t for t in lg['topics'] if t]
+        if tp[0].lower() == TOPIC_TRANSFER:
+            events.append({'kind': 'transfer', 'ts': ts, 'block': n, 'tx': lg['transactionHash'], 'idx': idx,
+                           'from': '0x' + tp[1][-40:].lower(), 'to': '0x' + tp[2][-40:].lower(),
+                           'amount': str(int(lg['data'], 16))})
+        elif tp[0].lower() == TOPIC_DBF:
+            d = lg['data'][2:]
+            events.append({'kind': 'dbf', 'ts': ts, 'block': n, 'tx': lg['transactionHash'], 'idx': idx,
+                           'user': '0x' + d[24:64].lower(), 'amount': str(int(d[64:128], 16))})
+    events.sort(key=lambda e: (e['block'], e['idx']))
+    return {'chain': 'ETH', 'source': 'blockscout', 'owner': owner, 'treasury': treasury, 'blocks': [b0, b1],
+            'rpc_calls': eth.calls, 'endpoints_used': eth.used}, events
+
+
+def fetch_eth_rpc(outdir, log):
     eth = Eth()
     t0 = int(datetime(2018, 12, 31, 23, 30, tzinfo=timezone.utc).timestamp())
     t1 = int(datetime(2026, 11, 30, 23, 30, tzinfo=timezone.utc).timestamp())
@@ -639,7 +743,17 @@ def run(outdir):
         logf.flush()
 
     sources, blocked = {'btc': {'file': BTC_FILE, 'sha256': BTC_SHA}}, []
+    reuse = json.load(open(f'{REUSE_DIR}/sources.json')) if os.path.exists(f'{REUSE_DIR}/sources.json') else {}
     for name, fn in (('ETH', fetch_eth), ('TRON', fetch_tron)):
+        meta = reuse.get(name, {})
+        src_file = f'{REUSE_DIR}/events_{name.lower()}.json.gz'
+        if meta.get('sha256') and os.path.exists(src_file):     # DODATEK 1: znovupoužití úplně staženého řetězce
+            raw = open(src_file, 'rb').read()
+            if hashlib.sha256(raw).hexdigest() == meta['sha256']:
+                open(f'{outdir}/events_{name.lower()}.json.gz', 'wb').write(raw)
+                sources[name] = {**meta, 'reused_from': src_file}
+                log(f'{name}: znovupoužito {src_file} (SHA OK)')
+                continue
         try:
             meta, ev = fn(outdir, log)
             meta['events'] = len(ev)

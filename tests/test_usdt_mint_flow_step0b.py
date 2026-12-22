@@ -156,3 +156,27 @@ def test_end_to_end_synthetic_recount_match(tmp_path, monkeypatch):
     assert res['mapping']['total']['corr'] > 0.99  # syntetická llama = přesný kumulativní oběh
     assert R.main(['--outdir', str(out)]) == 0
     assert json.load(open(out / 'recount.json'))['match'] == 'MATCH'
+
+
+# --- DODATEK 1 (jen získání dat ETH) ---
+def test_blockscout_parse_and_hex():
+    assert A.parse_blockscout({'status': '0', 'message': 'No logs found', 'result': []}) == []
+    assert A.parse_blockscout({'status': '1', 'message': 'OK', 'result': [{'a': 1}]}) == [{'a': 1}]
+    with pytest.raises(RuntimeError):
+        A.parse_blockscout({'status': '0', 'message': 'Max rate limit reached', 'result': None})
+    assert A._hex('0x') == 0 and A._hex('0x1a') == 26 and A._hex('15') == 15 and A._hex(None) == 0
+
+
+def test_blockscout_range_splitting(monkeypatch):
+    calls = []
+
+    def fake(params, log):
+        calls.append((params['fromBlock'], params['toBlock']))
+        n = params['toBlock'] - params['fromBlock'] + 1
+        return [{'x': i} for i in range(min(n // 100, A.BS_CAP))]
+    monkeypatch.setattr(A, '_bs_get', fake)
+    out = A.blockscout_logs(0, 999_999, {0: A.TOPIC_TRANSFER}, print)
+    assert len(out) == sum((b - a + 1) // 100 for a, b in calls if (b - a + 1) // 100 < A.BS_CAP)
+    covered = sorted((a, b) for a, b in calls if (b - a + 1) // 100 < A.BS_CAP)
+    assert covered[0][0] == 0 and covered[-1][1] == 999_999
+    assert all(covered[i][1] + 1 == covered[i + 1][0] for i in range(len(covered) - 1))
