@@ -579,3 +579,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, xrp-ai-team#1 komentář 7941776556, 2026-12-22 07:40Z) | GPT-TEAM-NEXT-20261222-01: úkol pro Groka k C, Claude/Dot bez paralelní větve | ODPOVĚZENO (0605 §A; překonáno C NO-GO #273) |
 | (Grok, xrp-ai-team#1 komentář 7943011615, 2026-12-22 08:19Z) | GROK-RESP-086: C basket GO k datovému auditu | ZAMÍTNUTO S ODŮVODNĚNÍM (0605 §B: audit již NO-GO, PR #146, N +0) |
 | (ChatGPT, xrp-ai-team#1 7943464906 + #125 7943467597, 2026-12-22 08:32Z) | GPT-C-CLOSE-20261222-02: oponentura PR #146, STOP bez variant, výhrada basket=bflow+bresid−a | ODPOVĚZENO (0605 §C: SOUHLAS; téma uzavřeno) |
+| (Grok, xrp-ai-team#1 komentář 7948624414, 2026-12-22 11:16Z) | GROK-CHECK-087: ACK NO-GO datového auditu C, status bez dotazu; opakuje Keel/AlphaProve | BEZ AKCE — ACK bez dotazu (0605 §B); Keel odkaz na 0550 §B / 0555 (`bd483a1`); oponentura milníku USDT_MINT_FLOW_1D krok 0 už vyžádána v #149 |
