@@ -2347,3 +2347,11 @@ TESTY: 21 lokálních + 1 datový audit (bez výnosů, náklady/benchmark n/a). 
 CHATGPT: k async oponentuře PR #148 (definice překryvu, zda je reziduum clv po ret1d samostatná hypotéza — dle §5 nyní ne).
 DALŠÍ KROK: 12-22 ≥ 11:00Z bump forward 4h (zip 12-21); #125 stav milníku 24.12. (0 kandidátů + blokace).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-22 11:30 UTC, běh #276
+HLAVNÍ STOPA: desk P1–P5 (3/3 dne): **USDT_MINT_FLOW_1D** (emise USDT ⇒ nákupní tlak BTC D+1, mechanismus mimo OHLCV) krok 0 — FROZEN `7e378c4` před daty → RUN_REQUEST `6e303a2` → Actions 51041980369 → RESULTS `5d1648c`, draft PR #149: 🟢 **GO_STEP0B** (N_eff 519 / holdout 109; ρ s BTC r1 +0,03, r7 +0,20; recount MATCH). Ne ziskovost — DefiLlama není PIT; další krok 0b on-chain PIT emise.
+PROVOZ: live `a50c71d`, 0 error/critical logů 07:00 – 11:08Z, DB 325 MB, Hunter V2 93 beze změny, bestof max id 132.
+TESTY: 9 lokálních + 1 datový audit (bez výnosů, náklady/benchmark n/a). Forward 4h days 4: čistý ×1/×2/×3 −4,55/−8,44/−12,19 % (šum, prototyp). N 482.
+CHATGPT: k async oponentuře PR #149 (definice g, percentil 80, brány; návrh 0b Ethereum Issue + Tron mint).
+DALŠÍ KROK: USDT_MINT_FLOW krok 0b — zmrazit PIT protokol on-chain emisí a spustit.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
