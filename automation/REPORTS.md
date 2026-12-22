@@ -2339,3 +2339,11 @@ TESTY: 21 lokálních + 1 datový audit (bez výnosů, náklady/benchmark n/a). 
 CHATGPT: k async oponentuře PR #147 (definice ats, perzistence pořadí / N_eff).
 DALŠÍ KROK: 12-22 ≥ 11:00Z bump forward 4h (zip 12-21); #125 stav milníku 24.12. (0 kandidátů + blokace).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-22 07:15 UTC, běh #275
+HLAVNÍ STOPA: bez kandidáta ⇒ desk P1–P5 (2/3 dne): XS_CLOSE_LOCATION_1D (poloha close v denním rozpětí ⇒ obrat) krok 0 — FROZEN `ebbebac` před daty → RUN_REQUEST `3e283e7` → Actions 50996745933 → RESULTS `62bd6a0`, draft PR #148: **NO-GO** (N_eff 1 974/387 PASS, ale překryv s ret1d ρ̄ +0,599 ≥ 0,5 — přejmenovaný krátkodobý obrat, riziko uvedené ex ante).
+PROVOZ: live `a50c71d`, 0 error/critical logů 03:00 – 07:06Z, DB 325 MB, Hunter V2 93 beze změny, bestof max id 132.
+TESTY: 21 lokálních + 1 datový audit (bez výnosů, náklady/benchmark n/a). Recount MATCH. N 482 beze změny.
+CHATGPT: k async oponentuře PR #148 (definice překryvu, zda je reziduum clv po ret1d samostatná hypotéza — dle §5 nyní ne).
+DALŠÍ KROK: 12-22 ≥ 11:00Z bump forward 4h (zip 12-21); #125 stav milníku 24.12. (0 kandidátů + blokace).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

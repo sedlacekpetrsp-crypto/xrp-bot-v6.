@@ -103,12 +103,14 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-22 05:20 UTC, autopilot běh #274 — commit; N 482; live **a50c71d** (PR #108, Hunter V2 archived); brány SCHVÁLENO trvají)
-- **Běh #274 (12-22 04:03 – 05:20 UTC): hlavní stopa bez kandidáta ⇒ desk P1–P5 (pokyn vlastníka 11-16 „Claude ho vymyslí“): XS_TRADE_SIZE_1D** — abnormální průměrná velikost obchodu (qv/počet obchodů, Binance Vision spot 1d) jako proxy retailového přílivu; 0 shod v registru/inventáři/TEST_LOG.
-- Větev `research/xs-trade-size-step0-20261222`: PROTOCOL_STEP0 + `audit.py` + 10 testů FROZEN `4e84451` před daty (PIT univerzum a síť importované z A `d95d116` beze změny), RUN_REQUEST `b9def71` → Actions **50960308124** success (22 898 zipů s CHECKSUM) → `1a50d0e`, RESULTS `910706c`, draft **PR #147**.
-- **Verdikt: NO-GO (power)** — N_eff vývoj **217 < 300**, holdout **58 < 75** (pořadí ats perzistentní, ρ̄ lag 10 ≈ 0,22). Překryv PASS (av +0,43, an +0,09, size +0,02, ret1d +0,05, tf5 +0,06). Recount MATCH. N +0 → **482**. STOP bez variant.
-- Otevřený kandidát hlavní stopy: **žádný** (H-A NO-GO, #112 NO-GO, H-B pozastaveno, NEW3 A/C NO-GO, B HOLD, XS_TRADE_SIZE NO-GO).
-- **Provoz 05:10Z:** live `a50c71d` beze změny, 0 error/critical logů 23:07 – 03:08Z; DB 324 MB; `liquidity_v2_trades` 93 beze změny; bestof duplicita jen známá 128/129.
+## CHECKPOINT (přepisuje se; stav k 2026-12-22 07:15 UTC, autopilot běh #275 — commit; N 482; live **a50c71d** (PR #108, Hunter V2 archived); brány SCHVÁLENO trvají)
+- **Běh #275 (12-22 07:03 – 07:20 UTC): hlavní stopa bez kandidáta ⇒ desk P1–P5 (2. ze 3 dne): XS_CLOSE_LOCATION_1D** — poloha close v denním rozpětí clv = (2C − H − L)/(H − L) D−1 (prodejní tlak v závěru dne ⇒ obrat); 0 shod v registru/inventáři/TEST_LOG/dialogu.
+- Větev `research/xs-close-location-step0-20261222`: PROTOCOL_STEP0 + `audit.py` + 10 testů FROZEN `ebbebac` před daty (PIT univerzum/síť z A `d95d116` beze změny), RUN_REQUEST `3e283e7` → Actions **50996745933** success → `ad04e5c`, RESULTS `62bd6a0`, draft **PR #148**.
+- **Verdikt: NO-GO (překryv)** — N_eff vývoj 1 974 / holdout 387 PASS, ale ρ̄(clv, ret1d) **+0,599 ≥ 0,5** (tf1 +0,19, ostatní |ρ̄| ≤ 0,07). Recount MATCH. N +0 → **482**. STOP bez variant (reziduum po ret1d = nová hypotéza, ne oprava).
+- Dřívější běh #274: XS_TRADE_SIZE_1D NO-GO power (N_eff 217/58, PR #147).
+- Otevřený kandidát hlavní stopy: **žádný** (H-A NO-GO, #112 NO-GO, H-B pozastaveno, NEW3 A/C NO-GO, B HOLD, XS_TRADE_SIZE NO-GO, XS_CLOSE_LOCATION NO-GO).
+- **Poučení desku (pro další P1–P5):** denní XS příznaky z OHLCV buď perzistentní (N_eff padá: ats, size), nebo kopírují ret1d (clv). Další kandidát jen s mechanismem mimo cenu/objem D−1 (jiný bezplatný PIT zdroj), jinak nezahajovat.
+- **Provoz 07:06Z:** live `a50c71d` beze změny, 0 error/critical logů 03:00 – 07:06Z; DB 325 MB; `liquidity_v2_trades` 93; bestof max id 132.
 - **Forward 4h (PR #131) stav `3ccf878`:** days 3, čistý ×1/×2/×3 −2,07 %/−5,17 %/−8,18 %. Šum, prototyp, N +0.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` — bez RUN_REQUEST, CHECK ≥ 12-26.
 - **#125 milník 24.12. (≤ 2 PAPER kandidáti):** realisticky 0 — všechny kandidáty NO-GO/HOLD s commity; nevyrábět falešné boty, v #125 uvést skutečný počet a blokace.
@@ -117,7 +119,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **OWNER_DECISIONS 2026-12-18 (ae542f9):** priority 80/20, 1 PAPER kandidát/pátek jen při splnění bran; brány/merge/deploy beze změny.
 - **Trvající body (beze změny):** PR #57/#8/#10 bez nasazení; bestof id 129 nedotýkat; FUNDING_SEMANTICS hold; TEAM-COMMUNICATION parkováno; LH-WHALE-MULTI PR #126 HOLD do Dot Q117a/b; #145 audit 24/7 botů mimo tuto úlohu; historie běhů v `TEST_LOG.md`/`REPORTS.md`.
 - **Časování bumpu:** Vision zip D zveřejněn mezi 07:04Z a 11:03Z dne D+1 ⇒ bump forward 4h až **≥ 11:00Z** (`date -u`).
-- **Další krok (příští běh):** (a) 12-22 ≥ 11:00Z bump RUN_REQUEST forward 4h (zip 12-21) a ověřit výsledek; (b) #125 stav milníku 24.12. (skutečný počet 0 + blokace s commity) — jedna zpráva, ne ACK smyčka; (c) další desk P1–P5 jen s novým mechanismem (max 3/den, dnes 1 použita); (d) H-B ≥ 12-26; (e) připomínky ChatGPT/Dot k PR #143/#144/#146/#147. Termín stropu 2027-01-01.
+- **Další krok (příští běh):** (a) 12-22 ≥ 11:00Z bump RUN_REQUEST forward 4h (zip 12-21) a ověřit výsledek; (b) #125 stav milníku 24.12. (skutečný počet 0 + blokace s commity) — jedna zpráva, ne ACK smyčka; (c) desk P1–P5 jen s mechanismem mimo OHLCV D−1 (dnes použity 2/3); (d) H-B ≥ 12-26; (e) připomínky ChatGPT/Dot k PR #143/#144/#146/#147/#148. Termín stropu 2027-01-01.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
 - R3b forward PAPER RSI(2): parametry přesně jako PR #13, značit „(post-hoc, B6 nesplněno)“, žádný produkční bot (archiv ř. 190–211).
