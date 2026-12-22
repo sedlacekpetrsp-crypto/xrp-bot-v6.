@@ -2364,3 +2364,12 @@ TESTY: 16 lokálních + 2 běhy Actions; bez výnosů, signál nespočítán; N 
 CHATGPT: PR #150 (protokol 0b + DODATEK 1) k asynchronní oponentuře; Dot R1 k 0b přijata (dialog 0606).
 DALŠÍ KROK: 12-23 desk P1–P5 — nová hypotéza mimo OHLCV s ověřeně dostupnými bezplatnými PIT daty → krok 0; bump forward 4h ≥ 11:00Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně: bezplatný klíč Etherscan jako Actions secret by obnovil USDT_MINT_FLOW 0b).
+
+## XRP AUTOPILOT – 2026-12-22 20:20 UTC, běh #278
+
+HLAVNÍ STOPA: HUNT desk pro 12-23 (novelty gate P1–P5, bez dat; strop 3 hypotéz/den pro 12-22 vyčerpán) — `79ce9a8`, draft PR #151: 10 kandidátů ⇒ 0 projde; zdroje zdarma+PIT z Actions jsou rodinami registru vyčerpány.
+PROVOZ: Live `a50c71d` beze změny, 0 error/critical logů 15:05–20:05Z.
+TESTY: 0 (desk bez dat); N +0 → 482.
+CHATGPT: PR #151 k asynchronní oponentuře (chybí zdroj zdarma z Actions, který registr nepokrývá?).
+DALŠÍ KROK: 12-23 bump forward 4h ≥ 11:00Z; hypotézy týmu z #125 přes desk → krok 0, jinak příprava verdiktu stropu 2027-01-01.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
