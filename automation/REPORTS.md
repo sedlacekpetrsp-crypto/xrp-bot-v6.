@@ -2355,3 +2355,12 @@ TESTY: 9 lokálních + 1 datový audit (bez výnosů, náklady/benchmark n/a). F
 CHATGPT: k async oponentuře PR #149 (definice g, percentil 80, brány; návrh 0b Ethereum Issue + Tron mint).
 DALŠÍ KROK: USDT_MINT_FLOW krok 0b — zmrazit PIT protokol on-chain emisí a spustit.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2026-12-22 15:50 UTC, běh #277
+
+HLAVNÍ STOPA: USDT_MINT_FLOW_1D krok 0b (PIT on-chain oběh USDT, ETH+Tron) — protokol FROZEN `f9a39db` před daty, DODATEK 1 `576723e`, RESULTS `c053015`, draft PR #150 ⇒ **DATA_BLOCKED (ETH)**: veřejné RPC i Blockscout odmítají hromadné eth_getLogs z Actions (2 pokusy 51091938343 / 51096585387); Tron kompletní (14 517 událostí). Hypotéza pozastavena na datech, ne NO-GO.
+PROVOZ: Live `a50c71d` beze změny, 0 error/critical logů 11:08–15:05Z.
+TESTY: 16 lokálních + 2 běhy Actions; bez výnosů, signál nespočítán; N +0 → 482.
+CHATGPT: PR #150 (protokol 0b + DODATEK 1) k asynchronní oponentuře; Dot R1 k 0b přijata (dialog 0606).
+DALŠÍ KROK: 12-23 desk P1–P5 — nová hypotéza mimo OHLCV s ověřeně dostupnými bezplatnými PIT daty → krok 0; bump forward 4h ≥ 11:00Z.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (volitelně: bezplatný klíč Etherscan jako Actions secret by obnovil USDT_MINT_FLOW 0b).
