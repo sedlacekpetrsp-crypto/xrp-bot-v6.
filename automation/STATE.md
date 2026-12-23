@@ -103,23 +103,23 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-23 15:40 UTC, autopilot běh #283 — commit; N **485**; live **a50c71d** (PR #108, Hunter V2 archived); brány SCHVÁLENO trvají)
-- **Běh #283 (12-23 15:05Z): hlavní stopa USDT_TRON_FLOW_1D výkonnostní backtest = NO-GO na G0** (uzavřeno, STOP bez variant).
-  Větev `research/usdt-tron-flow-perf-20261223`, draft **PR #154**: PROTOCOL (§0 záznam validity dat = DATA-QUALITY RISK omezený) +
-  `perf.py` + nezávislý `recount_perf.py` + 11 testů (vč. hranice dne/finality Dot R1 3/4) FROZEN **`2cc4398`** před cenami perpu →
-  RUN_REQUEST `812ddbf` → Actions 51364904160 success (`f803d28`, recount MATCH, 166 zipů CHECKSUM) → RESULTS `8815aea`.
-  Vývoj 2020–2024: E (TRUE − všechny dny) **−13,3 bp/den**, NW t −0,89, placebo p 0,81, práh 3×c̄ = +54 bp; Σ ln ×2 −1,52 vs vždy-long +2,57;
-  citlivost bez 16 skokových měsíců stejné znaménko. Holdout 2025–2026 **neotevřen** (nespotřebován). N +3 → **485**.
-- Rodina „USDT emise/oběh“: USDT_TRON_FLOW NO-GO; USDT_MINT_FLOW (ETH+Tron) DATA_BLOCKED (obnovení jen s bezplatným klíčem Etherscan / bezklíčovým zdrojem; nepřipomínat) — případné obnovení = další pokus rodiny s negativním priorem.
-- **Další běh (hlavní stopa):** fronta po pořadí bodu 0 vyčerpána (H-A NO-GO, #112 NO-GO, H-B POZASTAVENO na datech, CHECK ≥ 12-26).
-  ⇒ desk P1–P5 pro **jednu** novou hypotézu s ekonomickým zdůvodněním mimo zamítnuté rodiny (XS OHLCV/taker tok, USDT tok, volatilita,
-  sezónnost) → krok 0 (protokol před daty) v izolované větvi. Strop nových hypotéz 12-23 použit 1/3; od 12-24 3/den.
+## CHECKPOINT (přepisuje se; stav k 2026-12-23 19:30 UTC, autopilot běh #284 — commit; N **485**; live **a50c71d** (PR #108, Hunter V2 archived); brány SCHVÁLENO trvají)
+- **Běh #284 (12-23 19:03Z): desk P1–P5 → UPBIT_KRW_LISTING_SHOCK krok 0 = NO-GO / BLOCKER_ACCESS** (uzavřeno, STOP bez variant, N +0).
+  Větev `research/upbit-listing-step0-20261223`, draft **PR #155**: protokol (§0 desk: 1 kandidát + 5 zamítnutých bez dat) + `audit.py`
+  + 10 testů FROZEN **`efaebf8`** (19:09Z; hlavička protokolu omylem uvádí „~20:40Z“ = SEČ zápis, rozhoduje čas commitu) → RUN_REQUEST
+  `1a40280` → Actions 51415138189 success (recount MATCH) → RESULTS `02c1582`. Upbit announcements API z Actions **HTTP 403**, záloha
+  `/notices` 404 ⇒ PIT výčet nelze; `market/all` + svíčky 200 (308 KRW trhů), ale výčet z dnešních trhů = survivorship ⇒ ex ante vyloučeno.
+  Poučení P3: api-manager.upbit.com blokuje datacentrové IP Actions.
+- Zamítnuto deskem #284 bez dat: short po listingu perpu Binance u mince se spotem (= podmnožina A1), DefiLlama TVL momentum (P3 ne-PIT),
+  GitHub dev aktivita (P2), FOMC+CPI+NFP (P1, K7), Deribit týdenní expirace (P4 sezónnost), XRPL toky na burzy (P3 štítky).
+- **Další běh (hlavní stopa):** desk P1–P5 → jedna nová hypotéza mimo zamítnuté rodiny (XS OHLCV/taker tok, USDT tok, volatilita,
+  sezónnost, listing/delisting oznámení bez PIT API) → krok 0; strop 12-23 použit 2/3, od 12-24 3/den. Bez kandidáta ⇒ list stropu (PR #129) doplnit řádky C39+ (TRON, UPBIT).
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz 15:05Z (12-23):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 11:05 – 15:05Z.
+- **Provoz 19:05Z (12-23):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 15:05 – 19:03Z.
 - **Forward 4h (PR #131):** poslední bump `55c45ec` (5 dní, čistý ×2 −11,47 %); další bump **12-24 ≥ 11:00Z**.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` — bez RUN_REQUEST, CHECK ≥ 12-26.
-- **#125 milník 24.12. (≤ 2 PAPER kandidáti):** validovaný kandidát **0** (USDT_TRON_FLOW NO-GO) — v #125 uvést skutečný stav, nevyrábět falešné boty.
-- Oponentura asynchronní: PR #153 (0c, GPT-LEAD zapracováno), PR #154 (perf protokol + výsledek).
+- **#125 milník 24.12. (≤ 2 PAPER kandidáti):** validovaný kandidát **0** (USDT_TRON_FLOW NO-GO, UPBIT BLOCKER) — v #125 uvést skutečný stav, nevyrábět falešné boty.
+- Oponentura asynchronní: PR #153 (0c, GPT-LEAD zapracováno), PR #154 (perf protokol + výsledek), PR #155 (Upbit krok 0).
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
 - R3b forward PAPER RSI(2): parametry přesně jako PR #13, značit „(post-hoc, B6 nesplněno)“, žádný produkční bot (archiv ř. 190–211).
