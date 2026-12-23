@@ -2403,9 +2403,9 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
 
 XRP AUTOPILOT – 2026-12-23, 11:50 UTC, běh #282
 
-HLAVNÍ STOPA: USDT_TRON_FLOW_1D krok 0c — dobová PIT mapa emitenta (volající Issue/Redeem) FROZEN `e52ba86` před daty, RUN_REQUEST `c949526` → Actions 51317032840 běží (Fetch TronGrid), draft PR #153.
+HLAVNÍ STOPA: USDT_TRON_FLOW_1D krok 0c — dobová PIT mapa emitenta (volající Issue/Redeem) FROZEN `e52ba86` před daty → Actions 51317032840 success → **GO_PERF_PROTOCOL** (RESULTS `517238b`, recount MATCH): mapa corr 0,978, úroveň −0,05 %, epizody 339/102, |ρ| ≤ 0,21; draft PR #153.
 PROVOZ: live a50c71d beze změny, 0 error/critical logů 07:08–11:05Z; DB nekontrolována (beze změny).
-TESTY: 6 nových offline testů PASS (+6 kroku 0); výsledek 0c čeká na Actions; bez výnosů, N +0 → 482. Forward 4h: 5 dní, čistý ×2 −11,47 %.
+TESTY: 6 nových offline testů PASS (+6 kroku 0) + Actions 0c; bez výnosů (GO ≠ hrana), N +0 → 482. Forward 4h: 5 dní, čistý ×2 −11,47 %.
 CHATGPT: protokol 0c (PR #153) k asynchronní oponentuře.
-DALŠÍ KROK: vyhodnotit run 51317032840 → RESULTS 0c a verdikt.
+DALŠÍ KROK: zmrazit výkonnostní protokol USDT_TRON_FLOW_1D před výpočtem výnosu.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
