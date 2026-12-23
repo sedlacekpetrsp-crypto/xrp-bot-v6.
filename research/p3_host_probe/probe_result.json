@@ -1,0 +1,209 @@
+[
+ {
+  "name": "sec_efts_ua_contact",
+  "url": "https://efts.sec.gov/LATEST/search-index?q=bitcoin&forms=8-K",
+  "status": 403,
+  "bytes": 0,
+  "content_type": "text/html",
+  "sha256": null,
+  "ms": 108
+ },
+ {
+  "name": "sec_data_submissions",
+  "url": "https://data.sec.gov/submissions/CIK0001050446.json",
+  "status": 403,
+  "bytes": 0,
+  "content_type": "text/html",
+  "sha256": null,
+  "ms": 48
+ },
+ {
+  "name": "sec_archives_index",
+  "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&output=atom",
+  "status": 403,
+  "bytes": 0,
+  "content_type": "text/html",
+  "sha256": null,
+  "ms": 139
+ },
+ {
+  "name": "deribit_history",
+  "url": "https://history.deribit.com/api/v2/public/get_last_trades_by_currency?currency=BTC&count=1",
+  "status": 200,
+  "bytes": 375,
+  "content_type": "application/json",
+  "sha256": "25f74a5c0a0858a846adb26bd2c102d75aaa33973e7c5065d81667e002397410",
+  "ms": 271
+ },
+ {
+  "name": "deribit_api",
+  "url": "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd",
+  "status": 200,
+  "bytes": 165,
+  "content_type": "application/json",
+  "sha256": "c10c3ac2f2a548586b1391261bc36ab849bfb1973a27339b9a4b11cd89919d79",
+  "ms": 197
+ },
+ {
+  "name": "bybit_public_archive",
+  "url": "https://public.bybit.com/trading/",
+  "status": 200,
+  "bytes": 108791,
+  "content_type": "text/html",
+  "sha256": "f67265044eebf9202d7d3a35449466088e68c514a5ba70069b7c95c0b2bfaf4d",
+  "ms": 283
+ },
+ {
+  "name": "okx_public",
+  "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1D&limit=1",
+  "status": 200,
+  "bytes": 146,
+  "content_type": "application/json",
+  "sha256": "365233c40976185a5ca12456a28bc368b8a06581a11d7d3864c4ba88cbb3d721",
+  "ms": 160
+ },
+ {
+  "name": "okx_static_data",
+  "url": "https://static.okx.com/cdn/okex/traderecords/",
+  "status": 200,
+  "bytes": 0,
+  "content_type": "application/octet-stream",
+  "sha256": null,
+  "ms": 1054
+ },
+ {
+  "name": "coinbase_exchange",
+  "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400",
+  "status": 200,
+  "bytes": 21487,
+  "content_type": "application/json",
+  "sha256": "50cb52b162bee8f5a4ba03264f3e01b4dabcf5dbd2157eac8ebe03e65f238d1d",
+  "ms": 64
+ },
+ {
+  "name": "kraken_public",
+  "url": "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440",
+  "status": 200,
+  "bytes": 62332,
+  "content_type": "application/json",
+  "sha256": "75d044e58e6bd595db0bb1267d05ddc4b08786b6d0fe43d68b6507cb78245811",
+  "ms": 54
+ },
+ {
+  "name": "bitstamp_public",
+  "url": "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=1",
+  "status": 200,
+  "bytes": 175,
+  "content_type": "application/json",
+  "sha256": "7a73c5e5313b2a93acfdd2ae6acfdbfbe70bea536202ea34cf9b84b9505bc688",
+  "ms": 506
+ },
+ {
+  "name": "hyperliquid_info",
+  "url": "https://api.hyperliquid.xyz/info",
+  "status": 200,
+  "bytes": 17725,
+  "content_type": "application/json",
+  "sha256": "8198558b3eeb84798e59eaece4d70d92b4766f9e9b6030acdc606d61b38a03be",
+  "ms": 168
+ },
+ {
+  "name": "coinmetrics_community",
+  "url": "https://community-api.coinmetrics.io/v4/catalog/assets?assets=btc",
+  "status": 200,
+  "bytes": 7217,
+  "content_type": "application/json",
+  "sha256": "852a34b5fbe3b83382f40b498d8b48aaec5f509380c81b11fbeb56e3ee3c684c",
+  "ms": 1912
+ },
+ {
+  "name": "mempool_space",
+  "url": "https://mempool.space/api/v1/mining/hashrate/3m",
+  "status": 200,
+  "bytes": 6249,
+  "content_type": "application/json",
+  "sha256": "2def31c46649ad86eabb89b4e41c42177ead17f63630e0195694dca0505a8dce",
+  "ms": 301
+ },
+ {
+  "name": "blockchain_com_charts",
+  "url": "https://api.blockchain.info/charts/n-transactions?timespan=1year&format=json",
+  "status": 200,
+  "bytes": 10941,
+  "content_type": "application/json",
+  "sha256": "c213715aebf891dc8394ac8e20fe9fc33ab3692c9b983359374ccba2ed05a414",
+  "ms": 8189
+ },
+ {
+  "name": "alternative_me_fng",
+  "url": "https://api.alternative.me/fng/?limit=1",
+  "status": 200,
+  "bytes": 215,
+  "content_type": "application/json",
+  "sha256": "fb21fbbed542a9c15fcd3b98e0739bcd3f572e907d13864c75e5c98262b7053c",
+  "ms": 309
+ },
+ {
+  "name": "fred_csv",
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+  "status": 200,
+  "bytes": 269835,
+  "content_type": "application/csv",
+  "sha256": "d9484ed287ccb69d4bbf7ea75ec59a8bbe8e2523ac850f29fda58ffcaffd89e4",
+  "ms": 65
+ },
+ {
+  "name": "stooq_csv",
+  "url": "https://stooq.com/q/d/l/?s=spy.us&i=d",
+  "status": 200,
+  "bytes": 796,
+  "content_type": "text/html",
+  "sha256": "e07bbcb7ed6e4af6d4b8c3063a70596c9a0798f1040ef8bc68103c221df78353",
+  "ms": 628
+ },
+ {
+  "name": "coingecko_public",
+  "url": "https://api.coingecko.com/api/v3/ping",
+  "status": 200,
+  "bytes": 34,
+  "content_type": "application/json",
+  "sha256": "a0be9bb9c87cd8c7f7a24a2263d35df1e9a9255e35e02f1d04666f0a081b5798",
+  "ms": 146
+ },
+ {
+  "name": "cryptocompare",
+  "url": "https://min-api.cryptocompare.com/data/v2/histoday?fsym=BTC&tsym=USD&limit=1",
+  "status": 401,
+  "bytes": 0,
+  "content_type": "application/json",
+  "sha256": null,
+  "ms": 67
+ },
+ {
+  "name": "github_api_public",
+  "url": "https://api.github.com/repos/bitcoin/bitcoin",
+  "status": 200,
+  "bytes": 6160,
+  "content_type": "application/json",
+  "sha256": "c6038e6a92dd45ef533c0de9346aca6b4bbe6fcec30d7ea4c34fc24b73b321c7",
+  "ms": 311
+ },
+ {
+  "name": "xrpl_s2",
+  "url": "https://s2.ripple.com:51234/",
+  "status": 200,
+  "bytes": 807,
+  "content_type": "application/json",
+  "sha256": "a8f8773fba8dbf9c4ac2cad791fc42ad4eddb7687e844159968306011a54f811",
+  "ms": 303
+ },
+ {
+  "name": "binance_vision",
+  "url": "https://data.binance.vision/?prefix=data/spot/daily/klines/BTCUSDT/1d/",
+  "status": 200,
+  "bytes": 2815,
+  "content_type": "text/html",
+  "sha256": "255a92d2b130457713edc8486cddbc4c133fd6cb3491dcb8604b6d8eb85f13e3",
+  "ms": 391
+ }
+]
