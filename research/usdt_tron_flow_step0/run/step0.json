@@ -1,0 +1,64 @@
+{
+ "days": 2526,
+ "valid": 2526,
+ "coverage": 1.0,
+ "true": 591,
+ "true_dev": 445,
+ "true_hold": 146,
+ "episodes": 359,
+ "episodes_dev": 257,
+ "episodes_hold": 102,
+ "n_rho": 2526,
+ "rho_r1": 0.05597776,
+ "rho_r7": 0.158612117,
+ "acf1_true": 0.206929,
+ "runs": {
+  "mean": 1.64624,
+  "max": 10,
+  "hist_1_2_3_4plus": [
+   236,
+   69,
+   33,
+   21
+  ]
+ },
+ "zero_share_x": 0.199129,
+ "descriptive_pct": {
+  "70": {
+   "episodes": 436,
+   "episodes_hold": 121
+  },
+  "90": {
+   "episodes": 252,
+   "episodes_hold": 77
+  }
+ },
+ "jaccard_vs_step0": 0.210469,
+ "mapping": {
+  "TRON": {
+   "months": 91,
+   "corr": 0.870057,
+   "sum_onchain": 65235170083,
+   "sum_llama": 91150439859,
+   "rel_err": -0.284313
+  },
+  "total": {
+   "months": 91,
+   "corr": 0.870057
+  }
+ },
+ "verdict_core0b_gate": "GO_PERF_PROTOCOL",
+ "verdict": "MAPPING_SUSPECT",
+ "identity": {
+  "events": 14517,
+  "tx_with_multi_events": 0,
+  "duplicate_key_events": 0,
+  "events_without_tx": 0
+ },
+ "inputs": {
+  "events_tron": "f797b86d87e176b60d5c1b15f5d422f6409688a0a454dcbbbe47f667b9f15de1",
+  "llama_tron_raw": "71eb0cd18ce913e640208b3a45ba4c2ab10670543343052912c46159be5672c7",
+  "btc": "b773893ed64f1da53d6c782252343725bbd51a21041992d59e9c6b9867cf8eaf",
+  "core_audit_py": "47693f6120d3981871ebc23c8e7d4fad35785dd5c0fcba756c36dfdc3d9ec418"
+ }
+}
