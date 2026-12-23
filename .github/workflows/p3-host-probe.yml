@@ -1,0 +1,27 @@
+name: P3 host probe (jen HTTP status z Actions, bez dat, PAPER, N +0)
+on:
+  push:
+    branches: [research/p3-host-probe-20261224]
+    paths: ['research/p3_host_probe/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: research/p3-host-probe-20261224}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -I research/p3_host_probe/probe.py research/p3_host_probe/probe_result.json
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/p3_host_probe/probe_result.json || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "P3 host probe: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          git pull --rebase origin research/p3-host-probe-20261224 && git push origin HEAD:research/p3-host-probe-20261224
