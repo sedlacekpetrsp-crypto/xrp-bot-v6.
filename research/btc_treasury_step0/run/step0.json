@@ -1,0 +1,37 @@
+{
+ "access": false,
+ "budget": 15000,
+ "budget_ok": true,
+ "by_hour_utc": {},
+ "by_year": {},
+ "calendar": [
+  "2020-08-01",
+  "2026-11-30"
+ ],
+ "distinct_days_dev": 0,
+ "distinct_days_hold": 0,
+ "earliest": null,
+ "fail_code": "BLOCKER_ACCESS",
+ "forms": "8-K,6-K",
+ "holdout_start": "2025-08-25",
+ "n_docs_fetched": 0,
+ "n_fts_hits": 0,
+ "n_in_calendar": 0,
+ "n_matched_filings": 0,
+ "n_with_t0": 0,
+ "neff_dev": 0,
+ "neff_hold": 0,
+ "pit_rate": 0.0,
+ "queries": [
+  "bitcoin \"acquired approximately\"",
+  "bitcoin \"purchased approximately\"",
+  "\"purchased bitcoin\"",
+  "\"acquired bitcoin\"",
+  "\"bitcoin purchase\"",
+  "\"bitcoin purchases\""
+ ],
+ "t0_rate": 0.0,
+ "top_filer_share": 0.0,
+ "top_filers": [],
+ "verdict": "NO-GO"
+}
