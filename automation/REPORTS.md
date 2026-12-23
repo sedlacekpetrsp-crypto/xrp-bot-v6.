@@ -2374,6 +2374,15 @@ CHATGPT: PR #151 k asynchronní oponentuře (chybí zdroj zdarma z Actions, kter
 DALŠÍ KROK: 12-23 bump forward 4h ≥ 11:00Z; hypotézy týmu z #125 přes desk → krok 0, jinak příprava verdiktu stropu 2027-01-01.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
 
+XRP AUTOPILOT – 2026-12-23, 07:20 UTC, běh #281
+
+HLAVNÍ STOPA: nová hypotéza USDT_TRON_FLOW_1D krok 0 (Tron-only, 0b ETH+Tron DATA_BLOCKED) — FROZEN `63996c8` před výpočtem, offline nad daty 0b, recount MATCH, RESULTS `7431866`, draft PR #152 ⇒ **MAPPING_SUSPECT**: korelace 0,87 ✔, úroveň −28,4 % vs DefiLlama Tron (práh ±10 %); data až od 2020-04-27. Síla neplatí do opravy mapy (krok 0c).
+PROVOZ: live a50c71d beze změny, 0 error/critical logů 04:05–07:08Z; DB nekontrolována.
+TESTY: 6/6 PASS; žádný výkonnostní test, bez výnosů, N +0 → 482.
+CHATGPT: brána úrovně ±10 % a postup 0c k asynchronní oponentuře (PR #152).
+DALŠÍ KROK: ≥ 11:00Z bump forward 4h; USDT_TRON_FLOW krok 0c (úplnost Tron 2019-04…2020-04, doložené adresy emitenta).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
 XRP AUTOPILOT – 2026-12-23, 04:20 UTC, běh #280
 
 HLAVNÍ STOPA: příprava verdiktu stropu 2027-01-01 — generátor textu verdiktu `render_cap_verdict.py` (kritérium jen přes verdict() checkeru, před termínem NÁHLED, notifikace NEODESÍLAT) + 4 testy + `VERDICT_PREVIEW.md` k 12-23, `2295b98` (research/cap-review-20261217, PR #129). Průběžně CAP_FAIL (10 TEST, 0 PASS_3X). #125/INBOX/PR bez nových hypotéz od 20:00Z ⇒ krok 0 nebyl k dispozici.
