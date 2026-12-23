@@ -1,47 +1,47 @@
 {
  "benchmark_long_top30_x1": {
-  "max_dd": 0.02666729279447777,
-  "net_return": 0.012842677094402788
+  "max_dd": 0.025546314921658153,
+  "net_return": 0.023097705410464187
  },
- "blocks": 24,
+ "blocks": 30,
  "daily_probes": {
-  "2026-12-21": true
+  "2026-12-22": true
  },
- "days": 4,
- "files": 1379,
+ "days": 5,
+ "files": 1439,
  "forward_start": "2026-12-18",
- "last_day": "2026-12-21",
+ "last_day": "2026-12-22",
  "pool_n": 60,
  "replay_max_rel_err": 1.838083285473231e-16,
- "run_at": "2026-12-22T11:05:41.414078+00:00",
+ "run_at": "2026-12-23T11:05:13.549389+00:00",
  "state": "RUNNING",
  "x1": {
-  "active_blocks": 24,
-  "cost_bp_per_block": 17.257791851514728,
-  "equity_end": 9545.0087102393,
-  "gross_bp_per_block": -1.8311992910200574,
-  "gross_nw_t": -0.18118112269617637,
-  "legs": 288,
-  "max_dd": 0.05364278844485282,
+  "active_blocks": 30,
+  "cost_bp_per_block": 16.992268774063064,
+  "equity_end": 9318.150181486679,
+  "gross_bp_per_block": -6.152886842447554,
+  "gross_nw_t": -0.6068471294137381,
+  "legs": 360,
+  "max_dd": 0.07613508899744725,
   "missing_legs": 0,
-  "net_return": -0.04549912897606989
+  "net_return": -0.06818498185133215
  },
  "x2": {
-  "cost_bp_per_block": 34.54363671458466,
-  "equity_end": 9155.914458484132,
-  "gross_bp_per_block": -1.8312805592347259,
-  "legs": 288,
-  "max_dd": 0.08440855415158677,
+  "cost_bp_per_block": 34.01231174994487,
+  "equity_end": 8852.60122870949,
+  "gross_bp_per_block": -6.152912131505947,
+  "legs": 360,
+  "max_dd": 0.11473987712905087,
   "missing_legs": 0,
-  "net_return": -0.08440855415158677
+  "net_return": -0.11473987712905087
  },
  "x3": {
-  "cost_bp_per_block": 51.86057503311036,
-  "equity_end": 8781.33716083088,
-  "gross_bp_per_block": -1.8313626526672313,
-  "legs": 288,
-  "max_dd": 0.1218662839169119,
+  "cost_bp_per_block": 51.0626004902078,
+  "equity_end": 8408.752121938172,
+  "gross_bp_per_block": -6.152937951709349,
+  "legs": 360,
+  "max_dd": 0.15912478780618278,
   "missing_legs": 0,
-  "net_return": -0.1218662839169119
+  "net_return": -0.15912478780618278
  }
 }
