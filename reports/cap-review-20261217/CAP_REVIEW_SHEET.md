@@ -63,6 +63,13 @@ Upřesnění (ne zmírnění):
 | C36 | 2026-12-22 | USDT_MINT_FLOW_1D krok 0 power/překryv (N_eff 519/109) — GO_STEP0B | GATE | DONE | 7e378c4 5d1648c |
 | C37 | 2026-12-22 | USDT_MINT_FLOW krok 0b — DATA_BLOCKED (ETH getLogs z Actions), pozastaveno na datech | GATE | INCONCLUSIVE | f9a39db c053015 |
 | C38 | 2026-12-22 | HUNT desk 12-23 novelty gate P1–P5 — 0/10 projde | INFRA | DONE | 79ce9a8 |
+| C39 | 2026-12-23 | USDT_TRON_FLOW_1D krok 0 mapa/power/překryv — MAPPING_SUSPECT (corr 0,87, úroveň −28,4 %) | GATE | INCONCLUSIVE | 63996c8 7431866 |
+| C40 | 2026-12-23 | USDT_TRON_FLOW_1D krok 0c dobová mapa emitenta (epizody 339/102) — GO_PERF_PROTOCOL | GATE | DONE | e52ba86 517238b |
+| C41 | 2026-12-23 | USDT_TRON_FLOW_1D backtest — G0 E −13,3 bp/den (t −0,89) vs práh +54 bp | TEST | NO-GO | 2cc4398 8815aea |
+| C42 | 2026-12-23 | UPBIT_KRW_LISTING_SHOCK krok 0 — BLOCKER_ACCESS (Upbit HTTP 403 z Actions) | GATE | NO-GO | efaebf8 02c1582 |
+| C43 | 2026-12-24 | CORPORATE_BTC_TREASURY_DISCLOSURE krok 0 — BLOCKER_ACCESS (SEC EDGAR 403 z Actions) | GATE | NO-GO | 54fbc25 7204cfb |
+| C44 | 2026-12-24 | XS_ONCHAIN_ACTIVITY_SHOCK_1D krok 0 power (N_eff 74,9/21,3; pokrytí CM 41/238) | GATE | NO-GO | 25c6b0c 22daedb |
+| C45 | 2026-12-24 | HUNT desk 12-24 P1–P5 nad probe seznamem — 0/6 projde | INFRA | DONE | 2c418bd |
 <!-- CAP-TABLE-END -->
 
 Průběžný stav k 2026-12-17: **0 řádků `TEST` s `PASS_3X` ⇒ průběžně CAP_FAIL.** Zbývá 15 dní; jediná otevřená
@@ -77,6 +84,10 @@ Doplněk 2026-12-23 00:20 UTC (autopilot běh #279, jen přidány řádky C30–
 s `PASS_3X` ⇒ průběžně CAP_FAIL** (10 TEST: 0 PASS; jediný nový TEST C32 NO-GO na G0). Od 12-19 prošly 2 brány kroku 0
 (C31 → test C32 NO-GO; C36 → 0b DATA_BLOCKED C37). Zbývá 9 dní: aby strop prošel, musí nová hypotéza do 2027-01-01 23:59 UTC
 stihnout krok 0, zmrazení protokolu i OOS běh s hranou ≥ 3× náklad; žádný takový kandidát není rozpracován (desk 12-23 0/10).
+
+Doplněk 2026-12-24 08:30 UTC (autopilot běh #287, jen přidány řádky C39–C45, existující beze změny): **0 řádků `TEST`
+s `PASS_3X` ⇒ průběžně CAP_FAIL** (11 TEST: 0 PASS; nový TEST C41 NO-GO na G0). Od 12-23 tři kroky 0 skončily blokací
+přístupu/síly (C42–C44) a desk 12-24 nad ověřenými bezplatnými zdroji 0/6 (C45). Zbývá 8 dní; žádný kandidát rozpracován.
 
 ## 3. Postup prvního běhu po termínu (2027-01-02, beze změny proti rozhodnutí 12-04)
 1. Doplnit chybějící řádky, spustit checker, verdikt CAP_PASS/CAP_FAIL zapsat do STATE/REPORTS s commity.

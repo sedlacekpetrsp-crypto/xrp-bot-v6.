@@ -1,6 +1,6 @@
-# NÁHLED (průběžně, ne verdikt) stropu 2027-01-01 — stav k 2026-12-23
+# NÁHLED (průběžně, ne verdikt) stropu 2027-01-01 — stav k 2026-12-24
 
-**Průběžně: CAP_FAIL** — řádků 38 (CHECK 4, GATE 20, INFRA 4, TEST 10); TEST 10: FAIL 1, INCONCLUSIVE 2, INVALID_RUN 1, NO-GO 6
+**Průběžně: CAP_FAIL** — řádků 45 (CHECK 4, GATE 25, INFRA 5, TEST 11); TEST 11: FAIL 1, INCONCLUSIVE 2, INVALID_RUN 1, NO-GO 7
 
 ## Výkonnostní testy (jen třída TEST se počítá)
 
@@ -16,6 +16,7 @@
 | C22 | 2026-12-18 | XS_ABNORMAL_VOLUME_1D — G0 hrubě 3,4 bp/den | NO-GO | 58e9e06 dddf394 |
 | C25 | 2026-12-18 | XS_TAKER_FLOW_IMBALANCE_1D — G0 PASS, validace/holdout ×2 záporné | NO-GO | 6a3070f c022bb2 |
 | C32 | 2026-12-21 | NEW3 A CADENCE_5M_1D backtest — G0 hrubě +14,7 bp/den, t 1,13; čistý ×1 −8,6 bp/den | NO-GO | 6955aeb 4088212 |
+| C41 | 2026-12-23 | USDT_TRON_FLOW_1D backtest — G0 E −13,3 bp/den (t −0,89) vs práh +54 bp | NO-GO | 2cc4398 8815aea |
 
 ## Další krok (§3 listu, beze změny)
 
@@ -23,5 +24,5 @@
 
 ## NOTIFIKACE (text pro vlastníka) — před termínem NEODESÍLAT
 
-Strop 2027-01-01: CAP_FAIL — žádná strategie neprošla zmrazeným OOS testem s hranou ≥ 3× náklad (10 výkonnostních testů, 0 PASS_3X). Navrhuji útlum na levný PAPER monitoring (1 běh/den, bez nového lovu); provedu jen po tvém výslovném ano. PAPER boti beze změny.
+Strop 2027-01-01: CAP_FAIL — žádná strategie neprošla zmrazeným OOS testem s hranou ≥ 3× náklad (11 výkonnostních testů, 0 PASS_3X). Navrhuji útlum na levný PAPER monitoring (1 běh/den, bez nového lovu); provedu jen po tvém výslovném ano. PAPER boti beze změny.
 
