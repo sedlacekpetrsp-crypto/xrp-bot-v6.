@@ -27,3 +27,14 @@ def test_dedup_and_verdict():
     assert s0.verdict(300, 75, 0.95) == "GO_FREEZE_PROTOCOL"
     assert s0.verdict(299, 75, 1.0) == "POWER_NO-GO"
     assert s0.verdict(500, 100, 0.9) == "DATA_NO-GO"
+
+def test_fetch_details_split(monkeypatch):
+    monkeypatch.setattr(s0.time, "sleep", lambda *_: None)
+    def fake(q, v, tries=6):
+        if len(v["ids"]) > 4 or "bad" in v["ids"]:
+            raise RuntimeError("500")
+        return {"proposals": [{"id": i} for i in v["ids"]]}
+    monkeypatch.setattr(s0, "gql", fake)
+    ids = [f"p{i}" for i in range(10)] + ["bad"]
+    out, failed = s0.fetch_details(ids, batch=25)
+    assert sorted(x["id"] for x in out) == sorted(ids[:-1]) and failed == ["bad"]

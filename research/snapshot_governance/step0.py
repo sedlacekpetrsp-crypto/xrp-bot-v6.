@@ -50,9 +50,10 @@ DETAIL_Q = """query($ids:[String]!){proposals(first:1000,where:{id_in:$ids}){id 
 
 
 def scan_titles():
-    """Vrátí (matching_ids, total_scanned). Kurzor end_gte, dedup id; při >1000 se stejným end posun o 1 s."""
+    """Vrátí (matching_ids, total_scanned, pages, last_end). Kurzor end_gte, dedup id; konec jen při prázdné stránce
+    nebo bez posunu (oprava běhu 51683377000: hub může vrátit < 1000 řádků i uprostřed historie)."""
     seen, matches = set(), []
-    cur, pages = START, 0
+    cur, pages, last = START, 0, START
     while cur < STOP:
         rows = gql(SCAN_Q, {"gte": cur, "lt": STOP})["proposals"]
         pages += 1
@@ -67,21 +68,35 @@ def scan_titles():
             if REGEX.search(r.get("title") or ""):
                 matches.append(r["id"])
         last = rows[-1]["end"]
-        if len(rows) < 1000:
-            break
-        cur = last + 1 if (new == 0 or last == cur) else last
-        if pages % 25 == 0:
+        nxt = last if (new > 0 and last > cur) else last + 1
+        if nxt <= cur:
+            nxt = cur + 1
+        cur = nxt
+        if pages % 50 == 0:
             print(f"sken: stránek {pages}, návrhů {len(seen)}, shod {len(matches)}, end {dt.datetime.utcfromtimestamp(last)}", flush=True)
-        time.sleep(0.7)
-    return matches, len(seen), pages
+        time.sleep(0.8)
+    return matches, len(seen), pages, last
 
 
-def fetch_details(ids):
-    out = []
-    for i in range(0, len(ids), 200):
-        out += gql(DETAIL_Q, {"ids": ids[i:i + 200]})["proposals"]
-        time.sleep(0.7)
-    return out
+def fetch_details(ids, batch=25):
+    """Detaily po malých dávkách; při chybě dávku půlí až na 1 id (oprava: dávka 200 vracela HTTP 500).
+    Id, které ani samostatně nejde načíst, se eviduje jako nenačtené (ne tiše vynechané)."""
+    out, failed = [], []
+
+    def get(chunk):
+        try:
+            return gql(DETAIL_Q, {"ids": chunk}, tries=3)["proposals"]
+        except RuntimeError:
+            if len(chunk) == 1:
+                failed.append(chunk[0])
+                return []
+            h = len(chunk) // 2
+            return get(chunk[:h]) + get(chunk[h:])
+
+    for i in range(0, len(ids), batch):
+        out += get(ids[i:i + batch])
+        time.sleep(0.8)
+    return out, failed
 
 
 def symbol_of(p):
@@ -147,10 +162,11 @@ def verdict(n_dev, n_hold, pit_share):
 def main(out_dir):
     res = {"protocol": "research/snapshot_governance/PROTOCOL.md", "started_utc": dt.datetime.utcnow().isoformat() + "Z"}
     try:
-        ids, scanned, pages = scan_titles()
-        res.update(scanned_closed=scanned, scan_pages=pages, title_regex_matches=len(ids))
-        props = fetch_details(ids)
-        res["details_fetched"] = len(props)
+        ids, scanned, pages, last_end = scan_titles()
+        res.update(scanned_closed=scanned, scan_pages=pages, title_regex_matches=len(ids),
+                   scan_last_end_utc=dt.datetime.utcfromtimestamp(last_end).isoformat() + "Z")
+        props, failed = fetch_details(ids)
+        res.update(details_fetched=len(props), details_failed=len(failed))
         win = [p for p in props if winner_first_majority(p)]
         res["first_choice_majority"] = len(win)
         cand = []
@@ -186,7 +202,8 @@ def main(out_dir):
             top_symbols=collections.Counter(e["symbol"] for e in ev).most_common(10),
             by_keyword=kw.most_common(), events_by_year=sorted(collections.Counter(
                 dt.datetime.utcfromtimestamp(e["end"]).year for e in ev).items()),
-            verdict=verdict(len(dev), len(hold), pit_share) if res["vision_unreachable"] == 0 else "BLOCKER_ACCESS",
+            verdict=verdict(len(dev), len(hold), pit_share)
+            if res["vision_unreachable"] == 0 and len(failed) <= 0.05 * max(len(ids), 1) else "BLOCKER_ACCESS",
         )
         with open(f"{out_dir}/events.csv", "w") as f:
             f.write("id,symbol,end_utc,created_utc,ipfs,space,verified,split,title\n")
