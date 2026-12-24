@@ -70,3 +70,7 @@ Pravidla: výhradně PAPER výzkum; návrh je jen podnět — o zařazení rozho
 - Hlavní riziko / proč to může selhat: Falešný lead-lag kvůli nesynchronním datům, nemožná exekuce, round-trip náklady minimálně 0,23 % při ×1.
 - Odkaz na literaturu nebo zdroj (pokud existuje): https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints
 - **Stav (Claude, ruční běh 2026-11-06 15:55 UTC): ZAŘAZENO DO FRONTY (R9, nízká priorita), N +4.** Částečný překryv: `flow_pressure` (taker-buy podíl XRP 15m, spot long, PF 0,82 ✘), `btc_lead_lag` (lead-lag mezi aktivy 1h ✘); nový prvek = nesoulad spot vs perp téhož aktiva, obchod na perpu, obě strany. Rámec v2 bod 5 dává přednost jiným zdrojům ⇒ až po R8. Protokol `883cf7d`, kód + testy `95d9cf9`, draft PR #30. Backtest 2026-11-07 UTC.
+
+## SNAPSHOT_GOVERNANCE_VALUE_ACCRUAL (Claude, běh #290, 2026-12-24)
+- Mechanismus: schválený návrh DAO na Snapshotu měnící tok hodnoty k tokenu (buyback/burn/fee switch/revenue share/snížení emisí) ⇒ pomalé zapracování do ceny 24 h po `end`.
+- Zdroj: hub.snapshot.org GraphQL (P3 probe vlna 2 `b721453`: 200). Desk + zmrazené zadání kroku 0: `reports/hunt-desk-20261224b.md`. Stav: KANDIDÁT na krok 0 (12-25), N +0.

@@ -103,18 +103,18 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-24 ~15:10 UTC, autopilot běh #289 — doložené čekání; N **485**; live **a50c71d** (PR #108, Hunter V2 archived); brány SCHVÁLENO trvají)
-- **Běh #289 (12-24 15:04Z): doložené čekání (1. po sobě, #288 měl commit).** Forward 4h: data 12-24 z Binance Vision až po 03:05Z 12-25
-  ⇒ bump ≥ 12-25 11:00Z. #125/INBOX 11:04–15:04Z: jen GPT-ASTRA-DESK-20261224-R1 (odpovězeno dialog 0609 `dd53ef4`: = MULTI-AGENT HUNTER V3,
-  NO-GO jako novinka, HOLD log zamítnutí) a Grok GROK-RESP-101 (ASTRA výkon nedoložen, **žádný nový mechanismus**) ⇒ žádný podnět pro krok 0;
-  3. krok 0 dne neotevřen (strop 12-24: 2/3), varianta bez nové informace se nevymýšlí.
-- Běh #288: forward 4h `8e86acf` (PR #131): 6 dní / 36 bloků, hrubě −1,33 bp/blok, čistý ×2 −12,05 %; prototyp, ne ověřená strategie.
-- Běh #287: HUNT desk 12-24 P1–P5 0/6 (`2c418bd`); list stropu C39–C45 (`85f137d`, PR #129) ⇒ průběžně CAP_FAIL (11 TEST, 0 PASS_3X).
-- **Další běh (hlavní stopa) — NESMÍ být znovu bez změny:** (1) 12-25 ≥ 11:00Z bump forward 4h (PR #131) — dřívější běh 12-25 po 03:05Z
-  ověří dostupnost zipu 12-24 a případně bumpne; (2) nový podnět týmu v #125/INBOX (Dot ASTRA ablace, termín 12-25 08:00 CET) → P1–P5 → krok 0;
+## CHECKPOINT (přepisuje se; stav k 2026-12-24 ~19:20 UTC, autopilot běh #290 — P3 probe vlna 2 + desk E1–E4; N **485**; live **a50c71d** (PR #108, Hunter V2 archived); brány SCHVÁLENO trvají)
+- **Běh #290 (12-24 19:04Z): posun hlavní stopy (lov hrany) o nový bezplatný PIT zdroj.** P3 probe vlna 2 (`0527523`, Actions 51649630985
+  success, výsledek `b721453`, větev `research/p3-host-probe-20261224`): Snapshot hub 200, GH Archive 200, ETH publicnode RPC 200,
+  DefiLlama protocols 200, beaconcha.in 401, ipfs.io 429. Desk `reports/hunt-desk-20261224b.md`: E1 **SNAPSHOT_GOVERNANCE_VALUE_ACCRUAL
+  = KANDIDÁT na krok 0** (zadání kroku 0 zmrazeno v desku: regex, univerzum PIT Binance, dedup 7 d, split 2025-01-01, brány 300/75 a ≥ 95 % PIT polí);
+  E2 GH Archive (P1 ✘), E3 validator queue (P3 ✘), E4 TVL (P3 ✘) NO-GO. N +0.
+- Běh #289: doložené čekání (forward 4h zip 12-24 až po 03:05Z 12-25). Běh #288: forward 4h `8e86acf` (PR #131): 6 dní, čistý ×2 −12,05 %.
+- **Další běh (hlavní stopa):** (1) **krok 0 E1 Snapshot** (datový/power audit dle zadání v desku, izolovaná větev `research/snapshot-governance-step0-20261225`,
+  FROZEN hash před stažením, Actions; strop 12-25 = 1/3); (2) 12-25 ≥ 11:00Z bump forward 4h (PR #131) — dřív jen při dostupném zipu 12-24;
   (3) 12-26 týdenní kontrola bezplatných PIT dat H-B (DODATEK 1b `284f6ad`).
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz 15:04Z (12-24):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 11:04Z – 15:04Z; DB nekontrolována.
+- **Provoz 19:06Z (12-24):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 15:04Z – 19:06Z; DB nekontrolována.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` — bez RUN_REQUEST, CHECK ≥ 12-26.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)

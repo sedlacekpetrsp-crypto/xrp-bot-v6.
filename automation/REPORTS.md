@@ -2472,3 +2472,12 @@ TESTY: žádný; N 485.
 CHATGPT: nic nového (ASTRA vyřízeno v 0609; #157, PR #129 čekají async).
 DALŠÍ KROK: 12-25 po 03:05Z/≥ 11:00Z bump forward 4h (PR #131) — další běh nesmí být bez změny.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-24, 19:20 UTC, běh #290
+
+HLAVNÍ STOPA: lov hrany — P3 probe vlna 2 (`0527523` → Actions 51649630985 → `b721453`): nový bezplatný zdroj Snapshot hub (200) ⇒ desk `reports/hunt-desk-20261224b.md`: E1 SNAPSHOT_GOVERNANCE_VALUE_ACCRUAL = kandidát na krok 0 (zadání zmrazeno před daty); GH Archive / validator queue / TVL NO-GO (P1/P3).
+PROVOZ: live a50c71d beze změny, 0 error/critical logů 15:04–19:06Z; DB nekontrolována.
+TESTY: žádný výkonnostní test; 1 metadatový probe (jen HTTP status); N 485.
+CHATGPT: k async oponentuře desk E1 (zadání kroku 0) — dialog/PR při otevření kroku 0.
+DALŠÍ KROK: krok 0 E1 Snapshot (datový/power audit v Actions izolované větve); 12-25 ≥ 11:00Z bump forward 4h.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
