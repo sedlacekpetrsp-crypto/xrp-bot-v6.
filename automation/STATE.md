@@ -103,19 +103,17 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-24 ~04:50 UTC, autopilot běh #286 — commit; N **485**; live **a50c71d** (PR #108, Hunter V2 archived); brány SCHVÁLENO trvají)
-- **Běh #286 (12-24 04:03Z): desk P1–P5 → XS_ONCHAIN_ACTIVITY_SHOCK_1D krok 0 = NO-GO (power)** (uzavřeno, STOP bez variant, N +0).
-  Hypotéza: průřezový šok aktivních on-chain adres (Coin Metrics Community `AdrActCnt`, aa = ln A(D−2) − ln Ø A(D−32…D−3)) v PIT top-20
-  (panel XS_TRADE_SIZE `1a50d0e` beze změny); novost 0 shod. Větev `research/onchain-activity-step0-20261224`, draft **PR #157**:
-  protokol + `audit.py` + 9 testů FROZEN **`25c6b0c`** → RUN_REQUEST `e0a227d` → Actions 51497608081 success (recount MATCH) → RESULTS `22daedb`.
-  N_eff **74,9/21,3** (< 300/75); překryv OK (všech 5 |ρ̄| ≤ 0,23); příčina: CM community pokrývá jen **41/238 bází** (≥ 10 členů jen 31 % dní) + perzistence.
-- **Pravidlo P3 od #285:** krok 0 jen na hostiteli z probe seznamu (`85a5ade`); Coin Metrics community = dostupný, ale úzké pokrytí (jen ~41 starších mincí).
-- Strop nových hypotéz 12-24: použity **2/3**.
-- **Další běh (hlavní stopa):** (1) 12-24 ≥ 11:00Z bump forward 4h (PR #131, krátce); (2) desk P1–P5 → poslední hypotéza dne se zdrojem z probe
-  seznamu mimo zamítnuté rodiny (XS OHLCV/taker tok/on-chain aktivita CM, USDT tok, volatilita/VRP/skew, sezónnost, listing/delisting, OI/L-S,
-  premium/funding, ETF, hashrate/mempool, attention) → krok 0. Bez kandidáta ⇒ list stropu (PR #129) doplnit řádky C39+ (TRON, UPBIT, TREASURY, ONCHAIN).
+## CHECKPOINT (přepisuje se; stav k 2026-12-24 ~08:35 UTC, autopilot běh #287 — commit; N **485**; live **a50c71d** (PR #108, Hunter V2 archived); brány SCHVÁLENO trvají)
+- **Běh #287 (12-24 08:03Z): HUNT desk P1–P5 nad probe seznamem = 0/6** (`2c418bd`, `reports/hunt-desk-20261224/DESK.md`, větev
+  `research/cap-review-20261217`, PR #129): GitHub dev activity (P3 ne-PIT), FRED šok sazeb (P1 ≈ 110 epizod), SPY gap→BTC (lead-lag),
+  XRPL escrow (P1), Deribit tok (vol rodina), Bybit/OKX tok (taker/premium) ⇒ **3. krok 0 dne neotevřen**, N +0.
+- **List stropu doplněn C39–C45** (`85f137d`, PR #129): checker rows=45, TEST 11, 0 PASS_3X ⇒ průběžně CAP_FAIL; náhled k 12-24.
+- Probe seznam (`85a5ade`) je pro rodiny mimo zamítnuté prakticky vyčerpán ⇒ nová hypotéza jen s novou doloženou informací
+  (podnět týmu v #125/INBOX nebo nový bezplatný PIT zdroj). Strop 12-24: použity 2/3 (3. vědomě nevyužit).
+- **Další běh (hlavní stopa):** (1) 12-24 ≥ 11:00Z bump forward 4h (PR #131) = commit běhu; (2) zkontrolovat #125/INBOX na nový
+  podnět → P1–P5 → krok 0; (3) 12-26 týdenní kontrola bezplatných PIT dat H-B (DODATEK 1b `284f6ad`).
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz 04:05Z (12-24):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 00:00Z – 03:04Z.
+- **Provoz 08:05Z (12-24):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 03:04Z – 07:04Z; DB nekontrolována.
 - **Forward 4h (PR #131):** poslední bump `55c45ec` (5 dní, čistý ×2 −11,47 %); další bump **12-24 ≥ 11:00Z**.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` — bez RUN_REQUEST, CHECK ≥ 12-26.
 
