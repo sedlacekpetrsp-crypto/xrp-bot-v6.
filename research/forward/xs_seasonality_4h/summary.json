@@ -1,47 +1,47 @@
 {
  "benchmark_long_top30_x1": {
   "max_dd": 0.025546314921658153,
-  "net_return": 0.023097705410464187
+  "net_return": 0.020098389572329234
  },
- "blocks": 30,
+ "blocks": 36,
  "daily_probes": {
-  "2026-12-22": true
+  "2026-12-23": true
  },
- "days": 5,
- "files": 1439,
+ "days": 6,
+ "files": 1499,
  "forward_start": "2026-12-18",
- "last_day": "2026-12-22",
+ "last_day": "2026-12-23",
  "pool_n": 60,
  "replay_max_rel_err": 1.838083285473231e-16,
- "run_at": "2026-12-23T11:05:13.549389+00:00",
+ "run_at": "2026-12-24T11:04:35.029204+00:00",
  "state": "RUNNING",
  "x1": {
-  "active_blocks": 30,
-  "cost_bp_per_block": 16.992268774063064,
-  "equity_end": 9318.150181486679,
-  "gross_bp_per_block": -6.152886842447554,
-  "gross_nw_t": -0.6068471294137381,
-  "legs": 360,
-  "max_dd": 0.07613508899744725,
+  "active_blocks": 36,
+  "cost_bp_per_block": 16.9243318382942,
+  "equity_end": 9350.567789761337,
+  "gross_bp_per_block": -1.3327100310446822,
+  "gross_nw_t": -0.14394823850608596,
+  "legs": 432,
+  "max_dd": 0.0750379216342667,
   "missing_legs": 0,
-  "net_return": -0.06818498185133215
+  "net_return": -0.0649432210238663
  },
  "x2": {
-  "cost_bp_per_block": 34.01231174994487,
-  "equity_end": 8852.60122870949,
-  "gross_bp_per_block": -6.152912131505947,
-  "legs": 360,
-  "max_dd": 0.11473987712905087,
+  "cost_bp_per_block": 33.87627981937834,
+  "equity_end": 8795.291352949924,
+  "gross_bp_per_block": -1.3326061289088944,
+  "legs": 432,
+  "max_dd": 0.12047086470500767,
   "missing_legs": 0,
-  "net_return": -0.11473987712905087
+  "net_return": -0.12047086470500767
  },
  "x3": {
-  "cost_bp_per_block": 51.0626004902078,
-  "equity_end": 8408.752121938172,
-  "gross_bp_per_block": -6.152937951709349,
-  "legs": 360,
-  "max_dd": 0.15912478780618278,
+  "cost_bp_per_block": 50.85809417973774,
+  "equity_end": 8271.180577992978,
+  "gross_bp_per_block": -1.3325020264015064,
+  "legs": 432,
+  "max_dd": 0.1728819422007022,
   "missing_legs": 0,
-  "net_return": -0.15912478780618278
+  "net_return": -0.1728819422007022
  }
 }
