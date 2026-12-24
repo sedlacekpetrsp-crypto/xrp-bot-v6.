@@ -1,0 +1,56 @@
+[
+ {
+  "name": "snapshot_hub_graphql",
+  "url": "https://hub.snapshot.org/graphql",
+  "status": 200,
+  "bytes": 101,
+  "content_type": "application/json",
+  "sha256": "6f856f3ee6eafd12a65d9ca962cad93c0aad4bb4fc4f41a43bdfa496f6e23034",
+  "ms": 153
+ },
+ {
+  "name": "gharchive_hourly",
+  "url": "https://data.gharchive.org/2015-01-01-15.json.gz",
+  "status": 200,
+  "bytes": 3844072,
+  "content_type": "application/gzip",
+  "sha256": "dc50a9e7cf6fd56cfbb7fa11381a6bcf3657a1e279131b66888ebbfb58652e76",
+  "ms": 159
+ },
+ {
+  "name": "eth_publicnode_rpc",
+  "url": "https://ethereum-rpc.publicnode.com",
+  "status": 200,
+  "bytes": 46,
+  "content_type": "application/json",
+  "sha256": "beb21e755c7b61faaefbe76cf86636c7fb19f2290f6fa81050a815f6566e9b4c",
+  "ms": 1359
+ },
+ {
+  "name": "beaconcha_in_api",
+  "url": "https://beaconcha.in/api/v1/epoch/1",
+  "status": 401,
+  "bytes": 0,
+  "content_type": "application/json",
+  "sha256": null,
+  "ms": 99
+ },
+ {
+  "name": "llama_protocols",
+  "url": "https://api.llama.fi/protocols",
+  "status": 200,
+  "bytes": 10000552,
+  "content_type": "application/json",
+  "sha256": "740a9e541358ae8fe7d9832c9805791f3ab6332c7555a1d015dbaf437532f8b7",
+  "ms": 122
+ },
+ {
+  "name": "ipfs_gateway",
+  "url": "https://ipfs.io/ipfs/bafkqaaa",
+  "status": 429,
+  "bytes": 0,
+  "content_type": "text/plain",
+  "sha256": null,
+  "ms": 117
+ }
+]
