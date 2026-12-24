@@ -15,13 +15,13 @@ jobs:
         with: {ref: research/p3-host-probe-20261224}
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
-      - run: python -I research/p3_host_probe/probe.py research/p3_host_probe/probe_result.json
+      - run: python -I research/p3_host_probe/probe.py research/p3_host_probe/probe_result_wave2.json wave2
       - name: Commit
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          git add research/p3_host_probe/probe_result.json || exit 0
+          git add research/p3_host_probe/probe_result_wave2.json || exit 0
           git diff --cached --quiet && exit 0
-          git commit -m "P3 host probe: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          git commit -m "P3 host probe vlna 2: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
           git pull --rebase origin research/p3-host-probe-20261224 && git push origin HEAD:research/p3-host-probe-20261224

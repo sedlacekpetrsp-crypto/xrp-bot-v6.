@@ -37,9 +37,26 @@ HOSTS = [
     ("binance_vision", "https://data.binance.vision/?prefix=data/spot/daily/klines/BTCUSDT/1d/"),
 ]
 
+# Vlna 2 (běh #290, 2026-12-24): zdroje mimo zamítnuté rodiny P4, dosud neověřené z Actions.
+HOSTS_WAVE2 = [
+    ("snapshot_hub_graphql", "https://hub.snapshot.org/graphql"),
+    ("gharchive_hourly", "https://data.gharchive.org/2015-01-01-15.json.gz"),
+    ("eth_publicnode_rpc", "https://ethereum-rpc.publicnode.com"),
+    ("beaconcha_in_api", "https://beaconcha.in/api/v1/epoch/1"),
+    ("llama_protocols", "https://api.llama.fi/protocols"),
+    ("ipfs_gateway", "https://ipfs.io/ipfs/bafkqaaa"),
+]
+
+POST_BODIES = {
+    "hyperliquid_info": b'{"type":"meta"}',
+    "xrpl_s2": b'{"method":"server_info"}',
+    "snapshot_hub_graphql": b'{"query":"{proposals(first:1,orderBy:\\"created\\",orderDirection:asc){id created}}"}',
+    "eth_publicnode_rpc": b'{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}',
+}
+
 
 def probe(name, url):
-    data = b'{"type":"meta"}' if "hyperliquid" in name else (b'{"method":"server_info"}' if "xrpl" in name else None)
+    data = POST_BODIES.get(name)
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Content-Type": "application/json"})
     t = time.time()
     try:
@@ -55,7 +72,8 @@ def probe(name, url):
 
 
 if __name__ == "__main__":
-    out = [probe(n, u) for n, u in HOSTS]
+    hosts = HOSTS_WAVE2 if len(sys.argv) > 2 and sys.argv[2] == "wave2" else HOSTS
+    out = [probe(n, u) for n, u in hosts]
     for r in out:
         print(r["name"], r.get("status"), r.get("bytes"), r.get("error", ""))
     json.dump(out, open(sys.argv[1], "w"), indent=1)
