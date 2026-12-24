@@ -1,0 +1,1043 @@
+{
+ "rows": [
+  {
+   "date": "2019-05-01",
+   "onchain_supply_net": 137902000.6,
+   "llama_circ_plus_unrel": 137902011.0,
+   "gap_supply": -10.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 3490805.5
+  },
+  {
+   "date": "2019-06-01",
+   "onchain_supply_net": 37902000.6,
+   "llama_circ_plus_unrel": 37902011.0,
+   "gap_supply": -10.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 490805.5
+  },
+  {
+   "date": "2019-07-01",
+   "onchain_supply_net": 37902000.6,
+   "llama_circ_plus_unrel": 37902011.0,
+   "gap_supply": -10.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 490805.5
+  },
+  {
+   "date": "2019-08-01",
+   "onchain_supply_net": 107402000.6,
+   "llama_circ_plus_unrel": 107402011.0,
+   "gap_supply": -10.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 490695.5
+  },
+  {
+   "date": "2019-09-01",
+   "onchain_supply_net": 112402000.6,
+   "llama_circ_plus_unrel": 112402011.0,
+   "gap_supply": -10.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 487939.73
+  },
+  {
+   "date": "2019-10-01",
+   "onchain_supply_net": 108402000.6,
+   "llama_circ_plus_unrel": 113402011.0,
+   "gap_supply": -5000010.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 493882.04
+  },
+  {
+   "date": "2019-11-01",
+   "onchain_supply_net": 832053600.6,
+   "llama_circ_plus_unrel": 832053611.0,
+   "gap_supply": -10.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 935832.04
+  },
+  {
+   "date": "2019-12-01",
+   "onchain_supply_net": 876550600.6,
+   "llama_circ_plus_unrel": 876550611.0,
+   "gap_supply": -10.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 447832.04
+  },
+  {
+   "date": "2020-01-01",
+   "onchain_supply_net": 916550600.6,
+   "llama_circ_plus_unrel": 916550611.0,
+   "gap_supply": -10.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 447831.05
+  },
+  {
+   "date": "2020-02-01",
+   "onchain_supply_net": 916550600.6,
+   "llama_circ_plus_unrel": 916550611.0,
+   "gap_supply": -10.4,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 447831.05
+  },
+  {
+   "date": "2020-03-01",
+   "onchain_supply_net": 598395010.12,
+   "llama_circ_plus_unrel": 598395020.0,
+   "gap_supply": -9.88,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 447831.05
+  },
+  {
+   "date": "2020-04-01",
+   "onchain_supply_net": 762395010.12,
+   "llama_circ_plus_unrel": 762395020.0,
+   "gap_supply": -9.88,
+   "treasury_TK": 0.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": 0.0,
+   "other_T_balance": 2275024.05
+  },
+  {
+   "date": "2020-05-01",
+   "onchain_supply_net": 1143395010.12,
+   "llama_circ_plus_unrel": 1143395020.0,
+   "gap_supply": -9.88,
+   "treasury_TK": 85952000.0,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -85952000.0,
+   "other_T_balance": 261620.59
+  },
+  {
+   "date": "2020-06-01",
+   "onchain_supply_net": 2383395010.12,
+   "llama_circ_plus_unrel": 2383395020.0,
+   "gap_supply": -9.88,
+   "treasury_TK": 123718758.75,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -123718758.75,
+   "other_T_balance": 1761620.59
+  },
+  {
+   "date": "2020-07-01",
+   "onchain_supply_net": 2882712932.49,
+   "llama_circ_plus_unrel": 2882712942.0,
+   "gap_supply": -9.51,
+   "treasury_TK": 335731753.75,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -335731753.75,
+   "other_T_balance": 1095760.87
+  },
+  {
+   "date": "2020-08-01",
+   "onchain_supply_net": 3452712932.49,
+   "llama_circ_plus_unrel": 3702712942.0,
+   "gap_supply": -250000009.51,
+   "treasury_TK": 59581753.75,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -59581753.75,
+   "other_T_balance": 95760.87
+  },
+  {
+   "date": "2020-09-01",
+   "onchain_supply_net": 3752709116.41,
+   "llama_circ_plus_unrel": 4002709126.0,
+   "gap_supply": -250000009.59,
+   "treasury_TK": 46648418.57,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -46648418.57,
+   "other_T_balance": 91944.79
+  },
+  {
+   "date": "2020-10-01",
+   "onchain_supply_net": 4245584524.9,
+   "llama_circ_plus_unrel": 4245584535.0,
+   "gap_supply": -10.1,
+   "treasury_TK": 89543407.47393,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -89543407.47393,
+   "other_T_balance": 91952.18
+  },
+  {
+   "date": "2020-11-01",
+   "onchain_supply_net": 4845520928.62,
+   "llama_circ_plus_unrel": 4845520939.0,
+   "gap_supply": -10.38,
+   "treasury_TK": 187206578.823062,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -187206578.823062,
+   "other_T_balance": -10.0
+  },
+  {
+   "date": "2020-12-01",
+   "onchain_supply_net": 5945511417.27,
+   "llama_circ_plus_unrel": 6145511427.0,
+   "gap_supply": -200000009.73,
+   "treasury_TK": 41497067.47434,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -41497067.47434,
+   "other_T_balance": -10.0
+  },
+  {
+   "date": "2021-01-01",
+   "onchain_supply_net": 6795498383.66,
+   "llama_circ_plus_unrel": 6795498394.0,
+   "gap_supply": -10.34,
+   "treasury_TK": 120121679.272273,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -120121679.272273,
+   "other_T_balance": -10.0
+  },
+  {
+   "date": "2021-02-01",
+   "onchain_supply_net": 10294464743.57,
+   "llama_circ_plus_unrel": 10644464754.0,
+   "gap_supply": -350000010.43,
+   "treasury_TK": 282202958.838525,
+   "llama_unrel": 87063.0,
+   "unrel_minus_TK": -282115895.838525,
+   "other_T_balance": -10.0
+  },
+  {
+   "date": "2021-03-01",
+   "onchain_supply_net": 14294377680.73,
+   "llama_circ_plus_unrel": 15044377691.0,
+   "gap_supply": -750000010.27,
+   "treasury_TK": 353081363.328931,
+   "llama_unrel": 0.0,
+   "unrel_minus_TK": -353081363.328931,
+   "other_T_balance": -10.0
+  },
+  {
+   "date": "2021-04-01",
+   "onchain_supply_net": 18594331925.07,
+   "llama_circ_plus_unrel": 19794331935.0,
+   "gap_supply": -1200000009.93,
+   "treasury_TK": 929418077.296604,
+   "llama_unrel": 1510000000.0,
+   "unrel_minus_TK": 580581922.703396,
+   "other_T_balance": -10.0
+  },
+  {
+   "date": "2021-05-01",
+   "onchain_supply_net": 25994331926.07,
+   "llama_circ_plus_unrel": 25994331936.0,
+   "gap_supply": -9.93,
+   "treasury_TK": 867611825.556604,
+   "llama_unrel": 1909997922.0,
+   "unrel_minus_TK": 1042386096.443396,
+   "other_T_balance": -1.0
+  },
+  {
+   "date": "2021-06-01",
+   "onchain_supply_net": 31994331926.07,
+   "llama_circ_plus_unrel": 31994331936.0,
+   "gap_supply": -9.93,
+   "treasury_TK": 696409382.748538,
+   "llama_unrel": 1909997922.0,
+   "unrel_minus_TK": 1213588539.251462,
+   "other_T_balance": 9.0
+  },
+  {
+   "date": "2021-07-01",
+   "onchain_supply_net": 31993553626.56,
+   "llama_circ_plus_unrel": 31993553636.0,
+   "gap_supply": -9.44,
+   "treasury_TK": 946368372.009685,
+   "llama_unrel": 2109997922.0,
+   "unrel_minus_TK": 1163629549.990315,
+   "other_T_balance": 10.0
+  },
+  {
+   "date": "2021-08-01",
+   "onchain_supply_net": 31993553626.56,
+   "llama_circ_plus_unrel": 31993553636.0,
+   "gap_supply": -9.44,
+   "treasury_TK": 718479994.329685,
+   "llama_unrel": 2209997922.0,
+   "unrel_minus_TK": 1491517927.670315,
+   "other_T_balance": 16447.0
+  },
+  {
+   "date": "2021-09-01",
+   "onchain_supply_net": 31993266836.71,
+   "llama_circ_plus_unrel": 31993266847.0,
+   "gap_supply": -10.29,
+   "treasury_TK": 726926716.600301,
+   "llama_unrel": 2309997807.0,
+   "unrel_minus_TK": 1583071090.399699,
+   "other_T_balance": 16447.0
+  },
+  {
+   "date": "2021-10-01",
+   "onchain_supply_net": 35993266836.71,
+   "llama_circ_plus_unrel": 35993266847.0,
+   "gap_supply": -10.29,
+   "treasury_TK": 1872458337.520301,
+   "llama_unrel": 2029997807.0,
+   "unrel_minus_TK": 157539469.479699,
+   "other_T_balance": 16447.0
+  },
+  {
+   "date": "2021-11-01",
+   "onchain_supply_net": 35993266836.71,
+   "llama_circ_plus_unrel": 35993266847.0,
+   "gap_supply": -10.29,
+   "treasury_TK": 267687332.480411,
+   "llama_unrel": 2029997807.0,
+   "unrel_minus_TK": 1762310474.519589,
+   "other_T_balance": 16459.4
+  },
+  {
+   "date": "2021-12-01",
+   "onchain_supply_net": 36992473236.56,
+   "llama_circ_plus_unrel": 36992473247.0,
+   "gap_supply": -10.44,
+   "treasury_TK": 901895230.832476,
+   "llama_unrel": 2529997807.0,
+   "unrel_minus_TK": 1628102576.167524,
+   "other_T_balance": 16469.4
+  },
+  {
+   "date": "2022-01-01",
+   "onchain_supply_net": 39492473236.56,
+   "llama_circ_plus_unrel": 39492473247.0,
+   "gap_supply": -10.44,
+   "treasury_TK": 1086658038.622476,
+   "llama_unrel": 2529997807.0,
+   "unrel_minus_TK": 1443339768.377524,
+   "other_T_balance": 16475.4
+  },
+  {
+   "date": "2022-02-01",
+   "onchain_supply_net": 36738784720.72,
+   "llama_circ_plus_unrel": 36738784731.0,
+   "gap_supply": -10.28,
+   "treasury_TK": 303869805.783892,
+   "llama_unrel": 2529997807.0,
+   "unrel_minus_TK": 2226128001.216108,
+   "other_T_balance": 16475.4
+  },
+  {
+   "date": "2022-03-01",
+   "onchain_supply_net": 38738784720.72,
+   "llama_circ_plus_unrel": 38738784731.0,
+   "gap_supply": -10.28,
+   "treasury_TK": 840990640.733892,
+   "llama_unrel": 2529997807.0,
+   "unrel_minus_TK": 1689007166.266108,
+   "other_T_balance": 16476.4
+  },
+  {
+   "date": "2022-04-01",
+   "onchain_supply_net": 41735713900.79,
+   "llama_circ_plus_unrel": 41735713911.0,
+   "gap_supply": -10.21,
+   "treasury_TK": 989789980.804258,
+   "llama_unrel": 2529997807.0,
+   "unrel_minus_TK": 1540207826.195742,
+   "other_T_balance": 16476.51
+  },
+  {
+   "date": "2022-05-01",
+   "onchain_supply_net": 41735602226.54,
+   "llama_circ_plus_unrel": 41735602237.0,
+   "gap_supply": -10.46,
+   "treasury_TK": 132675705.448259,
+   "llama_unrel": 2729997807.0,
+   "unrel_minus_TK": 2597322101.551741,
+   "other_T_balance": 16521.0
+  },
+  {
+   "date": "2022-06-01",
+   "onchain_supply_net": 38735602226.54,
+   "llama_circ_plus_unrel": 35100967662.0,
+   "gap_supply": 3634634564.54,
+   "treasury_TK": 4048145348.396438,
+   "llama_unrel": 4048145348.0,
+   "unrel_minus_TK": -0.396438,
+   "other_T_balance": 16560.6
+  },
+  {
+   "date": "2022-07-01",
+   "onchain_supply_net": 32133194620.28,
+   "llama_circ_plus_unrel": 28399761251.0,
+   "gap_supply": 3733433369.28,
+   "treasury_TK": 870735662.222628,
+   "llama_unrel": 870735662.0,
+   "unrel_minus_TK": -0.222628,
+   "other_T_balance": 16560.72
+  },
+  {
+   "date": "2022-08-01",
+   "onchain_supply_net": 32130268669.28,
+   "llama_circ_plus_unrel": 28396304934.0,
+   "gap_supply": 3733963735.28,
+   "treasury_TK": 431800609.516628,
+   "llama_unrel": 431800610.0,
+   "unrel_minus_TK": 0.483372,
+   "other_T_balance": 16560.72
+  },
+  {
+   "date": "2022-09-01",
+   "onchain_supply_net": 33130268669.28,
+   "llama_circ_plus_unrel": 29396777726.0,
+   "gap_supply": 3733490943.28,
+   "treasury_TK": 425015608.006628,
+   "llama_unrel": 425015608.0,
+   "unrel_minus_TK": -0.006628,
+   "other_T_balance": 25135.64
+  },
+  {
+   "date": "2022-10-01",
+   "onchain_supply_net": 34130268669.28,
+   "llama_circ_plus_unrel": 30397133472.0,
+   "gap_supply": 3733135197.28,
+   "treasury_TK": 785212084.886628,
+   "llama_unrel": 785212085.0,
+   "unrel_minus_TK": 0.113372,
+   "other_T_balance": 25151.12
+  },
+  {
+   "date": "2022-11-01",
+   "onchain_supply_net": 36129151181.35,
+   "llama_circ_plus_unrel": 32396313893.0,
+   "gap_supply": 3732837288.35,
+   "treasury_TK": 968799768.433508,
+   "llama_unrel": 968799768.0,
+   "unrel_minus_TK": -0.433508,
+   "other_T_balance": 24447.53
+  },
+  {
+   "date": "2022-12-01",
+   "onchain_supply_net": 37129151181.35,
+   "llama_circ_plus_unrel": 33897193938.0,
+   "gap_supply": 3231957243.35,
+   "treasury_TK": 2076687532.102908,
+   "llama_unrel": 2076687532.0,
+   "unrel_minus_TK": -0.102908,
+   "other_T_balance": 24454.64
+  },
+  {
+   "date": "2023-01-01",
+   "onchain_supply_net": 37125522525.96,
+   "llama_circ_plus_unrel": 35193635272.0,
+   "gap_supply": 1931887253.96,
+   "treasury_TK": 3476824598.482228,
+   "llama_unrel": 3476824598.0,
+   "unrel_minus_TK": -0.482228,
+   "other_T_balance": 24811.26
+  },
+  {
+   "date": "2023-02-01",
+   "onchain_supply_net": 37125522525.96,
+   "llama_circ_plus_unrel": 35193371453.0,
+   "gap_supply": 1932151072.96,
+   "treasury_TK": 1188789845.717138,
+   "llama_unrel": 1188789846.0,
+   "unrel_minus_TK": 0.282862,
+   "other_T_balance": 25811.26
+  },
+  {
+   "date": "2023-03-01",
+   "onchain_supply_net": 40125091004.55,
+   "llama_circ_plus_unrel": 38192011718.0,
+   "gap_supply": 1933079286.55,
+   "treasury_TK": 849100390.597648,
+   "llama_unrel": 849100391.0,
+   "unrel_minus_TK": 0.402352,
+   "other_T_balance": 25991.26
+  },
+  {
+   "date": "2023-04-01",
+   "onchain_supply_net": 44125091004.55,
+   "llama_circ_plus_unrel": 42189448674.0,
+   "gap_supply": 1935642330.55,
+   "treasury_TK": 1071556704.946129,
+   "llama_unrel": 1071556705.0,
+   "unrel_minus_TK": 0.053871,
+   "other_T_balance": 25982.0
+  },
+  {
+   "date": "2023-05-01",
+   "onchain_supply_net": 45124710613.33,
+   "llama_circ_plus_unrel": 43173897250.0,
+   "gap_supply": 1950813363.33,
+   "treasury_TK": 838940849.224505,
+   "llama_unrel": 838940849.0,
+   "unrel_minus_TK": -0.224505,
+   "other_T_balance": 26096.0
+  },
+  {
+   "date": "2023-06-01",
+   "onchain_supply_net": 46124710613.33,
+   "llama_circ_plus_unrel": 43947285515.0,
+   "gap_supply": 2177425098.33,
+   "treasury_TK": 1092723034.453641,
+   "llama_unrel": 1092723034.0,
+   "unrel_minus_TK": -0.453641,
+   "other_T_balance": 26097.01
+  },
+  {
+   "date": "2023-07-01",
+   "onchain_supply_net": 43023173889.41,
+   "llama_circ_plus_unrel": 41140312212.0,
+   "gap_supply": 1882861677.41,
+   "treasury_TK": 297227664.211658,
+   "llama_unrel": 297227664.0,
+   "unrel_minus_TK": -0.211658,
+   "other_T_balance": 26313.8
+  },
+  {
+   "date": "2023-08-01",
+   "onchain_supply_net": 44022577863.27,
+   "llama_circ_plus_unrel": 42662307966.0,
+   "gap_supply": 1360269897.27,
+   "treasury_TK": 820199769.070292,
+   "llama_unrel": 820199769.0,
+   "unrel_minus_TK": -0.070292,
+   "other_T_balance": 23.76
+  },
+  {
+   "date": "2023-09-01",
+   "onchain_supply_net": 42822577863.27,
+   "llama_circ_plus_unrel": 41083610024.0,
+   "gap_supply": 1738967839.27,
+   "treasury_TK": 441070120.938951,
+   "llama_unrel": 441070121.0,
+   "unrel_minus_TK": 0.061049,
+   "other_T_balance": 24.76
+  },
+  {
+   "date": "2023-10-01",
+   "onchain_supply_net": 43822280861.85,
+   "llama_circ_plus_unrel": 42519815956.0,
+   "gap_supply": 1302464905.85,
+   "treasury_TK": 871615645.418869,
+   "llama_unrel": 871615645.0,
+   "unrel_minus_TK": -0.418869,
+   "other_T_balance": 24.76
+  },
+  {
+   "date": "2023-11-01",
+   "onchain_supply_net": 44822236505.55,
+   "llama_circ_plus_unrel": 43029573526.0,
+   "gap_supply": 1792662979.55,
+   "treasury_TK": 382950194.362516,
+   "llama_unrel": 382950194.0,
+   "unrel_minus_TK": -0.362516,
+   "other_T_balance": 54.76
+  },
+  {
+   "date": "2023-12-01",
+   "onchain_supply_net": 47821586477.91,
+   "llama_circ_plus_unrel": 46393432337.0,
+   "gap_supply": 1428154140.91,
+   "treasury_TK": 733280374.445952,
+   "llama_unrel": 740085525.0,
+   "unrel_minus_TK": 6805150.554048,
+   "other_T_balance": 254.76
+  },
+  {
+   "date": "2024-01-01",
+   "onchain_supply_net": 48820257081.6,
+   "llama_circ_plus_unrel": 46997661998.0,
+   "gap_supply": 1822595083.6,
+   "treasury_TK": 345744471.710301,
+   "llama_unrel": 345744472.0,
+   "unrel_minus_TK": 0.289699,
+   "other_T_balance": 556.03
+  },
+  {
+   "date": "2024-02-01",
+   "onchain_supply_net": 51819943500.92,
+   "llama_circ_plus_unrel": 50483448061.0,
+   "gap_supply": 1336495439.92,
+   "treasury_TK": 831740047.278233,
+   "llama_unrel": 831740047.0,
+   "unrel_minus_TK": -0.278233,
+   "other_T_balance": 592.53
+  },
+  {
+   "date": "2024-03-01",
+   "onchain_supply_net": 52819252966.74,
+   "llama_circ_plus_unrel": 51210584522.0,
+   "gap_supply": 1608668444.74,
+   "treasury_TK": 608215130.516641,
+   "llama_unrel": 559215131.0,
+   "unrel_minus_TK": -48999999.516641,
+   "other_T_balance": 607.23
+  },
+  {
+   "date": "2024-04-01",
+   "onchain_supply_net": 54818486881.16,
+   "llama_circ_plus_unrel": 53290259259.0,
+   "gap_supply": 1528227622.16,
+   "treasury_TK": 639614385.382636,
+   "llama_unrel": 639614385.0,
+   "unrel_minus_TK": -0.382636,
+   "other_T_balance": 875.66
+  },
+  {
+   "date": "2024-05-01",
+   "onchain_supply_net": 57816920358.94,
+   "llama_circ_plus_unrel": 56230272204.0,
+   "gap_supply": 1586648154.94,
+   "treasury_TK": 581181885.110081,
+   "llama_unrel": 581181885.0,
+   "unrel_minus_TK": -0.110081,
+   "other_T_balance": 1178.44
+  },
+  {
+   "date": "2024-06-01",
+   "onchain_supply_net": 58816920358.94,
+   "llama_circ_plus_unrel": 57259053461.0,
+   "gap_supply": 1557866897.94,
+   "treasury_TK": 609945049.181437,
+   "llama_unrel": 609945049.0,
+   "unrel_minus_TK": -0.181437,
+   "other_T_balance": 1466.65
+  },
+  {
+   "date": "2024-07-01",
+   "onchain_supply_net": 59810978026.28,
+   "llama_circ_plus_unrel": 58071880279.0,
+   "gap_supply": 1739097747.28,
+   "treasury_TK": 427638272.980977,
+   "llama_unrel": 427638273.0,
+   "unrel_minus_TK": 0.019023,
+   "other_T_balance": 2100.07
+  },
+  {
+   "date": "2024-08-01",
+   "onchain_supply_net": 60810483996.28,
+   "llama_circ_plus_unrel": 59094181251.0,
+   "gap_supply": 1716302745.28,
+   "treasury_TK": 455193052.358675,
+   "llama_unrel": 455193052.0,
+   "unrel_minus_TK": -0.358675,
+   "other_T_balance": 4476.15
+  },
+  {
+   "date": "2024-09-01",
+   "onchain_supply_net": 61804200581.82,
+   "llama_circ_plus_unrel": 60728437855.0,
+   "gap_supply": 1075762726.82,
+   "treasury_TK": 1095745865.29313,
+   "llama_unrel": 1095745865.0,
+   "unrel_minus_TK": -0.29313,
+   "other_T_balance": 8940.98
+  },
+  {
+   "date": "2024-10-01",
+   "onchain_supply_net": 61801114749.53,
+   "llama_circ_plus_unrel": 60241355587.0,
+   "gap_supply": 1559759162.53,
+   "treasury_TK": 611745165.226988,
+   "llama_unrel": 611745165.0,
+   "unrel_minus_TK": -0.226988,
+   "other_T_balance": 11488.15
+  },
+  {
+   "date": "2024-11-01",
+   "onchain_supply_net": 62792161253.18,
+   "llama_circ_plus_unrel": 61549322049.0,
+   "gap_supply": 1242839204.18,
+   "treasury_TK": 928677899.935722,
+   "llama_unrel": 928677900.0,
+   "unrel_minus_TK": 0.064278,
+   "other_T_balance": 11537.97
+  },
+  {
+   "date": "2024-12-01",
+   "onchain_supply_net": 61759992172.31,
+   "llama_circ_plus_unrel": 61475844882.0,
+   "gap_supply": 284147290.31,
+   "treasury_TK": 1887379115.522025,
+   "llama_unrel": 1887379116.0,
+   "unrel_minus_TK": 0.477975,
+   "other_T_balance": 12505.46
+  },
+  {
+   "date": "2025-01-01",
+   "onchain_supply_net": 59758981643.05,
+   "llama_circ_plus_unrel": 59758981653.0,
+   "gap_supply": -9.95,
+   "treasury_TK": 2058629663.39708,
+   "llama_unrel": 2058629663.0,
+   "unrel_minus_TK": -0.39708,
+   "other_T_balance": 13769.05
+  },
+  {
+   "date": "2025-02-01",
+   "onchain_supply_net": 60744968072.27,
+   "llama_circ_plus_unrel": 60744968082.0,
+   "gap_supply": -9.73,
+   "treasury_TK": 1028679546.359525,
+   "llama_unrel": 1028779546.0,
+   "unrel_minus_TK": 99999.640475,
+   "other_T_balance": 13789.72
+  },
+  {
+   "date": "2025-03-01",
+   "onchain_supply_net": 63740716906.57,
+   "llama_circ_plus_unrel": 62740716916.0,
+   "gap_supply": 999999990.57,
+   "treasury_TK": 995394582.926613,
+   "llama_unrel": 146894582.0,
+   "unrel_minus_TK": -848500000.926613,
+   "other_T_balance": 14609.78
+  },
+  {
+   "date": "2025-04-01",
+   "onchain_supply_net": 66730698268.54,
+   "llama_circ_plus_unrel": 66730698278.0,
+   "gap_supply": -9.46,
+   "treasury_TK": 1004919716.43407,
+   "llama_unrel": 1004919716.0,
+   "unrel_minus_TK": -0.43407,
+   "other_T_balance": 15297.21
+  },
+  {
+   "date": "2025-05-01",
+   "onchain_supply_net": 71712609816.63,
+   "llama_circ_plus_unrel": 71712609826.0,
+   "gap_supply": -9.37,
+   "treasury_TK": 942398292.53416,
+   "llama_unrel": 942398292.0,
+   "unrel_minus_TK": -0.53416,
+   "other_T_balance": 15789.44
+  },
+  {
+   "date": "2025-06-01",
+   "onchain_supply_net": 77704956294.19,
+   "llama_circ_plus_unrel": 77704956304.0,
+   "gap_supply": -9.81,
+   "treasury_TK": 1399556987.120825,
+   "llama_unrel": 1399556987.0,
+   "unrel_minus_TK": -0.120825,
+   "other_T_balance": 15917.3
+  },
+  {
+   "date": "2025-07-01",
+   "onchain_supply_net": 80699138040.64,
+   "llama_circ_plus_unrel": 80699138050.0,
+   "gap_supply": -9.36,
+   "treasury_TK": 580984555.260873,
+   "llama_unrel": 394284555.0,
+   "unrel_minus_TK": -186700000.260873,
+   "other_T_balance": 19315.67
+  },
+  {
+   "date": "2025-08-01",
+   "onchain_supply_net": 82682101498.74,
+   "llama_circ_plus_unrel": 82682101508.0,
+   "gap_supply": -9.26,
+   "treasury_TK": 949681989.921275,
+   "llama_unrel": 1053903194.0,
+   "unrel_minus_TK": 104221204.078725,
+   "other_T_balance": 19449.94
+  },
+  {
+   "date": "2025-09-01",
+   "onchain_supply_net": 82633074941.04,
+   "llama_circ_plus_unrel": 82633074951.0,
+   "gap_supply": -9.96,
+   "treasury_TK": 3046400551.474504,
+   "llama_unrel": 3036185551.0,
+   "unrel_minus_TK": -10215000.474504,
+   "other_T_balance": 19650.21
+  },
+  {
+   "date": "2025-10-01",
+   "onchain_supply_net": 78626837314.93,
+   "llama_circ_plus_unrel": 78631384793.0,
+   "gap_supply": -4547478.07,
+   "treasury_TK": 2892213156.28359,
+   "llama_unrel": 2891945731.0,
+   "unrel_minus_TK": -267425.28359,
+   "other_T_balance": 20157.47
+  },
+  {
+   "date": "2025-11-01",
+   "onchain_supply_net": 78553499871.12,
+   "llama_circ_plus_unrel": 78553499881.0,
+   "gap_supply": -9.88,
+   "treasury_TK": 1196167509.543957,
+   "llama_unrel": 1196167509.0,
+   "unrel_minus_TK": -0.543957,
+   "other_T_balance": 21217.97
+  },
+  {
+   "date": "2025-12-01",
+   "onchain_supply_net": 78506695194.93,
+   "llama_circ_plus_unrel": 78506695204.0,
+   "gap_supply": -9.07,
+   "treasury_TK": 352425615.767074,
+   "llama_unrel": 352425615.0,
+   "unrel_minus_TK": -0.767074,
+   "other_T_balance": 21239.1
+  },
+  {
+   "date": "2026-01-01",
+   "onchain_supply_net": 81491318933.58,
+   "llama_circ_plus_unrel": 81491318943.0,
+   "gap_supply": -9.42,
+   "treasury_TK": 651269599.126213,
+   "llama_unrel": 469074702.0,
+   "unrel_minus_TK": -182194897.126213,
+   "other_T_balance": 21268.55
+  },
+  {
+   "date": "2026-02-01",
+   "onchain_supply_net": 83430117659.39,
+   "llama_circ_plus_unrel": 83430117669.0,
+   "gap_supply": -9.61,
+   "treasury_TK": 509007852.817339,
+   "llama_unrel": 509007852.0,
+   "unrel_minus_TK": -0.817339,
+   "other_T_balance": 21721.58
+  },
+  {
+   "date": "2026-03-01",
+   "onchain_supply_net": 85402264685.44,
+   "llama_circ_plus_unrel": 85402264695.0,
+   "gap_supply": -9.56,
+   "treasury_TK": 679523804.24171,
+   "llama_unrel": 800818804.0,
+   "unrel_minus_TK": 121294999.75829,
+   "other_T_balance": 22975.04
+  },
+  {
+   "date": "2026-04-01",
+   "onchain_supply_net": 86388609204.44,
+   "llama_circ_plus_unrel": 86388609214.0,
+   "gap_supply": -9.56,
+   "treasury_TK": 1756250815.429065,
+   "llama_unrel": 1756250815.0,
+   "unrel_minus_TK": -0.429065,
+   "other_T_balance": 23191.04
+  },
+  {
+   "date": "2026-05-01",
+   "onchain_supply_net": 87369803784.29,
+   "llama_circ_plus_unrel": 87369803794.0,
+   "gap_supply": -9.71,
+   "treasury_TK": 194192899.769371,
+   "llama_unrel": 194192899.0,
+   "unrel_minus_TK": -0.769371,
+   "other_T_balance": 23401.21
+  },
+  {
+   "date": "2026-06-01",
+   "onchain_supply_net": 89353194544.22,
+   "llama_circ_plus_unrel": 89353194554.0,
+   "gap_supply": -9.78,
+   "treasury_TK": 659676910.235164,
+   "llama_unrel": 659676910.0,
+   "unrel_minus_TK": -0.235164,
+   "other_T_balance": 23684.52
+  },
+  {
+   "date": "2026-07-01",
+   "onchain_supply_net": 89324116432.78,
+   "llama_circ_plus_unrel": 89324116442.0,
+   "gap_supply": -9.22,
+   "treasury_TK": 1533366076.045784,
+   "llama_unrel": 1533366076.0,
+   "unrel_minus_TK": -0.045784,
+   "other_T_balance": 23796.02
+  },
+  {
+   "date": "2026-08-01",
+   "onchain_supply_net": 90282521629.96,
+   "llama_circ_plus_unrel": 90282521639.0,
+   "gap_supply": -9.04,
+   "treasury_TK": 526170677.958972,
+   "llama_unrel": 423270677.0,
+   "unrel_minus_TK": -102900000.958972,
+   "other_T_balance": 23800.02
+  },
+  {
+   "date": "2026-09-01",
+   "onchain_supply_net": 94269150951.91,
+   "llama_circ_plus_unrel": 94269150961.0,
+   "gap_supply": -9.09,
+   "treasury_TK": 2478019054.36624,
+   "llama_unrel": 2478019054.0,
+   "unrel_minus_TK": -0.36624,
+   "other_T_balance": 23936.24
+  },
+  {
+   "date": "2026-10-01",
+   "onchain_supply_net": 94257435806.76,
+   "llama_circ_plus_unrel": 94257435816.0,
+   "gap_supply": -9.24,
+   "treasury_TK": 1862174720.203618,
+   "llama_unrel": 1862174720.0,
+   "unrel_minus_TK": -0.203618,
+   "other_T_balance": 24737.26
+  },
+  {
+   "date": "2026-11-01",
+   "onchain_supply_net": 94245475616.15,
+   "llama_circ_plus_unrel": 94245475626.0,
+   "gap_supply": -9.85,
+   "treasury_TK": 2084651138.885452,
+   "llama_unrel": 1801951138.0,
+   "unrel_minus_TK": -282700000.885452,
+   "other_T_balance": 25002.54
+  }
+ ],
+ "unrel_equals_treasury_TK": {
+  "max_abs_diff_usdt": 2597322101.551741,
+  "months": 79
+ },
+ "gap_2024": {
+  "2024-01-01": 1822595083.6,
+  "2025-01-01": -9.95,
+  "implied_2024_residual": -1822595093.55
+ },
+ "gap_after_2025": {
+  "max_abs": 999999990.57,
+  "months": 23
+ },
+ "months_2024": {
+  "2024-01-01": {
+   "gap": 1822595083.6,
+   "TK": 345744471.710301
+  },
+  "2024-02-01": {
+   "gap": 1336495439.92,
+   "TK": 831740047.278233
+  },
+  "2024-03-01": {
+   "gap": 1608668444.74,
+   "TK": 608215130.516641
+  },
+  "2024-04-01": {
+   "gap": 1528227622.16,
+   "TK": 639614385.382636
+  },
+  "2024-05-01": {
+   "gap": 1586648154.94,
+   "TK": 581181885.110081
+  },
+  "2024-06-01": {
+   "gap": 1557866897.94,
+   "TK": 609945049.181437
+  },
+  "2024-07-01": {
+   "gap": 1739097747.28,
+   "TK": 427638272.980977
+  },
+  "2024-08-01": {
+   "gap": 1716302745.28,
+   "TK": 455193052.358675
+  },
+  "2024-09-01": {
+   "gap": 1075762726.82,
+   "TK": 1095745865.29313
+  },
+  "2024-10-01": {
+   "gap": 1559759162.53,
+   "TK": 611745165.226988
+  },
+  "2024-11-01": {
+   "gap": 1242839204.18,
+   "TK": 928677899.935722
+  },
+  "2024-12-01": {
+   "gap": 284147290.31,
+   "TK": 1887379115.522025
+  }
+ },
+ "pit_base_T": {
+  "first_event": {
+   "THPvaUhoh2Qn2y9THCZML3H815hhFhn5YC": {
+    "ts": 1555401072,
+    "utc": "2019-04-16T07:51:12+00:00",
+    "kind": "transfer",
+    "from": "THPvaUhoh2Qn2y9THCZML3H815hhFhn5YC",
+    "to": "TTA2TkJRCqG4sfrwHhGAUnFdXDc2fNQhGj",
+    "amount_usdt": 0.1
+   },
+   "TKHuVq1oKVruCGLvqVexFs6dawKv6fQgFs": {
+    "ts": 1588012989,
+    "utc": "2020-04-27T18:43:09+00:00",
+    "kind": "transfer",
+    "from": "THPvaUhoh2Qn2y9THCZML3H815hhFhn5YC",
+    "to": "TKHuVq1oKVruCGLvqVexFs6dawKv6fQgFs",
+    "amount_usdt": 10.0
+   },
+   "TBPxhVAsuzoFnKyXtc1o2UySEydPHgATto": {
+    "ts": 1619019855,
+    "utc": "2021-04-21T15:44:15+00:00",
+    "kind": "transfer",
+    "from": "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb",
+    "to": "TBPxhVAsuzoFnKyXtc1o2UySEydPHgATto",
+    "amount_usdt": 1.0
+   },
+   "TRLi4KskHxfACnxKzLrf2wNHauWUQpwziN": {
+    "ts": 1636367478,
+    "utc": "2021-11-08T10:31:18+00:00",
+    "kind": "transfer",
+    "from": "TNXoiAJ3dct8Fjg4M9fkLFh9S2v9TXc32G",
+    "to": "TRLi4KskHxfACnxKzLrf2wNHauWUQpwziN",
+    "amount_usdt": 10.0
+   }
+  },
+  "issue_redeem_callers": {
+   "THPvaUhoh2Qn2y9THCZML3H815hhFhn5YC": {
+    "Issue": 179,
+    "Redeem": 12
+   },
+   "TYn9kGVaNbXCsdqDCvKu4ubDvj3ZSxmyN1": {
+    "Issue": 1,
+    "Redeem": 0
+   },
+   "TRLi4KskHxfACnxKzLrf2wNHauWUQpwziN": {
+    "Issue": 106,
+    "Redeem": 24
+   },
+   "TKHuVq1oKVruCGLvqVexFs6dawKv6fQgFs": {
+    "Issue": 1,
+    "Redeem": 0
+   }
+  },
+  "mint_recipients": {
+   "THPvaUhoh2Qn2y9THCZML3H815hhFhn5YC": 179,
+   "TBPxhVAsuzoFnKyXtc1o2UySEydPHgATto": 108
+  },
+  "events_before_first_use": 0
+ },
+ "inputs": {
+  "events_tron": "f797b86d87e176b60d5c1b15f5d422f6409688a0a454dcbbbe47f667b9f15de1",
+  "llama_tron_raw": "71eb0cd18ce913e640208b3a45ba4c2ab10670543343052912c46159be5672c7",
+  "btc": "b773893ed64f1da53d6c782252343725bbd51a21041992d59e9c6b9867cf8eaf",
+  "events_extra": "acb82030d2e6a3ee0ff0fd50bf7cf14402441aee007799db9f680c00500b99b2",
+  "issuers_json": "907af252df19bd0b1610617fd29f2b565e3d9ea3464d8d63d7fc26d0fed7d725"
+ }
+}

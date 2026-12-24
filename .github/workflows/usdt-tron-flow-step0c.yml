@@ -1,0 +1,44 @@
+name: USDT_TRON_FLOW krok 0c (dobová PIT mapa emitenta na Tronu, bez budoucích výnosů, PAPER, N +0)
+# research/usdt_tron_flow_step0c/PROTOCOL_0C.md (FROZEN). Jen TronGrid bez klíče. Žádné secrets. Bez `|| true`.
+on:
+  push:
+    branches: [research/usdt-tron-flow-step0c-20261223]
+    paths: ['research/usdt_tron_flow_step0c/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: usdt-tron-flow-step0c
+  cancel-in-progress: false
+jobs:
+  step0c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: research/usdt-tron-flow-step0c-20261223}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Freeze check
+        run: sha256sum -c research/usdt_tron_flow_step0c/FROZEN.sha256 && sha256sum -c research/usdt_tron_flow_step0/FROZEN.sha256 && sha256sum -c research/usdt_mint_flow_step0b/FROZEN.sha256
+      - name: Offline tests
+        run: pip install -q pytest numpy && python -m pytest -q -p no:cacheprovider tests/test_usdt_tron_flow_step0c.py tests/test_usdt_tron_flow_step0.py
+      - name: Fetch (TronGrid Issue/Redeem, volající, transfery emitentů, sonda)
+        run: python -I research/usdt_tron_flow_step0c/audit_0c.py fetch --outdir research/usdt_tron_flow_step0c/run
+      - name: Analyze
+        run: python -I research/usdt_tron_flow_step0c/audit_0c.py analyze --outdir research/usdt_tron_flow_step0c/run
+      - name: Independent recount (MISMATCH ⇒ fail)
+        run: python -I research/usdt_tron_flow_step0c/recount_0c.py --outdir research/usdt_tron_flow_step0c/run
+      - name: Commit results (retry on concurrent pushes)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/usdt_tron_flow_step0c/run/ || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "USDT_TRON_FLOW krok 0c: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/usdt-tron-flow-step0c-20261223 && git push origin HEAD:research/usdt-tron-flow-step0c-20261223 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

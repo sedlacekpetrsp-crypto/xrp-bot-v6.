@@ -1,0 +1,6 @@
+{
+ "verdict": "DATA_BLOCKED",
+ "blocked_chains": [
+  "ETH"
+ ]
+}
