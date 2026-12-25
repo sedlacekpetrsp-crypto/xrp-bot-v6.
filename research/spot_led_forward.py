@@ -20,7 +20,8 @@ BUILD = 'SPOT_LED_MULTI_5M_FORWARD_V1'
 SERVICE = 'srv-dang770ae00c73em1sm0'
 STATE_TABLE = 'spot_led_multi_forward_v1_state'
 EVENT_TABLE = 'spot_led_multi_forward_v1_events'
-SPOT, PERP = 'https://api.binance.com', 'https://fapi.binance.com'
+SPOT, PERP = 'https://data-api.binance.vision', 'https://fapi.binance.com'
+MAX_FUNDING_GAP = 60_000
 
 
 def finite(v):
@@ -33,7 +34,7 @@ def initial():
     return dict(build=BUILD, cash=START_CASH, equity=START_CASH, peak=START_CASH,
                 max_dd=0., positions={}, last_signal={}, last_tick=0, trades=0,
                 eligible_trades=0, net_pnl=0., provisional_pnl_ex_funding=0., incomplete_cost_trades=0,
-                daily={}, signals=0, observed_pairs=0, rejected={}, halted=False, started_at=None)
+                daily={}, signals=0, observed_pairs=0, rejected={}, halted=False, started_at=None, api_cooldown_until=0.)
 
 
 def closed_pair(spot, perp, now):
@@ -68,6 +69,14 @@ def valid_quote(raw, now):
     except (KeyError,TypeError,ValueError,OverflowError): return None
 
 
+def valid_funding(raw,now):
+    try:
+        t=int(raw['time']); boundary=int(raw['nextFundingTime'])
+        if 0<=now-t<=MAX_QUOTE_AGE and boundary>0: return boundary
+    except (KeyError,TypeError,ValueError,OverflowError): pass
+    return None
+
+
 def entry_fill(q,side): return q['ask']*(1+ADVERSE) if side==1 else q['bid']*(1-ADVERSE)
 def exit_fill(q,side): return q['bid']*(1-ADVERSE) if side==1 else q['ask']*(1+ADVERSE)
 
@@ -97,13 +106,25 @@ def advance(state,raw_quotes,signals,funding,now):
     daily=s['daily'].setdefault(day,{'closed':0,'eligible':0,'net_pnl':0.,'incomplete_cost':0,'signals':0,'observed_pairs':0})
     for k in sorted(s['positions']):
         p=s['positions'][k]; q=quotes.get(k)
+        # Funding is independent of quote availability. Persist the earliest
+        # observed boundary before any depth/freshness return.
+        observed=funding.get(k)
+        if now-p.get('last_funding_seen',p['entry_at'])>MAX_FUNDING_GAP:
+            p['funding_uncertain']=True
+        if isinstance(observed,int):
+            p['funding_boundary']=min(p['funding_boundary'],observed)
+            p['last_funding_seen']=now
+        else:
+            p['funding_uncertain']=True
+        if now>=p['funding_boundary']:
+            p['funding_uncertain']=True
+        if p.get('funding_uncertain'):
+            s['halted']=True
         if q is None or not sufficient_exit_depth(p,q): continue
-        if isinstance(funding.get(k),int) and funding[k]<p['funding_boundary']:
-            p['funding_boundary']=funding[k]
         price=exit_fill(q,p['side'])
         # Honor actual observation, never assume a fill at the theoretical stop/open.
         loss=p['side']*(price-p['entry'])/p['entry']
-        funding_crossed=now>=p['funding_boundary']
+        funding_crossed=bool(p.get('funding_uncertain') or now>=p['funding_boundary'])
         if not (now>=p['exit_due'] or loss<=-STOP or funding_crossed): continue
         value=pnl(p,price)
         # Any funding-boundary crossing caused by a data outage makes net cost incomplete.
@@ -151,7 +172,7 @@ def advance(state,raw_quotes,signals,funding,now):
         side=int(sig['side']); price=entry_fill(q,side); qty=value/price
         if qty>(q['askqty'] if side==1 else q['bidqty']): rejection('top_book_depth');continue
         p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,qty=qty,side=side,
-               signal_close=sig['close'],exit_due=now+HOLD,funding_boundary=boundary)
+               signal_close=sig['close'],exit_due=now+HOLD,funding_boundary=boundary,last_funding_seen=now)
         s['positions'][k]=p
         events.append(dict(id=p['id']+':open',kind='OPEN',symbol=k,at=now,quote_at=q['at'],**{a:b for a,b in p.items() if a!='id'}))
     s['equity']=mark(s,quotes);s['last_tick']=now
@@ -184,16 +205,36 @@ def commit_tick(url,quotes,signals,funding,now):
     return s
 
 
+def read_cooldown(url):
+    with connect(url) as conn:
+        row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1').fetchone()
+        if not row: raise ValueError('Missing PAPER account')
+        return float(row[0].get('api_cooldown_until',0.))
+
+
+def persist_cooldown(url,deadline):
+    # Separate account state only; preserve existing positions and event history.
+    with connect(url) as conn:
+        row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
+        if not row: raise ValueError('Missing PAPER account')
+        state=row[0]
+        state['api_cooldown_until']=max(float(state.get('api_cooldown_until',0.)),float(deadline))
+        conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(state,allow_nan=False),))
+
+
 async def capture(client):
     # Only public GET. Quotes/funding are fetched once as bulk data; closed candle requests
     # only in the first 75s after a 5-minute boundary, bounded concurrency and timeouts.
+    # Reuse the app's single Binance semaphore, request spacing and Retry-After/418
+    # enforcement. Never fall back to Kraken: this hypothesis needs paired Binance data.
+    from market_data import market
     async def get(url,params=None):
-        r=await client.get(url,params=params);r.raise_for_status();return r.json()
+        return await market.request(client,'binance',url,params or {},8.)
     rawq,rawf=await asyncio.gather(get(PERP+'/fapi/v1/ticker/bookTicker'),get(PERP+'/fapi/v1/premiumIndex'))
     if not isinstance(rawq,list) or not isinstance(rawf,list): raise ValueError('Bad bulk snapshot')
     quotes={q['symbol']:q for q in rawq if q.get('symbol') in SYMBOLS}
-    funding={q['symbol']:int(q['nextFundingTime']) for q in rawf if q.get('symbol') in SYMBOLS and q.get('nextFundingTime') is not None}
     now=int(time.time()*1000); signals={}
+    initial_funding={q['symbol']:v for q in rawf if q.get('symbol') in SYMBOLS and (v:=valid_funding(q,now)) is not None}
     if 2000<=now%STEP<=ENTRY_WINDOW:
         gate=asyncio.Semaphore(4)
         async def pair(k):
@@ -212,25 +253,53 @@ async def capture(client):
             k,v=result
             if v is not None: signals[k]=v
         # Re-fetch observed quotes after obtaining closed candles to avoid retroactive fills.
-        rawq=await get(PERP+'/fapi/v1/ticker/bookTicker')
+        rawq,rawf=await asyncio.gather(get(PERP+'/fapi/v1/ticker/bookTicker'),get(PERP+'/fapi/v1/premiumIndex'))
+        if not isinstance(rawq,list) or not isinstance(rawf,list): raise ValueError('Bad bulk snapshot')
         quotes={q['symbol']:q for q in rawq if q.get('symbol') in SYMBOLS}
-    return quotes,signals,funding,int(time.time()*1000)
+    now=int(time.time()*1000)
+    funding={q['symbol']:min(v,initial_funding.get(q['symbol'],v)) for q in rawf if q.get('symbol') in SYMBOLS and (v:=valid_funding(q,now)) is not None}
+    return quotes,signals,funding,now
 
 
 async def worker(runtime,url):
     import httpx
-    ready=False
-    async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=8,max_keepalive_connections=4)) as client:
-        while True:
-            try:
-                if not ready: await asyncio.to_thread(init_db,url);ready=True
-                quotes,signals,funding,now=await capture(client)
-                state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
-                runtime.update(status='RUNNING' if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',state=state,last_error=None,verified_at=int(time.time()*1000))
-            except asyncio.CancelledError: raise
-            except Exception as exc:
-                runtime.update(status='WAIT_DATA_OR_DB',last_error=type(exc).__name__)
-            await asyncio.sleep(20 if runtime.get('last_error') is None else 60)
+    from market_data import market
+    ready=False;pending_cooldown=0.
+    while True:
+        try:
+            async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=8,max_keepalive_connections=4)) as client:
+                while True:
+                    if not ready: await asyncio.to_thread(init_db,url);ready=True
+                    # Restore own persisted ban on restart and respect live shared
+                    # guard; never invoke even a single provider request under cooldown.
+                    if pending_cooldown:
+                        await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
+                        pending_cooldown=0.
+                    deadline=max(await asyncio.to_thread(read_cooldown,url),market.blocked['binance'])
+                    if deadline>time.time():
+                        market.blocked['binance']=max(market.blocked['binance'],deadline)
+                        await asyncio.to_thread(persist_cooldown,url,deadline)
+                        runtime.update(status='WAIT_API_COOLDOWN',last_error='ProviderCooldown')
+                        await asyncio.sleep(max(1.,deadline-time.time()))
+                        continue
+                    quotes,signals,funding,now=await capture(client)
+                    state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
+                    runtime.update(status='RUNNING' if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',state=state,last_error=None,verified_at=int(time.time()*1000))
+                    await asyncio.sleep(20)
+        except asyncio.CancelledError: raise
+        except Exception as exc:
+            runtime.update(status='WAIT_DATA_OR_DB',last_error=type(exc).__name__)
+            pending_cooldown=max(pending_cooldown,market.blocked['binance'])
+            if ready:
+                try:
+                    if pending_cooldown: await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
+                    # Failed source capture creates a known uncertainty interval.
+                    # Persist it even if no executable quote exists; do not make a fill.
+                    state=await asyncio.to_thread(commit_tick,url,{},{},{},int(time.time()*1000))
+                    runtime.update(state=state)
+                except Exception:
+                    runtime.update(last_error='CaptureAndPersistenceUnavailable')
+            await asyncio.sleep(60)
 
 
 def install(app,core):
@@ -251,12 +320,13 @@ def install(app,core):
     @app.get('/spot-led-forward/status')
     async def status():
         s=runtime.get('state');fresh=0<=int(time.time()*1000)-runtime['verified_at']<90000
+        provisional=bool(s and (s['incomplete_cost_trades'] or any(p.get('funding_uncertain') for p in s['positions'].values())))
         return JSONResponse(dict(build=BUILD,mode='EXPERIMENTAL_PAPER_UNVALIDATED',orders_enabled=False,
             target_trades_per_day=100,symbols=SYMBOLS,running=bool(task and not task.done()),
             healthy=bool(fresh and runtime['status']=='RUNNING'),status=runtime['status'],
             last_error=runtime['last_error'],verified_at=runtime['verified_at'],account=s,
-            net_cost_verifiable=bool(s and not s['incomplete_cost_trades']),
-            accounting_provisional=bool(s and s['incomplete_cost_trades']),
+            net_cost_verifiable=bool(s and not provisional),
+            accounting_provisional=provisional,
             limitations='Observed bid/ask + adverse fill and fees; funding-window avoidance; no fills during stale data; no real orders; execution depth approximated by top-of-book. Not validated.',
             ),headers={'Cache-Control':'no-store'})
 
