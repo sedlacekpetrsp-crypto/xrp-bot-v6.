@@ -207,4 +207,34 @@ class RateGuardTests(unittest.IsolatedAsyncioTestCase):
         persist.assert_called_once_with('not-a-real-db',deadline)
 
 
+
+    async def test_cancel_during_error_handler_queued_write_retries_in_finally(self):
+        import asyncio, time, httpx
+        from unittest.mock import patch, Mock
+        from market_data import MarketData
+        gate=MarketData();deadline=time.time()+7200
+        class Client:
+            async def __aenter__(self): return self
+            async def __aexit__(self,*args): return False
+        persist=Mock(); reached=asyncio.Event(); attempts=0
+        async def fake_to_thread(fn,*args):
+            nonlocal attempts
+            if fn is persist:
+                attempts+=1
+                if attempts==1:
+                    reached.set()
+                    await asyncio.Future()  # queued write cancelled before starting
+            return fn(*args)
+        async def banned_then_error(client):
+            gate.blocked['binance']=deadline
+            raise RuntimeError('simulated provider ban')
+        with patch('market_data.market',gate),patch.object(httpx,'AsyncClient',return_value=Client()),patch.object(b,'init_db'),patch.object(b,'read_cooldown',return_value=0.),patch.object(b,'persist_cooldown',persist),patch.object(b,'capture',side_effect=banned_then_error),patch.object(asyncio,'to_thread',side_effect=fake_to_thread):
+            task=asyncio.create_task(b.worker({},'not-a-real-db'))
+            await asyncio.wait_for(reached.wait(),timeout=1)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError): await task
+        self.assertEqual(attempts,2)
+        persist.assert_called_once_with('not-a-real-db',deadline)
+
+
 if __name__=='__main__':unittest.main()
