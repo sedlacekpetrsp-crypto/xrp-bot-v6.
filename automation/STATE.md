@@ -109,6 +109,8 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   (7 testů, recount v exaktní Fraction — poučení z USDT_MINT 0b), run 51775486411: CHECKSUM 365/365, pokrytí 99,7 %,
   epizody **170 (vývoj 120 / holdout 50) < 300/75**, recount MATCH, ρ r1/r7 0,06/0,13 (popisně). RESULTS `628719e9`.
   Prémie USDT perzistentní (TRUE úseky ~2,6 d) ⇒ málo epizod; bez ladění. Rodina „poptávka po USDT“ (MINT/TRON/PEG) uzavřena.
+  Oponentura ChatGPT (PR #161 komentář 8064581228): **POWER_NO-GO potvrzeno**. Poučení pro další kroky 0: u 1m dat kontrolovat
+  unikátnost časů a kontinuitu (ne jen počet řádků); recount ze stejných agregátů ≠ ověření surových vstupů; výkon jen se vstupem po uzavřené svíčce.
 - **Fronta:** otevřený kandidát s doloženou silou 0; H-B POZASTAVENO (týdenní kontrola bezplatných PIT dat **≥ 12-26**).
   ⇒ **Další běh (hlavní stopa):** 12-26 krátká kontrola H-B; pak HUNT-DAILY další hypotéza s mechanismem mimo zamítnuté
   rodiny P4 a s vysokou četností nezávislých událostí (pozor: perzistentní stavové signály selhávají na P1 — preferovat
