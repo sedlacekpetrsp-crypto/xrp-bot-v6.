@@ -22,6 +22,8 @@ BUILD = 'elite-forward-paper-20261104-1'
 SERVICE = 'srv-dang770ae00c73em1sm0'
 FEE, ADVERSE, RISK, ALLOCATION = .001, .0004, .005, .35
 FAMILIES = ('V18', 'V56')
+# Owner 2026-12-25: stop both forward PAPER candidates; preserve exit management.
+ARCHIVED = True
 runtime = dict(build=BUILD, mode='PAPER', validation='EXPERIMENTAL_NOT_APPROVED',
                status='starting', last_error=None, accounts={})
 _task = None
@@ -80,7 +82,7 @@ def append_history(old, new, step):
     return result
 
 
-def advance(state, family, data, now):
+def advance(state, family, data, now, *, entries_enabled=True):
     s=copy.deepcopy(state); events=[]
     if now<=s['last_tick']: return s,events
     if s['provider'] and s['provider']!=data['provider']: raise ValueError('Provider changed; manual review required')
@@ -121,7 +123,7 @@ def advance(state, family, data, now):
             s['position']=None; exited=True
     # Entry only just after a NEW closed signal, using a contemporaneous quote.
     rg_ok, rg_mult = risk_guard.gate(s, s['cash'], now, peak=s.get('peak')) if not s['position'] else (False, 0.0)
-    if rg_ok and not s['position'] and not exited and new_signal and 0<=now-close_time<=90000 and decision[0]>0:
+    if entries_enabled and rg_ok and not s['position'] and not exited and new_signal and 0<=now-close_time<=90000 and decision[0]>0:
         entry=price*(1+ADVERSE); stop=entry-decision[0]
         if stop>0:
             loss=entry*(1+FEE)-stop*(1-ADVERSE)*(1-FEE)
@@ -153,13 +155,33 @@ def commit_tick(url,data,now):
         # Atomic books + event ledger; row locks prevent duplicate overlapping deploy workers.
         for family in FAMILIES:
             s=conn.execute('SELECT state FROM elite_forward_accounts WHERE strategy=%s FOR UPDATE',(family,)).fetchone()[0]
-            s,events=advance(s,family,data,now)
+            s,events=advance(s,family,data,now,entries_enabled=not ARCHIVED)
             for event in events:
                 conn.execute('INSERT INTO elite_forward_events VALUES (%s,%s,%s::jsonb)',(event['id'],family,json.dumps(event,allow_nan=False)))
             conn.execute('UPDATE elite_forward_accounts SET state=%s::jsonb WHERE strategy=%s',(json.dumps(s,allow_nan=False),family))
             output[family]={k:v for k,v in s.items() if k!='history'}
             output[family]['warmup_bars']=len(s['history']) if family=='V56' else len(data['V18'])
     return output
+
+
+def read_archived_accounts(url):
+    # Read-only verification. Missing or malformed rows are NOT flat.
+    output={}
+    with connect(url) as conn:
+        for family in FAMILIES:
+            row=conn.execute('SELECT state FROM elite_forward_accounts WHERE strategy=%s',(family,)).fetchone()
+            if not row or not isinstance(row[0],dict) or 'position' not in row[0]:
+                raise ValueError('Missing archived ELITE account')
+            s=row[0]
+            output[family]={k:v for k,v in s.items() if k!='history'}
+            output[family]['warmup_bars']=len(s.get('history',[]))
+    return output
+
+
+def archive_flat(accounts):
+    return set(accounts)==set(FAMILIES) and all(
+        isinstance(s,dict) and 'position' in s and s['position'] is None
+        for s in accounts.values())
 
 
 async def capture(client,api):
@@ -180,11 +202,17 @@ async def worker(core):
     async with httpx.AsyncClient() as client:
         while True:
             try:
-                if not ready:
+                if not ready and not ARCHIVED:
                     await asyncio.to_thread(init_db,core.DATABASE_URL); ready=True
+                if ARCHIVED:
+                    accounts=await asyncio.to_thread(read_archived_accounts,core.DATABASE_URL)
+                    if archive_flat(accounts):
+                        runtime.update(status='archived',last_error=None,last_verified_at=int(time.time()*1000),accounts=accounts)
+                        await asyncio.sleep(20)
+                        continue
                 data,now=await capture(client,core.BINANCE_API)
                 accounts=await asyncio.to_thread(commit_tick,core.DATABASE_URL,data,now)
-                runtime.update(status='running',last_error=None,last_saved_at=now,accounts=accounts)
+                runtime.update(status='running',last_error=None,last_saved_at=now,last_verified_at=now,accounts=accounts)
             except asyncio.CancelledError: raise
             except Exception as exc:
                 # Do not log credentials or provider URLs from network exceptions.
@@ -211,8 +239,12 @@ def install(app,core):
     @app.get('/elite-paper/status')
     async def status():
         from fastapi.responses import JSONResponse
-        return JSONResponse(dict(runtime,running=bool(_task and not _task.done()),
-            healthy=runtime['status']=='running' and time.time()*1000-runtime.get('last_saved_at',0)<90000,
+        running=bool(_task and not _task.done())
+        age=time.time()*1000-runtime.get('last_verified_at',0)
+        healthy=running and runtime['status'] in ('running','archived') and 0<=age<90000
+        return JSONResponse(dict(runtime,running=running,healthy=healthy,
+            archived=ARCHIVED,entries_enabled=not ARCHIVED,
+            flat_confirmed=ARCHIVED and healthy and archive_flat(runtime.get('accounts',{})),
             symbol='XRPUSDT',risk_per_trade=RISK,max_allocation=ALLOCATION,
             initial_balance_each=10000,fee_each_side=FEE,slippage_plus_halfspread=ADVERSE,
             limitations='Unvalidated experimental candidates. Quote polling every ~20s; incomplete entry-candle extremes unavailable. Market data outages pause execution. Historical results are not forward results.'),

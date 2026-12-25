@@ -7,13 +7,14 @@ CARD = '''
 '''
 SCRIPT = '''<script>
 async function refreshNewsPaper(){
- const root=document.getElementById('newsPaper');
+ const root=document.getElementById('newsPaper'); if(!root)return;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const num=v=>v==null?'—':Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:4});
  const when=v=>v?new Date(v).toLocaleString('cs-CZ',{timeZone:'Europe/Prague'}):'—';
  try{
   const r=await fetch('/news-paper/status',{cache:'no-store',signal:AbortSignal.timeout(10000)});
   if(!r.ok)throw Error(r.status);const d=await r.json(),n=d.news||{},p=d.position;
+  if(d.archived===true && d.entries_enabled===false && d.flat_confirmed===true && d.healthy===true){root.closest('.card')?.remove();return;}
   root.innerHTML='<p><b>'+ (d.healthy?'🟢 Běží':'🟠 Stav vyžaduje kontrolu')+'</b> · '+esc(d.reason)+'</p>'+
    '<div class="grid">'+[['Zůstatek',num(d.balance)+' USDC'],['Čistý výsledek',num(d.net_pnl)+' USDC'],['Uzavřené / otevřené',d.trades_count+' / '+(p?1:0)]].map(x=>'<div class="coin">'+x[0]+'<br><b>'+x[1]+'</b></div>').join('')+'</div>'+
    '<p>Zprávy: <b>'+esc(n.status)+'</b> · poslední kontrola '+when(n.checked_at)+' · dostupné zdroje '+num(n.active_sources)+' / 3<br>Skóre XRP '+num(n.score)+' · '+(n.bullish?'pozitivní signál':n.bearish?'negativní signál':'čekám na zprávu')+'</p>'+

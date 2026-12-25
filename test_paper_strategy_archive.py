@@ -15,10 +15,12 @@ def test_archive_page_lists_only_retired_strategies():
     ns = {"HTMLResponse": lambda content, headers: (content, headers)}
     exec(compile(ast.Module(body=[route], type_ignores=[]), str(SOURCE), "exec"), ns)
     html, headers = asyncio.run(ns["paper_strategy_archive"]())
-    assert html.count("<li>") == 7
+    assert html.count("<li>") == 10
     for url in ("/fly/status", "/fast/status", "/leadlag/status", "/tv/status",
-                "/whale/status", "/bestof/status", "/liquidity-v2/archive"):
+                "/whale/status", "/bestof/status", "/liquidity-v2/archive",
+                "/elite-paper/status", "/news-paper/status"):
         assert f'href="{url}"' in html
+    assert all(f"<strong>{name}</strong>" in html for name in ("ELITE V18", "ELITE V56", "NEWS LONG"))
     assert 'href="/"' in html
     assert "archive/paper-portfolio-20261225" in html
     assert headers["Cache-Control"] == "no-store"
