@@ -296,11 +296,11 @@ def install(app, core):
         if runtime['status'] == 'DISABLED_OTHER_SERVICE_OR_NO_DB':
             return HTMLResponse(v2.trades_html([], None, title=TITLE, status_path=STATUS_PATH), headers={'Cache-Control': 'no-store'})
         try:
-            events = await asyncio.to_thread(recent_events, core.DATABASE_URL, 200)
+            state, events, at = await asyncio.to_thread(v2.trades_snapshot, core.DATABASE_URL, STATE_TABLE, EVENT_TABLE)
         except Exception:
             return HTMLResponse('<!doctype html><meta charset="utf-8"><p>Obchody jsou dočasně nedostupné (databáze).</p><p><a href="/">Zpět</a></p>',
                                 status_code=503, headers={'Cache-Control': 'no-store'})
-        return HTMLResponse(v2.trades_html(events, runtime.get('state'), title=TITLE, status_path=STATUS_PATH), headers={'Cache-Control': 'no-store'})
+        return HTMLResponse(v2.trades_html(events, state, title=TITLE, status_path=STATUS_PATH, snapshot_at=at), headers={'Cache-Control': 'no-store'})
 
     @app.get(STATUS_PATH)
     async def status():
@@ -309,6 +309,7 @@ def install(app, core):
                                  universe_size=len((s or {}).get('universe') or []), running=bool(task and not task.done()),
                                  healthy=bool(fresh and runtime['status'] == 'RUNNING'), status=runtime['status'],
                                  last_error=runtime['last_error'], verified_at=runtime['verified_at'], account=s,
+                                 accounting_provisional=v2.account_provisional(s), unresolved_quarantine_pnl=v2.quarantine_pnl(s),
                                  spot_requests=SPOT_GATE.requests, okx_requests=v2.OKX_GATE.requests,
                                  limitations='Same rule/costs/risk as V2_OKX on a frozen 60-pair universe (rule in account.universe_rule). '
                                              'Funnel counts which conditions held. Paper only, not validated.'),

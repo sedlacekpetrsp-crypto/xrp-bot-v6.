@@ -362,7 +362,7 @@ class TradesPageTests(unittest.TestCase):
         self.assertIn('<td>ETH</td>',h);self.assertIn('Posledních 2 uzavřených',h)
         self.assertLess(h.index('<td>XRP</td>'),h.index('&lt;script'))
     def test_empty_page(self):
-        h=b.trades_html([],None)
+        h=b.trades_html([],dict(b.initial()))
         self.assertIn('Zatím žádný uzavřený obchod',h);self.assertIn('Žádná otevřená pozice',h)
     def test_query_reads_only_own_table(self):
         import inspect
@@ -374,3 +374,46 @@ class TradesPageTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+class DotAuditFixTests(unittest.TestCase):
+    """Dot audit 2026-12-25 (PR #168 DOT-20261225-1938-PR168, PR #169 DOT-20261225-1938-PR169)."""
+    def test_pre_signal_quote_cannot_open(self):
+        now=T+5000;g={'BTCUSDT':signal(T,1)};f={'BTCUSDT':now+8*3600000}
+        s,e=b.advance(b.initial(),{'BTCUSDT':quote(T-1000)},g,f,now)
+        self.assertEqual(e,[]);self.assertEqual(s['rejected'].get('quote_before_signal'),1)
+        s,e=b.advance(b.initial(),{'BTCUSDT':quote(T+3000)},g,f,now);self.assertEqual(e[0]['kind'],'OPEN')
+
+    def test_time_exit_needs_quote_after_due(self):
+        now=T+5000;g={'BTCUSDT':signal(T,1)};f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},g,f,now)
+        s=observed_until(s,now+b.HOLD,f);due=now+b.HOLD
+        z,e=b.advance(s,{'BTCUSDT':quote(due-19000,101,101.01)},{},f,due+1000)
+        self.assertEqual(e,[]);self.assertIn('BTCUSDT',z['positions'])
+        z,e=b.advance(z,{'BTCUSDT':quote(due+1500,101,101.01)},{},f,due+2000)
+        self.assertEqual(e[0]['reason'],'TIME_EXIT')
+
+    def test_quote_at_entry_cannot_close(self):
+        now=T+5000;g={'BTCUSDT':signal(T,1)};f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},g,f,now)
+        z,e=b.advance(s,{'BTCUSDT':quote(now,50,50.01)},{},f,now+20000)
+        self.assertEqual(e,[])
+
+    def test_quarantine_keeps_account_provisional_after_flat(self):
+        st=dict(b.initial(),trades=1,incomplete_cost_trades=1,net_pnl=0.,provisional_pnl_ex_funding=10.,cash=10010.)
+        self.assertTrue(b.account_provisional(st));self.assertEqual(b.quarantine_pnl(st),10.)
+        self.assertTrue(b.account_provisional(None))
+        self.assertFalse(b.account_provisional(dict(b.initial())))
+        h=b.trades_html([],st);self.assertIn('účet neověřený',h)
+
+    def test_unknown_state_is_unavailable_not_zero(self):
+        h=b.trades_html([],None)
+        self.assertIn('Stav účtu nedostupný',h);self.assertIn('Stav nedostupný',h);self.assertNotIn('Uzavřeno celkem 0',h)
+        h=b.trades_html([],dict(b.initial()),snapshot_at='2026-12-25 19:40:00+00')
+        self.assertIn('Žádná otevřená pozice',h);self.assertIn('snímek DB',h)
+
+    def test_snapshot_query_single_readonly_transaction_close_only(self):
+        import inspect
+        src=inspect.getsource(b.trades_snapshot)
+        self.assertIn('REPEATABLE READ READ ONLY',src);self.assertIn("event->>'kind'='CLOSE'",src)
+        self.assertNotIn('INSERT',src);self.assertNotIn('UPDATE',src)
