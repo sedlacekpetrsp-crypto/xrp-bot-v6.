@@ -1,0 +1,59 @@
+{
+ "days": 2526,
+ "valid": 2526,
+ "coverage": 1.0,
+ "true": 632,
+ "true_dev": 515,
+ "true_hold": 117,
+ "episodes": 308,
+ "episodes_dev": 237,
+ "episodes_hold": 71,
+ "n_rho": 2526,
+ "rho_r1": 0.087144067,
+ "rho_r7": 0.232949417,
+ "acf1_true": 0.349954,
+ "runs": {
+  "mean": 2.051948,
+  "max": 10,
+  "hist_1_2_3_4plus": [
+   171,
+   56,
+   38,
+   43
+  ]
+ },
+ "zero_share_x": 0.108472,
+ "descriptive_pct": {
+  "70": {
+   "episodes": 359,
+   "episodes_hold": 87
+  },
+  "90": {
+   "episodes": 193,
+   "episodes_hold": 34
+  }
+ },
+ "jaccard_vs_step0": 0.25655,
+ "mapping": {
+  "ETH": {
+   "months": 94,
+   "corr": 0.950067,
+   "sum_onchain": 78092092125,
+   "sum_llama": 65056916806,
+   "rel_err": 0.200366
+  },
+  "TRON": {
+   "months": 91,
+   "corr": 0.870057,
+   "sum_onchain": 65235170083,
+   "sum_llama": 91150439859,
+   "rel_err": -0.284313
+  },
+  "total": {
+   "months": 91,
+   "corr": 0.920612
+  }
+ },
+ "verdict": "POWER_NO-GO",
+ "blocked_chains": []
+}

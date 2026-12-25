@@ -1,0 +1,11 @@
+15:34:51 ETH (blockscout) owner 0xc6cde7c39eb2f0f0095f41570af89efc2c1ea828, bloky 6988494..26531391
+15:35:37 ETH blockscout selhal (blockscout module=logs&action=getLogs&address=0xdac17f958d2ee523a2206206994597c13d831ec7&topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef&topic1=0: HTTP Error 403: Forbidden); záloha veřejné RPC
+15:39:21 ETH owner 0xc6cde7c39eb2f0f0095f41570af89efc2c1ea828, bloky 6988494..26531391
+15:39:38   getLogs halve -> 25000 (https://ethereum-rpc.publicnode.com: HTTP Error 403: Forbidden | https://ethereum-rpc.publicnode.com: HTTP Error 403: Fo)
+15:39:55   getLogs halve -> 12500 (https://ethereum-rpc.publicnode.com: HTTP Error 403: Forbidden | https://ethereum-rpc.publicnode.com: HTTP Error 403: Fo)
+15:40:12   getLogs halve -> 6250 (https://ethereum-rpc.publicnode.com: HTTP Error 403: Forbidden | https://ethereum-rpc.publicnode.com: HTTP Error 403: Fo)
+15:40:29   getLogs halve -> 3125 (https://ethereum-rpc.publicnode.com: HTTP Error 403: Forbidden | https://ethereum-rpc.publicnode.com: HTTP Error 403: Fo)
+15:40:46   getLogs halve -> 1562 (https://ethereum-rpc.publicnode.com: HTTP Error 403: Forbidden | https://ethereum-rpc.publicnode.com: HTTP Error 403: Fo)
+15:41:03   getLogs halve -> 781 (https://ethereum-rpc.publicnode.com: HTTP Error 403: Forbidden | https://ethereum-rpc.publicnode.com: HTTP Error 403: Fo)
+15:41:19 ETH BLOCKED: getLogs 6988494-6989274 nedotaženo: https://ethereum-rpc.publicnode.com: HTTP Error 403: Forbidden | https://ethereum-rpc.publicnode.com: HTTP Error 403: Forbidden | https://eth.llamarpc.com: HTTP Error 525: <none> | https://eth.llamarpc.com: HTTP Error 525: <none> | https://eth.drpc.org: HTTP Error 400: Bad Request | https://eth.drpc.org: HTTP Error 400: Bad Request | https://1rpc.io/eth: {'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'} | https://1rpc.io/eth: {'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}
+15:41:19 TRON: znovupoužito research/usdt_mint_flow_step0b/run_attempt1/events_tron.json.gz (SHA OK)
