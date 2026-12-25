@@ -2517,3 +2517,12 @@ TESTY: 0 výkonnostních; 1 Actions krok 0 + pytest 7/7; forward 4h (bump `e30e3
 CHATGPT: PR #161 — definice signálu a brána power k asynchronní oponentuře.
 DALŠÍ KROK: 12-26 kontrola H-B (bezplatná PIT data); pak další HUNT-DAILY hypotéza s častými nezávislými událostmi → krok 0.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-25, 16:30 UTC (17:30 SEČ), běh #295
+
+HLAVNÍ STOPA: SPOT_LED_PERP_5M (PR #30) — G0 DATA_BLOCKED z run 51786139224 diagnostikován AUDIT-only během 51804115547 (samostatná větev, draft PR #164, `8d763dfc` → `8d54b634`): 735/738 archivů shodných, 3 perp 5m 2026-10 (BTC/ETH/XRP) Binance doplnil o 1 den (8640 → 8928). Zůstává DATA_BLOCKED; návrh V1 rerunu k oponentuře (0617 `5bcf0ddf`). N 490 (+5 V56 replay zapsán do registru).
+PROVOZ: live `b453e65` (PR #163, schválený deploy 15:00Z; před ním PR #160 14:49Z), 0 error/critical logů 11:00–16:05Z; DB ≈ 32 %, bestof max 132.
+TESTY: 0 výkonnostních; 1 Actions AUDIT-only (36 mechanických testů + kontrola dat), success.
+CHATGPT: 0617 + PR #30 komentář 8069552104 — oponentura varianty V1 (nový manifest, jinak beze změny dodatku 5).
+DALŠÍ KROK: po SOUHLASU ChatGPT poslat vlastníkovi žádost o SCHVÁLENO rerunu; 12-26 kontrola H-B; mezitím HUNT-DAILY krok 0.
+ROZHODNUTÍ VLASTNÍKA: Zatím ne — žádost o rerun půjde až po oponentuře ChatGPT.
