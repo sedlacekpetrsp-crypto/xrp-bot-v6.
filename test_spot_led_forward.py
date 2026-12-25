@@ -182,9 +182,29 @@ class RateGuardTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(asyncio.CancelledError):
                 await b.worker(rt,'not-a-real-db')
         capture.assert_not_awaited()
-        persist.assert_called_once_with('not-a-real-db',deadline)
+        self.assertGreaterEqual(persist.call_count,1)
+        self.assertTrue(all(call.args==('not-a-real-db',deadline) for call in persist.call_args_list))
         self.assertEqual(rt['status'],'WAIT_API_COOLDOWN')
         self.assertEqual(gate.blocked['binance'],deadline)
+
+
+
+    async def test_cancel_after_new_ban_persists_deadline(self):
+        import asyncio, time, httpx
+        from unittest.mock import patch, Mock
+        from market_data import MarketData
+        gate=MarketData();deadline=time.time()+7200
+        class Client:
+            async def __aenter__(self): return self
+            async def __aexit__(self,*args): return False
+        persist=Mock()
+        async def banned_then_cancelled(client):
+            gate.blocked['binance']=deadline
+            raise asyncio.CancelledError
+        with patch('market_data.market',gate),patch.object(httpx,'AsyncClient',return_value=Client()),patch.object(b,'init_db'),patch.object(b,'read_cooldown',return_value=0.),patch.object(b,'persist_cooldown',persist),patch.object(b,'capture',side_effect=banned_then_cancelled):
+            with self.assertRaises(asyncio.CancelledError):
+                await b.worker({},'not-a-real-db')
+        persist.assert_called_once_with('not-a-real-db',deadline)
 
 
 if __name__=='__main__':unittest.main()
