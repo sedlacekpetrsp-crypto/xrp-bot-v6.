@@ -144,4 +144,37 @@ class CaptureTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(gate.blocked['binance']-time.time(), 7100)
 
 
+
+class ReviewFixTests(unittest.IsolatedAsyncioTestCase):
+    def test_price_gap_excludes_ticker_collisions(self):
+        insts = [inst('AAA'), inst('BBB')]
+        sp = [dict(spot('AAAUSDT', 2e9), lastPrice='10.0'), dict(spot('BBBUSDT', 1e9), lastPrice='1.0')]
+        syms, _ = b.select_universe(sp, insts, T, okx_last={'AAA-USDT-SWAP': '10.1', 'BBB-USDT-SWAP': '3.0'})
+        self.assertEqual(syms, ['AAAUSDT'])
+        syms, _ = b.select_universe(sp, insts, T, okx_last={'AAA-USDT-SWAP': '10.1'})
+        self.assertEqual(syms, ['AAAUSDT'])
+
+    async def test_spot_works_after_provider_failover_to_kraken(self):
+        import httpx
+        from unittest.mock import patch
+        from market_data import MarketData
+        gate = MarketData(); gate.provider = 'kraken'
+        class Client:
+            async def get(self, url, params=None, timeout=None):
+                return httpx.Response(200, json=[1], request=httpx.Request('GET', url))
+        with patch('market_data.market', gate):
+            self.assertEqual(await v2.spot_get(Client(), '/api/v3/klines', {}), [1])
+
+    async def test_refresh_meta_updates_lot_and_drops_dead(self):
+        from unittest.mock import patch
+        frozen = {'AAAUSDT': dict(inst='AAA-USDT-SWAP', ct=1., lot=1., min=1.), 'BBBUSDT': dict(inst='BBB-USDT-SWAP', ct=1., lot=1., min=1.)}
+        rows = [inst('AAA', ctVal='10', lotSz='0.1', minSz='0.1'), inst('BBB', state='suspend')]
+        async def okx(c, path, params): return rows
+        b._meta_cache.update(at=0., meta={})
+        with patch.object(v2, 'okx_get', side_effect=okx):
+            m = await b.refresh_meta(object(), ['AAAUSDT', 'BBBUSDT'], frozen)
+        self.assertEqual(m, {'AAAUSDT': dict(inst='AAA-USDT-SWAP', ct=10., lot=.1, min=.1)})
+        b._meta_cache.update(at=0., meta={})
+
+
 if __name__ == '__main__': unittest.main()

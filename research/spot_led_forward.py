@@ -368,6 +368,32 @@ async def okx_get(client,path,params):
     return body['data']
 
 
+class SpotGate:
+    """Binance spot mirror klines with own spacing. Honours and sets the app's shared Binance
+    ban (market.blocked) but not its provider switch: if another bot fails over to Kraken, this
+    paired Binance-spot hypothesis must not silently lose its signal source. Does not hold the
+    shared lock, so other PAPER bots are not stalled."""
+    def __init__(self): self.lock=asyncio.Lock(); self.next=0.; self.requests=0
+
+
+SPOT_GATE=SpotGate()
+SPOT_SPACING=.05
+
+
+async def spot_get(client,path,params):
+    from market_data import market,retry_seconds,MarketDataUnavailable
+    async with SPOT_GATE.lock:
+        if market.blocked['binance']>time.time(): raise MarketDataUnavailable('binance cooldown')
+        await asyncio.sleep(max(0.,SPOT_GATE.next-time.monotonic()))
+        SPOT_GATE.next=time.monotonic()+SPOT_SPACING; SPOT_GATE.requests+=1
+    if market.blocked['binance']>time.time(): raise MarketDataUnavailable('binance cooldown')
+    r=await client.get(SPOT+path,params=params,timeout=8.)
+    if r.status_code in (418,429):
+        market.blocked['binance']=max(market.blocked['binance'],time.time()+retry_seconds(r,3600 if r.status_code==418 else 60))
+    r.raise_for_status()
+    return r.json()
+
+
 async def instruments(client):
     if time.time()-_instruments['at']>INSTRUMENT_TTL or not _instruments['map']:
         rows=await okx_get(client,'/api/v5/public/instruments',{'instType':'SWAP'})
@@ -380,7 +406,7 @@ async def instruments(client):
 async def capture(client):
     # Only public GET. Perp leg = OKX USDT linear swaps (bulk tickers, per-instrument
     # funding schedule, confirmed 5m candles); spot leg = Binance spot via the app's
-    # shared guard (Retry-After/418 enforced). Candles only 2-75 s after a 5m close.
+    # own spot gate honouring the shared Binance ban. Candles only 2-75 s after a 5m close.
     # Quotes and funding are re-fetched after candles to avoid retroactive fills.
     import httpx
     from market_data import market
@@ -410,8 +436,9 @@ async def capture(client):
         async def pair(k):
             try:
                 async with gate:
+                    if market.blocked['binance']>time.time(): return k,None
                     a,c=await asyncio.gather(
-                        market.request(client,'binance',SPOT+'/api/v3/klines',{'symbol':k,'interval':'5m','limit':3},8.),
+                        spot_get(client,'/api/v3/klines',{'symbol':k,'interval':'5m','limit':3}),
                         okx_get(client,'/api/v5/market/candles',{'instId':INST[k],'bar':'5m','limit':4}))
                     return k,closed_pair(a,okx_rows(c),int(time.time()*1000))
             except (ValueError,KeyError,TypeError,OverflowError): return k,None

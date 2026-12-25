@@ -25,7 +25,6 @@ UNIVERSE_SIZE = 60
 MIN_LISTING_AGE = 14*86400_000
 EXCLUDED_BASES = frozenset(('USDC','FDUSD','TUSD','DAI','USDP','USDE','PYUSD','EUR','AEUR','EURI','BUSD','USD1',
                             'XUSD','RLUSD','BFUSD','USDS','PAXG','XAUT','WBTC','WBETH','STETH','WSTETH','BNSOL'))
-SPOT_SPACING = .05
 STATUS_PATH, TRADES_PATH = '/spot-led-v3/status', '/spot-led-v3/trades'
 TITLE = 'SPOT-LED MULTI 5m · V3 · 60 párů'
 
@@ -37,8 +36,13 @@ def initial():
     return s
 
 
-def select_universe(spot_24h, okx_instruments, now, size=UNIVERSE_SIZE):
-    """Pure, deterministic universe rule. Returns (symbols, {symbol: okx instrument meta})."""
+MAX_PRICE_GAP = .02
+
+
+def select_universe(spot_24h, okx_instruments, now, size=UNIVERSE_SIZE, okx_last=None):
+    """Pure, deterministic universe rule. Returns (symbols, {symbol: okx instrument meta}).
+    okx_last: {instId: last price}; if given, a pair is kept only when Binance lastPrice and
+    OKX last differ by <= 2 % (guards against the same ticker meaning different assets)."""
     okx = {}
     for row in okx_instruments:
         try:
@@ -58,6 +62,9 @@ def select_universe(spot_24h, okx_instruments, now, size=UNIVERSE_SIZE):
             sym = str(row['symbol'])
             if not sym.endswith('USDT') or sym[:-4] in EXCLUDED_BASES or sym not in okx: continue
             qv = v2.finite(row['quoteVolume'])
+            if okx_last is not None:
+                a, o = v2.finite(row['lastPrice']), v2.finite(okx_last.get(okx[sym]['inst'], 'nan'))
+                if not (a > 0 and o > 0 and abs(a/o-1) <= MAX_PRICE_GAP): continue
             if qv > 0 and int(row.get('closeTime') or now) >= now - 86400_000: ranked.append((-qv, sym))
         except (KeyError, TypeError, ValueError, OverflowError):
             continue
@@ -117,7 +124,7 @@ def save_universe(url, symbols, meta, now):
         if s.get('universe'): return s  # frozen: never re-selected
         s.update(universe=list(symbols), universe_meta=meta, universe_at=now,
                  universe_rule=f'Binance spot USDT top {UNIVERSE_SIZE} by 24h quoteVolume, excl. stable/wrapped/gold, '
-                               f'with live OKX USDT linear swap listed >= 14 d')
+                               f'with live OKX USDT linear swap listed >= 14 d and |Binance last / OKX last - 1| <= 2 %')
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
         return s
 
@@ -139,36 +146,39 @@ def recent_events(url, limit=200):
 
 
 # ---------------- network (public GET only) ----------------
-class SpotGate:
-    """Own spacing for Binance spot mirror klines; honours and sets the app's shared Binance ban
-    without holding the shared lock (so other PAPER bots are not stalled by 60 requests)."""
-    def __init__(self): self.lock = asyncio.Lock(); self.next = 0.; self.requests = 0
-
-
-SPOT_GATE = SpotGate()
-
-
-async def spot_get(client, path, params):
-    from market_data import market, retry_seconds, MarketDataUnavailable
-    async with SPOT_GATE.lock:
-        if market.blocked['binance'] > time.time(): raise MarketDataUnavailable('binance cooldown')
-        await asyncio.sleep(max(0., SPOT_GATE.next-time.monotonic()))
-        SPOT_GATE.next = time.monotonic()+SPOT_SPACING; SPOT_GATE.requests += 1
-    if market.blocked['binance'] > time.time(): raise MarketDataUnavailable('binance cooldown')
-    r = await client.get(v2.SPOT+path, params=params, timeout=8.)
-    if r.status_code in (418, 429):
-        market.blocked['binance'] = max(market.blocked['binance'], time.time()+retry_seconds(r, 3600 if r.status_code == 418 else 60))
-    r.raise_for_status()
-    return r.json()
+SPOT_GATE = v2.SPOT_GATE
+spot_get = v2.spot_get
 
 
 async def build_universe(client, now):
     spot = await spot_get(client, '/api/v3/ticker/24hr', {})
     insts = await v2.okx_get(client, '/api/v5/public/instruments', {'instType': 'SWAP'})
+    tick = await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'})
     if not isinstance(spot, list): raise ValueError('Bad spot 24h snapshot')
-    symbols, meta = select_universe(spot, insts, now)
+    last = {r.get('instId'): r.get('last') for r in tick if isinstance(r, dict)}
+    symbols, meta = select_universe(spot, insts, now, okx_last=last)
     if len(symbols) < 12: raise ValueError('Universe too small')
     return symbols, meta
+
+
+_meta_cache = {'at': 0., 'meta': {}}
+
+
+async def refresh_meta(client, universe, frozen):
+    """Symbols stay frozen; contract size / lot / min are refreshed hourly from OKX (like V2)."""
+    if time.time()-_meta_cache['at'] > v2.INSTRUMENT_TTL or not _meta_cache['meta']:
+        rows = await v2.okx_get(client, '/api/v5/public/instruments', {'instType': 'SWAP'})
+        by = {r.get('instId'): r for r in rows if isinstance(r, dict)}
+        meta = {}
+        for k in universe:
+            r = by.get(frozen[k]['inst'])
+            try:
+                if r and r.get('state') == 'live' and r.get('ctType') == 'linear' and r.get('settleCcy') == 'USDT' and r.get('ctValCcy') == k[:-4]:
+                    ct, lot, mn = v2.finite(r['ctVal']), v2.finite(r['lotSz']), v2.finite(r['minSz'])
+                    if ct > 0 and lot > 0 and mn > 0: meta[k] = dict(inst=frozen[k]['inst'], ct=ct, lot=lot, min=mn)
+            except (KeyError, TypeError, ValueError, OverflowError): continue
+        _meta_cache.update(at=time.time(), meta=meta)
+    return _meta_cache['meta']
 
 
 async def capture(client, universe, meta, open_symbols):
@@ -179,12 +189,13 @@ async def capture(client, universe, meta, open_symbols):
 
     def quotes_from(tick):
         by = {r.get('instId'): r for r in tick if isinstance(r, dict)}
-        return {k: q for k in universe if (q := v2.okx_quote(by.get(meta[k]['inst'], {}),
+        return {k: q for k in universe if k in meta and (q := v2.okx_quote(by.get(meta[k]['inst'], {}),
                                                               {a: meta[k][a] for a in ('ct', 'lot', 'min')})) is not None}
 
     async def funding_for(keys):
         out = {}
         for k in keys:
+            if k not in meta: continue
             try:
                 rows = await v2.okx_get(client, '/api/v5/public/funding-rate', {'instId': meta[k]['inst']})
                 if rows and isinstance(rows[0], dict) and rows[0].get('instId') == meta[k]['inst']: out[k] = rows[0]
@@ -205,12 +216,13 @@ async def capture(client, universe, meta, open_symbols):
         async def pair(k):
             try:
                 async with gate:
+                    if market.blocked['binance'] > time.time(): return k, None
                     a, c = await asyncio.gather(
                         spot_get(client, '/api/v3/klines', {'symbol': k, 'interval': '5m', 'limit': 3}),
                         v2.okx_get(client, '/api/v5/market/candles', {'instId': meta[k]['inst'], 'bar': '5m', 'limit': 4}))
                     return k, v2.closed_pair(a, v2.okx_rows(c), int(time.time()*1000))
             except (ValueError, KeyError, TypeError, OverflowError): return k, None
-        for result in await asyncio.gather(*(pair(k) for k in universe), return_exceptions=True):
+        for result in await asyncio.gather(*(pair(k) for k in universe if k in meta), return_exceptions=True):
             if isinstance(result, BaseException):
                 if getattr(getattr(result, 'response', None), 'status_code', 0) in (418, 429): raise result
                 continue
@@ -230,12 +242,19 @@ async def worker(runtime, url):
         try:
             async with httpx.AsyncClient(timeout=8., limits=httpx.Limits(max_connections=12, max_keepalive_connections=6)) as client:
                 while True:
-                    if not ready: await asyncio.to_thread(init_db, url); ready = True
+                    if not ready:
+                        await asyncio.to_thread(init_db, url); ready = True
+                        try:  # restore V2's persisted Binance ban before any V3 spot request
+                            from market_data import market
+                            market.blocked['binance'] = max(market.blocked['binance'], await asyncio.to_thread(v2.read_cooldown, url))
+                        except Exception:
+                            pass
                     state = await asyncio.to_thread(read_state, url)
                     if not state.get('universe'):
                         symbols, meta = await build_universe(client, int(time.time()*1000))
                         state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
-                    universe, meta = state['universe'], state['universe_meta']
+                    universe = state['universe']
+                    meta = await refresh_meta(client, universe, state['universe_meta'])
                     quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']))
                     state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
                     runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
