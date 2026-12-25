@@ -149,13 +149,14 @@ def mark(s,quotes):
     return s['cash']+sum(pnl(p,exit_fill(quotes[k],p['side'])) for k,p in s['positions'].items())
 
 
-def advance(state,raw_quotes,signals,funding,now):
+def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
     """Pure deterministic live-forward tick. State + events committed atomically by caller."""
     s=copy.deepcopy(state); events=[]
-    if s.get('build')!=BUILD: raise ValueError('State version mismatch')
+    symbols=SYMBOLS if symbols is None else tuple(symbols)
+    if s.get('build')!=(build or BUILD): raise ValueError('State version mismatch')
     if now<=s['last_tick']: return s,events
     if s['started_at'] is None: s['started_at']=now
-    quotes={k:q for k in SYMBOLS if (q:=valid_quote(raw_quotes.get(k),now)) is not None}
+    quotes={k:q for k in symbols if (q:=valid_quote(raw_quotes.get(k),now)) is not None}
     def rejection(reason): s['rejected'][reason]=s['rejected'].get(reason,0)+1
     day=datetime.fromtimestamp(now/1000,timezone.utc).date().isoformat()
     daily=s['daily'].setdefault(day,{'closed':0,'eligible':0,'net_pnl':0.,'incomplete_cost':0,'signals':0,'observed_pairs':0})
@@ -200,7 +201,7 @@ def advance(state,raw_quotes,signals,funding,now):
         if s['max_dd']>=MAX_DD: s['halted']=True
     # Do not open more risk on stale marks, under halt or after observation window.
     candidates=[]
-    for k in SYMBOLS:
+    for k in symbols:
         sig=signals.get(k)
         if not sig or k not in quotes: continue
         close=int(sig['close'])
@@ -278,7 +279,7 @@ def _when(ms):
 REASONS={'TIME_EXIT':'čas (15 min)','STOP_OBSERVED':'stop −1 %','FUNDING_UNCERTAIN':'funding (karanténa)'}
 
 
-def trades_html(events,state,limit=100):
+def trades_html(events,state,limit=100,title='SPOT-LED MULTI 5m · V2 OKX',status_path='/spot-led-forward/status'):
     """Read-only, escaped HTML table of closed trades (newest first) and open positions."""
     from html import escape as e
     def num(v,d=4):
@@ -310,16 +311,16 @@ def trades_html(events,state,limit=100):
     body=''.join(rows) or '<tr><td colspan="8">Zatím žádný uzavřený obchod.</td></tr>'
     obody=''.join(opens) or '<tr><td colspan="6">Žádná otevřená pozice.</td></tr>'
     return f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SPOT-LED V2 OKX · obchody (PAPER)</title><style>
+<title>{e(title)} · obchody (PAPER)</title><style>
 body{{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;margin:12px}}h1{{font-size:20px}}h2{{font-size:17px;margin-top:22px}}
 .wrap{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}}th,td{{border-bottom:1px solid #30363d;padding:6px 8px;text-align:left}}
 th{{color:#8b949e}}tr.win td:nth-child(4){{color:#3fb950}}tr.loss td:nth-child(4){{color:#f85149}}tr.q td{{color:#d29922}}p.m{{color:#8b949e;font-size:13px}}a{{color:#58a6ff}}
-</style></head><body><h1>SPOT-LED MULTI 5m · V2 OKX · obchody</h1>
+</style></head><body><h1>{e(title)} · obchody</h1>
 <p>Experimentální PAPER · virtuální účet · bez skutečných objednávek. {summary}</p>
 <h2>Otevřené pozice</h2><div class="wrap"><table><tr><th>Vstup</th><th>Pár</th><th>Směr</th><th>Cena vstupu</th><th>Plánovaný výstup</th><th>Množství</th></tr>{obody}</table></div>
 <h2>Posledních {len(closes)} uzavřených obchodů</h2><div class="wrap"><table>{head}{body}</table></div>
 <p class="m">P/L zahrnuje spread, 2 bp skluz na každém plnění a poplatek 9,5 bp za stranu. * = karanténa (nejistý funding): P/L bez fundingu, nezapočítáno do čistého P/L. Časy Praha. Neověřená strategie, nejde o doklad ziskovosti.</p>
-<p><a href="/">← Zpět na přehled</a> · <a href="/spot-led-forward/status">Technický detail (JSON)</a></p></body></html>'''
+<p><a href="/">← Zpět na přehled</a> · <a href="{e(status_path)}">Technický detail (JSON)</a></p></body></html>'''
 
 
 def read_cooldown(url):
@@ -350,18 +351,21 @@ _instruments={'at':0.,'map':{}}
 
 
 async def okx_get(client,path,params):
+    # Reserve a send slot under the lock (<= 1 request / 0.12 s across V2+V3), then
+    # send outside the lock so one slow response does not serialize everything.
     async with OKX_GATE.lock:
         if OKX_GATE.blocked>time.time(): raise RuntimeError('OKX cooldown')
         await asyncio.sleep(max(0.,OKX_GATE.next-time.monotonic()))
         OKX_GATE.next=time.monotonic()+.12; OKX_GATE.requests+=1
-        r=await client.get(OKX+path,params=params,timeout=8.)
-        if r.status_code==429: OKX_GATE.blocked=time.time()+60
-        r.raise_for_status()
-        body=r.json()
-        if not isinstance(body,dict) or str(body.get('code'))!='0' or not isinstance(body.get('data'),list):
-            if isinstance(body,dict) and str(body.get('code'))=='50011': OKX_GATE.blocked=time.time()+60
-            raise ValueError('OKX request rejected')
-        return body['data']
+    if OKX_GATE.blocked>time.time(): raise RuntimeError('OKX cooldown')
+    r=await client.get(OKX+path,params=params,timeout=8.)
+    if r.status_code==429: OKX_GATE.blocked=time.time()+60
+    r.raise_for_status()
+    body=r.json()
+    if not isinstance(body,dict) or str(body.get('code'))!='0' or not isinstance(body.get('data'),list):
+        if isinstance(body,dict) and str(body.get('code'))=='50011': OKX_GATE.blocked=time.time()+60
+        raise ValueError('OKX request rejected')
+    return body['data']
 
 
 async def instruments(client):
