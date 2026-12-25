@@ -1,5 +1,12 @@
 """Experimental PAPER only. Public GET data, observed quotes, no order API.
-Not a claim of profitability or achieved cadence. Frozen forward V1 parameters.
+Not a claim of profitability or achieved cadence.
+
+V2_OKX (2026-12-25): identical signal thresholds, sizing, fees and risk limits as V1,
+but the perpetual leg (quotes, 5m candles, funding schedule) comes from OKX USDT
+linear swaps, because Binance USD-M futures returned no data on the Render host
+(V1: 0/12 fresh quotes, 0 trades). Binance spot remains the signal source. Separate
+account/tables; the V1 account is left untouched. Funding uncertainty quarantines
+the affected trade only (excluded from net P/L); entries halt only on drawdown.
 """
 from __future__ import annotations
 
@@ -16,11 +23,13 @@ STEP, HOLD, ENTRY_WINDOW, MAX_QUOTE_AGE = 300_000, 900_000, 75_000, 25_000
 FEE, ADVERSE, STOP = .00095, .0002, .01
 MAX_POSITIONS, ALLOCATION, MAX_GROSS, MAX_DD = 10, .02, .20, .02
 START_CASH = 10000.
-BUILD = 'SPOT_LED_MULTI_5M_FORWARD_V1'
+BUILD = 'SPOT_LED_MULTI_5M_FORWARD_V2_OKX'
 SERVICE = 'srv-dang770ae00c73em1sm0'
-STATE_TABLE = 'spot_led_multi_forward_v1_state'
-EVENT_TABLE = 'spot_led_multi_forward_v1_events'
-SPOT, PERP = 'https://data-api.binance.vision', 'https://fapi.binance.com'
+STATE_TABLE = 'spot_led_multi_forward_v2_okx_state'
+EVENT_TABLE = 'spot_led_multi_forward_v2_okx_events'
+SPOT, OKX = 'https://data-api.binance.vision', 'https://www.okx.com'
+INST = {k: k[:-4]+'-USDT-SWAP' for k in SYMBOLS}
+INSTRUMENT_TTL = 3600.
 MAX_FUNDING_GAP = 60_000
 
 
@@ -65,16 +74,62 @@ def valid_quote(raw, now):
         t=int(raw['time']); bid=finite(raw['bidPrice']); ask=finite(raw['askPrice'])
         bidqty=finite(raw['bidQty']); askqty=finite(raw['askQty'])
         if not (0<=now-t<=MAX_QUOTE_AGE and 0<bid<=ask and bidqty>0 and askqty>0): return None
-        return {'at':t,'bid':bid,'ask':ask,'bidqty':bidqty,'askqty':askqty,'spread_bps':(ask-bid)/((bid+ask)/2)*10000}
+        q={'at':t,'bid':bid,'ask':ask,'bidqty':bidqty,'askqty':askqty,'spread_bps':(ask-bid)/((bid+ask)/2)*10000}
+        if 'ct' in raw:
+            q.update(ct=finite(raw['ct']),lot=finite(raw['lot']),min=finite(raw['min']))
+            if not (q['ct']>0 and q['lot']>0 and q['min']>0): return None
+        return q
     except (KeyError,TypeError,ValueError,OverflowError): return None
 
 
 def valid_funding(raw,now):
+    """OKX /public/funding-rate row: fundingTime is the upcoming settlement,
+    nextFundingTime the one after it. Use fundingTime (earliest), source ts must be fresh."""
     try:
-        t=int(raw['time']); boundary=int(raw['nextFundingTime'])
+        t=int(raw['ts']); boundary=int(raw['fundingTime'])
+        nxt=raw.get('nextFundingTime')
+        # nextFundingTime may be empty for some funding methods; validate it only if present.
+        if nxt not in (None,'') and int(nxt)<=boundary: return None
         if 0<=now-t<=MAX_QUOTE_AGE and boundary>0: return boundary
     except (KeyError,TypeError,ValueError,OverflowError): pass
     return None
+
+
+def okx_rows(data):
+    """OKX 5m candles [ts,o,h,l,c,vol,volCcy,volCcyQuote,confirm], newest first ->
+    confirmed bars only, in the Binance row layout closed_pair() expects."""
+    rows=[]
+    for r in data:
+        if not isinstance(r,list) or len(r)<9: raise ValueError('Bad OKX bar')
+        if str(r[8])!='1': continue
+        t=int(r[0]); rows.append([t,r[1],r[2],r[3],r[4],r[5],t+STEP-1])
+    return sorted(rows,key=lambda x:x[0])
+
+
+def okx_instrument(row):
+    """Exact identity of a predeclared OKX USDT linear swap; None if not tradable."""
+    try:
+        sym=str(row['instId']).split('-')[0]+'USDT'
+        if (sym not in SYMBOLS or row['instId']!=INST[sym] or row.get('state')!='live' or row.get('instType')!='SWAP'
+            or row.get('ctType')!='linear' or row.get('settleCcy')!='USDT' or row.get('ctValCcy')!=sym[:-4]): return None
+        ct,lot,mn=finite(row['ctVal']),finite(row['lotSz']),finite(row['minSz'])
+        return (sym,dict(ct=ct,lot=lot,min=mn)) if ct>0 and lot>0 and mn>0 else None
+    except (KeyError,TypeError,ValueError,OverflowError): return None
+
+
+def okx_quote(row,inst):
+    """OKX ticker -> raw quote in base-asset units (sizes are contracts x ctVal)."""
+    try:
+        return dict(time=int(row['ts']),bidPrice=row['bidPx'],askPrice=row['askPx'],
+                    bidQty=finite(row['bidSz'])*inst['ct'],askQty=finite(row['askSz'])*inst['ct'],**inst)
+    except (KeyError,TypeError,ValueError,OverflowError): return None
+
+
+def lot_qty(q,qty):
+    """Round a base quantity down to whole OKX lots; 0 when below the minimum size."""
+    if 'ct' not in q: return qty
+    contracts=math.floor(qty/q['ct']/q['lot']+1e-9)*q['lot']
+    return contracts*q['ct'] if contracts>=q['min']-1e-12 else 0.
 
 
 def entry_fill(q,side): return q['ask']*(1+ADVERSE) if side==1 else q['bid']*(1-ADVERSE)
@@ -108,36 +163,35 @@ def advance(state,raw_quotes,signals,funding,now):
         p=s['positions'][k]; q=quotes.get(k)
         # Funding is independent of quote availability. Persist the earliest
         # observed boundary before any depth/freshness return.
+        # V2: a missing observation only waits (no settlement can precede the last
+        # observed upcoming fundingTime). A reached boundary or an observation gap
+        # quarantines THIS trade's net cost; it does not halt the whole account.
         observed=funding.get(k)
-        if now-p.get('last_funding_seen',p['entry_at'])>MAX_FUNDING_GAP:
-            p['funding_uncertain']=True
         if isinstance(observed,int):
+            if now-p.get('last_funding_seen',p['entry_at'])>MAX_FUNDING_GAP: p['funding_gap']=True
             p['funding_boundary']=min(p['funding_boundary'],observed)
             p['last_funding_seen']=now
-        else:
-            p['funding_uncertain']=True
         if now>=p['funding_boundary']:
             p['funding_uncertain']=True
-        if p.get('funding_uncertain'):
-            s['halted']=True
         if q is None or not sufficient_exit_depth(p,q): continue
+        if now-p.get('last_funding_seen',p['entry_at'])>MAX_FUNDING_GAP: p['funding_gap']=True
         price=exit_fill(q,p['side'])
         # Honor actual observation, never assume a fill at the theoretical stop/open.
         loss=p['side']*(price-p['entry'])/p['entry']
         funding_crossed=bool(p.get('funding_uncertain') or now>=p['funding_boundary'])
         if not (now>=p['exit_due'] or loss<=-STOP or funding_crossed): continue
         value=pnl(p,price)
-        # Any funding-boundary crossing caused by a data outage makes net cost incomplete.
-        # Retain this event, quarantine the aggregate and stop new entries until reviewed.
+        incomplete=bool(funding_crossed or p.get('funding_gap'))
+        # Quarantine this trade's net cost (kept as an event, excluded from net P/L).
         s['cash']+=value; s['provisional_pnl_ex_funding']+=value; s['trades']+=1;daily['closed']+=1
-        if funding_crossed:
-            s['incomplete_cost_trades']+=1;daily['incomplete_cost']+=1;s['halted']=True
+        if incomplete:
+            s['incomplete_cost_trades']+=1;daily['incomplete_cost']+=1
         else:
             s['eligible_trades']+=1;s['net_pnl']+=value;daily['eligible']+=1;daily['net_pnl']+=value
         events.append(dict(id=p['id']+':close',kind='CLOSE',symbol=k,at=now,
                            quote_at=q['at'],entry=p['entry'],exit=price,qty=p['qty'],side=p['side'],
-                           net_pnl=None if funding_crossed else value,provisional_ex_funding=value,
-                           cost_complete=not funding_crossed,reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
+                           net_pnl=None if incomplete else value,provisional_ex_funding=value,
+                           cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
                            signal_close=p['signal_close'],entry_at=p['entry_at']))
         del s['positions'][k]
     equity=mark(s,quotes)
@@ -169,7 +223,8 @@ def advance(state,raw_quotes,signals,funding,now):
         value=max(0.,min(START_CASH*ALLOCATION,s['cash']*ALLOCATION)); gross=sum(p['entry']*p['qty'] for p in s['positions'].values())
         if len(s['positions'])>=MAX_POSITIONS or gross+value>max(0.,s['cash']*MAX_GROSS)+1e-8 or value<10:
             rejection('portfolio_cap');continue
-        side=int(sig['side']); price=entry_fill(q,side); qty=value/price
+        side=int(sig['side']); price=entry_fill(q,side); qty=lot_qty(q,value/price)
+        if qty<=0: rejection('lot_size');continue
         if qty>(q['askqty'] if side==1 else q['bidqty']): rejection('top_book_depth');continue
         p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,qty=qty,side=side,
                signal_close=sig['close'],exit_due=now+HOLD,funding_boundary=boundary,last_funding_seen=now)
@@ -222,42 +277,88 @@ def persist_cooldown(url,deadline):
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(state,allow_nan=False),))
 
 
+class OkxGate:
+    """Own spacing/backoff for OKX public GETs (the shared guard covers Binance only)."""
+    def __init__(self):
+        self.lock=asyncio.Lock(); self.next=0.; self.blocked=0.; self.requests=0
+
+
+OKX_GATE=OkxGate()
+_instruments={'at':0.,'map':{}}
+
+
+async def okx_get(client,path,params):
+    async with OKX_GATE.lock:
+        if OKX_GATE.blocked>time.time(): raise RuntimeError('OKX cooldown')
+        await asyncio.sleep(max(0.,OKX_GATE.next-time.monotonic()))
+        OKX_GATE.next=time.monotonic()+.12; OKX_GATE.requests+=1
+        r=await client.get(OKX+path,params=params,timeout=8.)
+        if r.status_code==429: OKX_GATE.blocked=time.time()+60
+        r.raise_for_status()
+        body=r.json()
+        if not isinstance(body,dict) or str(body.get('code'))!='0' or not isinstance(body.get('data'),list):
+            if isinstance(body,dict) and str(body.get('code'))=='50011': OKX_GATE.blocked=time.time()+60
+            raise ValueError('OKX request rejected')
+        return body['data']
+
+
+async def instruments(client):
+    if time.time()-_instruments['at']>INSTRUMENT_TTL or not _instruments['map']:
+        rows=await okx_get(client,'/api/v5/public/instruments',{'instType':'SWAP'})
+        found=dict(v for r in rows if (v:=okx_instrument(r)) is not None)
+        if not found: raise ValueError('No OKX instruments')
+        _instruments.update(at=time.time(),map=found)
+    return _instruments['map']
+
+
 async def capture(client):
-    # Only public GET. Quotes/funding are fetched once as bulk data; closed candle requests
-    # only in the first 75s after a 5-minute boundary, bounded concurrency and timeouts.
-    # Reuse the app's single Binance semaphore, request spacing and Retry-After/418
-    # enforcement. Never fall back to Kraken: this hypothesis needs paired Binance data.
+    # Only public GET. Perp leg = OKX USDT linear swaps (bulk tickers, per-instrument
+    # funding schedule, confirmed 5m candles); spot leg = Binance spot via the app's
+    # shared guard (Retry-After/418 enforced). Candles only 2-75 s after a 5m close.
+    # Quotes and funding are re-fetched after candles to avoid retroactive fills.
+    import httpx
     from market_data import market
-    async def get(url,params=None):
-        return await market.request(client,'binance',url,params or {},8.)
-    rawq,rawf=await asyncio.gather(get(PERP+'/fapi/v1/ticker/bookTicker'),get(PERP+'/fapi/v1/premiumIndex'))
-    if not isinstance(rawq,list) or not isinstance(rawf,list): raise ValueError('Bad bulk snapshot')
-    quotes={q['symbol']:q for q in rawq if q.get('symbol') in SYMBOLS}
+    insts=await instruments(client)
+    async def snapshot():
+        tick=await okx_get(client,'/api/v5/market/tickers',{'instType':'SWAP'})
+        by={r.get('instId'):r for r in tick if isinstance(r,dict)}
+        quotes={k:q for k,i in insts.items() if (q:=okx_quote(by.get(INST[k],{}),i)) is not None}
+        rawf={}
+        for k in insts:
+            try:
+                rows=await okx_get(client,'/api/v5/public/funding-rate',{'instId':INST[k]})
+                if rows and isinstance(rows[0],dict) and rows[0].get('instId')==INST[k]: rawf[k]=rows[0]
+            except ValueError: continue
+            except httpx.HTTPStatusError as exc:
+                # One instrument's transient 4xx/5xx must not drop the whole tick; 429 propagates.
+                if exc.response is not None and exc.response.status_code==429: raise
+                continue
+            except httpx.TransportError: continue
+        return quotes,rawf
+    quotes,rawf=await snapshot()
     now=int(time.time()*1000); signals={}
-    initial_funding={q['symbol']:v for q in rawf if q.get('symbol') in SYMBOLS and (v:=valid_funding(q,now)) is not None}
-    if 2000<=now%STEP<=ENTRY_WINDOW:
+    initial_funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
+    # Under a Binance spot ban skip candles entirely (no orphaned OKX candle requests).
+    if 2000<=now%STEP<=ENTRY_WINDOW and market.blocked['binance']<=time.time():
         gate=asyncio.Semaphore(4)
         async def pair(k):
             try:
                 async with gate:
-                    p={'symbol':k,'interval':'5m','limit':3}
-                    a,b=await asyncio.gather(get(SPOT+'/api/v3/klines',p),get(PERP+'/fapi/v1/klines',p))
-                    return k,closed_pair(a,b,int(time.time()*1000))
+                    a,c=await asyncio.gather(
+                        market.request(client,'binance',SPOT+'/api/v3/klines',{'symbol':k,'interval':'5m','limit':3},8.),
+                        okx_get(client,'/api/v5/market/candles',{'instId':INST[k],'bar':'5m','limit':4}))
+                    return k,closed_pair(a,okx_rows(c),int(time.time()*1000))
             except (ValueError,KeyError,TypeError,OverflowError): return k,None
-        # Any HTTP/rate-limit failure fails closed instead of busy retrying or trading stale data.
-        pairs=await asyncio.gather(*(pair(k) for k in SYMBOLS),return_exceptions=True)
+        pairs=await asyncio.gather(*(pair(k) for k in insts),return_exceptions=True)
         for result in pairs:
             if isinstance(result,BaseException):
                 if getattr(getattr(result,'response',None),'status_code',0) in (418,429): raise result
                 continue
             k,v=result
             if v is not None: signals[k]=v
-        # Re-fetch observed quotes after obtaining closed candles to avoid retroactive fills.
-        rawq,rawf=await asyncio.gather(get(PERP+'/fapi/v1/ticker/bookTicker'),get(PERP+'/fapi/v1/premiumIndex'))
-        if not isinstance(rawq,list) or not isinstance(rawf,list): raise ValueError('Bad bulk snapshot')
-        quotes={q['symbol']:q for q in rawq if q.get('symbol') in SYMBOLS}
+        quotes,rawf=await snapshot()
     now=int(time.time()*1000)
-    funding={q['symbol']:min(v,initial_funding.get(q['symbol'],v)) for q in rawf if q.get('symbol') in SYMBOLS and (v:=valid_funding(q,now)) is not None}
+    funding={k:min(v,initial_funding.get(k,v)) for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
     return quotes,signals,funding,now
 
 
@@ -277,15 +378,17 @@ async def worker(runtime,url):
                             await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
                             pending_cooldown=0.
                         deadline=max(await asyncio.to_thread(read_cooldown,url),market.blocked['binance'])
-                        if deadline>time.time():
+                        spot_banned=deadline>time.time()
+                        if spot_banned:
+                            # Restore the persisted Binance ban into the shared guard: spot candle
+                            # requests then fail before any network call. V2 keeps managing open
+                            # OKX positions (quotes/funding) instead of sleeping through the ban.
                             market.blocked['binance']=max(market.blocked['binance'],deadline)
                             await asyncio.to_thread(persist_cooldown,url,deadline)
-                            runtime.update(status='WAIT_API_COOLDOWN',last_error='ProviderCooldown')
-                            await asyncio.sleep(max(1.,deadline-time.time()))
-                            continue
                         quotes,signals,funding,now=await capture(client)
                         state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
-                        runtime.update(status='RUNNING' if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',state=state,last_error=None,verified_at=int(time.time()*1000))
+                        runtime.update(status=('WAIT_API_COOLDOWN' if spot_banned else 'RUNNING') if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',
+                                       state=state,last_error='BinanceSpotCooldown' if spot_banned else None,verified_at=int(time.time()*1000))
                         await asyncio.sleep(20)
             except asyncio.CancelledError: raise
             except Exception as exc:
@@ -300,7 +403,9 @@ async def worker(runtime,url):
                         runtime.update(state=state)
                     except Exception:
                         runtime.update(last_error='CaptureAndPersistenceUnavailable')
-                await asyncio.sleep(60)
+                # 20 s (not 60): a single failed tick must not exceed MAX_FUNDING_GAP and
+                # quarantine every open trade; Binance bans are still enforced by the shared guard.
+                await asyncio.sleep(20)
     finally:
         # Runs even when cancellation is raised inside the error handler or
         # while waiting on its DB write. Requeue a bounded idempotent max-save
@@ -332,21 +437,22 @@ def install(app,core):
     @app.get('/spot-led-forward/status')
     async def status():
         s=runtime.get('state');fresh=0<=int(time.time()*1000)-runtime['verified_at']<90000
-        provisional=bool(s and (s['incomplete_cost_trades'] or any(p.get('funding_uncertain') for p in s['positions'].values())))
+        provisional=bool(s and any(p.get('funding_uncertain') or p.get('funding_gap') for p in s['positions'].values()))
         return JSONResponse(dict(build=BUILD,mode='EXPERIMENTAL_PAPER_UNVALIDATED',orders_enabled=False,
             target_trades_per_day=100,symbols=SYMBOLS,running=bool(task and not task.done()),
             healthy=bool(fresh and runtime['status']=='RUNNING'),status=runtime['status'],
             last_error=runtime['last_error'],verified_at=runtime['verified_at'],account=s,
             net_cost_verifiable=bool(s and not provisional),
             accounting_provisional=provisional,
-            limitations='Observed bid/ask + adverse fill and fees; funding-window avoidance; no fills during stale data; no real orders; execution depth approximated by top-of-book. Not validated.',
+            okx_requests=OKX_GATE.requests,okx_cooldown_seconds=max(0,math.ceil(OKX_GATE.blocked-time.time())),
+            limitations='Binance spot signal + OKX USDT swap execution leg (cross-venue, V2). Observed bid/ask + adverse fill and fees; OKX lot sizes; funding-window avoidance; no fills during stale data; funding-uncertain trades quarantined and excluded from net P/L; no real orders; execution depth approximated by top-of-book. Not validated.',
             ),headers={'Cache-Control':'no-store'})
 
 
-CARD='''<div class="card" id="spotLedForward"><h3>SPOT-LED MULTI 5m · experimentální PAPER</h3>
-<p>12 párů · virtuální účet 10 000 USDT · bez skutečných objednávek · cíl 100 obchodů/den, zatím neověřeno.</p>
+CARD='''<div class="card" id="spotLedForward"><h3>SPOT-LED MULTI 5m · V2 OKX · experimentální PAPER</h3>
+<p>12 párů · signál Binance spot, obchod OKX swap · virtuální účet 10 000 USDT · bez skutečných objednávek · cíl 100 obchodů/den, zatím neověřeno.</p>
 <p id="spotLedForwardInfo">Čekám na ověření dat…</p><a href="/spot-led-forward/status">Detail simulace a výsledků</a></div>
-<script>(()=>{async function refresh(){let e=document.getElementById('spotLedForwardInfo');try{let r=await fetch('/spot-led-forward/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/12 · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' / cíl 100 · celkem '+a.trades+' · '+(d.net_cost_verifiable?'čisté P/L '+n(a.net_pnl)+' USDT':'náklady neověřené, P/L nehodnotit');}catch(x){e.textContent='Stav nedostupný';}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
+<script>(()=>{async function refresh(){let e=document.getElementById('spotLedForwardInfo');try{let r=await fetch('/spot-led-forward/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/12 · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' / cíl 100 · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · '+(d.net_cost_verifiable?'čisté P/L '+n(a.net_pnl)+' USDT':'náklady neověřené, P/L nehodnotit');}catch(x){e.textContent='Stav nedostupný';}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
 
 
 def enhance(html):

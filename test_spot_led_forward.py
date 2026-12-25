@@ -72,8 +72,10 @@ class TestForward(unittest.TestCase):
         f={'BTCUSDT':now+b.HOLD+180000};s,_=b.advance(b.initial(),q,g,f,now)
         late=f['BTCUSDT']+5000
         z,events=b.advance(s,{'BTCUSDT':quote(late)}, {},{},late)
-        self.assertTrue(z['halted']);self.assertEqual(z['incomplete_cost_trades'],1);self.assertEqual(z['eligible_trades'],0)
+        # V2: the trade is quarantined (excluded from net P/L), the account is NOT halted.
+        self.assertFalse(z['halted']);self.assertEqual(z['incomplete_cost_trades'],1);self.assertEqual(z['eligible_trades'],0)
         self.assertEqual(z['net_pnl'],0);self.assertIsNone(events[0]['net_pnl']);self.assertFalse(events[0]['cost_complete'])
+        self.assertEqual(events[0]['reason'],'FUNDING_UNCERTAIN')
 
     def test_depth_and_stale_mark_do_not_force_fill(self):
         now=T+5000;q,g,f=self.data(now);s,_=b.advance(b.initial(),q,g,f,now)
@@ -118,32 +120,84 @@ class FundingRegressionTests(unittest.TestCase):
                 self.assertEqual(e[0]['reason'],'FUNDING_UNCERTAIN')
                 self.assertFalse(e[0]['cost_complete'])
                 self.assertIsNone(e[0]['net_pnl'])
-                self.assertTrue(z['halted'])
+                self.assertFalse(z['halted'])
                 self.assertEqual(z['eligible_trades'],0)
-    def test_missing_funding_quarantines_even_before_old_boundary(self):
+    def test_single_failed_tick_before_boundary_does_not_halt_or_quarantine(self):
+        # Review 0618 MAJOR: one transient capture failure must not stop the experiment.
         now=T+5000
         s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T)},{'BTCUSDT':now+8*3600000},now)
         t=now+20000
         z,e=b.advance(s,{}, {},{},t)
-        self.assertTrue(z['halted'])
-        self.assertTrue(z['positions']['BTCUSDT']['funding_uncertain'])
-        z,e=b.advance(z,{'BTCUSDT':quote(t+20000)}, {},{'BTCUSDT':now+8*3600000},t+20000)
-        self.assertIsNone(e[0]['net_pnl'])
-    def test_gap_quarantines_even_if_funding_endpoint_recovers(self):
+        self.assertFalse(z['halted']);self.assertFalse(z['positions']['BTCUSDT'].get('funding_uncertain'))
+        z=observed_until(z,now+b.HOLD,{'BTCUSDT':now+8*3600000})
+        late=now+b.HOLD
+        z,e=b.advance(z,{'BTCUSDT':quote(late,101,101.01)}, {},{'BTCUSDT':now+8*3600000},late)
+        self.assertEqual(e[0]['reason'],'TIME_EXIT');self.assertTrue(e[0]['cost_complete']);self.assertIsNotNone(e[0]['net_pnl'])
+        # New signal an hour later is accepted (no permanent halt).
+        nxt=T+12*b.STEP+5000
+        z,e=b.advance(z,{'BTCUSDT':quote(nxt)},{'BTCUSDT':signal(T+12*b.STEP)},{'BTCUSDT':nxt+8*3600000},nxt)
+        self.assertEqual(e[0]['kind'],'OPEN')
+    def test_gap_quarantines_trade_only(self):
         now=T+5000
         s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T)},{'BTCUSDT':now+8*3600000},now)
         t=now+b.MAX_FUNDING_GAP+1
         z,e=b.advance(s,{'BTCUSDT':quote(t)}, {},{'BTCUSDT':now+8*3600000},t)
-        self.assertTrue(z['halted']);self.assertIsNone(e[0]['net_pnl'])
+        self.assertTrue(z['positions']['BTCUSDT']['funding_gap']);self.assertFalse(z['halted'])
+        late=now+b.HOLD;z=observed_until(z,late,{'BTCUSDT':now+8*3600000})
+        z,e=b.advance(z,{'BTCUSDT':quote(late)}, {},{'BTCUSDT':now+8*3600000},late)
+        self.assertIsNone(e[0]['net_pnl']);self.assertTrue(e[0]['funding_gap']);self.assertEqual(z['incomplete_cost_trades'],1)
+        self.assertFalse(z['halted'])
+    def test_drawdown_still_halts(self):
+        s=b.initial();s['peak']=10000.;s['cash']=9790.
+        z,_=b.advance(s,{'BTCUSDT':quote(T+5000)},{},{},T+5000)
+        self.assertTrue(z['halted'])
     def test_funding_source_time(self):
         now=T+5000
-        self.assertEqual(b.valid_funding({'time':now,'nextFundingTime':now+100000},now),now+100000)
-        for data in ({'time':now-b.MAX_QUOTE_AGE-1,'nextFundingTime':now+100000},{'time':now+1,'nextFundingTime':now+100000},{'nextFundingTime':now+100000}):
-            self.assertIsNone(b.valid_funding(data,now))
+        ok={'ts':now,'fundingTime':now+100000,'nextFundingTime':now+28900000}
+        self.assertEqual(b.valid_funding(ok,now),now+100000)
+        for change in ({'ts':now-b.MAX_QUOTE_AGE-1},{'ts':now+1},{'nextFundingTime':now+100000},{'fundingTime':'x'}):
+            self.assertIsNone(b.valid_funding(dict(ok,**change),now))
+        self.assertIsNone(b.valid_funding({'fundingTime':now+1,'nextFundingTime':now+2},now))
+        # Empty/missing nextFundingTime must not block all entries (review MAJOR).
+        self.assertEqual(b.valid_funding(dict(ok,nextFundingTime=''),now),now+100000)
+        self.assertEqual(b.valid_funding({'ts':now,'fundingTime':now+100000},now),now+100000)
+
+
+class OkxSourceTests(unittest.TestCase):
+    META=dict(instId='XRP-USDT-SWAP',state='live',instType='SWAP',ctType='linear',settleCcy='USDT',ctValCcy='XRP',ctVal='100',lotSz='1',minSz='1')
+    def test_instrument_identity(self):
+        self.assertEqual(b.okx_instrument(self.META),('XRPUSDT',dict(ct=100.,lot=1.,min=1.)))
+        for change in ({'ctValCcy':'USDT'},{'ctType':'inverse'},{'state':'suspend'},{'instId':'XRP-USD-SWAP'},{'settleCcy':'USDC'},{'ctVal':'0'},{'instId':'PEPE-USDT-SWAP','ctValCcy':'PEPE'}):
+            with self.subTest(change=change): self.assertIsNone(b.okx_instrument(dict(self.META,**change)))
+    def test_quote_contract_units_and_lot_rounding(self):
+        inst=dict(ct=100.,lot=1.,min=1.)
+        raw=b.okx_quote(dict(instId='XRP-USDT-SWAP',ts=T,bidPx='1.0',askPx='1.01',bidSz='3',askSz='2'),inst)
+        q=b.valid_quote(raw,T)
+        self.assertEqual((q['bidqty'],q['askqty']),(300.,200.))
+        self.assertEqual(b.lot_qty(q,250.),200.);self.assertEqual(b.lot_qty(q,99.),0.)
+        self.assertIsNone(b.okx_quote({'ts':T},inst))
+    def test_lot_rejection_in_advance(self):
+        now=T+5000;q=dict(quote(now),ct=100000.,lot=1.,min=1.)
+        s,e=b.advance(b.initial(),{'BTCUSDT':q},{'BTCUSDT':signal(T)},{'BTCUSDT':now+8*3600000},now)
+        self.assertEqual(e,[]);self.assertEqual(s['rejected'],{'lot_size':1})
+        q=dict(quote(now),ct=.01,lot=.01,min=.01)
+        s,e=b.advance(b.initial(),{'BTCUSDT':q},{'BTCUSDT':signal(T)},{'BTCUSDT':now+8*3600000},now)
+        self.assertEqual(e[0]['kind'],'OPEN');n=e[0]['qty']/.0001;self.assertLess(abs(n-round(n)),1e-6)
+    def test_okx_candles_confirmed_only_and_signal(self):
+        def c(t,px,conf='1'):return [str(t),px,px,px,px,'10','1','10',conf]
+        okx=[c(T,'1','0'),c(T-b.STEP,'100.05'),c(T-2*b.STEP,'100')]
+        rows=b.okx_rows(okx)
+        self.assertEqual([r[0] for r in rows],[T-2*b.STEP,T-b.STEP])
+        spot=[bar(T-2*b.STEP,100),bar(T-b.STEP,100.3)]
+        self.assertEqual(b.closed_pair(spot,rows,T+5000)['side'],1)
+        self.assertIsNone(b.closed_pair(spot,b.okx_rows([c(T-b.STEP,'100.05','0'),c(T-2*b.STEP,'100')]),T+5000))
+        with self.assertRaises(ValueError): b.okx_rows([[T,'1']])
 
 
 class RateGuardTests(unittest.IsolatedAsyncioTestCase):
     async def test_shared_guard_honors_long_ban_and_stops_queued_calls(self):
+        # Binance spot ban: first 418/429 sets the shared guard; later spot calls never hit
+        # the network, while OKX data (mocked) keeps flowing for position management.
         import asyncio, time, httpx
         from unittest.mock import patch
         from market_data import MarketData
@@ -156,16 +210,18 @@ class RateGuardTests(unittest.IsolatedAsyncioTestCase):
                         self.calls+=1
                         return httpx.Response(code,headers={'Retry-After':'7200'},json={},request=httpx.Request('GET',url))
                 client=Client()
-                with patch('market_data.market',gate):
-                    with self.assertRaises((httpx.HTTPStatusError,RuntimeError)):
+                async def okx(c,path,params):
+                    return {'/api/v5/market/tickers':[],'/api/v5/public/funding-rate':[]}.get(path,[])
+                in_window=(T+5000)/1000
+                with patch('market_data.market',gate),patch.object(b,'okx_get',side_effect=okx),patch.object(b,'instruments',return_value={'BTCUSDT':dict(ct=.01,lot=.01,min=.01)}),patch.object(b.time,'time',return_value=in_window):
+                    with self.assertRaises(httpx.HTTPStatusError):
                         await b.capture(client)
-                    await asyncio.sleep(.01)
                     self.assertEqual(client.calls,1)
-                    self.assertGreater(gate.blocked['binance']-time.time(),7100)
-                    with self.assertRaises(RuntimeError): await b.capture(client)
-                    self.assertEqual(client.calls,1)
+                    self.assertGreater(gate.blocked['binance']-in_window,7100)
+                    q,sig,f,now=await b.capture(client)
+                    self.assertEqual(client.calls,1);self.assertEqual(sig,{})
 
-    async def test_worker_restores_persisted_ban_before_network(self):
+    async def test_worker_restores_persisted_ban_and_keeps_managing_positions(self):
         import asyncio, time, httpx
         from unittest.mock import patch, AsyncMock, Mock
         from market_data import MarketData
@@ -173,21 +229,19 @@ class RateGuardTests(unittest.IsolatedAsyncioTestCase):
         class Client:
             async def __aenter__(self): return self
             async def __aexit__(self,*args): return False
-        persist=Mock();capture=AsyncMock()
+        persist=Mock();capture=AsyncMock(return_value=({},{},{},1))
+        commit=Mock(return_value={'fresh_quotes':3})
         async def stop_sleep(delay):
-            self.assertGreater(delay,1700)
             raise asyncio.CancelledError
         rt={}
-        with patch('market_data.market',gate),patch.object(httpx,'AsyncClient',return_value=Client()),patch.object(b,'init_db'),patch.object(b,'read_cooldown',return_value=deadline),patch.object(b,'persist_cooldown',persist),patch.object(b,'capture',capture),patch.object(asyncio,'sleep',side_effect=stop_sleep):
+        with patch('market_data.market',gate),patch.object(httpx,'AsyncClient',return_value=Client()),patch.object(b,'init_db'),patch.object(b,'read_cooldown',return_value=deadline),patch.object(b,'persist_cooldown',persist),patch.object(b,'capture',capture),patch.object(b,'commit_tick',commit),patch.object(asyncio,'sleep',side_effect=stop_sleep):
             with self.assertRaises(asyncio.CancelledError):
                 await b.worker(rt,'not-a-real-db')
-        capture.assert_not_awaited()
+        capture.assert_awaited_once()
         self.assertGreaterEqual(persist.call_count,1)
         self.assertTrue(all(call.args==('not-a-real-db',deadline) for call in persist.call_args_list))
-        self.assertEqual(rt['status'],'WAIT_API_COOLDOWN')
+        self.assertEqual(rt['status'],'WAIT_API_COOLDOWN');self.assertEqual(rt['last_error'],'BinanceSpotCooldown')
         self.assertEqual(gate.blocked['binance'],deadline)
-
-
 
     async def test_cancel_after_new_ban_persists_deadline(self):
         import asyncio, time, httpx
@@ -235,6 +289,63 @@ class RateGuardTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(asyncio.CancelledError): await task
         self.assertEqual(attempts,2)
         persist.assert_called_once_with('not-a-real-db',deadline)
+
+
+class CaptureEndToEndTests(unittest.IsolatedAsyncioTestCase):
+    async def test_capture_okx_payloads_to_open_position(self):
+        import httpx
+        from unittest.mock import patch
+        from market_data import MarketData
+        now=T+5000
+        inst=dict(instId='XRP-USDT-SWAP',state='live',instType='SWAP',ctType='linear',settleCcy='USDT',ctValCcy='XRP',ctVal='100',lotSz='1',minSz='1')
+        def okx(data): return {'code':'0','msg':'','data':data}
+        def c(t,px,conf='1'):return [str(t),px,px,px,px,'10','1','10',conf]
+        routes={
+          '/api/v5/public/instruments':okx([inst,dict(inst,instId='BTC-USD-SWAP')]),
+          '/api/v5/market/tickers':okx([dict(instId='XRP-USDT-SWAP',ts=str(now-500),bidPx='1.0000',askPx='1.0001',bidSz='50',askSz='50'),dict(instId='ETH-USDT-SWAP',ts=str(now),bidPx='1',askPx='2',bidSz='1',askSz='1')]),
+          '/api/v5/public/funding-rate':okx([dict(instId='XRP-USDT-SWAP',ts=str(now-500),fundingTime=str(now+8*3600000),nextFundingTime=str(now+16*3600000),fundingRate='0.0001')]),
+          '/api/v5/market/candles':okx([c(T,'1','0'),c(T-b.STEP,'1.0005'),c(T-2*b.STEP,'1.0000')]),
+          '/api/v3/klines':[bar(T-2*b.STEP,1.0),bar(T-b.STEP,1.003)],
+        }
+        class Client:
+            urls=[]
+            async def get(self,url,params=None,timeout=None):
+                path='/'+url.split('/',3)[3]
+                self.urls.append(path)
+                return httpx.Response(200,json=routes[path],request=httpx.Request('GET',url))
+        client=Client();b._instruments.update(at=0.,map={})
+        with patch('market_data.market',MarketData()),patch.object(b.time,'time',return_value=now/1000),patch.object(b.OKX_GATE,'next',0.):
+            q,sig,f,t=await b.capture(client)
+        self.assertEqual(set(q),{'XRPUSDT'});self.assertEqual(q['XRPUSDT']['askQty'],5000.)
+        self.assertEqual(sig['XRPUSDT']['side'],1);self.assertEqual(f,{'XRPUSDT':now+8*3600000})
+        self.assertTrue(all(u.startswith('/api/v5/') or u=='/api/v3/klines' for u in client.urls))
+        self.assertFalse(any('order' in u or 'account' in u or 'trade' in u for u in client.urls))
+        s,e=b.advance(b.initial(),q,sig,f,t)
+        self.assertEqual(e[0]['kind'],'OPEN');self.assertEqual(e[0]['symbol'],'XRPUSDT')
+        self.assertEqual(e[0]['qty'],100.)  # 200 USDT / ~1.0001 -> 199.97 XRP -> 1 lot of 100 XRP
+        self.assertEqual(s['build'],'SPOT_LED_MULTI_5M_FORWARD_V2_OKX')
+
+
+class CaptureFundingErrorTests(unittest.IsolatedAsyncioTestCase):
+    async def test_one_funding_5xx_skips_instrument_429_propagates(self):
+        import httpx
+        from unittest.mock import patch
+        from market_data import MarketData
+        now=T+200000  # outside the entry window: no candle requests
+        insts={'BTCUSDT':dict(ct=.01,lot=.01,min=.01),'ETHUSDT':dict(ct=.1,lot=.01,min=.01)}
+        for code,expect_raise in ((503,False),(429,True)):
+            with self.subTest(code=code):
+                async def okx(c,path,params):
+                    if path=='/api/v5/market/tickers': return []
+                    if params['instId']=='BTC-USDT-SWAP':
+                        rq=httpx.Request('GET','x');raise httpx.HTTPStatusError('e',request=rq,response=httpx.Response(code,request=rq))
+                    return [dict(instId='ETH-USDT-SWAP',ts=str(now),fundingTime=str(now+9*3600000),nextFundingTime='')]
+                with patch('market_data.market',MarketData()),patch.object(b,'okx_get',side_effect=okx),patch.object(b,'instruments',return_value=insts),patch.object(b.time,'time',return_value=now/1000):
+                    if expect_raise:
+                        with self.assertRaises(httpx.HTTPStatusError): await b.capture(object())
+                    else:
+                        q,sig,f,_=await b.capture(object())
+                        self.assertEqual(f,{'ETHUSDT':now+9*3600000});self.assertEqual(sig,{})
 
 
 if __name__=='__main__':unittest.main()
