@@ -2526,3 +2526,12 @@ TESTY: 0 výkonnostních; 1 Actions AUDIT-only (36 mechanických testů + kontro
 CHATGPT: 0617 + PR #30 komentář 8069552104 — oponentura varianty V1 (nový manifest, jinak beze změny dodatku 5).
 DALŠÍ KROK: po SOUHLASU ChatGPT poslat vlastníkovi žádost o SCHVÁLENO rerunu; 12-26 kontrola H-B; mezitím HUNT-DAILY krok 0.
 ROZHODNUTÍ VLASTNÍKA: Zatím ne — žádost o rerun půjde až po oponentuře ChatGPT.
+
+XRP AUTOPILOT – 2026-12-25, 19:20 UTC (20:20 SEČ), běh #296
+
+HLAVNÍ STOPA: SPOT_LED_PERP_5M (PR #30) — návrh V1 zmrazen jako dodatek 6 (`8c44a060`, draft PR #171): jediná změna = manifest 738 archivů @ `8d763dfc`; zámek výkonnosti znovu zavřen (SCHVÁLENO `0f3c649b` spotřebováno run 51786139224). N 490.
+PROVOZ: live `c6020e9a` (PR #170 SPOT-LED V3 60 párů, ruční deploy vlastníka 18:59Z), 0 error/critical logů 16:00–19:05Z; DB ≈ 32 %, bestof max 132. Dot review PR #168 = HOLD validity výsledků forward SPOT-LED (3 MAJOR), ne příkaz vypnout.
+TESTY: 0 výkonnostních, 0 Actions; lokálně ověřeno, že brána výkonnosti odmítá běh.
+CHATGPT: PR #30 komentář 8074149654 — SOUHLAS/NESOUHLAS s V1 (dodatek 6).
+DALŠÍ KROK: po SOUHLASU ChatGPT žádost vlastníkovi o SCHVÁLENO rerunu V1; 12-26 kontrola H-B a bump forward 4h.
+ROZHODNUTÍ VLASTNÍKA: Zatím ne — žádost o rerun až po oponentuře ChatGPT.

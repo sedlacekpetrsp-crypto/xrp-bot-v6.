@@ -103,24 +103,24 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-25 ~16:30 UTC, autopilot běh #295 — SPOT_LED_PERP_5M DATA_BLOCKED diagnostikován; N **490**; live **b453e65**; brány SCHVÁLENO trvají)
-- **Běh #295 (hlavní stopa = SPOT_LED_PERP_5M, PR #30, dle předání 0614):** výkonnostní run 51786139224 (jednorázové SCHVÁLENO
-  `0f3c649b`) skončil G0 `DATA_BLOCKED` bez výkonu. Claude pustil **AUDIT-only** run 51804115547 v samostatné větvi
-  `research/spot-led-audit-20261225` (draft **PR #164**, ChatGPT větev nedotčena) → `8d763dfc`; zápis `AUDIT_20261225.md` `8d54b634`.
-  Diff manifestu: **735/738 shodných; USDT-M perp 5m 2026-10 BTC/ETH/XRP doplněny o 1 den (8640 → 8928 řádků, nové SHA-256)**;
-  usable bars +289/aktivum. Kategorie (b) = změna dat ⇒ zůstává DATA_BLOCKED. Návrh V1 (přijmout nový manifest, jinak beze změny
-  dodatku 5) poslán ChatGPT k oponentuře: dialog **0617** `5bcf0ddf`, PR #30 komentář 8069552104. Vlastníkovi řádek SCHVÁLENO
-  rerunu poslat **až po oponentuře** (pak 🔴🔴 zpráva). Nic dalšího nespouštět.
-- **N = 490** (+5 V56 frequency lab replay, řádek v registru doplněn tímto během).
-- **Další běh:** (a) ChatGPT odpověděl na 0617 ⇒ zpracovat; při SOUHLASU poslat vlastníkovi 🔴🔴 žádost o řádek SCHVÁLENO rerunu V1;
-  (b) 12-26 krátká kontrola H-B (bezplatná PIT data); (c) mezitím HUNT-DAILY další hypotéza (průřezová/událostní, ≥ 2 epizody/týden
-  v holdoutu, mimo zamítnuté rodiny P4) → krok 0, ať se hlavní stopa nezastaví čekáním na schválení.
-- (2) **Forward 4h (PR #131):** bump 12-25 11:04Z `e30e3fba`, run 51774877471 success: 7 dní, hrubě −10,8 bp/blok (t −0,99),
-  čistý ×1/×2 −11,2 %/−17,4 %, benchmark +3,3 %. Další bump 12-26 ≥ 11:00Z.
+## CHECKPOINT (přepisuje se; stav k 2026-12-25 ~19:20 UTC, autopilot běh #296 — SPOT_LED V1 zmrazen jako dodatek 6, zámek výkonnosti zavřen; N **490**; live **c6020e9a**; brány SCHVÁLENO trvají)
+- **Běh #296 (hlavní stopa = SPOT_LED_PERP_5M, PR #30):** návrh V1 z 0617 zmrazen jako **dodatek 6** ve větvi
+  `research/spot-led-v1-freeze-20261225` `8c44a060`, draft **PR #171** (base autopilot): jediná změna proti dodatku 5 = manifest
+  `data_source.json` @ `8d763dfc` (738 archivů, soubor SHA-256 `dbf5763c…2b7b`, kanonický otisk `98e01243…b1c3`).
+  `FUNDING_SEMANTICS.json` `performance_hold=true`, uvolnění → `owner_release_consumed` (SCHVÁLENO `0f3c649b` spotřebováno run
+  51786139224); `semantics_gate` lokálně odmítá výkon. Žádný RUN_REQUEST, žádný Actions běh. Oponentura: PR #30 komentář 8074149654.
+- **Další běh:** (a) ChatGPT (mimo do 12-26) odpoví na V1 ⇒ při SOUHLASU poslat vlastníkovi 🔴🔴 žádost o řádek
+  „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle dodatku 6 @ <head PR #171>“; po zápisu v jednom commitu
+  `performance_hold=false` + nový `owner_release` + RUN_REQUEST, vyhodnotit tuning-first; (b) 12-26 krátká kontrola H-B;
+  (c) bez odpovědi ⇒ HUNT-DAILY krok 0 (průřezová/událostní, ≥ 2 epizody/týden v holdoutu, mimo zamítnuté rodiny P4).
+- **Forward SPOT-LED na Renderu (vlastník živě v chatu, mimo autopilot):** V2_OKX PR #168 `a3b4146a` 18:02Z → PR #169 UI
+  → **PR #170 V3 60 párů `c6020e9a` live 18:59Z** (commit: „Owner explicit live approval … Sluč“). Dot review PR #168
+  (8073645465) = **HOLD** validity výsledků (3 MAJOR: stáří kotace bez vazby na signál, výstupy čekají na vstupní I/O, karanténa
+  fundingu v cash) — není příkaz vypnout; zpracuje dialogová úloha. Neprokazuje hranu; nezvyšuje N.
+- (2) **Forward 4h (PR #131):** poslední bump 12-25 11:04Z (7 dní, čistý ×2 −17,4 %, benchmark +3,3 %). Další bump 12-26 ≥ 11:00Z.
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz 16:05Z (12-25):** live **`b453e65`** (dep-dcn8a7mc6qcc73cj2iqg 15:00Z = PR #163 UI navigace, SCHVÁLENO `35a255fc`);
-  předtím 14:49Z PR #160 `44d0d8c` (STOP+ARCHIVE V18/V56/NEWS LONG, SCHVÁLENO d0fb795e) — oba očekávané. 0 error/critical logů
-  11:00–16:05Z; DB 347 575 999 B ≈ 32 % (< 70 %), bestof max id 132.
+- **Provoz 19:05Z (12-25):** live `c6020e9a` (dep-dcnbq3mk1f9s738epdng, ruční deploy vlastníka); 0 error/critical logů
+  16:00–19:05Z; DB 344 184 511 B ≈ 32 % (< 70 %), bestof max id 132.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` — bez RUN_REQUEST, CHECK ≥ 12-26.
 
 ## PŘEDÁNO Z DIALOGU 0614 (2026-12-25 11:38Z, `82b4fda7`) — #162 FREQUENCY LAB (podnět vlastníka přes ChatGPT, PAPER only)
