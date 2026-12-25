@@ -71,7 +71,74 @@ def probe(name, url):
             "sha256": hashlib.sha256(b).hexdigest() if b else None, "ms": int(1000 * (time.time() - t))}
 
 
+# Vlna 3 (běh #292, 2026-12-25): ARCHIVNÍ eth_call (stav v historickém bloku) na bezklíčových ETH RPC.
+# Účel: USDT_MINT_FLOW_1D krok 0b je DATA_BLOCKED jen kvůli hromadnému eth_getLogs (PR #150, 2 pokusy). Oběh
+# C = totalSupply − Σ balanceOf(T) ve stavu posledního bloku před D 00:00 − 30 min je stavově ekvivalentní §1 protokolu
+# (ΔC mezi dvěma hraničními bloky = toky událostí v okně finality). Probe jen zjistí, zda některý endpoint odpoví na
+# eth_call v bloku 7 000 000 (2019-01) a jakou má latenci. Hodnota totalSupply v jednom bloku 2019 nic neříká o signálu. N +0.
+ETH_ENDPOINTS_WAVE3 = [
+    "https://ethereum-rpc.publicnode.com",
+    "https://eth.llamarpc.com",
+    "https://eth.drpc.org",
+    "https://1rpc.io/eth",
+    "https://cloudflare-eth.com",
+    "https://eth.merkle.io",
+    "https://ethereum.blockpi.network/v1/rpc/public",
+    "https://eth-mainnet.public.blastapi.io",
+    "https://rpc.mevblocker.io",
+    "https://eth.api.onfinality.io/public",
+    "https://rpc.payload.de",
+    "https://eth-pokt.nodies.app",
+]
+USDT = "0xdac17f958d2ee523a2206206994597c13d831ec7"
+TREASURY = "0x5754284f345afc66a98fbb0a0afe71e0f007b949"
+OLD_BLOCK = 7_000_000
+
+
+def _rpc(url, method, params):
+    body = json.dumps({"jsonrpc": "2.0", "method": method, "params": params, "id": 1}).encode()
+    req = urllib.request.Request(url, data=body, headers={"User-Agent": UA, "Content-Type": "application/json"})
+    t = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            st, b = r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return {"status": e.code, "ok": False, "err": "HTTP", "ms": int(1000 * (time.time() - t))}
+    except Exception as e:  # noqa: BLE001
+        return {"status": None, "ok": False, "err": type(e).__name__, "ms": int(1000 * (time.time() - t))}
+    ms = int(1000 * (time.time() - t))
+    try:
+        j = json.loads(b)
+    except ValueError:
+        return {"status": st, "ok": False, "err": "non-json", "ms": ms}
+    if "error" in j or j.get("result") in (None, "0x"):
+        return {"status": st, "ok": False, "err": str(j.get("error", j.get("result")))[:160], "ms": ms}
+    return {"status": st, "ok": True, "result": j["result"] if isinstance(j["result"], str) else "obj", "ms": ms}
+
+
+def probe_archive(url):
+    blk = hex(OLD_BLOCK)
+    supply = _rpc(url, "eth_call", [{"to": USDT, "data": "0x18160ddd"}, blk])
+    bal = _rpc(url, "eth_call", [{"to": USDT, "data": "0x70a08231" + TREASURY[2:].rjust(64, "0")}, blk])
+    bb = _rpc(url, "eth_getBlockByNumber", [blk, False])
+    out = {"url": url, "archive_totalSupply": supply, "archive_balanceOf": bal, "old_block": bb}
+    if supply["ok"] and bal["ok"]:
+        lat = []
+        for k in range(20):  # 20 sekvenčních archivních volání v různých blocích 2019–2026 (propustnost)
+            r = _rpc(url, "eth_call", [{"to": USDT, "data": "0x18160ddd"}, hex(7_000_000 + k * 1_000_000)])
+            lat.append(r["ms"] if r["ok"] else None)
+        out["throughput_20_calls_ms"] = lat
+    return out
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[2] == "wave3":
+        res = [probe_archive(u) for u in ETH_ENDPOINTS_WAVE3]
+        for r in res:
+            print(r["url"], r["archive_totalSupply"]["ok"], r["archive_balanceOf"]["ok"], r["old_block"]["ok"],
+                  r["archive_totalSupply"].get("err", ""))
+        json.dump(res, open(sys.argv[1], "w"), indent=1)
+        sys.exit(0)
     hosts = HOSTS_WAVE2 if len(sys.argv) > 2 and sys.argv[2] == "wave2" else HOSTS
     out = [probe(n, u) for n, u in hosts]
     for r in out:
