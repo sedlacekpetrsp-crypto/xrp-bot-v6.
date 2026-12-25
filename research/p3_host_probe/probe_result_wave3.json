@@ -1,0 +1,342 @@
+[
+ {
+  "url": "https://ethereum-rpc.publicnode.com",
+  "archive_totalSupply": {
+   "status": 403,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 114
+  },
+  "archive_balanceOf": {
+   "status": 403,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 102
+  },
+  "old_block": {
+   "status": 403,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 107
+  }
+ },
+ {
+  "url": "https://eth.llamarpc.com",
+  "archive_totalSupply": {
+   "status": 525,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 436
+  },
+  "archive_balanceOf": {
+   "status": 525,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 346
+  },
+  "old_block": {
+   "status": 525,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 346
+  }
+ },
+ {
+  "url": "https://eth.drpc.org",
+  "archive_totalSupply": {
+   "status": 200,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000000000000036a054ae1a65",
+   "ms": 158
+  },
+  "archive_balanceOf": {
+   "status": 200,
+   "ok": true,
+   "result": "0x00000000000000000000000000000000000000000000000000001fcb465d0ce6",
+   "ms": 111
+  },
+  "old_block": {
+   "status": 200,
+   "ok": true,
+   "result": "obj",
+   "ms": 110
+  },
+  "throughput_20_calls_ms": [
+   78,
+   137,
+   76,
+   75,
+   81,
+   75,
+   78,
+   75,
+   110,
+   70,
+   123,
+   113,
+   113,
+   66,
+   75,
+   111,
+   74,
+   71,
+   72,
+   86
+  ]
+ },
+ {
+  "url": "https://1rpc.io/eth",
+  "archive_totalSupply": {
+   "status": 429,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 283
+  },
+  "archive_balanceOf": {
+   "status": 429,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 1305
+  },
+  "old_block": {
+   "status": 429,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 654
+  }
+ },
+ {
+  "url": "https://cloudflare-eth.com",
+  "archive_totalSupply": {
+   "status": 200,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000000000000036a054ae1a65",
+   "ms": 393
+  },
+  "archive_balanceOf": {
+   "status": 200,
+   "ok": true,
+   "result": "0x00000000000000000000000000000000000000000000000000001fcb465d0ce6",
+   "ms": 88
+  },
+  "old_block": {
+   "status": 200,
+   "ok": true,
+   "result": "obj",
+   "ms": 329
+  },
+  "throughput_20_calls_ms": [
+   264,
+   287,
+   360,
+   326,
+   335,
+   287,
+   287,
+   278,
+   269,
+   262,
+   85,
+   336,
+   280,
+   93,
+   159,
+   73,
+   315,
+   277,
+   259,
+   310
+  ]
+ },
+ {
+  "url": "https://eth.merkle.io",
+  "archive_totalSupply": {
+   "status": 200,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000000000000036a054ae1a65",
+   "ms": 233
+  },
+  "archive_balanceOf": {
+   "status": 429,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 118
+  },
+  "old_block": {
+   "status": 429,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 107
+  }
+ },
+ {
+  "url": "https://ethereum.blockpi.network/v1/rpc/public",
+  "archive_totalSupply": {
+   "status": 503,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 182
+  },
+  "archive_balanceOf": {
+   "status": 503,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 56
+  },
+  "old_block": {
+   "status": 503,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 106
+  }
+ },
+ {
+  "url": "https://eth-mainnet.public.blastapi.io",
+  "archive_totalSupply": {
+   "status": 200,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000000000000036a054ae1a65",
+   "ms": 140
+  },
+  "archive_balanceOf": {
+   "status": 200,
+   "ok": true,
+   "result": "0x00000000000000000000000000000000000000000000000000001fcb465d0ce6",
+   "ms": 103
+  },
+  "old_block": {
+   "status": 200,
+   "ok": true,
+   "result": "obj",
+   "ms": 104
+  },
+  "throughput_20_calls_ms": [
+   103,
+   102,
+   99,
+   127,
+   100,
+   107,
+   101,
+   108,
+   107,
+   110,
+   115,
+   103,
+   106,
+   99,
+   103,
+   106,
+   107,
+   100,
+   104,
+   104
+  ]
+ },
+ {
+  "url": "https://rpc.mevblocker.io",
+  "archive_totalSupply": {
+   "status": null,
+   "ok": false,
+   "err": "TimeoutError",
+   "ms": 30077
+  },
+  "archive_balanceOf": {
+   "status": null,
+   "ok": false,
+   "err": "TimeoutError",
+   "ms": 30045
+  },
+  "old_block": {
+   "status": 200,
+   "ok": true,
+   "result": "obj",
+   "ms": 209
+  }
+ },
+ {
+  "url": "https://eth.api.onfinality.io/public",
+  "archive_totalSupply": {
+   "status": 429,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 347
+  },
+  "archive_balanceOf": {
+   "status": 429,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 214
+  },
+  "old_block": {
+   "status": 429,
+   "ok": false,
+   "err": "HTTP",
+   "ms": 245
+  }
+ },
+ {
+  "url": "https://rpc.payload.de",
+  "archive_totalSupply": {
+   "status": null,
+   "ok": false,
+   "err": "URLError",
+   "ms": 165
+  },
+  "archive_balanceOf": {
+   "status": null,
+   "ok": false,
+   "err": "URLError",
+   "ms": 169
+  },
+  "old_block": {
+   "status": null,
+   "ok": false,
+   "err": "URLError",
+   "ms": 178
+  }
+ },
+ {
+  "url": "https://eth-pokt.nodies.app",
+  "archive_totalSupply": {
+   "status": 200,
+   "ok": true,
+   "result": "0x000000000000000000000000000000000000000000000000000036a054ae1a65",
+   "ms": 181
+  },
+  "archive_balanceOf": {
+   "status": 200,
+   "ok": true,
+   "result": "0x00000000000000000000000000000000000000000000000000001fcb465d0ce6",
+   "ms": 101
+  },
+  "old_block": {
+   "status": 200,
+   "ok": true,
+   "result": "obj",
+   "ms": 118
+  },
+  "throughput_20_calls_ms": [
+   89,
+   136,
+   136,
+   131,
+   179,
+   149,
+   139,
+   137,
+   120,
+   135,
+   128,
+   133,
+   108,
+   104,
+   101,
+   91,
+   130,
+   109,
+   123,
+   101
+  ]
+ }
+]
