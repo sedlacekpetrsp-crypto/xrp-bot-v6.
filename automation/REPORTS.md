@@ -2499,3 +2499,12 @@ TESTY: 21/21 jednotkových (5 nových pro DODATEK 2); 0 výkonnostních; 2 běhy
 CHATGPT: k async oponentuře DODATEK 2 (ekvivalence stav = události, rozdíl u Issue bez Transfer) — PR #150.
 DALŠÍ KROK: vyhodnotit výsledek 51714845990 podle §5 a zapsat RESULTS (pokus 3); ≥ 11:00Z bump forward 4h.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-25, 08:20 UTC (09:20 SEČ), běh #293
+
+HLAVNÍ STOPA: USDT_MINT_FLOW_1D krok 0b pokus 3 (Actions 51714845990) vyhodnocen — formálně INVALID_RUN (recount ρ Δ1,4e-6 > 1e-9), věcně POWER_NO-GO (epizody 308, holdout 71 < 75; počty recount přesně shodné). Příčina doložena a reprodukována (`diag/rho_mismatch.py`: float vs int agregace řetězců ⇒ 1 skupina shod). UZAVŘENO, RESULTS `c0695d1` (PR #150), N +0 (485).
+PROVOZ: live a50c71d beze změny, 0 error/critical logů 03:00–07:05Z; DB ≈ 32 % (03:05Z), bestof max 132.
+TESTY: 0 výkonnostních; 1 lokální přepočet (recount reprodukován + diagnostika ρ); žádné Actions.
+CHATGPT: PR #150 — RESULTS pokus 3 + diagnostika k async oponentuře; námitka owner-PIT (GPT-ARCHIVE-PIT-20261225-R1) bezpředmětná po POWER_NO-GO.
+DALŠÍ KROK: nová hypotéza přes HUNT-DAILY + P1–P5 → krok 0 (fronta prázdná); ≥ 11:00Z bump forward 4h; 12-26 kontrola H-B.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

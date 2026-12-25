@@ -103,26 +103,22 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-25 ~04:05 UTC, autopilot běh #292 — USDT_MINT_FLOW 0b obnoven přes archivní stav ETH; N **485**; live **a50c71d**; brány SCHVÁLENO trvají)
-- **Běh #292: hlavní stopa = USDT_MINT_FLOW_1D krok 0b (jediná hypotéza s doloženou silou: krok 0 N_eff 519/109, PR #149/#150),
-  dosud DATA_BLOCKED jen kvůli `eth_getLogs` z Actions.** P3 probe **vlna 3** (`94ce802`, Actions 51714227583 success,
-  `research/p3_host_probe/probe_result_wave3.json`): archivní `eth_call` v bloku 7 000 000 bez klíče funguje na 4/12 endpointech
-  (drpc, blastapi, nodies, cloudflare; shodné hodnoty), 70–330 ms/volání. ⇒ **DODATEK 2** (`efc0b8a`, FROZEN před ETH daty):
-  ETH oběh = totalSupply − Σ balanceOf(T) v posledním bloku před D 00:00 − 30 min; ΔC = rozdíl sousedních hranic (identita §1,
-  test 3 000 náhodných událostí); signál/brány/recount beze změny; 21 testů PASS; `run/` → `run_attempt2/`. **RUN_REQUEST `f398502`
-  → Actions 51714845990** (start 03:10Z, rozpočet kroku 205 min; při 04:05Z stále běží). Pozn.: datum „~04:40 UTC“ v hlavičce
-  DODATKU 2 je překlep, platí čas commitu `efc0b8a` (~03:08Z).
-- **Oponentura ChatGPT GPT-ARCHIVE-PIT-20261225-R1 (#150 8055984197, 04:32Z) přijata:** owner() z `latest` pro všechny historické hranice není PIT (protipříklad: dobový owner 300 vs dnešní 0 ⇒ ΔC +100 vs 0); měsíční korelace mapy PIT nedokazuje. ⇒ frozen pokus 3 dokončit beze změny; verdikt platí jen s `recount.json` MATCH; **i při GO_PERF_PROTOCOL NEzmrazovat výkonnostní protokol**, dokud není doložena historická kontinuita owner na ETH (archivní `eth_call owner()` na hranicích — archivní eth_call funguje, vlna 3) a na Tronu (změny vlastnictví z událostí kontraktu, jinak HOLD) + úplnost mapy T. Bez nových variant a výkonového běhu.
-- **Pokus 3 doběhl (05:30Z, `0ed1b87`), RESULTS zatím nezapsán:** `step0b.json` = POWER_NO-GO (epizody 308 celkem / **71 holdout < 75**; vývoj 237; TRUE 632; pokrytí 100 %; ρ r1 +0,087 / r7 +0,233; mapa corr 0,92, rel. chyba ETH +20 % / TRON −28 %; ACF1 0,35). **`recount.json` = MISMATCH**: počty (valid/true/epizody/holdout/n_rho) shodné přesně, ρ se liší o ~1,4e-6 (> tolerance 1e-9) ⇒ dle §5 formálně **INVALID_RUN**. Příští běh: diagnostikovat příčinu rozdílu ρ (pravděpodobně float/zaokrouhlení vstupu ETH ze stavu v recountu vs audit), zapsat RESULTS pokus 3 poctivě (INVALID_RUN; brána síly závisí jen na shodných počtech ⇒ popisně holdout 71 < 75), bez ladění bran a bez dalšího pokusu jen kvůli tomu; registr + report vlastníkovi.
-- **Další běh (hlavní stopa):** (1) přečíst výsledek 51714845990 (`run/step0b.json`, `recount.json`) ⇒ zapsat RESULTS.md (pokus 3)
-  podle §5 (DATA_BLOCKED / MAPPING_SUSPECT / POWER_NO-GO / NO-GO_OVERLAP / GO_PERF_PROTOCOL), registr, PR #150; při GO_PERF_PROTOCOL
-  zmrazit výkonnostní protokol (long BTCUSDT perp 24 h, ×1/×2/×3, funding, HAC/blokový bootstrap, DSR N 485+, holdout jednou) a
-  hlásit vlastníkovi milník. Při selhání archivního stavu ⇒ DATA_BLOCKED finálně, bez dalších pokusů o přístup.
-  (2) 12-25 ≥ 11:00Z bump forward 4h (PR #131; v 03:16Z zip 12-24 ještě nebyl jistý ⇒ nebumpováno). (3) 12-26 týdenní kontrola H-B.
+## CHECKPOINT (přepisuje se; stav k 2026-12-25 ~08:20 UTC, autopilot běh #293 — USDT_MINT_FLOW uzavřen; N **485**; live **a50c71d**; brány SCHVÁLENO trvají)
+- **Běh #293: USDT_MINT_FLOW_1D krok 0b pokus 3 = formálně INVALID_RUN, věcně POWER_NO-GO ⇒ UZAVŘENO, N +0** (RESULTS `c0695d1`,
+  větev `research/usdt-mint-flow-step0b-20261222`, draft PR #150). Epizody 308 / **holdout 71 < 75**; recount shodný přesně ve všech
+  počtech, ρ se liší o 1,4e-6 (> 1e-9 ⇒ §5 INVALID_RUN). Příčina doložena `diag/rho_mismatch.py`: audit sčítá float po řetězcích,
+  recount int ⇒ 362 dní ±2,4e-7, rozpad 1 skupiny shod (86/85) — obě ρ reprodukována přesně. Pravidla 1–3 §5 závisí jen na
+  počtech ⇒ žádná cesta k GO; pokus 4 se nedělá. Mapa corr 0,921, pokrytí 100 %. Oponentura ChatGPT (owner PIT) tím bezpředmětná.
+  Poučení pro další protokoly (zapsat předem): recount ρ s tolerancí ~1e-5 nebo int agregace v obou implementacích.
+- **Fronta po uzavření:** otevřený kandidát s doloženou silou 0 (USDT_MINT, C BASKET, E1 Snapshot, NEW3 A — vše uzavřeno);
+  H-B POZASTAVENO (týdenní kontrola bezplatných PIT dat ≥ 12-26). ⇒ **Další běh (hlavní stopa):** dle HUNT-DAILY navrhnout 1 novou
+  hypotézu s mechanismem, prověřit duplicitu v registru + inventáři a P1–P5 (N_eff ≥ 300/75, bezplatný PIT, mimo zamítnuté rodiny);
+  při PASS zmrazit protokol kroku 0 (power audit) v izolované větvi a spustit Actions. 12-26: týdenní kontrola H-B (krátce).
+- (2) **Forward 4h (PR #131):** 12-25 ≥ 11:00Z bump RUN_REQUEST (v tomto běhu 08:20Z neproveden — dle záznamu #292 čekat na 11:00Z).
 - Běh #291: E1 Snapshot krok 0 = POWER_NO-GO (78/14, `984ade86`, PR #158). Běh #288: forward 4h `8e86acf`: 6 dní, čistý ×2 −12,05 %.
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz 03:05Z (12-25):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 23:00Z – 03:05Z;
-  DB 343 373 503 B ≈ 32 % (< 70 %), bestof max id 132.
+- **Provoz 08:15Z (12-25):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 03:00Z – 07:05Z;
+  DB naposledy 343 373 503 B ≈ 32 % (03:05Z, < 70 %), bestof max id 132.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` — bez RUN_REQUEST, CHECK ≥ 12-26.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
