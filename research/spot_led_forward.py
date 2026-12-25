@@ -286,7 +286,18 @@ async def worker(runtime,url):
                     state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
                     runtime.update(status='RUNNING' if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',state=state,last_error=None,verified_at=int(time.time()*1000))
                     await asyncio.sleep(20)
-        except asyncio.CancelledError: raise
+        except asyncio.CancelledError:
+            # Graceful shutdown can race with a newly received 418/429. Persist
+            # the observed deadline before cancellation completes, bounded by
+            # shutdown budget. Forced process death / DB loss cannot guarantee it.
+            deadline=max(pending_cooldown,market.blocked['binance'])
+            if ready and deadline>time.time():
+                try:
+                    await asyncio.wait_for(asyncio.shield(asyncio.to_thread(persist_cooldown,url,deadline)),timeout=8.)
+                except Exception:
+                    runtime.update(status='WAIT_API_COOLDOWN',last_error='ShutdownCooldownPersistenceUnavailable')
+                    print('SPOT_LED_FORWARD shutdown cooldown persistence unavailable',flush=True)
+            raise
         except Exception as exc:
             runtime.update(status='WAIT_DATA_OR_DB',last_error=type(exc).__name__)
             pending_cooldown=max(pending_cooldown,market.blocked['binance'])
