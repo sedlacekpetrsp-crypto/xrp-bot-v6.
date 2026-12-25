@@ -260,6 +260,68 @@ def commit_tick(url,quotes,signals,funding,now):
     return s
 
 
+def recent_events(url,limit=200):
+    # Read-only: newest events of this PAPER account only.
+    with connect(url) as conn:
+        rows=conn.execute(f"SELECT event FROM {EVENT_TABLE} ORDER BY (event->>'at')::bigint DESC, id DESC LIMIT %s",(int(limit),)).fetchall()
+    return [r[0] for r in rows]
+
+
+def _when(ms):
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.fromtimestamp(int(ms)/1000,ZoneInfo('Europe/Prague')).strftime('%d.%m. %H:%M:%S')
+    except Exception:
+        return datetime.fromtimestamp(int(ms)/1000,timezone.utc).strftime('%d.%m. %H:%M:%S UTC')
+
+
+REASONS={'TIME_EXIT':'čas (15 min)','STOP_OBSERVED':'stop −1 %','FUNDING_UNCERTAIN':'funding (karanténa)'}
+
+
+def trades_html(events,state,limit=100):
+    """Read-only, escaped HTML table of closed trades (newest first) and open positions."""
+    from html import escape as e
+    def num(v,d=4):
+        try: return f'{float(v):,.{d}f}'.replace(',',' ').replace('.',',')
+        except (TypeError,ValueError): return '–'
+    def px(v):
+        try: f=float(v)
+        except (TypeError,ValueError): return '–'
+        return num(f,2 if f>=100 else 4 if f>=1 else 6)
+    def side(v): return 'LONG' if v==1 else 'SHORT' if v==-1 else '–'
+    closes=[x for x in events if isinstance(x,dict) and x.get('kind')=='CLOSE'][:limit]
+    rows=[]
+    for x in closes:
+        val=x.get('net_pnl'); prov=x.get('provisional_ex_funding')
+        quarantine=not x.get('cost_complete',False)
+        pnl=num(prov,2)+(' *' if quarantine else '')
+        cls='q' if quarantine else ('win' if (val or 0)>0 else 'loss')
+        rows.append('<tr class="%s"><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'%(
+            cls,e(_when(x.get('at',0))),e(str(x.get('symbol','')).replace('USDT','')),side(x.get('side')),e(pnl),
+            e(REASONS.get(x.get('reason'),str(x.get('reason','')))),px(x.get('entry')),px(x.get('exit')),num(x.get('qty'),4)))
+    opens=[]
+    for k,p in sorted(((state or {}).get('positions') or {}).items()):
+        opens.append('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'%(
+            e(_when(p.get('entry_at',0))),e(str(k).replace('USDT','')),side(p.get('side')),px(p.get('entry')),e(_when(p.get('exit_due',0))),num(p.get('qty'),4)))
+    st=state or {}
+    summary='Uzavřeno celkem %s · z toho v karanténě %s · čisté P/L (bez karantény) %s USDT · hotovost %s USDT'%(
+        e(str(st.get('trades',0))),e(str(st.get('incomplete_cost_trades',0))),num(st.get('net_pnl',0),2),num(st.get('cash',0),2))
+    head='<tr><th>Čas výstupu</th><th>Pár</th><th>Směr</th><th>P/L USDT</th><th>Důvod</th><th>Vstup</th><th>Výstup</th><th>Množství</th></tr>'
+    body=''.join(rows) or '<tr><td colspan="8">Zatím žádný uzavřený obchod.</td></tr>'
+    obody=''.join(opens) or '<tr><td colspan="6">Žádná otevřená pozice.</td></tr>'
+    return f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPOT-LED V2 OKX · obchody (PAPER)</title><style>
+body{{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;margin:12px}}h1{{font-size:20px}}h2{{font-size:17px;margin-top:22px}}
+.wrap{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}}th,td{{border-bottom:1px solid #30363d;padding:6px 8px;text-align:left}}
+th{{color:#8b949e}}tr.win td:nth-child(4){{color:#3fb950}}tr.loss td:nth-child(4){{color:#f85149}}tr.q td{{color:#d29922}}p.m{{color:#8b949e;font-size:13px}}a{{color:#58a6ff}}
+</style></head><body><h1>SPOT-LED MULTI 5m · V2 OKX · obchody</h1>
+<p>Experimentální PAPER · virtuální účet · bez skutečných objednávek. {summary}</p>
+<h2>Otevřené pozice</h2><div class="wrap"><table><tr><th>Vstup</th><th>Pár</th><th>Směr</th><th>Cena vstupu</th><th>Plánovaný výstup</th><th>Množství</th></tr>{obody}</table></div>
+<h2>Posledních {len(closes)} uzavřených obchodů</h2><div class="wrap"><table>{head}{body}</table></div>
+<p class="m">P/L zahrnuje spread, 2 bp skluz na každém plnění a poplatek 9,5 bp za stranu. * = karanténa (nejistý funding): P/L bez fundingu, nezapočítáno do čistého P/L. Časy Praha. Neověřená strategie, nejde o doklad ziskovosti.</p>
+<p><a href="/">← Zpět na přehled</a> · <a href="/spot-led-forward/status">Technický detail (JSON)</a></p></body></html>'''
+
+
 def read_cooldown(url):
     with connect(url) as conn:
         row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1').fetchone()
@@ -434,6 +496,16 @@ def install(app,core):
             task.cancel()
             try: await task
             except asyncio.CancelledError: pass
+    @app.get('/spot-led-forward/trades')
+    async def trades():
+        from fastapi.responses import HTMLResponse
+        if runtime['status']=='DISABLED_OTHER_SERVICE_OR_NO_DB':
+            return HTMLResponse(trades_html([],None),headers={'Cache-Control':'no-store'})
+        try:
+            events=await asyncio.to_thread(recent_events,core.DATABASE_URL,200)
+        except Exception:
+            return HTMLResponse('<!doctype html><meta charset="utf-8"><p>Obchody jsou dočasně nedostupné (databáze).</p><p><a href="/">Zpět</a></p>',status_code=503,headers={'Cache-Control':'no-store'})
+        return HTMLResponse(trades_html(events,runtime.get('state')),headers={'Cache-Control':'no-store'})
     @app.get('/spot-led-forward/status')
     async def status():
         s=runtime.get('state');fresh=0<=int(time.time()*1000)-runtime['verified_at']<90000
@@ -451,7 +523,7 @@ def install(app,core):
 
 CARD='''<div class="card" id="spotLedForward"><h3>SPOT-LED MULTI 5m · V2 OKX · experimentální PAPER</h3>
 <p>12 párů · signál Binance spot, obchod OKX swap · virtuální účet 10 000 USDT · bez skutečných objednávek · cíl 100 obchodů/den, zatím neověřeno.</p>
-<p id="spotLedForwardInfo">Čekám na ověření dat…</p><a href="/spot-led-forward/status">Detail simulace a výsledků</a></div>
+<p id="spotLedForwardInfo">Čekám na ověření dat…</p><a href="/spot-led-forward/trades">Seznam obchodů</a> · <a href="/spot-led-forward/status">Technický detail</a></div>
 <script>(()=>{async function refresh(){let e=document.getElementById('spotLedForwardInfo');try{let r=await fetch('/spot-led-forward/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/12 · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' / cíl 100 · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · '+(d.net_cost_verifiable?'čisté P/L '+n(a.net_pnl)+' USDT':'náklady neověřené, P/L nehodnotit');}catch(x){e.textContent='Stav nedostupný';}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
 
 

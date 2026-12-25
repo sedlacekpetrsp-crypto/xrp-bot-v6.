@@ -348,4 +348,29 @@ class CaptureFundingErrorTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(f,{'ETHUSDT':now+9*3600000});self.assertEqual(sig,{})
 
 
+class TradesPageTests(unittest.TestCase):
+    def test_closed_trades_table_escaped_and_marked(self):
+        ev=[dict(id='a:close',kind='CLOSE',symbol='XRPUSDT',at=T+900000,entry=1.0,exit=1.01,qty=100.,side=1,net_pnl=0.6,provisional_ex_funding=0.6,cost_complete=True,reason='TIME_EXIT'),
+            dict(id='b:close',kind='CLOSE',symbol='<script>x</script>',at=T+800000,entry=2.0,exit=1.9,qty=1.,side=-1,net_pnl=None,provisional_ex_funding=0.1,cost_complete=False,reason='FUNDING_UNCERTAIN'),
+            dict(id='c:open',kind='OPEN',symbol='BTCUSDT',at=T)]
+        st=dict(b.initial(),trades=2,incomplete_cost_trades=1,net_pnl=0.6,positions={'ETHUSDT':dict(entry=3000.,qty=.066,side=1,entry_at=T,exit_due=T+b.HOLD)})
+        h=b.trades_html(ev,st)
+        self.assertNotIn('<script>x',h);self.assertIn('&lt;script&gt;',h)
+        self.assertIn('<td>XRP</td>',h);self.assertIn('LONG',h);self.assertIn('SHORT',h)
+        self.assertIn('čas (15 min)',h);self.assertIn('funding (karanténa)',h);self.assertIn('0,10 *',h)
+        self.assertIn('class="win"',h);self.assertIn('class="q"',h)
+        self.assertIn('<td>ETH</td>',h);self.assertIn('Posledních 2 uzavřených',h)
+        self.assertLess(h.index('<td>XRP</td>'),h.index('&lt;script'))
+    def test_empty_page(self):
+        h=b.trades_html([],None)
+        self.assertIn('Zatím žádný uzavřený obchod',h);self.assertIn('Žádná otevřená pozice',h)
+    def test_query_reads_only_own_table(self):
+        import inspect
+        src=inspect.getsource(b.recent_events)
+        self.assertIn('SELECT event FROM {EVENT_TABLE}',src);self.assertNotIn('INSERT',src);self.assertNotIn('UPDATE',src)
+    def test_card_links_trades_page(self):
+        r=b.enhance('<body><div class="card muted" id="health"></div></body>')
+        self.assertIn('/spot-led-forward/trades',r)
+
+
 if __name__=='__main__':unittest.main()
