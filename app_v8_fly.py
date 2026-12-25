@@ -269,8 +269,8 @@ async def dashboard_with_pnl_breakdown():
     new = "const p=d.position; document.getElementById('position').innerHTML=p?`<b>${p.symbol} ${p.side}</b> • entry ${f(p.entry_price,6)} • SL ${f(p.stop_loss,6)} • TP ${f(p.take_profit,6)}<br>Hrubý P/L <b class=\"${Number(d.unrealized_gross_pnl)>=0?'green':'red'}\">${Number(d.unrealized_gross_pnl)>=0?'+':''}${f(d.unrealized_gross_pnl,2)} USDC</b> • Čistý P/L <b class=\"${Number(d.unrealized_pnl)>=0?'green':'red'}\">${Number(d.unrealized_pnl)>=0?'+':''}${f(d.unrealized_pnl,2)} USDC</b> • Náklady ${f(d.estimated_costs,2)} USDC`:'Žádná otevřená pozice';"
     html = html.replace(old, new)
     html = html.replace("</body>", '<div style="position:fixed;bottom:16px;right:16px;background:#1c2a39;padding:12px;border:2px solid #7dd3fc;border-radius:10px;z-index:1000"><a href="/max-effect" style="color:#7dd3fc;font-weight:bold">🎲 MAX-efekt long/short · PAPER</a></div><div style="position:fixed;bottom:80px;right:16px;background:#1c2a39;padding:12px;border:2px solid #c084fc;border-radius:10px;z-index:1000"><a href="/polymarket-paper" style="color:#c084fc;font-weight:bold">🎰 Polymarket UP/DOWN · PAPER</a></div><div style="position:fixed;bottom:144px;right:16px;background:#1c2a39;padding:12px;border:2px solid #4ade80;border-radius:10px;z-index:1000"><a href="/paper-seasonality" style="color:#7dd3fc;font-weight:bold">Sezónnost 4 h · PAPER / archiv</a></div></body>')
-    html = html.replace("⚡ BOT V8 ADAPTIVE BREAKOUT SCALPER", "🎯 LIQUIDITY HUNTER + 🐋 LH-WHALE + ELITE + 🎲 MAX-EFEKT — 24/7 PAPER")
-    html = html.replace("PAPER • pouze BREAKOUT • čisté R:R 1:1,3", "Aktivní PAPER boti • zastavené strategie jsou skryté")
+    html = html.replace("⚡ BOT V8 ADAPTIVE BREAKOUT SCALPER", "24/7 PAPER — aktivní strategie")
+    html = html.replace("PAPER • pouze BREAKOUT • čisté R:R 1:1,3", "Aktivní PAPER boti • <a href=\"/paper-archive\">Archiv vyřazených strategií</a>")
     fly_guard_card = """
 <div class="card" id="flyGuardCard" style="display:none;border:1px solid #7a2b2b;background:#2a1518">
   <h2 style="margin-top:0">🛑 FLY BLOKOVÁN</h2>
@@ -643,7 +643,7 @@ async function refreshLiquidityHunterV2(){
   {const ps0=d.positions||{}, open0=(Array.isArray(ps0)?ps0:Object.values(ps0)).length;
    if(d.archived&&d.flat_confirmed===true&&!open0){ // Owner 2026-12-10 (#100/#108): archived Hunter V2 leaves the active dashboard only after a loaded, fresh, explicitly flat state (Dot #103 7625313246); unknown/stale state keeps polling
     const card=document.getElementById('lhv2Stats').closest('.card'); if(card)card.style.display='none';
-    if(card&&!document.getElementById('lhv2ArchiveNote'))card.insertAdjacentHTML('afterend','<div id="lhv2ArchiveNote" class="muted" style="margin:6px 0 12px">🗄 Liquidity Hunter V2 archivován (PAPER) • <a href="/liquidity-v2/archive">historie obchodů</a></div>');
+    if(card&&!document.getElementById('lhv2ArchiveNote'))card.insertAdjacentHTML('afterend','<div id="lhv2ArchiveNote" hidden aria-hidden="true" style="display:none!important"></div>');
     window.lhv2Retired=true; return;
    }}
   const ts=d.trades||[], wins=ts.filter(t=>Number(t.pnl)>0).length, wr=ts.length?100*wins/ts.length:0;
@@ -1167,3 +1167,38 @@ try:
 except Exception as exc:
     _hunter_v1 = None
     print("HUNTER_V1 install failed", type(exc).__name__, flush=True)
+
+
+# Read-only navigation for retired PAPER strategies. No runtime or database mutations.
+@app.get("/paper-archive", response_class=HTMLResponse)
+async def paper_strategy_archive():
+    # The archive is a dated record, not a live health signal. Refer to the
+    # status links for current data; full historical ledgers stay in PostgreSQL.
+    links = (
+        ("FLY", "/fly/status"),
+        ("FAST EDGE SCALPER", "/fast/status"),
+        ("XRP LEAD-LAG", "/leadlag/status"),
+        ("TV CONSENSUS", "/tv/status"),
+        ("BLUE WHALE", "/whale/status"),
+        ("BEST-OF", "/bestof/status"),
+        ("LIQUIDITY HUNTER V2", "/liquidity-v2/archive"),
+    )
+    items = "".join(
+        f'<li><strong>{name}</strong> — <a href="{url}">historie / stav</a></li>'
+        for name, url in links
+    )
+    source = "https://github.com/sedlacekpetrsp-crypto/xrp-bot-v6./blob/archive/paper-portfolio-20261225/reports/paper-portfolio-archive-20261225.md"
+    return HTMLResponse(
+        '<!doctype html><html lang="cs"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<title>Archiv PAPER strategií</title>'
+        '<style>body{font-family:system-ui,sans-serif;background:#111827;color:#e5e7eb;'
+        'max-width:680px;margin:0 auto;padding:24px;line-height:1.55}'
+        'a{color:#7dd3fc}li{margin:12px 0}h1{font-size:1.6rem}</style></head>'
+        '<body><a href="/">← Aktivní boti</a><h1>Archiv vyřazených PAPER strategií</h1>'
+        '<p>Seznam k 25. 12. 2026. Zdrojové strategie a obchodní historie jsou zachovány. '
+        'Odkazy na stav mohou zobrazovat jen část historie.</p>'
+        f'<ul>{items}</ul><p><a href="{source}">Zdrojový kód, výsledky a inventář archivu</a></p>'
+        '</body></html>',
+        headers={"Cache-Control": "no-store"},
+    )
