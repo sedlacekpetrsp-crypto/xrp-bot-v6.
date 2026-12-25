@@ -1,0 +1,5 @@
+dni s rozdilnym float x: 362 max abs 2.384185791015625e-07
+int ties(nonzero groups) 86
+perchain ties(nonzero groups) 85
+int 0.087142631 0.232949313
+perchain 0.087144067 0.232949417
