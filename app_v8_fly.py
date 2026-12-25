@@ -727,10 +727,10 @@ async function refreshBestOf(){
 </style>""")
     html = html.replace('</body>', """<script>
 document.addEventListener('DOMContentLoaded',()=>{
-  // Owner 2026-11-06: hide bots that do not run (paused FLY/FAST/LEADLAG/TV/WHALE/BEST/SWING, NEWS never traded).
+  // Owner 2026-11-06: hide bots that do not run (paused FLY/FAST/LEADLAG/TV/WHALE/BEST/SWING); NEWS/ELITE have their own fresh-flat guards.
   // Data stays in the database and JSON endpoints; only the dashboard cards are hidden.
   const stopped=['✈️ FLY · TRHY','📜 Poslední obchody','🛑 FLY BLOKOVÁN','📊 TV CONSENSUS','🔗 XRP LEAD-LAG',
-    '⚡ FAST EDGE','🐋 BLUE WHALE','🏆 BEST-OF','📈 AROON + SUPERTREND','📰 NEWS LONG'];
+    '⚡ FAST EDGE','🐋 BLUE WHALE','🏆 BEST-OF','📈 AROON + SUPERTREND'];
   const hideStopped=()=>document.querySelectorAll('.card').forEach(card=>{
     const h=card.querySelector('h2');
     if(h && stopped.some(x=>h.textContent.includes(x))) card.style.display='none';
@@ -1182,6 +1182,9 @@ async def paper_strategy_archive():
         ("BLUE WHALE", "/whale/status"),
         ("BEST-OF", "/bestof/status"),
         ("LIQUIDITY HUNTER V2", "/liquidity-v2/archive"),
+        ("ELITE V18", "/elite-paper/status"),
+        ("ELITE V56", "/elite-paper/status"),
+        ("NEWS LONG", "/news-paper/status"),
     )
     items = "".join(
         f'<li><strong>{name}</strong> — <a href="{url}">historie / stav</a></li>'
@@ -1198,7 +1201,8 @@ async def paper_strategy_archive():
         '<body><a href="/">← Aktivní boti</a><h1>Archiv vyřazených PAPER strategií</h1>'
         '<p>Seznam k 25. 12. 2026. Zdrojové strategie a obchodní historie jsou zachovány. '
         'Odkazy na stav mohou zobrazovat jen část historie.</p>'
-        f'<ul>{items}</ul><p><a href="{source}">Zdrojový kód, výsledky a inventář archivu</a></p>'
+        f'<ul>{items}</ul><p><a href="{source}">Zdrojový kód, výsledky a inventář původního archivu</a></p>'
+        '<p>ELITE V18/V56 a NEWS LONG: nové vstupy vypnuté, případné otevřené pozice dobíhají podle původních pravidel. Stav potvrzují uvedené odkazy.</p>'
         '</body></html>',
         headers={"Cache-Control": "no-store"},
     )
