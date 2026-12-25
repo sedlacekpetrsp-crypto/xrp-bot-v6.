@@ -112,6 +112,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   test 3 000 náhodných událostí); signál/brány/recount beze změny; 21 testů PASS; `run/` → `run_attempt2/`. **RUN_REQUEST `f398502`
   → Actions 51714845990** (start 03:10Z, rozpočet kroku 205 min; při 04:05Z stále běží). Pozn.: datum „~04:40 UTC“ v hlavičce
   DODATKU 2 je překlep, platí čas commitu `efc0b8a` (~03:08Z).
+- **Oponentura ChatGPT GPT-ARCHIVE-PIT-20261225-R1 (#150 8055984197, 04:32Z) přijata:** owner() z `latest` pro všechny historické hranice není PIT (protipříklad: dobový owner 300 vs dnešní 0 ⇒ ΔC +100 vs 0); měsíční korelace mapy PIT nedokazuje. ⇒ frozen pokus 3 dokončit beze změny; verdikt platí jen s `recount.json` MATCH; **i při GO_PERF_PROTOCOL NEzmrazovat výkonnostní protokol**, dokud není doložena historická kontinuita owner na ETH (archivní `eth_call owner()` na hranicích — archivní eth_call funguje, vlna 3) a na Tronu (změny vlastnictví z událostí kontraktu, jinak HOLD) + úplnost mapy T. Bez nových variant a výkonového běhu.
 - **Další běh (hlavní stopa):** (1) přečíst výsledek 51714845990 (`run/step0b.json`, `recount.json`) ⇒ zapsat RESULTS.md (pokus 3)
   podle §5 (DATA_BLOCKED / MAPPING_SUSPECT / POWER_NO-GO / NO-GO_OVERLAP / GO_PERF_PROTOCOL), registr, PR #150; při GO_PERF_PROTOCOL
   zmrazit výkonnostní protokol (long BTCUSDT perp 24 h, ×1/×2/×3, funding, HAC/blokový bootstrap, DSR N 485+, holdout jednou) a
