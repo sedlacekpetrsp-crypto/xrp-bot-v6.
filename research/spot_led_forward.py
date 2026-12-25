@@ -265,52 +265,53 @@ async def worker(runtime,url):
     import httpx
     from market_data import market
     ready=False;pending_cooldown=0.
-    while True:
-        try:
-            async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=8,max_keepalive_connections=4)) as client:
-                while True:
-                    if not ready: await asyncio.to_thread(init_db,url);ready=True
-                    # Restore own persisted ban on restart and respect live shared
-                    # guard; never invoke even a single provider request under cooldown.
-                    if pending_cooldown:
-                        await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
-                        pending_cooldown=0.
-                    deadline=max(await asyncio.to_thread(read_cooldown,url),market.blocked['binance'])
-                    if deadline>time.time():
-                        market.blocked['binance']=max(market.blocked['binance'],deadline)
-                        await asyncio.to_thread(persist_cooldown,url,deadline)
-                        runtime.update(status='WAIT_API_COOLDOWN',last_error='ProviderCooldown')
-                        await asyncio.sleep(max(1.,deadline-time.time()))
-                        continue
-                    quotes,signals,funding,now=await capture(client)
-                    state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
-                    runtime.update(status='RUNNING' if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',state=state,last_error=None,verified_at=int(time.time()*1000))
-                    await asyncio.sleep(20)
-        except asyncio.CancelledError:
-            # Graceful shutdown can race with a newly received 418/429. Persist
-            # the observed deadline before cancellation completes, bounded by
-            # shutdown budget. Forced process death / DB loss cannot guarantee it.
-            deadline=max(pending_cooldown,market.blocked['binance'])
-            if ready and deadline>time.time():
-                try:
-                    await asyncio.wait_for(asyncio.shield(asyncio.to_thread(persist_cooldown,url,deadline)),timeout=8.)
-                except Exception:
-                    runtime.update(status='WAIT_API_COOLDOWN',last_error='ShutdownCooldownPersistenceUnavailable')
-                    print('SPOT_LED_FORWARD shutdown cooldown persistence unavailable',flush=True)
-            raise
-        except Exception as exc:
-            runtime.update(status='WAIT_DATA_OR_DB',last_error=type(exc).__name__)
-            pending_cooldown=max(pending_cooldown,market.blocked['binance'])
-            if ready:
-                try:
-                    if pending_cooldown: await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
-                    # Failed source capture creates a known uncertainty interval.
-                    # Persist it even if no executable quote exists; do not make a fill.
-                    state=await asyncio.to_thread(commit_tick,url,{},{},{},int(time.time()*1000))
-                    runtime.update(state=state)
-                except Exception:
-                    runtime.update(last_error='CaptureAndPersistenceUnavailable')
-            await asyncio.sleep(60)
+    try:
+        while True:
+            try:
+                async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=8,max_keepalive_connections=4)) as client:
+                    while True:
+                        if not ready: await asyncio.to_thread(init_db,url);ready=True
+                        # Restore own persisted ban on restart and respect live shared
+                        # guard; never invoke even a single provider request under cooldown.
+                        if pending_cooldown:
+                            await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
+                            pending_cooldown=0.
+                        deadline=max(await asyncio.to_thread(read_cooldown,url),market.blocked['binance'])
+                        if deadline>time.time():
+                            market.blocked['binance']=max(market.blocked['binance'],deadline)
+                            await asyncio.to_thread(persist_cooldown,url,deadline)
+                            runtime.update(status='WAIT_API_COOLDOWN',last_error='ProviderCooldown')
+                            await asyncio.sleep(max(1.,deadline-time.time()))
+                            continue
+                        quotes,signals,funding,now=await capture(client)
+                        state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
+                        runtime.update(status='RUNNING' if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',state=state,last_error=None,verified_at=int(time.time()*1000))
+                        await asyncio.sleep(20)
+            except asyncio.CancelledError: raise
+            except Exception as exc:
+                runtime.update(status='WAIT_DATA_OR_DB',last_error=type(exc).__name__)
+                pending_cooldown=max(pending_cooldown,market.blocked['binance'])
+                if ready:
+                    try:
+                        if pending_cooldown: await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
+                        # Failed source capture creates a known uncertainty interval.
+                        # Persist it even if no executable quote exists; do not make a fill.
+                        state=await asyncio.to_thread(commit_tick,url,{},{},{},int(time.time()*1000))
+                        runtime.update(state=state)
+                    except Exception:
+                        runtime.update(last_error='CaptureAndPersistenceUnavailable')
+                await asyncio.sleep(60)
+    finally:
+        # Runs even when cancellation is raised inside the error handler or
+        # while waiting on its DB write. Requeue a bounded idempotent max-save
+        # after cancellation, instead of relying on sibling except clauses.
+        deadline=max(pending_cooldown,market.blocked['binance'])
+        if ready and deadline>time.time():
+            try:
+                await asyncio.wait_for(asyncio.shield(asyncio.to_thread(persist_cooldown,url,deadline)),timeout=8.)
+            except Exception:
+                runtime.update(status='WAIT_API_COOLDOWN',last_error='ShutdownCooldownPersistenceUnavailable')
+                print('SPOT_LED_FORWARD shutdown cooldown persistence unavailable',flush=True)
 
 
 def install(app,core):
