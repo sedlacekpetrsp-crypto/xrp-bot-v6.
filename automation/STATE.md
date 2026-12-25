@@ -103,17 +103,24 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-24 ~23:35 UTC, autopilot běh #291 — E1 Snapshot krok 0 = POWER_NO-GO; N **485**; live **a50c71d** (PR #108, Hunter V2 archived); brány SCHVÁLENO trvají)
-- **Běh #291: E1 SNAPSHOT_GOVERNANCE_VALUE_ACCRUAL krok 0 = POWER_NO-GO** (větev `research/snapshot-governance-step0-20261225`, draft **PR #158**):
-  protokol FROZEN `1e9f043d` před daty; běh 1 Actions 51683377000 technický BLOCKER (HTTP 500 dávky detailů) ⇒ oprava mechaniky `6b5fa75e`
-  (definice beze změny, EXECUTION_NOTES.md); běh 2 Actions 51684967778 → `419ebce5`, RESULTS `984ade86`. 421 527 návrhů → 120 v univerzu
-  Binance spot → po dedup **78/14 < 300/75**; CAKE 48/92; PIT pole 100 %. Bez cen/PnL, bez ladění, N +0. Strop 12-25 = 1/3.
-- Běh #290: P3 probe vlna 2 (`b721453`) + desk `reports/hunt-desk-20261224b.md` (E2–E4 NO-GO). Běh #288: forward 4h `8e86acf` (PR #131): 6 dní, čistý ×2 −12,05 %.
-- **Další běh (hlavní stopa):** (1) 12-25 ≥ 11:00Z bump forward 4h (PR #131) — zip 12-24 je po 03:05Z 12-25; (2) nový HUNT desk P1–P5 jen nad
-  ověřenými bezplatnými PIT zdroji (probe vlny 1–2: GH Archive, ETH publicnode RPC, Snapshot) — kandidát s N_eff ≥ 300/75 na 4 h–1 d, jinak
-  zapsat 0/n a P3 probe vlnu 3; (3) 12-26 týdenní kontrola bezplatných PIT dat H-B (DODATEK 1b `284f6ad`).
+## CHECKPOINT (přepisuje se; stav k 2026-12-25 ~04:05 UTC, autopilot běh #292 — USDT_MINT_FLOW 0b obnoven přes archivní stav ETH; N **485**; live **a50c71d**; brány SCHVÁLENO trvají)
+- **Běh #292: hlavní stopa = USDT_MINT_FLOW_1D krok 0b (jediná hypotéza s doloženou silou: krok 0 N_eff 519/109, PR #149/#150),
+  dosud DATA_BLOCKED jen kvůli `eth_getLogs` z Actions.** P3 probe **vlna 3** (`94ce802`, Actions 51714227583 success,
+  `research/p3_host_probe/probe_result_wave3.json`): archivní `eth_call` v bloku 7 000 000 bez klíče funguje na 4/12 endpointech
+  (drpc, blastapi, nodies, cloudflare; shodné hodnoty), 70–330 ms/volání. ⇒ **DODATEK 2** (`efc0b8a`, FROZEN před ETH daty):
+  ETH oběh = totalSupply − Σ balanceOf(T) v posledním bloku před D 00:00 − 30 min; ΔC = rozdíl sousedních hranic (identita §1,
+  test 3 000 náhodných událostí); signál/brány/recount beze změny; 21 testů PASS; `run/` → `run_attempt2/`. **RUN_REQUEST `f398502`
+  → Actions 51714845990** (start 03:10Z, rozpočet kroku 205 min; při 04:05Z stále běží). Pozn.: datum „~04:40 UTC“ v hlavičce
+  DODATKU 2 je překlep, platí čas commitu `efc0b8a` (~03:08Z).
+- **Další běh (hlavní stopa):** (1) přečíst výsledek 51714845990 (`run/step0b.json`, `recount.json`) ⇒ zapsat RESULTS.md (pokus 3)
+  podle §5 (DATA_BLOCKED / MAPPING_SUSPECT / POWER_NO-GO / NO-GO_OVERLAP / GO_PERF_PROTOCOL), registr, PR #150; při GO_PERF_PROTOCOL
+  zmrazit výkonnostní protokol (long BTCUSDT perp 24 h, ×1/×2/×3, funding, HAC/blokový bootstrap, DSR N 485+, holdout jednou) a
+  hlásit vlastníkovi milník. Při selhání archivního stavu ⇒ DATA_BLOCKED finálně, bez dalších pokusů o přístup.
+  (2) 12-25 ≥ 11:00Z bump forward 4h (PR #131; v 03:16Z zip 12-24 ještě nebyl jistý ⇒ nebumpováno). (3) 12-26 týdenní kontrola H-B.
+- Běh #291: E1 Snapshot krok 0 = POWER_NO-GO (78/14, `984ade86`, PR #158). Běh #288: forward 4h `8e86acf`: 6 dní, čistý ×2 −12,05 %.
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz 23:06Z (12-24):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 19:00Z – 23:06Z; DB nekontrolována.
+- **Provoz 03:05Z (12-25):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 23:00Z – 03:05Z;
+  DB 343 373 503 B ≈ 32 % (< 70 %), bestof max id 132.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` — bez RUN_REQUEST, CHECK ≥ 12-26.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
