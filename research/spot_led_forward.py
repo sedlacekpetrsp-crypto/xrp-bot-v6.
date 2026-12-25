@@ -1,0 +1,274 @@
+"""Experimental PAPER only. Public GET data, observed quotes, no order API.
+Not a claim of profitability or achieved cadence. Frozen forward V1 parameters.
+"""
+from __future__ import annotations
+
+import asyncio
+import copy
+import json
+import math
+import os
+import time
+from datetime import datetime, timezone
+
+SYMBOLS = ('BTCUSDT','ETHUSDT','XRPUSDT','SOLUSDT','BNBUSDT','DOGEUSDT','ADAUSDT','LTCUSDT','LINKUSDT','AVAXUSDT','SUIUSDT','BCHUSDT')
+STEP, HOLD, ENTRY_WINDOW, MAX_QUOTE_AGE = 300_000, 900_000, 75_000, 25_000
+FEE, ADVERSE, STOP = .00095, .0002, .01
+MAX_POSITIONS, ALLOCATION, MAX_GROSS, MAX_DD = 10, .02, .20, .02
+START_CASH = 10000.
+BUILD = 'SPOT_LED_MULTI_5M_FORWARD_V1'
+SERVICE = 'srv-dang770ae00c73em1sm0'
+STATE_TABLE = 'spot_led_multi_forward_v1_state'
+EVENT_TABLE = 'spot_led_multi_forward_v1_events'
+SPOT, PERP = 'https://api.binance.com', 'https://fapi.binance.com'
+
+
+def finite(v):
+    n = float(v)
+    if not math.isfinite(n): raise ValueError('Nonfinite value')
+    return n
+
+
+def initial():
+    return dict(build=BUILD, cash=START_CASH, equity=START_CASH, peak=START_CASH,
+                max_dd=0., positions={}, last_signal={}, last_tick=0, trades=0,
+                eligible_trades=0, net_pnl=0., provisional_pnl_ex_funding=0., incomplete_cost_trades=0,
+                daily={}, signals=0, observed_pairs=0, rejected={}, halted=False, started_at=None)
+
+
+def closed_pair(spot, perp, now):
+    """Use exactly two consecutive, final candles in both markets; never infer missing bars."""
+    close = now // STEP * STEP
+    if not 2000 <= now-close <= ENTRY_WINDOW: return None
+    indexes=[]
+    for raw in (spot,perp):
+        rows={}
+        for r in raw:
+            t=int(r[0]); end=int(r[6]); c=finite(r[4])
+            if t % STEP or end != t+STEP-1 or c<=0: raise ValueError('Bad bar')
+            if t in rows: raise ValueError('Duplicate bar')
+            if end < now: rows[t]=r
+        if close-STEP not in rows or close-2*STEP not in rows: return None
+        indexes.append((rows[close-2*STEP],rows[close-STEP]))
+    s0,s1=indexes[0]; p0,p1=indexes[1]
+    vol,buy=finite(s1[5]),finite(s1[9])
+    if vol<=0 or not 0<=buy<=vol: return None
+    portion=buy/vol; rs=finite(s1[4])/finite(s0[4])-1; rp=finite(p1[4])/finite(p0[4])-1
+    side=1 if portion>.65 and rs>.002 and rp<.001 else -1 if portion<.35 and rs<-.002 and rp>-.001 else 0
+    return {'close':close,'side':side,'spot_return':rs,'perp_return':rp,'taker_buy_share':portion}
+
+
+def valid_quote(raw, now):
+    if not raw: return None
+    try:
+        t=int(raw['time']); bid=finite(raw['bidPrice']); ask=finite(raw['askPrice'])
+        bidqty=finite(raw['bidQty']); askqty=finite(raw['askQty'])
+        if not (0<=now-t<=MAX_QUOTE_AGE and 0<bid<=ask and bidqty>0 and askqty>0): return None
+        return {'at':t,'bid':bid,'ask':ask,'bidqty':bidqty,'askqty':askqty,'spread_bps':(ask-bid)/((bid+ask)/2)*10000}
+    except (KeyError,TypeError,ValueError,OverflowError): return None
+
+
+def entry_fill(q,side): return q['ask']*(1+ADVERSE) if side==1 else q['bid']*(1-ADVERSE)
+def exit_fill(q,side): return q['bid']*(1-ADVERSE) if side==1 else q['ask']*(1+ADVERSE)
+
+
+def pnl(p,price):
+    return p['side']*(price-p['entry'])*p['qty']-FEE*p['qty']*(p['entry']+price)
+
+
+def sufficient_exit_depth(p,q):
+    return p['qty'] <= (q['bidqty'] if p['side']==1 else q['askqty'])
+
+
+def mark(s,quotes):
+    if any(k not in quotes or not sufficient_exit_depth(p,quotes[k]) for k,p in s['positions'].items()): return None
+    return s['cash']+sum(pnl(p,exit_fill(quotes[k],p['side'])) for k,p in s['positions'].items())
+
+
+def advance(state,raw_quotes,signals,funding,now):
+    """Pure deterministic live-forward tick. State + events committed atomically by caller."""
+    s=copy.deepcopy(state); events=[]
+    if s.get('build')!=BUILD: raise ValueError('State version mismatch')
+    if now<=s['last_tick']: return s,events
+    if s['started_at'] is None: s['started_at']=now
+    quotes={k:q for k in SYMBOLS if (q:=valid_quote(raw_quotes.get(k),now)) is not None}
+    def rejection(reason): s['rejected'][reason]=s['rejected'].get(reason,0)+1
+    day=datetime.fromtimestamp(now/1000,timezone.utc).date().isoformat()
+    daily=s['daily'].setdefault(day,{'closed':0,'eligible':0,'net_pnl':0.,'incomplete_cost':0,'signals':0,'observed_pairs':0})
+    for k in sorted(s['positions']):
+        p=s['positions'][k]; q=quotes.get(k)
+        if q is None or not sufficient_exit_depth(p,q): continue
+        if isinstance(funding.get(k),int) and funding[k]<p['funding_boundary']:
+            p['funding_boundary']=funding[k]
+        price=exit_fill(q,p['side'])
+        # Honor actual observation, never assume a fill at the theoretical stop/open.
+        loss=p['side']*(price-p['entry'])/p['entry']
+        funding_crossed=now>=p['funding_boundary']
+        if not (now>=p['exit_due'] or loss<=-STOP or funding_crossed): continue
+        value=pnl(p,price)
+        # Any funding-boundary crossing caused by a data outage makes net cost incomplete.
+        # Retain this event, quarantine the aggregate and stop new entries until reviewed.
+        s['cash']+=value; s['provisional_pnl_ex_funding']+=value; s['trades']+=1;daily['closed']+=1
+        if funding_crossed:
+            s['incomplete_cost_trades']+=1;daily['incomplete_cost']+=1;s['halted']=True
+        else:
+            s['eligible_trades']+=1;s['net_pnl']+=value;daily['eligible']+=1;daily['net_pnl']+=value
+        events.append(dict(id=p['id']+':close',kind='CLOSE',symbol=k,at=now,
+                           quote_at=q['at'],entry=p['entry'],exit=price,qty=p['qty'],side=p['side'],
+                           net_pnl=None if funding_crossed else value,provisional_ex_funding=value,
+                           cost_complete=not funding_crossed,reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
+                           signal_close=p['signal_close'],entry_at=p['entry_at']))
+        del s['positions'][k]
+    equity=mark(s,quotes)
+    if equity is not None:
+        s['peak']=max(s['peak'],equity); s['max_dd']=max(s['max_dd'],1-equity/s['peak'])
+        if s['max_dd']>=MAX_DD: s['halted']=True
+    # Do not open more risk on stale marks, under halt or after observation window.
+    candidates=[]
+    for k in SYMBOLS:
+        sig=signals.get(k)
+        if not sig or k not in quotes: continue
+        close=int(sig['close'])
+        if close!=now//STEP*STEP or not 2000<=now-close<=ENTRY_WINDOW or close<=s['last_signal'].get(k,0): continue
+        s['last_signal'][k]=close
+        s['observed_pairs']+=1;daily['observed_pairs']+=1
+        side=int(sig['side'])
+        if side not in (-1,0,1): raise ValueError('Invalid side')
+        if not side: continue
+        s['signals']+=1;daily['signals']+=1
+        if k in s['positions']: rejection('occupied'); continue
+        if s['halted'] or equity is None: rejection('risk_or_stale'); continue
+        q=quotes[k]; boundary=funding.get(k)
+        # No trades whose planned exit may intersect a scheduled funding event.
+        if not isinstance(boundary,int) or boundary<=now+HOLD+120000: rejection('funding_window'); continue
+        if q['spread_bps']>10: rejection('spread'); continue
+        candidates.append((k,sig,q,boundary))
+    # Deterministic order, no profitability-dependent choice, stable sizing from realized cash.
+    for k,sig,q,boundary in candidates:
+        value=max(0.,min(START_CASH*ALLOCATION,s['cash']*ALLOCATION)); gross=sum(p['entry']*p['qty'] for p in s['positions'].values())
+        if len(s['positions'])>=MAX_POSITIONS or gross+value>max(0.,s['cash']*MAX_GROSS)+1e-8 or value<10:
+            rejection('portfolio_cap');continue
+        side=int(sig['side']); price=entry_fill(q,side); qty=value/price
+        if qty>(q['askqty'] if side==1 else q['bidqty']): rejection('top_book_depth');continue
+        p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,qty=qty,side=side,
+               signal_close=sig['close'],exit_due=now+HOLD,funding_boundary=boundary)
+        s['positions'][k]=p
+        events.append(dict(id=p['id']+':open',kind='OPEN',symbol=k,at=now,quote_at=q['at'],**{a:b for a,b in p.items() if a!='id'}))
+    s['equity']=mark(s,quotes);s['last_tick']=now
+    s['fresh_quotes']=len(quotes);s['fresh_signal_bars']=len(signals)
+    if s['equity'] is not None:
+        s['peak']=max(s['peak'],s['equity']);s['max_dd']=max(s['max_dd'],1-s['equity']/s['peak'])
+        if s['max_dd']>=MAX_DD: s['halted']=True
+    return s,events
+
+
+def connect(url):
+    import psycopg
+    return psycopg.connect(url,connect_timeout=4,options='-c statement_timeout=5000')
+
+
+def init_db(url):
+    with connect(url) as conn:
+        conn.execute(f'CREATE TABLE IF NOT EXISTS {STATE_TABLE} (id INTEGER PRIMARY KEY,state JSONB NOT NULL)')
+        conn.execute(f'CREATE TABLE IF NOT EXISTS {EVENT_TABLE} (id TEXT PRIMARY KEY,event JSONB NOT NULL)')
+        conn.execute(f'INSERT INTO {STATE_TABLE} VALUES (1,%s::jsonb) ON CONFLICT DO NOTHING',(json.dumps(initial(),allow_nan=False),))
+
+
+def commit_tick(url,quotes,signals,funding,now):
+    with connect(url) as conn:
+        row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
+        if not row: raise ValueError('Missing PAPER account')
+        s,events=advance(row[0],quotes,signals,funding,now)
+        for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
+        conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(s,allow_nan=False),))
+    return s
+
+
+async def capture(client):
+    # Only public GET. Quotes/funding are fetched once as bulk data; closed candle requests
+    # only in the first 75s after a 5-minute boundary, bounded concurrency and timeouts.
+    async def get(url,params=None):
+        r=await client.get(url,params=params);r.raise_for_status();return r.json()
+    rawq,rawf=await asyncio.gather(get(PERP+'/fapi/v1/ticker/bookTicker'),get(PERP+'/fapi/v1/premiumIndex'))
+    if not isinstance(rawq,list) or not isinstance(rawf,list): raise ValueError('Bad bulk snapshot')
+    quotes={q['symbol']:q for q in rawq if q.get('symbol') in SYMBOLS}
+    funding={q['symbol']:int(q['nextFundingTime']) for q in rawf if q.get('symbol') in SYMBOLS and q.get('nextFundingTime') is not None}
+    now=int(time.time()*1000); signals={}
+    if 2000<=now%STEP<=ENTRY_WINDOW:
+        gate=asyncio.Semaphore(4)
+        async def pair(k):
+            try:
+                async with gate:
+                    p={'symbol':k,'interval':'5m','limit':3}
+                    a,b=await asyncio.gather(get(SPOT+'/api/v3/klines',p),get(PERP+'/fapi/v1/klines',p))
+                    return k,closed_pair(a,b,int(time.time()*1000))
+            except (ValueError,KeyError,TypeError,OverflowError): return k,None
+        # Any HTTP/rate-limit failure fails closed instead of busy retrying or trading stale data.
+        pairs=await asyncio.gather(*(pair(k) for k in SYMBOLS),return_exceptions=True)
+        for result in pairs:
+            if isinstance(result,BaseException):
+                if getattr(getattr(result,'response',None),'status_code',0) in (418,429): raise result
+                continue
+            k,v=result
+            if v is not None: signals[k]=v
+        # Re-fetch observed quotes after obtaining closed candles to avoid retroactive fills.
+        rawq=await get(PERP+'/fapi/v1/ticker/bookTicker')
+        quotes={q['symbol']:q for q in rawq if q.get('symbol') in SYMBOLS}
+    return quotes,signals,funding,int(time.time()*1000)
+
+
+async def worker(runtime,url):
+    import httpx
+    ready=False
+    async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=8,max_keepalive_connections=4)) as client:
+        while True:
+            try:
+                if not ready: await asyncio.to_thread(init_db,url);ready=True
+                quotes,signals,funding,now=await capture(client)
+                state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
+                runtime.update(status='RUNNING' if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',state=state,last_error=None,verified_at=int(time.time()*1000))
+            except asyncio.CancelledError: raise
+            except Exception as exc:
+                runtime.update(status='WAIT_DATA_OR_DB',last_error=type(exc).__name__)
+            await asyncio.sleep(20 if runtime.get('last_error') is None else 60)
+
+
+def install(app,core):
+    from fastapi.responses import JSONResponse
+    runtime={'status':'STARTING','last_error':None,'state':None,'verified_at':0};task=None
+    @app.on_event('startup')
+    async def start():
+        nonlocal task
+        if os.getenv('RENDER_SERVICE_ID')!=SERVICE or not getattr(core,'DATABASE_URL',None):
+            runtime['status']='DISABLED_OTHER_SERVICE_OR_NO_DB';return
+        if task is None or task.done(): task=asyncio.create_task(worker(runtime,core.DATABASE_URL))
+    @app.on_event('shutdown')
+    async def stop():
+        if task is not None:
+            task.cancel()
+            try: await task
+            except asyncio.CancelledError: pass
+    @app.get('/spot-led-forward/status')
+    async def status():
+        s=runtime.get('state');fresh=0<=int(time.time()*1000)-runtime['verified_at']<90000
+        return JSONResponse(dict(build=BUILD,mode='EXPERIMENTAL_PAPER_UNVALIDATED',orders_enabled=False,
+            target_trades_per_day=100,symbols=SYMBOLS,running=bool(task and not task.done()),
+            healthy=bool(fresh and runtime['status']=='RUNNING'),status=runtime['status'],
+            last_error=runtime['last_error'],verified_at=runtime['verified_at'],account=s,
+            net_cost_verifiable=bool(s and not s['incomplete_cost_trades']),
+            accounting_provisional=bool(s and s['incomplete_cost_trades']),
+            limitations='Observed bid/ask + adverse fill and fees; funding-window avoidance; no fills during stale data; no real orders; execution depth approximated by top-of-book. Not validated.',
+            ),headers={'Cache-Control':'no-store'})
+
+
+CARD='''<div class="card" id="spotLedForward"><h3>SPOT-LED MULTI 5m · experimentální PAPER</h3>
+<p>12 párů · virtuální účet 10 000 USDT · bez skutečných objednávek · cíl 100 obchodů/den, zatím neověřeno.</p>
+<p id="spotLedForwardInfo">Čekám na ověření dat…</p><a href="/spot-led-forward/status">Detail simulace a výsledků</a></div>
+<script>(()=>{async function refresh(){let e=document.getElementById('spotLedForwardInfo');try{let r=await fetch('/spot-led-forward/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/12 · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' / cíl 100 · celkem '+a.trades+' · '+(d.net_cost_verifiable?'čisté P/L '+n(a.net_pnl)+' USDT':'náklady neověřené, P/L nehodnotit');}catch(x){e.textContent='Stav nedostupný';}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
+
+
+def enhance(html):
+    marker='<div class="card muted" id="health">'
+    if 'id="spotLedForward"' in html: return html
+    return html.replace(marker,CARD+marker,1) if marker in html else html.replace('</body>',CARD+'</body>',1)
+
