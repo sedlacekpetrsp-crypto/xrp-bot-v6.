@@ -20,6 +20,8 @@ BUILD = 'NEWS-PAPER-20261011-1'
 SYMBOL = 'XRPUSDC'
 RISK = .0014
 MAX_NOTIONAL = .35
+# Owner 2026-12-25: disable new entries; retain any existing exit logic.
+ARCHIVED = True
 RR = 1.6
 runtime = {}
 _tasks = []
@@ -56,7 +58,7 @@ def net(p, price):
     return (fill - p['entry_price']) * p['qty'] - fees, fill, fees
 
 
-def advance(state, quote, analysis, news, now, config):
+def advance(state, quote, analysis, news, now, config, *, entries_enabled=True):
     s = copy.deepcopy(state)
     day = iso(now)[:10]
     if s['day'] != day:
@@ -81,6 +83,8 @@ def advance(state, quote, analysis, news, now, config):
         reason = 'Čekám na aktuální cenu'
     elif s['position']:
         reason = 'Spravuji otevřený NEWS_LONG'
+    elif not entries_enabled:
+        reason = 'ARCHIV — nové vstupy vypnuté'
     elif closed or now < s['cooldown']:
         reason = 'Pauza po uzavřeném obchodu'
     elif s['day_pnl'] <= -s['day_start']*.0075 or s['balance'] <= 0:
@@ -142,12 +146,21 @@ def tick(url, quote, analysis, news, now, config):
         if state.get('last_cycle_at') and state['last_cycle_at'] >= iso(now):
             return state
         old_count = state['count']
-        state = advance(state, quote, analysis, news, now, config)
+        state = advance(state, quote, analysis, news, now, config, entries_enabled=not ARCHIVED)
         if state['count'] > old_count:
             t = state['trades'][0]
             conn.execute('INSERT INTO news_paper_trades VALUES (%s,%s::jsonb)', (t['id'], json.dumps(t)))
         conn.execute('UPDATE news_paper_state SET state=%s::jsonb WHERE id=1', (json.dumps(state),))
     return state
+
+
+def read_archived_state(url):
+    # Never initialize/overwrite a missing archived account.
+    with connect(url) as conn:
+        row=conn.execute('SELECT state FROM news_paper_state WHERE id=1').fetchone()
+        if not row or not isinstance(row[0],dict) or 'position' not in row[0]:
+            raise ValueError('Missing archived NEWS account')
+        return row[0]
 
 
 async def scan_once(base):
@@ -184,9 +197,16 @@ async def worker(base):
                   atr_mult=base.SETUP_PARAMS['BREAKOUT']['atr_mult'])
     while True:
         try:
-            if not ready:
+            if not ready and not ARCHIVED:
                 await asyncio.to_thread(init_db, base.DATABASE_URL)
                 ready = True
+            if ARCHIVED:
+                state=await asyncio.to_thread(read_archived_state,base.DATABASE_URL)
+                if state['position'] is None:
+                    runtime.update(state=state,quote=None,analysis=None,data_error=None,last_error=None,
+                                   last_verified_at=int(time.time()*1000))
+                    await asyncio.sleep(20)
+                    continue
             price = float(await asyncio.wait_for(base.get_live_price(SYMBOL, max_age=1), timeout=6))
             if not math.isfinite(price) or price <= 0:
                 raise ValueError('Neplatná cena')
@@ -194,7 +214,7 @@ async def worker(base):
             quote = dict(price=price, time=now)
             state = await asyncio.to_thread(tick, base.DATABASE_URL, quote,
                 runtime.get('analysis'), news_signal.cached_state(SYMBOL), now, config)
-            runtime.update(state=state, quote=quote, last_error=None)
+            runtime.update(state=state, quote=quote, last_error=None, last_verified_at=now)
         except asyncio.CancelledError:
             raise
         except Exception as exc:
@@ -210,13 +230,18 @@ def snapshot():
     age = now-datetime.fromisoformat(s['last_cycle_at']).timestamp()*1000 if s['last_cycle_at'] else math.inf
     position = s['position']
     upnl = net(position, q['price'])[0] if position and fresh else None
-    running = len(_tasks) == 2 and all(not t.done() for t in _tasks)
-    return dict(bot='NEWS_LONG', build=BUILD, mode='PAPER', running=running,
-        healthy=running and fresh and age < 45000 and not runtime.get('last_error') and not runtime.get('data_error'),
-        balance=s['balance'], equity=s['balance']+(upnl or 0) if fresh else None,
+    running = len(_tasks) == (1 if ARCHIVED else 2) and all(not t.done() for t in _tasks)
+    verified_age=now-runtime.get('last_verified_at',0)
+    flat_confirmed=bool(ARCHIVED and running and runtime.get('state') and position is None
+                        and 0<=verified_age<45000 and not runtime.get('last_error'))
+    healthy=flat_confirmed or (running and fresh and 0<=age<45000 and not runtime.get('last_error') and not runtime.get('data_error'))
+    return dict(bot='NEWS_LONG', build=BUILD, mode='PAPER', running=running, healthy=healthy,
+        archived=ARCHIVED,entries_enabled=not ARCHIVED,flat_confirmed=flat_confirmed,
+        last_verified_at=runtime.get('last_verified_at'),
+        balance=s['balance'], equity=s['balance']+(upnl or 0) if fresh or flat_confirmed else None,
         position=dict(position, current_price=q['price'] if fresh else None, unrealized_net_pnl=upnl) if position else None,
         trades=s['trades'][:50], trades_count=s['count'], net_pnl=s['balance']-10000,
-        reason=s['reason'], last_cycle_at=s['last_cycle_at'],
+        reason='ARCHIV — nové vstupy vypnuté' if flat_confirmed else s['reason'], last_cycle_at=s['last_cycle_at'],
         persistence='postgres' if runtime.get('state') else 'pending',
         risk_pct=RISK*100, net_rr=RR, news=news_signal.cached_state(SYMBOL),
         analysis=runtime.get('analysis'), last_error=runtime.get('last_error'), data_error=runtime.get('data_error'))
@@ -234,7 +259,9 @@ def install(app, base):
     @app.on_event('startup')
     async def start():
         if not _tasks:
-            _tasks.extend([asyncio.create_task(scanner(base)), asyncio.create_task(worker(base))])
+            if not ARCHIVED:
+                _tasks.append(asyncio.create_task(scanner(base)))
+            _tasks.append(asyncio.create_task(worker(base)))
 
     @app.on_event('shutdown')
     async def stop():
