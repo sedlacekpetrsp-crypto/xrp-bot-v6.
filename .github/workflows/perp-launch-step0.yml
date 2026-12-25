@@ -1,0 +1,37 @@
+name: PERP_LAUNCH step 0 data/power audit (PAPER research, public data only, N +0)
+# Jen výzkumná větev. Žádné secrets kromě GITHUB_TOKEN pro commit výsledku, žádný Render, žádné objednávky.
+on:
+  push:
+    branches: ["research/perp-launch-step0-*"]
+    paths: ["research/perp_launch_step0/RUN_REQUEST"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  step0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q pytest
+      - name: Offline tests
+        run: python -m pytest -q -p no:cacheprovider tests/test_perp_launch_step0.py
+      - name: Step 0 per PROTOCOL.md
+        run: |
+          set -o pipefail
+          python -m research.perp_launch_step0.step0 --cache /tmp/vision-pl --outdir research/perp_launch_step0/run | tee research/perp_launch_step0/run_summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: perp-launch-step0, path: research/perp_launch_step0/}
+      - name: Commit results to this research branch
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          gzip -9 research/perp_launch_step0/run/data_source.json
+          git add research/perp_launch_step0/
+          git diff --cached --quiet && exit 0
+          git commit -m "PERP_LAUNCH step 0 results (run ${GITHUB_RUN_ID}) [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
