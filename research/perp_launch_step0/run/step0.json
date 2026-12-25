@@ -1,0 +1,31 @@
+{
+ "perps_in_window": 879,
+ "perps_with_spot_symbol": 463,
+ "S_loaded": 462,
+ "D1_share": 0.9978,
+ "D1_pass": true,
+ "events_dev": 192,
+ "events_holdout": 13,
+ "neff_dev_days": 179,
+ "neff_holdout_days": 11,
+ "gate": {
+  "dev": 300,
+  "holdout": 75
+ },
+ "P1_pass": false,
+ "verdict": "POWER_NO-GO",
+ "events_by_year": {
+  "2020": 41,
+  "2021": 40,
+  "2022": 14,
+  "2023": 59,
+  "2024": 38,
+  "2025": 13
+ },
+ "spot_symbols_listed": 3788,
+ "checksum_mismatch": 0,
+ "checksum_missing": 0,
+ "errors": 0,
+ "listings_sha256": "c3489dbbf00e2113a642d0aca2c24ed3830c2a9b22d5a6dfd16ee57f9f698c80",
+ "generated_utc": "2026-12-25T23:08:33+00:00"
+}
