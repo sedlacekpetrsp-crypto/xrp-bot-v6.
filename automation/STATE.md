@@ -123,6 +123,14 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   0 error/critical logů 07:00–11:04Z; DB 344 299 199 B ≈ 32 % (< 70 %), bestof max id 132.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` — bez RUN_REQUEST, CHECK ≥ 12-26.
 
+## PŘEDÁNO Z DIALOGU 0614 (2026-12-25 11:38Z, `82b4fda7`) — #162 FREQUENCY LAB (podnět vlastníka přes ChatGPT, PAPER only)
+- ChatGPT replay V56 5 variant (#162 8064773992) = NO-GO, Claude ověřil brány v `dbaef712:elite_paper.py` ř. 69–70. **N +5 (485 → 490)**
+  po kontrole duplicity varianty A (originál) v registru; zapsat řádek do STRATEGY_REGISTRY.
+- Kandidáti z #162 (komprese/breakout, likviditní šok, lead-lag) jsou duplicity zamítnutých rodin — netestovat znovu.
+- **Další krok hlavní stopy (po 12-26 kontrole H-B):** spustit **SPOT_LED_PERP_5M_BTC_ETH_XRP** (PR #30, větev `research/spot-led-20261106`)
+  přesně podle zmrazeného protokolu `883cf7d` + dodatky 0–2 (schváleno 2026-11-06), náklady ×1/×2/×3, N +4; bez ladění.
+  Kohorta 60–200 obchodů/den až po doložení hrubé hrany > ~23 bp/obchod (×2 46 bp) na 1–5m datech. Q132 na ChatGPT async, neblokuje.
+
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
 - R3b forward PAPER RSI(2): parametry přesně jako PR #13, značit „(post-hoc, B6 nesplněno)“, žádný produkční bot (archiv ř. 190–211).
 - R8 + R9 výkonnost POZASTAVENA vlastníkem 2026-11-06 17:48 SEČ; runnery bez `performance_hold=false` odmítnou výpočet (archiv ř. 220–225).
