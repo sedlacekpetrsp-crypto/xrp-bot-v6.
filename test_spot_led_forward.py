@@ -17,6 +17,13 @@ def quote(t,bid=100,ask=100.01,depth=100):
 def signal(t,side=1):return dict(close=t,side=side)
 
 
+def observed_until(s,end,f):
+    # Normal continuous observation, not an unexplained 15-minute data gap.
+    for tick in range(s['last_tick']+20000,end,20000):
+        s,_=b.advance(s,{'BTCUSDT':quote(tick)}, {},f,tick)
+    return s
+
+
 class TestForward(unittest.TestCase):
     def data(self,now,side=1,symbol='BTCUSDT'):
         return {symbol:quote(now)}, {symbol:signal(now//b.STEP*b.STEP,side)}, {symbol:now+8*3600000}
@@ -37,14 +44,14 @@ class TestForward(unittest.TestCase):
         self.assertEqual(len(e),1);self.assertEqual(e[0]['kind'],'OPEN');self.assertEqual(s['trades'],0)
         self.assertEqual(s['cash'],10000);self.assertLess(s['equity'],10000)
         dup,events=b.advance(s,q,g,f,now);self.assertEqual(dup,s);self.assertEqual(events,[])
-        late=now+b.HOLD;closed,events=b.advance(s,{'BTCUSDT':quote(late,101,101.01)}, {},f,late)
+        late=now+b.HOLD;s=observed_until(s,late,f);closed,events=b.advance(s,{'BTCUSDT':quote(late,101,101.01)}, {},f,late)
         self.assertEqual(len(events),1);self.assertEqual(closed['trades'],1);self.assertEqual(closed['eligible_trades'],1)
         self.assertGreater(events[0]['net_pnl'],0);self.assertEqual(closed['cash'],10000+events[0]['net_pnl'])
         self.assertEqual(closed['positions'],{})
 
     def test_short_fee_inclusive_loss_flat_price(self):
         now=T+5000;q,g,f=self.data(now,-1);s,_=b.advance(b.initial(),q,g,f,now)
-        late=now+b.HOLD;z,events=b.advance(s,{'BTCUSDT':quote(late)}, {},f,late)
+        late=now+b.HOLD;s=observed_until(s,late,f);z,events=b.advance(s,{'BTCUSDT':quote(late)}, {},f,late)
         self.assertLess(events[0]['net_pnl'],0);self.assertLess(z['cash'],10000)
 
     def test_no_trade_stale_invalid_or_expired_quote(self):
@@ -88,8 +95,6 @@ class TestForward(unittest.TestCase):
         s=b.initial();old=copy.deepcopy(s);now=T+5000;b.advance(s,*self.data(now),now)
         self.assertEqual(s,old)
 
-if __name__=='__main__':unittest.main()
-
 class DashboardTests(unittest.TestCase):
     def test_dashboard_card_once(self):
         html = '<body><div class="card muted" id="health"></div></body>'
@@ -97,3 +102,89 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('id="spotLedForward"', rendered)
         self.assertIn('/spot-led-forward/status', rendered)
         self.assertEqual(b.enhance(rendered), rendered)
+
+class FundingRegressionTests(unittest.TestCase):
+    def test_earlier_boundary_persisted_without_executable_quote(self):
+        now=T+5000
+        for stale_quote in ({}, {'BTCUSDT':quote(now-60000)}, {'BTCUSDT':quote(now+30000,depth=.01)}):
+            with self.subTest(stale_quote=stale_quote):
+                s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T)},{'BTCUSDT':now+8*3600000},now)
+                earlier=now+120000
+                z,e=b.advance(s,stale_quote,{}, {'BTCUSDT':earlier},now+30000)
+                self.assertEqual(z['positions']['BTCUSDT']['funding_boundary'],earlier)
+                self.assertEqual(e,[])
+                late=now+b.HOLD
+                z,e=b.advance(z,{'BTCUSDT':quote(late)}, {},{'BTCUSDT':late+8*3600000},late)
+                self.assertEqual(e[0]['reason'],'FUNDING_UNCERTAIN')
+                self.assertFalse(e[0]['cost_complete'])
+                self.assertIsNone(e[0]['net_pnl'])
+                self.assertTrue(z['halted'])
+                self.assertEqual(z['eligible_trades'],0)
+    def test_missing_funding_quarantines_even_before_old_boundary(self):
+        now=T+5000
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T)},{'BTCUSDT':now+8*3600000},now)
+        t=now+20000
+        z,e=b.advance(s,{}, {},{},t)
+        self.assertTrue(z['halted'])
+        self.assertTrue(z['positions']['BTCUSDT']['funding_uncertain'])
+        z,e=b.advance(z,{'BTCUSDT':quote(t+20000)}, {},{'BTCUSDT':now+8*3600000},t+20000)
+        self.assertIsNone(e[0]['net_pnl'])
+    def test_gap_quarantines_even_if_funding_endpoint_recovers(self):
+        now=T+5000
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T)},{'BTCUSDT':now+8*3600000},now)
+        t=now+b.MAX_FUNDING_GAP+1
+        z,e=b.advance(s,{'BTCUSDT':quote(t)}, {},{'BTCUSDT':now+8*3600000},t)
+        self.assertTrue(z['halted']);self.assertIsNone(e[0]['net_pnl'])
+    def test_funding_source_time(self):
+        now=T+5000
+        self.assertEqual(b.valid_funding({'time':now,'nextFundingTime':now+100000},now),now+100000)
+        for data in ({'time':now-b.MAX_QUOTE_AGE-1,'nextFundingTime':now+100000},{'time':now+1,'nextFundingTime':now+100000},{'nextFundingTime':now+100000}):
+            self.assertIsNone(b.valid_funding(data,now))
+
+
+class RateGuardTests(unittest.IsolatedAsyncioTestCase):
+    async def test_shared_guard_honors_long_ban_and_stops_queued_calls(self):
+        import asyncio, time, httpx
+        from unittest.mock import patch
+        from market_data import MarketData
+        for code in (418,429):
+            with self.subTest(code=code):
+                gate=MarketData()
+                class Client:
+                    calls=0
+                    async def get(self,url,params=None,timeout=None):
+                        self.calls+=1
+                        return httpx.Response(code,headers={'Retry-After':'7200'},json={},request=httpx.Request('GET',url))
+                client=Client()
+                with patch('market_data.market',gate):
+                    with self.assertRaises((httpx.HTTPStatusError,RuntimeError)):
+                        await b.capture(client)
+                    await asyncio.sleep(.01)
+                    self.assertEqual(client.calls,1)
+                    self.assertGreater(gate.blocked['binance']-time.time(),7100)
+                    with self.assertRaises(RuntimeError): await b.capture(client)
+                    self.assertEqual(client.calls,1)
+
+    async def test_worker_restores_persisted_ban_before_network(self):
+        import asyncio, time, httpx
+        from unittest.mock import patch, AsyncMock, Mock
+        from market_data import MarketData
+        gate=MarketData();deadline=time.time()+1800
+        class Client:
+            async def __aenter__(self): return self
+            async def __aexit__(self,*args): return False
+        persist=Mock();capture=AsyncMock()
+        async def stop_sleep(delay):
+            self.assertGreater(delay,1700)
+            raise asyncio.CancelledError
+        rt={}
+        with patch('market_data.market',gate),patch.object(httpx,'AsyncClient',return_value=Client()),patch.object(b,'init_db'),patch.object(b,'read_cooldown',return_value=deadline),patch.object(b,'persist_cooldown',persist),patch.object(b,'capture',capture),patch.object(asyncio,'sleep',side_effect=stop_sleep):
+            with self.assertRaises(asyncio.CancelledError):
+                await b.worker(rt,'not-a-real-db')
+        capture.assert_not_awaited()
+        persist.assert_called_once_with('not-a-real-db',deadline)
+        self.assertEqual(rt['status'],'WAIT_API_COOLDOWN')
+        self.assertEqual(gate.blocked['binance'],deadline)
+
+
+if __name__=='__main__':unittest.main()
