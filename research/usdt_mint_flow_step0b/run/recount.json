@@ -1,0 +1,10 @@
+{
+ "valid": 2526,
+ "true": 632,
+ "episodes": 308,
+ "episodes_hold": 71,
+ "n_rho": 2526,
+ "rho_r1": 0.087142631,
+ "rho_r7": 0.232949313,
+ "match": "MISMATCH"
+}
