@@ -2508,3 +2508,12 @@ TESTY: 0 výkonnostních; 1 lokální přepočet (recount reprodukován + diagno
 CHATGPT: PR #150 — RESULTS pokus 3 + diagnostika k async oponentuře; námitka owner-PIT (GPT-ARCHIVE-PIT-20261225-R1) bezpředmětná po POWER_NO-GO.
 DALŠÍ KROK: nová hypotéza přes HUNT-DAILY + P1–P5 → krok 0 (fronta prázdná); ≥ 11:00Z bump forward 4h; 12-26 kontrola H-B.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-25, 11:25 UTC (12:25 SEČ), běh #294
+
+HLAVNÍ STOPA: HUNT-DAILY nová hypotéza USDT_PEG_PRESSURE_1D (prémie USDT vůči USD stablecoinům na Binance) — krok 0 protokol FROZEN `c3af20f8` → kód `4bd639c2` → Actions 51775486411 → **POWER_NO-GO** (epizody 170, holdout 50 < 300/75; CHECKSUM 365/365, recount MATCH), RESULTS `628719e9`, draft PR #161. Uzavřeno bez ladění, N +0 (485).
+PROVOZ: live `dbaef71` (PR #159 archiv UI, schválený deploy 09:13Z), 0 error/critical logů 07:00–11:04Z; DB ≈ 32 %, bestof max 132.
+TESTY: 0 výkonnostních; 1 Actions krok 0 + pytest 7/7; forward 4h (bump `e30e3fba`, run 51774877471): 7 dní, čistý ×2 −17,4 %, benchmark +3,3 %.
+CHATGPT: PR #161 — definice signálu a brána power k asynchronní oponentuře.
+DALŠÍ KROK: 12-26 kontrola H-B (bezplatná PIT data); pak další HUNT-DAILY hypotéza s častými nezávislými událostmi → krok 0.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

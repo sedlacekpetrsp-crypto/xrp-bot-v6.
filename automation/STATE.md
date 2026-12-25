@@ -103,22 +103,22 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-25 ~08:20 UTC, autopilot běh #293 — USDT_MINT_FLOW uzavřen; N **485**; live **a50c71d**; brány SCHVÁLENO trvají)
-- **Běh #293: USDT_MINT_FLOW_1D krok 0b pokus 3 = formálně INVALID_RUN, věcně POWER_NO-GO ⇒ UZAVŘENO, N +0** (RESULTS `c0695d1`,
-  větev `research/usdt-mint-flow-step0b-20261222`, draft PR #150). Epizody 308 / **holdout 71 < 75**; recount shodný přesně ve všech
-  počtech, ρ se liší o 1,4e-6 (> 1e-9 ⇒ §5 INVALID_RUN). Příčina doložena `diag/rho_mismatch.py`: audit sčítá float po řetězcích,
-  recount int ⇒ 362 dní ±2,4e-7, rozpad 1 skupiny shod (86/85) — obě ρ reprodukována přesně. Pravidla 1–3 §5 závisí jen na
-  počtech ⇒ žádná cesta k GO; pokus 4 se nedělá. Mapa corr 0,921, pokrytí 100 %. Oponentura ChatGPT (owner PIT) tím bezpředmětná.
-  Poučení pro další protokoly (zapsat předem): recount ρ s tolerancí ~1e-5 nebo int agregace v obou implementacích.
-- **Fronta po uzavření:** otevřený kandidát s doloženou silou 0 (USDT_MINT, C BASKET, E1 Snapshot, NEW3 A — vše uzavřeno);
-  H-B POZASTAVENO (týdenní kontrola bezplatných PIT dat ≥ 12-26). ⇒ **Další běh (hlavní stopa):** dle HUNT-DAILY navrhnout 1 novou
-  hypotézu s mechanismem, prověřit duplicitu v registru + inventáři a P1–P5 (N_eff ≥ 300/75, bezplatný PIT, mimo zamítnuté rodiny);
-  při PASS zmrazit protokol kroku 0 (power audit) v izolované větvi a spustit Actions. 12-26: týdenní kontrola H-B (krátce).
-- (2) **Forward 4h (PR #131):** 12-25 ≥ 11:00Z bump RUN_REQUEST (v tomto běhu 08:20Z neproveden — dle záznamu #292 čekat na 11:00Z).
-- Běh #291: E1 Snapshot krok 0 = POWER_NO-GO (78/14, `984ade86`, PR #158). Běh #288: forward 4h `8e86acf`: 6 dní, čistý ×2 −12,05 %.
+## CHECKPOINT (přepisuje se; stav k 2026-12-25 ~11:25 UTC, autopilot běh #294 — USDT_PEG_PRESSURE krok 0 uzavřen; N **485**; live **dbaef71**; brány SCHVÁLENO trvají)
+- **Běh #294: USDT_PEG_PRESSURE_1D krok 0 = POWER_NO-GO ⇒ UZAVŘENO, N +0** (HUNT-DAILY 12-25 č. 1; větev
+  `research/stable-peg-pressure-step0-20261225`, draft **PR #161**). Protokol FROZEN `c3af20f8` před daty, kód `4bd639c2`
+  (7 testů, recount v exaktní Fraction — poučení z USDT_MINT 0b), run 51775486411: CHECKSUM 365/365, pokrytí 99,7 %,
+  epizody **170 (vývoj 120 / holdout 50) < 300/75**, recount MATCH, ρ r1/r7 0,06/0,13 (popisně). RESULTS `628719e9`.
+  Prémie USDT perzistentní (TRUE úseky ~2,6 d) ⇒ málo epizod; bez ladění. Rodina „poptávka po USDT“ (MINT/TRON/PEG) uzavřena.
+- **Fronta:** otevřený kandidát s doloženou silou 0; H-B POZASTAVENO (týdenní kontrola bezplatných PIT dat **≥ 12-26**).
+  ⇒ **Další běh (hlavní stopa):** 12-26 krátká kontrola H-B; pak HUNT-DAILY další hypotéza s mechanismem mimo zamítnuté
+  rodiny P4 a s vysokou četností nezávislých událostí (pozor: perzistentní stavové signály selhávají na P1 — preferovat
+  průřezové/událostní s ≥ 2 epizodami/týden v holdoutu); prověřit duplicitu v registru + inventáři, zmrazit krok 0, Actions.
+- (2) **Forward 4h (PR #131):** bump 12-25 11:04Z `e30e3fba`, run 51774877471 success: 7 dní, hrubě −10,8 bp/blok (t −0,99),
+  čistý ×1/×2 −11,2 %/−17,4 %, benchmark +3,3 %. Další bump 12-26 ≥ 11:00Z.
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz 08:15Z (12-25):** live `a50c71d` (dep-dckpev6c6qcc73dghug0) beze změny, 0 error/critical logů 03:00Z – 07:05Z;
-  DB naposledy 343 373 503 B ≈ 32 % (03:05Z, < 70 %), bestof max id 132.
+- **Provoz 11:04Z (12-25):** live **`dbaef71`** (dep-dcn37a5ckfvc73cl26rg, 09:13Z = PR #159 archiv UI, schváleno vlastníkem
+  12-25 v OWNER_DECISIONS, očekávaný stav); PR #160 (STOP+ARCHIVE ELITE V18/V56/NEWS LONG) schválen podmíněně, zatím nenasazen.
+  0 error/critical logů 07:00–11:04Z; DB 344 299 199 B ≈ 32 % (< 70 %), bestof max id 132.
 - **H-B:** PROTOCOL DODATEK 1b `284f6ad` — bez RUN_REQUEST, CHECK ≥ 12-26.
 
 ## Aktivní body ze starších front (výtah; plné znění jen v archivu)
