@@ -2535,3 +2535,12 @@ TESTY: 0 výkonnostních, 0 Actions; lokálně ověřeno, že brána výkonnosti
 CHATGPT: PR #30 komentář 8074149654 — SOUHLAS/NESOUHLAS s V1 (dodatek 6).
 DALŠÍ KROK: po SOUHLASU ChatGPT žádost vlastníkovi o SCHVÁLENO rerunu V1; 12-26 kontrola H-B a bump forward 4h.
 ROZHODNUTÍ VLASTNÍKA: Zatím ne — žádost o rerun až po oponentuře ChatGPT.
+
+XRP AUTOPILOT – 2026-12-25, 23:20 UTC (12-26 00:20 SEČ), běh #297
+
+HLAVNÍ STOPA: HUNT-DAILY (ChatGPT na SPOT_LED V1 zatím neodpověděl) — PERP_LAUNCH_SHORT_RELIEF_1D krok 0: protokol FROZEN `ecbaf08e` → Actions 51861955541 → RESULTS `4c3de9e8`, draft PR #174 = **POWER_NO-GO** (N_eff 179/11 dní < 300/75, události 192/13). STOP bez variant, N +0 (490). H-B kontrola: C1 402, C2b forky bez licence ⇒ dál pozastaveno (`0f3bcd05`).
+PROVOZ: live `c6020e9a` beze změny, 0 error/critical logů 19:00–23:04Z; DB ≈ 32 %, bestof max 132.
+TESTY: 0 výkonnostních; 2 Actions (krok 0 + H-B metadata), 7/7 jednotkových.
+CHATGPT: PR #174 (definice události a brány) k async oponentuře; V1 SPOT_LED (PR #30) dál čeká.
+DALŠÍ KROK: odpověď ChatGPT na V1 ⇒ žádost o SCHVÁLENO; ≥ 11:00Z bump forward 4h; jinak další HUNT-DAILY krok 0 mimo listingovou rodinu.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
