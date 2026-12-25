@@ -112,3 +112,8 @@ Jen výzkumné větve. Žádné schválení produkce, nasazení, LIVE ani výkon
 2026-12-21 SCHVÁLENO: merge + deploy PR #108 @ dc744fa705c9adef48f93ac6cc9fc94b979faea9 (Hunter V2 STOP+ARCHIVE, PAPER) na base ddce48952bbe7d8ee546752ccb3bb240bc513e3f; jen pokud base mezitím nepostoupil a nezávislá kontrola bez blokujícího nálezu, jinak nové SHA + CI.
 - Zapsal ChatGPT na výslovný jednorázový pokyn vlastníka v chatu 2026-12-21: po auditu „Schváleno“, poté „Ano“ k otázce „Schvaluješ nasazení PR #108 na náš server 24/7 a dovoluješ mi toto rozhodnutí zapsat do GitHubu za tebe?“
 - Pouze PAPER, žádný LIVE, žádné mazání/reset DB, ostatní boti beze změny. #108 je jediná deaktivace; #119 se neslučuje. Výjimka platí jen pro tento zápis.
+
+
+2026-12-25 SCHVÁLENO: merge + deploy PR #159 @ 118c37f0d93dbb8a5c63954b34dacb0a21c9a77d (PAPER — oddělený archiv vyřazených strategií v dashboardu) na base a50c71d26341604de462af300773c08f0ceea79e, pouze po zelené kompletní CI přesného head SHA a nezávislé revizi bez blokujícího nálezu, ověření aktuální base, bezpečného restartu a rollbacku; po deploy ověřit archiv a všechny ostatní aktivní boty.
+- Zapsal ChatGPT na jednorázový výslovný pokyn vlastníka v chatu 25.12.2026: po předložení PR #159 a pending testů „Ano můžeš“, následně na konkrétní otázku umožňující zápis a nasazení „Ano, schvaluji zápis i nasazení po úspěšných kontrolách“.
+- Rozsah pouze UI a read-only archivní navigace; beze změny obchodní logiky, risk guardů, dat, pozic, jiných služeb, konfigurace, LIVE. Žádné mazání/reset DB ani reaktivace botů. Pokud se SHA/base změní, není automaticky schválen jiný kandidát. Výjimka platí jen pro tento konkrétní zápis do OWNER_DECISIONS.md. Zápis sám není důkazem splnění kontrol nebo nasazení.
