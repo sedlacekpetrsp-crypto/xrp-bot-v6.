@@ -776,6 +776,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     html = _hide_paused_fly_cards(html, PAUSED_BOTS)
     if _hunter_v1 is not None:
         html = _hunter_v1.enhance(html)
+    if _spot_led_forward is not None:
+        html = _spot_led_forward.enhance(html)
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
@@ -1178,6 +1180,14 @@ try:
 except Exception as exc:
     _hunter_v1 = None
     print("HUNTER_V1 install failed", type(exc).__name__, flush=True)
+
+# Experimental forward PAPER, isolated simulated account; no real orders.
+try:
+    from research import spot_led_forward as _spot_led_forward
+    _spot_led_forward.install(app, base)
+except Exception as exc:
+    _spot_led_forward = None
+    print("SPOT_LED_FORWARD install failed", type(exc).__name__, flush=True)
 
 
 # Read-only navigation for retired PAPER strategies. No runtime or database mutations.
