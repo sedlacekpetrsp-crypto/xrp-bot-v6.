@@ -1,0 +1,19 @@
+{
+ "match": true,
+ "recount": {
+  "n_matched_filings": 0,
+  "neff_dev": 0,
+  "neff_hold": 0,
+  "pit_rate": 0.0,
+  "t0_rate": 0.0,
+  "verdict": "NO-GO"
+ },
+ "reference": {
+  "n_matched_filings": 0,
+  "neff_dev": 0,
+  "neff_hold": 0,
+  "pit_rate": 0.0,
+  "t0_rate": 0.0,
+  "verdict": "NO-GO"
+ }
+}
