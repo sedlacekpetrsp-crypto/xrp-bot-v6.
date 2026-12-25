@@ -158,6 +158,9 @@ class FundingRegressionTests(unittest.TestCase):
         for change in ({'ts':now-b.MAX_QUOTE_AGE-1},{'ts':now+1},{'nextFundingTime':now+100000},{'fundingTime':'x'}):
             self.assertIsNone(b.valid_funding(dict(ok,**change),now))
         self.assertIsNone(b.valid_funding({'fundingTime':now+1,'nextFundingTime':now+2},now))
+        # Empty/missing nextFundingTime must not block all entries (review MAJOR).
+        self.assertEqual(b.valid_funding(dict(ok,nextFundingTime=''),now),now+100000)
+        self.assertEqual(b.valid_funding({'ts':now,'fundingTime':now+100000},now),now+100000)
 
 
 class OkxSourceTests(unittest.TestCase):
@@ -321,6 +324,28 @@ class CaptureEndToEndTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(e[0]['kind'],'OPEN');self.assertEqual(e[0]['symbol'],'XRPUSDT')
         self.assertEqual(e[0]['qty'],100.)  # 200 USDT / ~1.0001 -> 199.97 XRP -> 1 lot of 100 XRP
         self.assertEqual(s['build'],'SPOT_LED_MULTI_5M_FORWARD_V2_OKX')
+
+
+class CaptureFundingErrorTests(unittest.IsolatedAsyncioTestCase):
+    async def test_one_funding_5xx_skips_instrument_429_propagates(self):
+        import httpx
+        from unittest.mock import patch
+        from market_data import MarketData
+        now=T+200000  # outside the entry window: no candle requests
+        insts={'BTCUSDT':dict(ct=.01,lot=.01,min=.01),'ETHUSDT':dict(ct=.1,lot=.01,min=.01)}
+        for code,expect_raise in ((503,False),(429,True)):
+            with self.subTest(code=code):
+                async def okx(c,path,params):
+                    if path=='/api/v5/market/tickers': return []
+                    if params['instId']=='BTC-USDT-SWAP':
+                        rq=httpx.Request('GET','x');raise httpx.HTTPStatusError('e',request=rq,response=httpx.Response(code,request=rq))
+                    return [dict(instId='ETH-USDT-SWAP',ts=str(now),fundingTime=str(now+9*3600000),nextFundingTime='')]
+                with patch('market_data.market',MarketData()),patch.object(b,'okx_get',side_effect=okx),patch.object(b,'instruments',return_value=insts),patch.object(b.time,'time',return_value=now/1000):
+                    if expect_raise:
+                        with self.assertRaises(httpx.HTTPStatusError): await b.capture(object())
+                    else:
+                        q,sig,f,_=await b.capture(object())
+                        self.assertEqual(f,{'ETHUSDT':now+9*3600000});self.assertEqual(sig,{})
 
 
 if __name__=='__main__':unittest.main()

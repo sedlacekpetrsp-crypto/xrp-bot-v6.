@@ -86,8 +86,11 @@ def valid_funding(raw,now):
     """OKX /public/funding-rate row: fundingTime is the upcoming settlement,
     nextFundingTime the one after it. Use fundingTime (earliest), source ts must be fresh."""
     try:
-        t=int(raw['ts']); boundary=int(raw['fundingTime']); following=int(raw['nextFundingTime'])
-        if 0<=now-t<=MAX_QUOTE_AGE and 0<boundary<following: return boundary
+        t=int(raw['ts']); boundary=int(raw['fundingTime'])
+        nxt=raw.get('nextFundingTime')
+        # nextFundingTime may be empty for some funding methods; validate it only if present.
+        if nxt not in (None,'') and int(nxt)<=boundary: return None
+        if 0<=now-t<=MAX_QUOTE_AGE and boundary>0: return boundary
     except (KeyError,TypeError,ValueError,OverflowError): pass
     return None
 
@@ -313,6 +316,7 @@ async def capture(client):
     # funding schedule, confirmed 5m candles); spot leg = Binance spot via the app's
     # shared guard (Retry-After/418 enforced). Candles only 2-75 s after a 5m close.
     # Quotes and funding are re-fetched after candles to avoid retroactive fills.
+    import httpx
     from market_data import market
     insts=await instruments(client)
     async def snapshot():
@@ -325,11 +329,17 @@ async def capture(client):
                 rows=await okx_get(client,'/api/v5/public/funding-rate',{'instId':INST[k]})
                 if rows and isinstance(rows[0],dict) and rows[0].get('instId')==INST[k]: rawf[k]=rows[0]
             except ValueError: continue
+            except httpx.HTTPStatusError as exc:
+                # One instrument's transient 4xx/5xx must not drop the whole tick; 429 propagates.
+                if exc.response is not None and exc.response.status_code==429: raise
+                continue
+            except httpx.TransportError: continue
         return quotes,rawf
     quotes,rawf=await snapshot()
     now=int(time.time()*1000); signals={}
     initial_funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
-    if 2000<=now%STEP<=ENTRY_WINDOW:
+    # Under a Binance spot ban skip candles entirely (no orphaned OKX candle requests).
+    if 2000<=now%STEP<=ENTRY_WINDOW and market.blocked['binance']<=time.time():
         gate=asyncio.Semaphore(4)
         async def pair(k):
             try:
@@ -393,7 +403,9 @@ async def worker(runtime,url):
                         runtime.update(state=state)
                     except Exception:
                         runtime.update(last_error='CaptureAndPersistenceUnavailable')
-                await asyncio.sleep(60)
+                # 20 s (not 60): a single failed tick must not exceed MAX_FUNDING_GAP and
+                # quarantine every open trade; Binance bans are still enforced by the shared guard.
+                await asyncio.sleep(20)
     finally:
         # Runs even when cancellation is raised inside the error handler or
         # while waiting on its DB write. Requeue a bounded idempotent max-save
