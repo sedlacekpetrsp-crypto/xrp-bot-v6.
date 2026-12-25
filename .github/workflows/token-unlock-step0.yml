@@ -1,0 +1,26 @@
+name: H-B TOKEN_UNLOCK_PRE_DRIFT step 0 (data gate B1-B3, PAPER research, public data only)
+# research/token_unlock_step0/PROTOCOL.md (FROZEN 4fb90de + DODATEK 1). No secrets, no Render, no orders, no prices.
+on:
+  push:
+    branches: [research/token-unlock-step0-20261214]
+    paths: ['research/token_unlock_step0/RUN_REQUEST']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q tests/test_token_unlock_step0.py
+      - name: Verify frozen code hashes
+        run: sha256sum -c research/token_unlock_step0/FROZEN.sha256
+      - name: Step 0 gate (S1 DefiLlama, S2 Wayback, S3 Binance Vision listing + CHECKSUM)
+        run: python -I research/token_unlock_step0/fetch_step0.py run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: token-unlock-step0-run, path: run/, if-no-files-found: warn}
