@@ -122,3 +122,9 @@ Opravy a upřesnění implementace (signál, mřížka, dělení ani kritéria s
 - Sémantika převzata z auditu PR #29: **B s tolerancí změny uprostřed úseku** (`FUNDING_SEMANTICS.json`); kód přepnut z A na B.
   Pro tato 3 aktiva jsou A i B v datech totožné.
 - Zámek výkonnosti vyžaduje `performance_hold = false`; zapsané rozhodnutí má `true` (pokyn vlastníka) ⇒ výpočet odmítnut.
+
+
+## Dodatek 5 (25.12.2026, před jakýmkoli výpočtem výkonnosti)
+- Vlastník výslovně: „Ano, schvaluji výhradně PAPER backtest PR #30“. Uvolnění hold pouze pro tento historický test, žádný merge/deploy/LIVE. Původní přesný head 3b415bbb43076b5a87091fade573f2cceea27e0e, evidence u FUNDING_SEMANTICS.json. Zámek stále odmítá výkon bez konkrétního owner_release. Signál, aktiva, data, náklady, dělení a grid beze změny.
+- Před výpočtem se všechny 738 archivní URL, SHA-256 a počty řádků musí přesně shodovat s auditovaným data_source.json; chyba = DATA_BLOCKED, žádný PnL. N = 494 (490 potvrzený průběžný count po V56 + čtyři varianty), původní 159 jen citlivost; zpřísnění, žádná změna signálu.
+- Nejprve tuning všech čtyř variant; při nejlepším net x1 <= 0 uzavřít NO-GO, neotevírat validaci/final. Validace grid kvůli sousedům, final jen varianty vybrané na tuning podle původního pravidla. Report frequency trades_per_day a LONG/SHORT, náklady x1/x2/x3. Staré kritéria nejsou snížena; žádné výběry podle validačního nebo závěrečného výsledku, žádné přeladění ani nový automatický běh. Tato explorace nemá nový neznámý holdout a ani GO nenahrazuje nezávislou PAPER validaci.

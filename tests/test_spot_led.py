@@ -291,21 +291,23 @@ def test_gate_refuses_performance_without_semantics_decision(tmp_path, monkeypat
     with pytest.raises(SystemExit) as e:
         sl.main(["--outdir", str(tmp_path)])
     assert e.value.code == 3 and called == []
-    ok = {"semantics": "B", "evidence": "run 1", "decided_utc": "t", "performance_hold": False}
+    ok = {"semantics": "B", "evidence": "run 1", "decided_utc": "t", "performance_hold": False,
+          "owner_release": {"scope": "PR #30 historical PAPER backtest only", "approval": "test", "approved_date": "2026-12-25"}}
     for bad in ({**ok, "semantics": "C"}, {"semantics": "B"}, {**ok, "semantics": "A"},
-                {**ok, "performance_hold": True}, {k: v for k, v in ok.items() if k != "performance_hold"}):
+                {**ok, "performance_hold": True}, {k: v for k, v in ok.items() if k != "performance_hold"}, {k: v for k, v in ok.items() if k != "owner_release"}):
         (tmp_path / sl.SEMANTICS_FILE).write_text(json.dumps(bad))
         assert sl.semantics_gate(tmp_path)[0] is False
     (tmp_path / sl.SEMANTICS_FILE).write_text(json.dumps(ok))
     assert sl.semantics_gate(tmp_path) == (True, "ok")
 
 
-def test_committed_decision_keeps_performance_blocked():
+def test_committed_decision_records_specific_owner_release():
     from pathlib import Path
     import json
     d = json.loads((Path(sl.__file__).parent / sl.SEMANTICS_FILE).read_text())
-    assert d["semantics"] == "B" == sl.IMPLEMENTED_SEMANTICS and d["performance_hold"] is True
-    assert sl.semantics_gate(Path(sl.__file__).parent)[0] is False
+    assert d["semantics"] == "B" == sl.IMPLEMENTED_SEMANTICS and d["performance_hold"] is False
+    assert d["owner_release"]["scope"] == "PR #30 historical PAPER backtest only"
+    assert sl.semantics_gate(Path(sl.__file__).parent) == (True, "ok")
 
 
 def test_semantics_B_mid_period_change_tolerated_and_real_gap_flagged():
@@ -330,3 +332,14 @@ def test_audit_only_mode_writes_funding_audit(tmp_path, monkeypatch):
     assert len(a["interval_transitions"]) == 1 and a["interval_transitions"][0]["spacing_h"] == 4.0
     assert a["spacing_mismatch_semantics_A"] == 1 and a["spacing_mismatch_semantics_B"] == 0
     assert a["spacing_mismatch_semantics_B_tolerant_implemented"] == 0
+
+
+def test_frozen_archive_manifest_matches_exactly():
+    entries = [{"url": str(i), "sha256": str(i), "rows": 1} for i in range(738)]
+    frozen = {"archives": entries, "missing": []}
+    assert sl.manifest_matches(frozen, list(reversed(entries)), [])
+    assert not sl.manifest_matches(frozen, entries[:-1], [])
+    assert not sl.manifest_matches(frozen, entries[:-1] + [entries[0]], [])
+    assert not sl.manifest_matches(frozen, [{**entries[0], "rows": 2}] + entries[1:], [])
+    assert not sl.manifest_matches(frozen, entries, [{"url": "missing"}])
+    assert sl.DSR_N >= 494

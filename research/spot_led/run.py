@@ -31,7 +31,7 @@ PERIODS = {"tuning": ("2020-02-01", "2022-12-31"),
 WF_YEARS = (2021, 2022, 2023, 2024)
 START_EQUITY = 10_000.0
 FRACTION = 0.10
-DSR_N, DSR_VAR_ANNUAL = 159, 0.5
+DSR_N, DSR_VAR_ANNUAL = 494, 0.5  # 490 recorded incl. V56 replay + four registered variants, before performance
 BAR = 300_000
 HOUR_MS = 3_600_000
 DAY_MS = 86_400_000
@@ -351,7 +351,7 @@ def trade_metrics(trades, start, end):
     losses = -sum(p for p in pnl if p < 0)
     top3 = sum(sorted(pnl, reverse=True)[:3])
     years = max((end - start).days + 1, 1) / 365.25
-    return {"trades": len(pnl), "net_pnl": round(sum(pnl), 4),
+    return {"trades": len(pnl), "trades_per_day": round(len(pnl) / max((end - start).days + 1, 1), 4), "net_pnl": round(sum(pnl), 4),
             "profit_factor": round(gains / losses, 4) if losses > 0 else (None if gains == 0 else 999.0),
             "net_without_top3": round(sum(pnl) - top3, 4),
             "funding": round(sum(t["funding"] for t in trades), 4),
@@ -498,7 +498,19 @@ def semantics_gate(outdir):
         return False, f"rozhodnutá sémantika {d['semantics']} ≠ implementovaná {IMPLEMENTED_SEMANTICS} — nejdřív upravit kód"
     if d.get("performance_hold", True) is not False:
         return False, "performance_hold: výpočet výkonnosti pozastaven vlastníkem (uvolní jen vlastník: performance_hold=false)"
+    release = d.get("owner_release")
+    if not isinstance(release, dict) or release.get("scope") != "PR #30 historical PAPER backtest only" or not release.get("approval") or not release.get("approved_date"):
+        return False, "missing specific owner release for PR #30 PAPER backtest"
     return True, "ok"
+
+
+def manifest_matches(frozen, manifest, missing):
+    """Refuse changed archived bytes or row counts before any performance calculation."""
+    old = frozen.get("archives", [])
+    old_by_url = {r["url"]: (r["sha256"], r["rows"]) for r in old}
+    now_by_url = {r["url"]: (r["sha256"], r["rows"]) for r in manifest}
+    return (len(old) == len(old_by_url) == 738 and len(manifest) == len(now_by_url) == 738
+            and not frozen.get("missing") and not missing and old_by_url == now_by_url)
 
 
 def funding_audit(m):
@@ -532,7 +544,13 @@ def main(argv=None):
             print("PERFORMANCE_REFUSED", why)
             sys.exit(3)
     out = Path(args.outdir)
+    frozen = None
+    if not args.audit_only:
+        frozen = json.loads((out / "data_source.json").read_text())
     market, manifest, missing, fatal = load(args.cache)
+    if not args.audit_only and not manifest_matches(frozen, manifest, missing):
+        print("DATA_BLOCKED: source archive SHA256 or row counts differ from the 738 audited archives")
+        sys.exit(2)
     (out / "data_source.json").write_text(json.dumps({"archives": manifest, "missing": missing}, indent=1))
     if fatal:
         print("FATAL missing archives after first available month", json.dumps(fatal[:30]))
@@ -548,16 +566,45 @@ def main(argv=None):
     for (th, hold) in GRID:
         tag = vt(th, hold)
         results[tag] = {}
-        for p, (s, e) in PERIODS.items():
+        p = "tuning"
+        s, e = PERIODS[p]
+        results[tag][p] = {}
+        for m in COST_MULTIPLIERS:
+            r, trades, rets = run(market, pdate(s), pdate(e), m, th, hold, tag)
+            results[tag][p][f"x{m}"] = r
+            rets_store[(tag, p, m)] = rets
+            rows += [trade_row(p, t) for t in trades]
+        tune[tag] = results[tag]["tuning"]["x1"]
+    chosen = max(GRID, key=lambda g: (tune[vt(*g)]["net_pnl"], -GRID.index(g)))
+    ctag = vt(*chosen)
+    # Strictly pre-performance stop: never open validation/final when best tuning is net nonpositive.
+    if tune[ctag]["net_pnl"] <= 0:
+        payload = {"protocol": "research/spot_led/PROTOCOL.md", "chosen": ctag,
+                   "strategy": results, "tuning_selection_x1": tune, "gap_audit": audit,
+                   "dsr_registered_n": DSR_N, "verdict": "ZAMÍTNUTO — G0: net tuning x1 <= 0; validation/final unopened"}
+        (out / "results.json").write_text(json.dumps(payload, indent=1, default=str))
+        with open(out / "trades.csv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()) if rows else ["period"])
+            w.writeheader()
+            w.writerows(rows)
+        if (out / "trades.csv").stat().st_size > 50 * 2 ** 20:
+            import gzip
+            with open(out / "trades.csv", "rb") as src, gzip.open(out / "trades.csv.gz", "wb") as dst:
+                dst.write(src.read())
+            (out / "trades.csv").unlink()
+        print("SUMMARY", json.dumps(payload, default=str))
+        return
+    # Validation for pre-registered neighbors; final only for the variant selected on tuning.
+    for p, eligible in (("validation", GRID), ("final_test", [chosen])):
+        s, e = PERIODS[p]
+        for th, hold in eligible:
+            tag = vt(th, hold)
             results[tag][p] = {}
             for m in COST_MULTIPLIERS:
                 r, trades, rets = run(market, pdate(s), pdate(e), m, th, hold, tag)
                 results[tag][p][f"x{m}"] = r
                 rets_store[(tag, p, m)] = rets
                 rows += [trade_row(p, t) for t in trades]
-        tune[tag] = results[tag]["tuning"]["x1"]
-    chosen = max(GRID, key=lambda g: (tune[vt(*g)]["net_pnl"], -GRID.index(g)))
-    ctag = vt(*chosen)
     bh = {p: {f"x{m}": buy_hold(market, pdate(s), pdate(e), m) for m in COST_MULTIPLIERS}
           for p, (s, e) in PERIODS.items()}
     wf = {}
@@ -571,7 +618,7 @@ def main(argv=None):
     passed_a, passed_b = all(track_a.values()), all(track_b.values())
     vrets = rets_store[(ctag, "validation", 1)]
     dsr = safe_dsr(vrets, DSR_N, DSR_VAR_ANNUAL)
-    dsr_sens = {f"N{n}_V{v}": safe_dsr(vrets, n, v)["dsr"] for n in (159, 318, 636) for v in (0.5, 1.0, 2.0)}
+    dsr_sens = {f"N{n}_V{v}": safe_dsr(vrets, n, v)["dsr"] for n in (159, 318, 494, 636) for v in (0.5, 1.0, 2.0)}
     latency = {p: {f"x{m}": run(market, pdate(PERIODS[p][0]), pdate(PERIODS[p][1]), m, chosen[0], chosen[1],
                                 ctag + "_lat5m", delay_bars=1)[0] for m in (1, 2)} for p in ("validation", "final_test")}
     nb = {vt(*g): results[vt(*g)]["validation"]["x2"]["net_pnl"] for g in neighbors(*chosen)}
@@ -589,7 +636,7 @@ def main(argv=None):
                "strategy": results, "buy_hold_equal_3": bh, "walk_forward_x2": wf, "neighbors_val_x2": nb,
                "track_a": track_a, "track_b": track_b, "passed_a": passed_a, "passed_b": passed_b,
                "dsr_validation_x1": dsr,
-               "dsr_note": "N = 159 je pracovní odhad (ne doložená horní mez); V[SR] = 0,5 p.a. je předpoklad",
+               "dsr_note": "N = 494 (490 reported previous + 4 variants); 159 historical sensitivity only; V[SR] = 0,5 p.a. assumption",
                "dsr_sensitivity_scenarios": dsr_sens, "latency_plus_5m_info": latency,
                "walk_forward_note": "roční stabilita fixní varianty vybrané na 2020-02…2022; pro 2021–22 NE čistý OOS",
                "robustness": robust, "gap_audit": audit, "verdict": verdict}
