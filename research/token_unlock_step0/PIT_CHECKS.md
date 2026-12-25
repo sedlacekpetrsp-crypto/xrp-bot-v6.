@@ -24,3 +24,8 @@ Podnět: MAJOR oponentura ChatGPT **GPT-Q129-FIX-20261220-01** (issue #125, 12-2
 Dot DOT-Q129: SOUHLAS se 4 opravami C2b-1; dvě další výtky k B2 (spojení data a objemu ze dvou událostí; snímek D−7 12:00
 pro vstup D−7 00:00) opraveny v `fetch_step0.py` před daty — viz PROTOCOL.md DODATEK 1b. Pro CANDIDATE_C2B platí obě
 podmínky i v DODATKU 2. HOLD práce s historickými daty do té doby; metadata kontrola ≥ 12-26 beze změny.
+
+## Týdenní kontrola 2026-12-25 23:04Z (= 12-26 00:04 SEČ; autopilot běh #297) — `2474ea3d` / Actions 51861555244 success
+| C1 `api.llama.fi/emissions` | C2 `DefiLlama/emissions-adapters` | C2b forky | C3 Wayback CDX stránek | Verdikt |
+|---|---|---|---|---|
+| **402** (placené) | API 404 + clone vyžaduje přihlášení | search 200, úplné; **45 způsobilých**, změřeno top 5 (gustavobftorres, 0xshubh1, ken-tantsura, StoneTigers, MineLoot; 302–317 souborů `protocols/`, root 2023-01-27) — **všechny licence NONE** (upstream bez licence ⇒ forky také) | 3 | **C2B_TOP5_NO_CANDIDATE** — žádný bezplatný PIT zdroj s licencí; H-B dál POZASTAVENO, N +0. Pozn.: kontrola běžela ~1 h před 12-26 00:00Z UTC (plán běhu dle SEČ); další ≥ 2027-01-02. Ostatních 40 forků je kopií téhož bezlicenčního upstreamu ⇒ rozšíření nad top 5 nemá smysl bez změny brány licence (rozhodnutí vlastníka). |
