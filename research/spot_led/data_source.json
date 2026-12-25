@@ -1222,8 +1222,8 @@
   },
   {
    "url": "https://data.binance.vision/data/futures/um/monthly/klines/BTCUSDT/5m/BTCUSDT-5m-2026-10.zip",
-   "sha256": "29bab99404f13d37ec119c0609775483c2e2e89bfaf2844a342f814246748e80",
-   "rows": 8640
+   "sha256": "31dcc9c67516101f495ef9e290d271dd87b592d323dcb9aba50a5535c50d1d8d",
+   "rows": 8928
   },
   {
    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-10.zip",
@@ -2452,8 +2452,8 @@
   },
   {
    "url": "https://data.binance.vision/data/futures/um/monthly/klines/ETHUSDT/5m/ETHUSDT-5m-2026-10.zip",
-   "sha256": "a1feb7cee9f3ed8229d67d4895d3acef7f4788c5f8875dd253c5e6818b7ac164",
-   "rows": 8640
+   "sha256": "10d747c6a14da77843520e78bbce65f9c2b685f6512cb8cea7fb2de5d3cc3908",
+   "rows": 8928
   },
   {
    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/ETHUSDT/ETHUSDT-fundingRate-2026-10.zip",
@@ -3682,8 +3682,8 @@
   },
   {
    "url": "https://data.binance.vision/data/futures/um/monthly/klines/XRPUSDT/5m/XRPUSDT-5m-2026-10.zip",
-   "sha256": "000cc2becd92a4c503993dd660917e1064ab37d32003e96d1ad41a40eab26f8b",
-   "rows": 8640
+   "sha256": "a8566c53b6dd370ec1d83afa5f2df7b098ac3a122730ed44beb8710f6a90237b",
+   "rows": 8928
   },
   {
    "url": "https://data.binance.vision/data/futures/um/monthly/fundingRate/XRPUSDT/XRPUSDT-fundingRate-2026-10.zip",

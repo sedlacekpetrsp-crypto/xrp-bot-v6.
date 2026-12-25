@@ -2,30 +2,30 @@
  "gaps": {
   "BTCUSDT": {
    "spot_bars": 718386,
-   "perp_bars": 718560,
+   "perp_bars": 718848,
    "spot_missing_5m": 462,
-   "perp_missing_5m": 288,
-   "spot_only": 288,
+   "perp_missing_5m": 0,
+   "spot_only": 0,
    "perp_only": 462,
-   "usable_signal_bars": 718039
+   "usable_signal_bars": 718328
   },
   "ETHUSDT": {
    "spot_bars": 718386,
-   "perp_bars": 718560,
+   "perp_bars": 718848,
    "spot_missing_5m": 462,
-   "perp_missing_5m": 288,
-   "spot_only": 288,
+   "perp_missing_5m": 0,
+   "spot_only": 0,
    "perp_only": 462,
-   "usable_signal_bars": 718039
+   "usable_signal_bars": 718328
   },
   "XRPUSDT": {
    "spot_bars": 718386,
-   "perp_bars": 715580,
+   "perp_bars": 715868,
    "spot_missing_5m": 462,
-   "perp_missing_5m": 1728,
-   "spot_only": 3268,
+   "perp_missing_5m": 1440,
+   "spot_only": 2980,
    "perp_only": 462,
-   "usable_signal_bars": 715057
+   "usable_signal_bars": 715346
   }
  },
  "funding": {
