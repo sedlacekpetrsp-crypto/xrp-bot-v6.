@@ -83,8 +83,34 @@ def funding(inst, row, now):
     return {'at':source,'boundary':at,'following':following}
 
 
+def entry_funding_status(schedule, now):
+    # Distinguish a not-yet-rolled (past) schedule from a boundary inside the hold.
+    if schedule['boundary']<=now: return 'funding_stale'
+    if schedule['boundary']<=now+HOLD+FUNDING_BUFFER: return 'funding_window'
+    return 'ok'
+
+
 def entry_funding_safe(schedule, now):
-    return schedule['boundary']>now+HOLD+FUNDING_BUFFER
+    return entry_funding_status(schedule, now)=='ok'
+
+
+def reconcile_funding(inst, history_rows, entry_at, exit_at):
+    """Post-outage reconciliation from OKX /public/funding-rate-history rows.
+    Returns ('clean', []) when history provably covers the hold with no settlement,
+    ('settled', [(fundingTime, realizedRate), ...]) when settlements fell inside it,
+    ('uncertain', []) when coverage cannot be proven (quarantine that trade only).
+    """
+    if not 0 < entry_at < exit_at: raise ValueError('invalid hold interval')
+    times={}
+    for row in history_rows:
+        if row.get('instId')!=inst.inst_id: raise ValueError('funding history instrument mismatch')
+        t=stamp(row['fundingTime'])
+        rate=dec(row.get('realizedRate') if row.get('realizedRate') not in (None,'') else row['fundingRate'])
+        if t in times and times[t]!=rate: raise ValueError('conflicting funding history')
+        times[t]=rate
+    if not times or min(times)>entry_at: return 'uncertain',[]
+    inside=sorted((t,r) for t,r in times.items() if entry_at<t<=exit_at)
+    return ('settled',inside) if inside else ('clean',[])
 
 
 def okx_closes(rows, boundary):
@@ -108,12 +134,26 @@ def binance_spot(rows,boundary):
         if t%STEP or end!=t+STEP-1: raise ValueError('malformed spot bar')
         if end>=boundary:continue
         if t in chosen:raise ValueError('duplicate spot bar')
-        close=positive(row[4]);total=positive(row[5]);take=dec(row[9])
-        if not 0<=take<=total:raise ValueError('invalid spot taker volume')
-        chosen[t]=(close,take/total)
+        close=positive(row[4]);total=dec(row[5]);take=dec(row[9])
+        if total<0 or not 0<=take<=total:raise ValueError('invalid spot taker volume')
+        # Zero-volume bar is a valid quiet market, not a source failure: no share, no signal.
+        chosen[t]=(close,take/total if total>0 else None)
     a,b=boundary-2*STEP,boundary-STEP
     if a not in chosen or b not in chosen:raise ValueError('missing final spot candles')
     return chosen[a][0],*chosen[b]
+
+
+def bulk_quotes(insts, rows, now):
+    """One GET /market/tickers?instType=SWAP response -> validated quotes for the
+    predeclared instruments; invalid/stale/missing ones are reported, not raised."""
+    by_id={r.get('instId'):r for r in rows}
+    out,rejected={},{}
+    for sym,inst in insts.items():
+        row=by_id.get(inst.inst_id)
+        if row is None: rejected[sym]='missing'; continue
+        try: out[sym]=quote(inst,row,now)
+        except (ValueError,KeyError): rejected[sym]='invalid_or_stale'
+    return out,rejected
 
 
 def signal(spot_rows,okx_rows,now):
@@ -121,6 +161,9 @@ def signal(spot_rows,okx_rows,now):
     if not 2000<=now-boundary<=ENTRY_WINDOW:return None
     s0,s1,share=binance_spot(spot_rows,boundary); p0,p1=okx_closes(okx_rows,boundary)
     rs=s1/s0-1;rp=p1/p0-1
+    if share is None:
+        return {'close':boundary,'side':0,'reason':'no_volume','latency_ms':now-boundary,'spot_return':rs,
+                'swap_return':rp,'taker_buy_share':None,'spot_venue':'BINANCE','swap_venue':'OKX'}
     side=1 if share>Decimal('.65') and rs>Decimal('.002') and rp<Decimal('.001') else -1 if share<Decimal('.35') and rs<Decimal('-.002') and rp>Decimal('-.001') else 0
-    return {'close':boundary,'side':side,'spot_return':rs,'swap_return':rp,'taker_buy_share':share,
+    return {'close':boundary,'side':side,'reason':'signal' if side else 'no_signal','latency_ms':now-boundary,'spot_return':rs,'swap_return':rp,'taker_buy_share':share,
             'spot_venue':'BINANCE','swap_venue':'OKX'}

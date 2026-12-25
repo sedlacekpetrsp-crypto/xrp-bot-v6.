@@ -46,4 +46,40 @@ class SourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):s.okx_closes([a,b,b],T)
     def test_no_trade_with_rounded_min(self):
         self.assertEqual(s.round_size(self.inst,Decimal('50'),Decimal('100')),0)
+    # --- claude/spot-led-okx-source-fixes-20261225 (review 0619) ---
+    def test_zero_volume_spot_bar_is_no_signal_not_error(self):
+        spot=[self.bn(T-2*s.STEP,100,70),[T-s.STEP,'100.3','100.3','100.3','100.3',0,T-1,0,0,0,0,0]]
+        swap=[self.row(T-2*s.STEP,100),self.row(T-s.STEP,'100.05')]
+        r=s.signal(spot,swap,T+5000)
+        self.assertEqual((r['side'],r['reason'],r['taker_buy_share']),(0,'no_volume',None))
+        self.assertEqual(r['latency_ms'],5000)
+    def test_binance_spot_errors(self):
+        a=self.bn(T-2*s.STEP,100,70);b=self.bn(T-s.STEP,100,70)
+        for rows in ([a,b[:9]+[101]+b[10:]],[a,b,b],[b],[a,b[:6]+[T]+b[7:]]):
+            with self.subTest(rows=len(rows)),self.assertRaises(ValueError):s.binance_spot(rows,T)
+    def test_funding_status_distinguishes_stale_and_window(self):
+        f=lambda b:dict(boundary=b,following=b+28800000,at=T)
+        self.assertEqual(s.entry_funding_status(f(T-1),T),'funding_stale')
+        self.assertEqual(s.entry_funding_status(f(T+s.HOLD+s.FUNDING_BUFFER),T),'funding_window')
+        self.assertEqual(s.entry_funding_status(f(T+s.HOLD+s.FUNDING_BUFFER+1),T),'ok')
+    def test_bulk_quotes_selects_and_reports(self):
+        btc=s.instrument('BTC',dict(self.meta,instId='BTC-USDT-SWAP',ctValCcy='BTC',ctVal='0.01'))
+        rows=[dict(instId='XRP-USDT-SWAP',ts=T,bidPx='1',askPx='1.01',bidSz='3',askSz='2'),
+              dict(instId='ETH-USDT-SWAP',ts=T,bidPx='1',askPx='2',bidSz='1',askSz='1')]
+        q,rej=s.bulk_quotes({'XRP':self.inst,'BTC':btc},rows,T)
+        self.assertEqual(set(q),{'XRP'});self.assertEqual(rej,{'BTC':'missing'})
+        rows[0]['ts']=T-30000
+        q,rej=s.bulk_quotes({'XRP':self.inst},rows,T)
+        self.assertEqual((q,rej),({},{'XRP':'invalid_or_stale'}))
+    def test_reconcile_funding(self):
+        h=lambda t,r='0.0001':dict(instId=self.inst.inst_id,fundingTime=t,fundingRate=r,realizedRate=r)
+        e,x=T,T+s.HOLD
+        self.assertEqual(s.reconcile_funding(self.inst,[h(T-1000)],e,x),('clean',[]))
+        self.assertEqual(s.reconcile_funding(self.inst,[h(T-1000),h(T+60000,'-0.0002')],e,x),('settled',[(T+60000,Decimal('-0.0002'))]))
+        self.assertEqual(s.reconcile_funding(self.inst,[],e,x),('uncertain',[]))
+        # settlement inside but no proof of coverage before entry -> still uncertain (conservative)
+        self.assertEqual(s.reconcile_funding(self.inst,[h(T+1)],e,x),('uncertain',[]))
+        self.assertEqual(s.reconcile_funding(self.inst,[h(x+1)],e,x),('uncertain',[]))
+        with self.assertRaises(ValueError):s.reconcile_funding(self.inst,[h(T-1),h(T-1,'0.5')],e,x)
+        with self.assertRaises(ValueError):s.reconcile_funding(self.inst,[dict(h(T-1),instId='BTC-USDT-SWAP')],e,x)
 if __name__=='__main__':unittest.main()
