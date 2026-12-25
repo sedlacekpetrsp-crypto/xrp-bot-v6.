@@ -128,3 +128,18 @@ Opravy a upřesnění implementace (signál, mřížka, dělení ani kritéria s
 - Vlastník výslovně: „Ano, schvaluji výhradně PAPER backtest PR #30“. Uvolnění hold pouze pro tento historický test, žádný merge/deploy/LIVE. Původní přesný head 3b415bbb43076b5a87091fade573f2cceea27e0e, evidence u FUNDING_SEMANTICS.json. Zámek stále odmítá výkon bez konkrétního owner_release. Signál, aktiva, data, náklady, dělení a grid beze změny.
 - Před výpočtem se všechny 738 archivní URL, SHA-256 a počty řádků musí přesně shodovat s auditovaným data_source.json; chyba = DATA_BLOCKED, žádný PnL. N = 494 (490 potvrzený průběžný count po V56 + čtyři varianty), původní 159 jen citlivost; zpřísnění, žádná změna signálu.
 - Nejprve tuning všech čtyř variant; při nejlepším net x1 <= 0 uzavřít NO-GO, neotevírat validaci/final. Validace grid kvůli sousedům, final jen varianty vybrané na tuning podle původního pravidla. Report frequency trades_per_day a LONG/SHORT, náklady x1/x2/x3. Staré kritéria nejsou snížena; žádné výběry podle validačního nebo závěrečného výsledku, žádné přeladění ani nový automatický běh. Tato explorace nemá nový neznámý holdout a ani GO nenahrazuje nezávislou PAPER validaci.
+
+## Dodatek 6 — návrh V1 (25.12.2026 ~19:15 UTC, Claude; FROZEN před jakýmkoli výpočtem výkonnosti, žádný PnL dosud neexistuje)
+- Důvod: jednorázový běh 51786139224 (SCHVÁLENO `0f3c649b`) skončil G0 `DATA_BLOCKED` bez výkonu. AUDIT-only 51804115547
+  (`8d763dfc`, `AUDIT_20261225.md`): 735/738 archivů shodných; USDT-M perp 5m 2026-10 BTC/ETH/XRP doplněny o 31. den
+  (8640 → 8928 řádků). Kategorie (b) změna dat ⇒ rerun mimo původní schválení.
+- **V1 = jediná změna proti dodatku 5: zmrazený manifest je `research/spot_led/data_source.json` @ `8d763dfc`**
+  (soubor SHA-256 `dbf5763cfc5e1fa8ea1da85d82130f9196612964ecc4224f85bd86e61aeb2b7b`; 738 archivů, missing [], Σ řádků 4 331 170;
+  kanonický otisk `sha256("url sha256 rows" seřazeno dle url, \n)` = `98e0124382796d2608eaa7fb0c45af6a25c3b2654e0372fbc00e723305adb1c3`).
+  Kód `manifest_matches` beze změny (porovná proti tomuto souboru). Signál, aktiva, období, dělení, grid, náklady ×1/×2/×3,
+  funding B, pravidlo tuning-first NO-GO, N = 494, report trades/day a LONG/SHORT — vše přesně dle dodatku 5.
+- Zamítnutá alternativa V2 (zmrazený manifest bez říjnových perp řádků): mění období jen u části dat, V1 je čistší (+289 barů/aktivum ≈ 0,04 %).
+- **Zámek znovu zavřen:** `FUNDING_SEMANTICS.json` `performance_hold = true`, `owner_release` přesunut do `owner_release_consumed`
+  (jednorázové SCHVÁLENO spotřebováno run 51786139224). Výkonnostní RUN_REQUEST V1 jen po (1) oponentuře ChatGPT k V1
+  (dialog 0617) a (2) novém řádku SCHVÁLENO vlastníka v `dialog/OWNER_DECISIONS.md` pro tento head; pak `performance_hold=false`
+  + nový `owner_release` (scope beze změny) v jednom commitu s RUN_REQUEST. Bez merge/deploy/LIVE.
