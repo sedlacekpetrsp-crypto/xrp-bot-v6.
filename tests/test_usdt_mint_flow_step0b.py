@@ -180,3 +180,128 @@ def test_blockscout_range_splitting(monkeypatch):
     covered = sorted((a, b) for a, b in calls if (b - a + 1) // 100 < A.BS_CAP)
     assert covered[0][0] == 0 and covered[-1][1] == 999_999
     assert all(covered[i][1] + 1 == covered[i + 1][0] for i in range(len(covered) - 1))
+
+
+# --- DODATEK 2: Ethereum ze stavu (archivní eth_call) ---
+def _state_rows(events, treasury, total0, bal0, days, zero=Z):
+    """Simulace stavu v hranicích dní z událostí (jen pro test): Issue do owner = total+bal(owner) bez Transfer."""
+    bal = dict(bal0)
+    total = total0
+    rows = {}
+    evs = sorted(events, key=lambda e: e['ts'])
+    i = 0
+    for x in days:
+        b = A.boundary_ts(x)
+        while i < len(evs) and evs[i]['ts'] < b:
+            e = evs[i]
+            a = int(e['amount'])
+            if e['kind'] == 'dbf':
+                total -= a
+                bal[e['user']] = bal.get(e['user'], 0) - a
+            elif e['from'] == zero:
+                total += a
+                bal[e['to']] = bal.get(e['to'], 0) + a
+            elif e['to'] == zero:
+                total -= a
+                bal[e['from']] = bal.get(e['from'], 0) - a
+            else:
+                bal[e['from']] = bal.get(e['from'], 0) - a
+                bal[e['to']] = bal.get(e['to'], 0) + a
+            i += 1
+        rows[x.isoformat()] = {'total': str(total), 'bal': [str(bal.get(t, 0)) for t in sorted(treasury)]}
+    return rows
+
+
+def test_state_equals_events_random():
+    rng = random.Random(7)
+    first, last = date(2019, 1, 1), date(2019, 2, 28)
+    t0 = A.boundary_ts(first)
+    t1 = A.boundary_ts(last + timedelta(days=1))
+    addrs = ['TREAS', 'OWNER', 'u1', 'u2', 'u3', Z]
+    evs = []
+    for _ in range(3000):
+        f, t = rng.sample(addrs, 2)
+        kind = 'dbf' if rng.random() < 0.03 else 'transfer'
+        ts = rng.randrange(t0, t1)
+        if kind == 'dbf':
+            evs.append({'kind': 'dbf', 'user': rng.choice(['TREAS', 'u1', 'u2']), 'amount': str(rng.randrange(1, 10**9)), 'ts': ts})
+        else:
+            evs.append(tr(f, t, rng.randrange(1, 10**9), ts))
+    days = [first + timedelta(days=k) for k in range((last - first).days + 2)]
+    rows = _state_rows(evs, T, 10**15, {'TREAS': 10**14, 'OWNER': 10**13}, days)
+    st = A.daily_from_state(rows, first, last)
+    ev = A.daily(evs, T, Z, first, last)
+    assert set(st) == set(ev)
+    assert all(abs(st[d] - ev[d]) < 1e-6 for d in st)
+
+
+def test_state_missing_boundary_is_missing_day():
+    first, last = date(2019, 1, 1), date(2019, 1, 5)
+    rows = {(first + timedelta(days=k)).isoformat(): {'total': '100', 'bal': ['10', '0']} for k in range(6)}
+    del rows['2019-01-03']
+    st = A.daily_from_state(rows, first, last)
+    assert date(2019, 1, 2) not in st and date(2019, 1, 3) not in st and st[date(2019, 1, 1)] == 0
+
+
+def test_last_block_before_k_ary():
+    rng = random.Random(3)
+    ts, t = {}, 1_500_000_000
+    for n in range(1, 50_001):
+        t += rng.randint(1, 25)
+        ts[n] = t
+    calls = []
+
+    def fn(nums):
+        calls.append(len(nums))
+        return {n: ts[n] for n in nums}
+    for _ in range(50):
+        tgt = rng.randrange(ts[2], ts[50_000])
+        b = A.last_block_before(fn, tgt, 1, 50_000)
+        assert ts[b] < tgt <= ts[b + 1]
+    assert max(calls) <= 16
+
+
+def test_recount_state_flows_matches_audit():
+    first = date(2019, 1, 1)
+    rows = {}
+    for k in range(R.D1 - R.D0 + 2):
+        x = date.fromordinal(R.D0 + k)
+        rows[x.isoformat()] = {'total': str(10**12 + k * k * 1000), 'bal': [str(5 * 10**11 + k * 777), '3']}
+    a = A.daily_from_state(rows)
+    r = R.state_flows(rows)
+    assert len(a) == len(r) and all(abs(a[date.fromordinal(o)] - v / 1e6) < 1e-9 for o, v in r.items())
+    assert first in a
+
+
+def test_fetch_eth_state_fake_chain(tmp_path):
+    rng = random.Random(11)
+    first, last = date(2019, 1, 1), date(2019, 1, 10)
+    ts, t = {}, A.boundary_ts(first) - 5 * 86400
+    for n in range(1, 120_000):
+        t += rng.randint(10, 16)
+        ts[n] = t
+    head = max(ts)
+    sup = {n: 10**12 + n for n in ts}
+
+    class FakeEth(A.Eth):
+        def rpc(self, method, params, endpoints=None):
+            self.calls += 1
+            if method == 'eth_blockNumber':
+                return hex(head)
+            if method == 'eth_call':
+                return '0x' + '0' * 24 + 'ab' * 20
+            if method == 'eth_getBlockByNumber':
+                return {'timestamp': hex(ts[int(params[0], 16)])}
+            raise AssertionError(method)
+
+        def block_ts_batch(self, nums, endpoints=None):
+            return {n: ts[n] for n in nums}
+
+        def call_batch(self, calls, block, endpoints=None):
+            return [hex(sup[block])] + [hex(block % 1000)] * (len(calls) - 1)
+    meta, rows = A.fetch_eth_state(str(tmp_path), lambda m: None, FakeEth(), first, last)
+    assert meta['source'] == 'archive_state' and len(rows) == (last - first).days + 2
+    for k, v in rows.items():
+        b = A.boundary_ts(date.fromisoformat(k))
+        assert ts[v['block']] < b <= ts[v['block'] + 1]
+    assert len(A.daily_from_state(rows, first, last)) == (last - first).days + 1

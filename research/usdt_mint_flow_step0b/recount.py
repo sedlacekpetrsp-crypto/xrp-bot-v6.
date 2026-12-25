@@ -35,6 +35,13 @@ def flows(events, T, zero):
     return net
 
 
+def state_flows(rows):
+    """DODATEK 2: den o = oběh(hranice o+1) − oběh(hranice o); oběh = total − Σ bal. Chybí-li hranice ⇒ KeyError
+    (recount nesmí tiše doplnit 0)."""
+    circ = {date.fromisoformat(k).toordinal(): int(v['total']) - sum(int(b) for b in v['bal']) for k, v in rows.items()}
+    return {o: circ[o + 1] - circ[o] for o in range(D0, D1 + 1)}
+
+
 def q80(v, q):
     v = sorted(v)
     pos = (len(v) - 1) * q / 100.0
@@ -71,6 +78,12 @@ def main(argv=None):
     src = json.load(open(f'{out}/sources.json'))
     tot = {o: 0 for o in range(D0, D1 + 1)}
     for ch in ('ETH', 'TRON'):
+        if src[ch].get('source') == 'archive_state':        # DODATEK 2: stav v hraničních blocích
+            raw = open(f'{out}/state_eth.json.gz', 'rb').read()
+            assert hashlib.sha256(raw).hexdigest() == src[ch]['sha256']
+            for o, v in state_flows(json.loads(gzip.decompress(raw))).items():
+                tot[o] += v
+            continue
         raw = open(f'{out}/events_{ch.lower()}.json.gz', 'rb').read()
         assert hashlib.sha256(raw).hexdigest() == src[ch]['sha256']
         for o, v in flows(json.loads(gzip.decompress(raw)), set(src[ch]['treasury']), ZERO[ch]).items():

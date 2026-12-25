@@ -1,5 +1,5 @@
 name: USDT_MINT_FLOW krok 0b (PIT on-chain oběh USDT ETH+Tron, power/překryv, bez budoucích výnosů, PAPER, N +0)
-# research/usdt_mint_flow_step0b/PROTOCOL_STEP0B.md (FROZEN). Jen veřejné RPC bez klíče (Ethereum, TronGrid) a DefiLlama. Žádné secrets.
+# research/usdt_mint_flow_step0b/PROTOCOL_STEP0B.md (FROZEN). Jen veřejné RPC bez klíče (Ethereum archivní eth_call dle DODATKU 2, TronGrid) a DefiLlama. Žádné secrets.
 on:
   push:
     branches: [research/usdt-mint-flow-step0b-20261222]
@@ -23,10 +23,11 @@ jobs:
         run: sha256sum -c research/usdt_mint_flow_step0b/FROZEN.sha256
       - name: Offline tests
         run: pip install -q pytest numpy && python -m pytest -q -p no:cacheprovider tests/test_usdt_mint_flow_step0b.py
-      - name: Step 0b (on-chain toky treasury + minulé BTC výnosy)
+      - name: Step 0b (on-chain toky treasury + minulé BTC výnosy; DODATEK 2 ETH z archivního stavu)
+        timeout-minutes: 205
         run: python -I research/usdt_mint_flow_step0b/audit.py run --outdir research/usdt_mint_flow_step0b/run
       - name: Independent recount (bez numpy, bez importu audit.py)
-        run: test -f research/usdt_mint_flow_step0b/run/events_tron.json.gz && test -f research/usdt_mint_flow_step0b/run/events_eth.json.gz && python -I research/usdt_mint_flow_step0b/recount.py --outdir research/usdt_mint_flow_step0b/run || true
+        run: test -f research/usdt_mint_flow_step0b/run/events_tron.json.gz && { test -f research/usdt_mint_flow_step0b/run/events_eth.json.gz || test -f research/usdt_mint_flow_step0b/run/state_eth.json.gz; } && python -I research/usdt_mint_flow_step0b/recount.py --outdir research/usdt_mint_flow_step0b/run || true
       - name: Commit results (retry on concurrent pushes)
         if: always()
         run: |

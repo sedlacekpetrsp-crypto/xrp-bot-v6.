@@ -418,11 +418,11 @@ class Eth:
     def block_ts(self, n):
         return int(self.rpc('eth_getBlockByNumber', [hex(n), False])['timestamp'], 16)
 
-    def block_ts_batch(self, nums):
+    def block_ts_batch(self, nums, endpoints=None):
         """Dávka eth_getBlockByNumber; při jakékoli vadě odpovědi po jednom (stejný výsledek, jen pomaleji)."""
         body = [{'jsonrpc': '2.0', 'id': i, 'method': 'eth_getBlockByNumber', 'params': [hex(n), False]}
                 for i, n in enumerate(nums)]
-        for ep in ETH_RPCS:
+        for ep in endpoints or ETH_RPCS:
             try:
                 self.calls += 1
                 r = _http(ep, body)
@@ -431,7 +431,28 @@ class Eth:
                     return {nums[x['id']]: int(x['result']['timestamp'], 16) for x in r}
             except Exception:  # noqa: BLE001
                 time.sleep(1)
-        return {n: self.block_ts(n) for n in nums}
+        return {n: int(self.rpc('eth_getBlockByNumber', [hex(n), False], endpoints)['timestamp'], 16) for n in nums}
+
+    def call_batch(self, calls, block, endpoints=None):
+        """Dávka eth_call v jednom bloku (DODATEK 2); při vadě po jednom. Prázdný výsledek '0x' = chyba (ne 0)."""
+        body = [{'jsonrpc': '2.0', 'id': i, 'method': 'eth_call', 'params': [c, hex(block)]} for i, c in enumerate(calls)]
+        for ep in endpoints or ETH_RPCS:
+            try:
+                self.calls += 1
+                r = _http(ep, body)
+                if isinstance(r, list) and len(r) == len(calls) and \
+                        all(isinstance(x.get('result'), str) and len(x['result']) > 2 for x in r):
+                    self.used[ep] = self.used.get(ep, 0) + 1
+                    return [x['result'] for x in sorted(r, key=lambda x: x['id'])]
+            except Exception:  # noqa: BLE001
+                time.sleep(1)
+        out = []
+        for c in calls:
+            v = self.rpc('eth_call', [c, hex(block)], endpoints)
+            if not isinstance(v, str) or len(v) <= 2:
+                raise RuntimeError(f'eth_call prázdný výsledek v bloku {block}')
+            out.append(v)
+        return out
 
     def block_at(self, ts):
         """Nejmenší blok s timestamp ≥ ts."""
@@ -520,11 +541,8 @@ def blockscout_logs(frm, to, topics, log):
 
 
 def fetch_eth(outdir, log):
-    try:
-        return fetch_eth_blockscout(outdir, log)
-    except Exception as e:  # noqa: BLE001
-        log(f'ETH blockscout selhal ({str(e)[:300]}); záloha veřejné RPC')
-        return fetch_eth_rpc(outdir, log)
+    """DODATEK 2: jen archivní stav (eth_getLogs/Blockscout selhaly 2× — §6 úlohy, neopakovat)."""
+    return fetch_eth_state(outdir, log)
 
 
 def fetch_eth_blockscout(outdir, log):
@@ -614,6 +632,113 @@ def fetch_eth_rpc(outdir, log):
     events.sort(key=lambda e: (e['block'], e['idx']))
     return {'chain': 'ETH', 'owner': owner, 'treasury': treasury, 'blocks': [b0, b1], 'rpc_calls': eth.calls,
             'endpoints_used': eth.used}, events
+
+
+# ---------- DODATEK 2 (běh #292): Ethereum ze STAVU (archivní eth_call), ne z eth_getLogs ----------
+# Probe vlna 3 (Actions 51714227583, research/p3-host-probe-20261224 @ výsledek): archivní eth_call v bloku 7 000 000
+# vrátil shodné totalSupply i balanceOf(Treasury) na 4 bezklíčových endpointech (pořadí podle latence).
+ETH_ARCHIVE_RPCS = ['https://eth.drpc.org', 'https://eth-mainnet.public.blastapi.io', 'https://eth-pokt.nodies.app',
+                    'https://cloudflare-eth.com']
+SEL_TOTAL_SUPPLY, SEL_BALANCE_OF, SEL_OWNER = '0x18160ddd', '0x70a08231', '0x8da5cb5b'
+STATE_BUDGET_S = 190 * 60
+
+
+def boundary_ts(x):
+    """Hranice okna dne x: x 00:00 UTC − 30 min (unix s)."""
+    return int(datetime(x.year, x.month, x.day, tzinfo=timezone.utc).timestamp()) - FINALITY_S
+
+
+def circ_from_state(total_supply, balances):
+    """Oběh řetězce ve stavu bloku: totalSupply − Σ balanceOf(T) (int, jednotky × 10^6)."""
+    return int(total_supply) - sum(int(b) for b in balances)
+
+
+def daily_from_state(rows, first=FETCH_FIRST, last=FETCH_LAST):
+    """rows: {x_iso: {'total': str, 'bal': [str,...]}} pro hranice x = first … last+1.
+    ΔC(x) = C(stav po posledním bloku s ts < b(x+1)) − C(stav po posledním bloku s ts < b(x)) = toky v okně finality x.
+    Chybějící hranice ⇒ den chybí (žádné 0)."""
+    out, d = {}, first
+    while d <= last:
+        a, b = rows.get(d.isoformat()), rows.get((d + DAY).isoformat())
+        if a is not None and b is not None:
+            out[d] = (circ_from_state(b['total'], b['bal']) - circ_from_state(a['total'], a['bal'])) / 1e6
+        d += DAY
+    return out
+
+
+def last_block_before(ts_fn, target, lo, hi, k=16):
+    """Největší blok n v [lo, hi] s ts(n) < target; předpoklad ts(lo) < target ≤ ts(hi).
+    k-ární hledání: ts_fn(list_bloků) → {blok: ts} (jedna dávka na krok)."""
+    while hi - lo > 1:
+        step = max(1, (hi - lo) // k)
+        cand = list(range(lo + step, hi, step))[:k]
+        t = ts_fn(cand)
+        for n in cand:
+            if t[n] < target:
+                lo = n
+            else:
+                hi = n
+                break
+    return lo
+
+
+def _bal_data(a):
+    return SEL_BALANCE_OF + a[2:].lower().rjust(64, '0')
+
+
+def fetch_eth_state(outdir, log, eth=None, first=FETCH_FIRST, last=FETCH_LAST):
+    t_start = time.time()
+    eth = eth or Eth()
+    ep = ETH_ARCHIVE_RPCS
+    owner = '0x' + eth.rpc('eth_call', [{'to': ETH_USDT, 'data': SEL_OWNER}, 'latest'], ep)[-40:].lower()
+    treasury = sorted({ETH_TREASURY, owner})
+    head = int(eth.rpc('eth_blockNumber', [], ep), 16)
+    cache = {}
+
+    def ts_fn(nums):
+        need = [n for n in nums if n not in cache]
+        if need:
+            cache.update(eth.block_ts_batch(need, ep))
+        return {n: cache[n] for n in nums}
+
+    def ts1(n):
+        return ts_fn([n])[n]
+
+    log(f'ETH (archivní stav) owner {owner}, head {head}, endpointy {ep}')
+    rows, prev, rate = {}, None, 1 / 13.0
+    x = first
+    while x <= last + DAY:
+        if time.time() - t_start > STATE_BUDGET_S:
+            _save_gz(f'{outdir}/state_eth_partial.json.gz', rows)
+            raise RuntimeError(f'časový rozpočet vyčerpán u hranice {x} ({len(rows)} hotovo; částečně uloženo)')
+        tgt = boundary_ts(x)
+        if prev is None:
+            lo, hi = 1, head
+        else:
+            guess = prev[0] + max(1, int((tgt - prev[1]) * rate))
+            lo, hi = max(prev[0], guess - 400), min(head, guess + 400)
+            while ts1(lo) >= tgt:
+                lo = max(prev[0], lo - 4000)
+            while ts1(hi) < tgt:
+                hi = min(head, hi + 4000)
+        b = last_block_before(ts_fn, tgt, lo, hi)
+        tb, tn = ts1(b), ts1(b + 1)
+        if not (tb < tgt <= tn):
+            raise RuntimeError(f'hranice {x}: blok {b} ts {tb}/{tn} nesplňuje ts < {tgt} ≤ ts(b+1)')
+        calls = [{'to': ETH_USDT, 'data': SEL_TOTAL_SUPPLY}] + [{'to': ETH_USDT, 'data': _bal_data(a)} for a in treasury]
+        res = eth.call_batch(calls, b, ep)
+        rows[x.isoformat()] = {'block': b, 'ts': tb, 'ts_next': tn, 'total': str(int(res[0], 16)),
+                               'bal': [str(int(r, 16)) for r in res[1:]]}
+        if prev is not None and tb > prev[1]:
+            rate = (b - prev[0]) / (tb - prev[1])
+        prev = (b, tb)
+        if x.day == 1 and x.month in (1, 7):
+            log(f'  {x} blok {b} ({len(rows)} hranic, {eth.calls} volání, {int(time.time() - t_start)} s)')
+        x += DAY
+    meta = {'chain': 'ETH', 'source': 'archive_state', 'owner': owner, 'treasury': treasury,
+            'blocks': [rows[first.isoformat()]['block'], rows[(last + DAY).isoformat()]['block']],
+            'boundaries': len(rows), 'rpc_calls': eth.calls, 'endpoints_used': eth.used}
+    return meta, rows
 
 
 def _tron_get(path, log):
@@ -756,8 +881,11 @@ def run(outdir):
                 continue
         try:
             meta, ev = fn(outdir, log)
-            meta['events'] = len(ev)
-            meta['sha256'] = _save_gz(f'{outdir}/events_{name.lower()}.json.gz', ev)
+            if meta.get('source') == 'archive_state':          # DODATEK 2
+                meta['sha256'] = _save_gz(f'{outdir}/state_eth.json.gz', ev)
+            else:
+                meta['events'] = len(ev)
+                meta['sha256'] = _save_gz(f'{outdir}/events_{name.lower()}.json.gz', ev)
             sources[name] = meta
         except Exception as e:  # noqa: BLE001
             log(f'{name} BLOCKED: {e}')
@@ -787,9 +915,11 @@ def do_analyze(outdir):
         if meta.get('blocked') or 'sha256' not in meta:
             blocked.append(ch)
             continue
-        raw = open(f'{outdir}/events_{ch.lower()}.json.gz', 'rb').read()
+        state = meta.get('source') == 'archive_state'          # DODATEK 2
+        raw = open(f'{outdir}/' + ('state_eth.json.gz' if state else f'events_{ch.lower()}.json.gz'), 'rb').read()
         assert hashlib.sha256(raw).hexdigest() == meta['sha256'], f'{ch} SHA mismatch'
-        chain_x[ch] = daily(json.loads(gzip.decompress(raw)), set(meta['treasury']), zero[ch])
+        obj = json.loads(gzip.decompress(raw))
+        chain_x[ch] = daily_from_state(obj) if state else daily(obj, set(meta['treasury']), zero[ch])
         p = f'{outdir}/llama_{ch.lower()}.json.gz'
         if os.path.exists(p):
             llama[ch] = parse_llama(json.loads(gzip.open(p).read()))
