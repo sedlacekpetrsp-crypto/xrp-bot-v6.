@@ -190,6 +190,10 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         s['cash']+=value; s['provisional_pnl_ex_funding']+=value; s['trades']+=1;daily['closed']+=1
         if incomplete:
             s['incomplete_cost_trades']+=1;daily['incomplete_cost']+=1
+            # Why quarantined: crossed a funding boundary vs. a gap in funding observation.
+            reasons=s.setdefault('quarantine_reasons',{})
+            for r,hit in (('funding_crossed',funding_crossed),('funding_gap',bool(p.get('funding_gap')))):
+                if hit: reasons[r]=reasons.get(r,0)+1
         else:
             s['eligible_trades']+=1;s['net_pnl']+=value;daily['eligible']+=1;daily['net_pnl']+=value
         events.append(dict(id=p['id']+':close',kind='CLOSE',symbol=k,at=now,
@@ -255,6 +259,26 @@ def account_provisional(s):
 def quarantine_pnl(s):
     if not s: return None
     return s.get('provisional_pnl_ex_funding',0.)-s.get('net_pnl',0.)
+
+
+QUARANTINE_WARN_SHARE, QUARANTINE_WARN_MIN_TRADES = .5, 10
+
+
+def quarantine_stats(s):
+    """Display-only summary: real cash/equity, P/L incl. quarantined closes, quarantine share."""
+    if not s: return None
+    trades=int(s.get('trades',0)); q=int(s.get('incomplete_cost_trades',0))
+    share=q/trades if trades else None
+    cash=s.get('cash',START_CASH); equity=s.get('equity')
+    return dict(start_cash=START_CASH, cash=cash, equity=equity,
+                pnl_incl_quarantine=cash-START_CASH, net_pnl_ex_quarantine=s.get('net_pnl',0.),
+                quarantined=q, trades=trades, share=share, reasons=dict(s.get('quarantine_reasons') or {}),
+                warning=bool(share is not None and trades>=QUARANTINE_WARN_MIN_TRADES and share>=QUARANTINE_WARN_SHARE))
+
+
+QUARANTINE_JS=("let qs=d.quarantine;if(qs&&g){let pc=qs.share==null?'–':Math.round(qs.share*100)+' %';"
+ "g.textContent='Hotovost '+n(qs.cash)+' USDT · hodnota účtu '+(qs.equity==null?'–':n(qs.equity))+' USDT · P/L vč. karantény '+n(qs.pnl_incl_quarantine)+' USDT (neověřené) · karanténa '+qs.quarantined+'/'+qs.trades+' = '+pc"
+ "+(qs.warning?' ⚠ většina obchodů v karanténě, čisté P/L nevypovídá':'');g.style.color=qs.warning?'#f5a623':'';}")
 
 
 def trades_snapshot(url,state_table=None,event_table=None,limit=100):
@@ -583,15 +607,16 @@ def install(app,core):
             net_cost_verifiable=bool(s and not provisional),
             accounting_provisional=provisional,
             unresolved_quarantine_pnl=quarantine_pnl(s),
+            quarantine=quarantine_stats(s),
             okx_requests=OKX_GATE.requests,okx_cooldown_seconds=max(0,math.ceil(OKX_GATE.blocked-time.time())),
             limitations='Binance spot signal + OKX USDT swap execution leg (cross-venue, V2). Observed bid/ask + adverse fill and fees; OKX lot sizes; funding-window avoidance; no fills during stale data; funding-uncertain trades quarantined and excluded from net P/L; no real orders; execution depth approximated by top-of-book. Not validated.',
             ),headers={'Cache-Control':'no-store'})
 
 
 CARD='''<div class="card" id="spotLedForward"><h3>SPOT-LED MULTI 5m · V2 OKX · experimentální PAPER</h3>
-<p>12 párů · signál Binance spot, obchod OKX swap · virtuální účet 10 000 USDT · bez skutečných objednávek · cíl 100 obchodů/den, zatím neověřeno.</p>
-<p id="spotLedForwardInfo">Čekám na ověření dat…</p><a href="/spot-led-forward/trades">Seznam obchodů</a> · <a href="/spot-led-forward/status">Technický detail</a></div>
-<script>(()=>{async function refresh(){let e=document.getElementById('spotLedForwardInfo');try{let r=await fetch('/spot-led-forward/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/12 · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' / cíl 100 · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · '+(d.net_cost_verifiable?'čisté P/L '+n(a.net_pnl)+' USDT':'náklady neověřené, P/L nehodnotit');}catch(x){e.textContent='Stav nedostupný';}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
+<p>12 párů · signál Binance spot, obchod OKX swap · počáteční virtuální účet 10 000 USDT · bez skutečných objednávek · cíl 100 obchodů/den, zatím neověřeno.</p>
+<p id="spotLedForwardInfo">Čekám na ověření dat…</p><p id="spotLedForwardQ"></p><a href="/spot-led-forward/trades">Seznam obchodů</a> · <a href="/spot-led-forward/status">Technický detail</a></div>
+<script>(()=>{async function refresh(){let e=document.getElementById('spotLedForwardInfo'),g=document.getElementById('spotLedForwardQ');try{let r=await fetch('/spot-led-forward/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/12 · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' / cíl 100 · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · '+(d.net_cost_verifiable?'čisté P/L '+n(a.net_pnl)+' USDT':'náklady neověřené, P/L nehodnotit');'''+QUARANTINE_JS+'''}catch(x){e.textContent='Stav nedostupný';}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
 
 
 def enhance(html):

@@ -76,6 +76,7 @@ class TestForward(unittest.TestCase):
         self.assertFalse(z['halted']);self.assertEqual(z['incomplete_cost_trades'],1);self.assertEqual(z['eligible_trades'],0)
         self.assertEqual(z['net_pnl'],0);self.assertIsNone(events[0]['net_pnl']);self.assertFalse(events[0]['cost_complete'])
         self.assertEqual(events[0]['reason'],'FUNDING_UNCERTAIN')
+        self.assertEqual(z['quarantine_reasons'].get('funding_crossed'),1)
 
     def test_depth_and_stale_mark_do_not_force_fill(self):
         now=T+5000;q,g,f=self.data(now);s,_=b.advance(b.initial(),q,g,f,now)
@@ -146,6 +147,7 @@ class FundingRegressionTests(unittest.TestCase):
         late=now+b.HOLD;z=observed_until(z,late,{'BTCUSDT':now+8*3600000})
         z,e=b.advance(z,{'BTCUSDT':quote(late)}, {},{'BTCUSDT':now+8*3600000},late)
         self.assertIsNone(e[0]['net_pnl']);self.assertTrue(e[0]['funding_gap']);self.assertEqual(z['incomplete_cost_trades'],1)
+        self.assertEqual(z['quarantine_reasons'].get('funding_gap'),1)
         self.assertFalse(z['halted'])
     def test_drawdown_still_halts(self):
         s=b.initial();s['peak']=10000.;s['cash']=9790.
@@ -405,6 +407,18 @@ class DotAuditFixTests(unittest.TestCase):
         self.assertTrue(b.account_provisional(None))
         self.assertFalse(b.account_provisional(dict(b.initial())))
         h=b.trades_html([],st);self.assertIn('účet neověřený',h)
+
+    def test_quarantine_stats_display(self):
+        self.assertIsNone(b.quarantine_stats(None))
+        z=b.quarantine_stats(dict(b.initial()))
+        self.assertIsNone(z['share']);self.assertFalse(z['warning']);self.assertEqual(z['pnl_incl_quarantine'],0.)
+        st=dict(b.initial(),trades=2,incomplete_cost_trades=2,cash=10012.5,equity=10020.,quarantine_reasons={'funding_crossed':2})
+        z=b.quarantine_stats(st)
+        self.assertEqual(z['share'],1.);self.assertAlmostEqual(z['pnl_incl_quarantine'],12.5);self.assertEqual(z['net_pnl_ex_quarantine'],0.)
+        self.assertFalse(z['warning'])  # too few trades to warn
+        z=b.quarantine_stats(dict(st,trades=10,incomplete_cost_trades=5));self.assertTrue(z['warning'])
+        z=b.quarantine_stats(dict(st,trades=10,incomplete_cost_trades=4));self.assertFalse(z['warning'])
+        self.assertIn('spotLedForwardQ',b.CARD);self.assertIn('P/L vč. karantény',b.CARD)
 
     def test_unknown_state_is_unavailable_not_zero(self):
         h=b.trades_html([],None)
