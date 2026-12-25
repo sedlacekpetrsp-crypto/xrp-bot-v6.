@@ -778,6 +778,8 @@ document.addEventListener('DOMContentLoaded',()=>{
         html = _hunter_v1.enhance(html)
     if _spot_led_forward is not None:
         html = _spot_led_forward.enhance(html)
+    if _spot_led_v3 is not None:
+        html = _spot_led_v3.enhance(html)
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
@@ -1188,6 +1190,14 @@ try:
 except Exception as exc:
     _spot_led_forward = None
     print("SPOT_LED_FORWARD install failed", type(exc).__name__, flush=True)
+
+# Experimental forward PAPER V3 (60 pairs), separate simulated account; no real orders.
+try:
+    from research import spot_led_forward_v3 as _spot_led_v3
+    _spot_led_v3.install(app, base)
+except Exception as exc:
+    _spot_led_v3 = None
+    print("SPOT_LED_V3 install failed", type(exc).__name__, flush=True)
 
 
 # Read-only navigation for retired PAPER strategies. No runtime or database mutations.
