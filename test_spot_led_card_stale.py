@@ -11,7 +11,7 @@ const cards = JSON.parse(fs.readFileSync(0, 'utf8'));
 (async () => {
   for (const [i, card] of cards.entries()) {
     const nodes = {}, prefix = i === 0 ? 'spotLedForward' : 'spotLedV3';
-    let next, callback;
+    let next, callback, fetchImpl=null;
     const account = {halted:false,daily:{},positions:{},trades:10,fresh_quotes:12,
       incomplete_cost_trades:8,net_pnl:0,funnel:{observed:120}};
     const healthy = {account,healthy:true,net_cost_verifiable:false,universe_size:60,
@@ -19,7 +19,7 @@ const cards = JSON.parse(fs.readFileSync(0, 'utf8'));
     next = healthy;
     vm.runInNewContext(card.match(/<script>([\s\S]*?)<\/script>/)[1], {
       document:{hidden:false,getElementById:id=>nodes[id]??={textContent:'',style:{}}},
-      fetch:async()=>{if(next instanceof Error)throw next;return {json:async()=>next};},
+      fetch:(...x)=>fetchImpl?fetchImpl(...x):(async()=>{if(next instanceof Error)throw next;return {json:async()=>next};})(),
       setInterval:fn=>{callback=fn;}
     });
     const flush = ()=>new Promise(resolve=>setImmediate(resolve));
@@ -34,6 +34,22 @@ const cards = JSON.parse(fs.readFileSync(0, 'utf8'));
     await refresh(healthy);assert.match(q().textContent,/80 %/);
     await refresh(new Error('network unavailable'));assertCleared();
     await refresh(healthy);assert.match(q().textContent,/80 %/);
+    // Dot DOT-20261226-0953-PR173: overlapping refreshes; A (healthy) resolves after B (unhealthy).
+    for (const late of [healthy, new Error('late failure')]) {
+      let resolveA, resolveB;
+      next = {deferred:true};
+      const pending=[];
+      const ctxFetch = ()=>new Promise((res,rej)=>pending.push({res,rej}));
+      fetchImpl = ctxFetch;
+      const a=callback(); const b=callback();
+      [resolveA,resolveB]=pending;
+      resolveB.res({json:async()=>({account:null,healthy:false})}); await b; await flush();
+      assertCleared(); assert.equal(nodes[prefix+'Info'].textContent,'Čeká / neověřený stav dat');
+      if (late instanceof Error) resolveA.rej(late); else resolveA.res({json:async()=>late});
+      await a; await flush();
+      assertCleared(); assert.equal(nodes[prefix+'Info'].textContent,'Čeká / neověřený stav dat');
+      fetchImpl = null; await refresh(healthy); assert.match(q().textContent,/80 %/);
+    }
   }
 })().catch(err=>{console.error(err);process.exitCode=1;});
 '''
