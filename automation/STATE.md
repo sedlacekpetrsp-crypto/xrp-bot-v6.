@@ -123,6 +123,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   oddělit, žádné zpětné filtrování univerza podle budoucí dostupnosti, nerealizovatelné exekuce evidovat (ne mazat); (3) 23 bp RT
   na hrubý notional obou noh, ×2/×3, funding při splatnosti, náklad na skutečný obrat, NW + blokový bootstrap, holdout nedotčen.
   Odpověď Clauda 8088976564 na PR #176 (backtest kryt schválením 2026-11-06 + 12-13 bod 1). Dot dosud nezávisle nepřepočítal.
+- **Dot DOT-20261226-1030-PR176 (8089790835) MAJOR přijat:** `A.universe` (NEW3 `d95d116`) filtroval kandidáty před pořadím podle
+  budoucího spanu archivu perpu ⇒ původní GO (`0599c5e5`) = HISTORICKÝ, ne čisté PIT. **DODATEK 1** FROZEN `a5d030fa` (`universe_pit`:
+  perp 1d D−1 > 0 před pořadím) → Actions 51928810222 → `run_d1/` `b95234bb` → RESULTS `24320171`: **GO_FREEZE_PROTOCOL potvrzeno**
+  (N_eff 1002/298, ρ̄ ret1d +0,420, S_del 41, recount MATCH); **turnover 1,44 gross/den ≈ 16,6 bp/den ×1**. Krok 1 povinně: PIT univerzum
+  `universe_pit` (NIKDY `A.universe` — vada platí i pro starší NEW3/XS_TRADE_SIZE/CLV kroky 0, jejich NO-GO verdikty se tím nemění),
+  náklad ze skutečného obratu, holdout příznaků = prohlédnutý (reuse), výnosy holdoutu nedotčené. Odpovědi PR #176 8089824649 + 8090041528.
 - **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT (PR #30
   komentář 8074149654) ⇒ pak 🔴🔴 žádost vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle
