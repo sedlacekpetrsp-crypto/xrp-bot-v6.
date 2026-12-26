@@ -1,0 +1,31 @@
+{
+ "verdict": "NO-GO",
+ "code": "BLOCKER_ACCESS",
+ "source": null,
+ "access": false,
+ "n_notices": 0,
+ "earliest_notice": null,
+ "n_listing_titles": 0,
+ "t0_fields": {},
+ "n_krw_markets_now": 308,
+ "n_first_candles": 308,
+ "power": {
+  "n_events": 0,
+  "n_eff_dev": 0,
+  "n_eff_hold": 0,
+  "holdout_from": "2025-06-21"
+ },
+ "precision": null,
+ "precision_n": 0,
+ "recall": null,
+ "recall_n": 0,
+ "eligible_by_year": {},
+ "eligible_by_hour_utc": {},
+ "reasons": {
+  "ok": 0,
+  "bez_perpu": 0,
+  "dedup30": 0,
+  "mimo_kalendar": 0
+ },
+ "titles_sample": []
+}

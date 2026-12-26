@@ -1,0 +1,9 @@
+{
+ "n_eff_dev": 0,
+ "n_eff_hold": 0,
+ "holdout_from": "2025-06-21",
+ "precision": null,
+ "recall": null,
+ "verdict": "NO-GO",
+ "match": true
+}
