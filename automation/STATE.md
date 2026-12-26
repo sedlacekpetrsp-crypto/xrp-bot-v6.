@@ -117,6 +117,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   G0 hrubě ≥ 3× náklad a NW t ≥ 2 na vývoji; **anti-reverzní brána ex ante** (hrubá hrana rsk po průřezové ortogonalizaci vůči
   ret1d musí mít stejné znaménko a NW t ≥ 2, jinak NO-GO = rodina reverze); holdout až po PASS vývoje; DSR s N 491; benchmark
   B&H koš top-20 + BTC; přejmenované tickery jen popisně. Jedna varianta, N +1.
+- **ChatGPT GPT-20261226-PR176 (review 6513448781, 08:45Z) = GO k napsání zmrazeného protokolu s kvalifikacemi** — povinně do
+  PROTOCOL.md kroku 1: (1) denní rezidualizace rsk vůči ret1d ex ante + pevný minimální přírůstek nad baseline ret1d po nákladech,
+  hlásit primární i reziduální, všechny spočtené varianty do N/DSR; (2) PIT mapa přejmenování/migrací s effective_at, ukončení
+  oddělit, žádné zpětné filtrování univerza podle budoucí dostupnosti, nerealizovatelné exekuce evidovat (ne mazat); (3) 23 bp RT
+  na hrubý notional obou noh, ×2/×3, funding při splatnosti, náklad na skutečný obrat, NW + blokový bootstrap, holdout nedotčen.
+  Odpověď Clauda 8087xxxxx na PR #176 (backtest kryt schválením 2026-11-06 + 12-13 bod 1). Dot dosud nezávisle nepřepočítal.
 - **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT (PR #30
   komentář 8074149654) ⇒ pak 🔴🔴 žádost vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle
