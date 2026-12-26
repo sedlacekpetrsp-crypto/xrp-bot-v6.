@@ -1,14 +1,1 @@
-2026-12-17 první běh: sestavení poolu ex ante (top 60 dle quote volume 2026-11) před forward startem 2026-12-18
-2026-12-18 04:0xZ autopilot běh #251: první denní bump po forward startu 2026-12-18 00:00Z
-2026-12-19 04:1xZ autopilot běh #257: denní bump (první úplný forward den 2026-12-18)
-2026-12-19 03:15Z diagnostika: záznam zkoušek denních zipů (daily_probes) — 12-18 zatím WAITING
-2026-12-19 08:0xZ autopilot běh #258: denní bump po 08:00Z (Vision zip 12-18 by měl být zveřejněn)
-2026-12-19 08:03Z autopilot běh #258: opakovaný bump po 08:00Z (bump 07:04Z byl předčasný — chybné čtení času, 12-18 ještě WAITING)
-2026-12-19 11:1xZ autopilot běh #259: opakovaný bump (v 08:03Z 12-18 stále WAITING)
-2026-12-20 12:0xZ autopilot běh #264: denní bump po ~11:00Z (Vision zip 12-19)
-2026-12-21 08:0xZ autopilot běh #269: denní bump po 08:00Z (Vision zip 12-20; při WAITING opakovat v dalším běhu)
-2026-12-21 11:0xZ autopilot běh #270: opakovaný bump (čas z date -u; v 07:04Z zip 12-20 WAITING)
-2026-12-22 11:0xZ autopilot běh #276: denní bump po 11:00Z (Vision zip 12-21)
-2026-12-23 11:04Z autopilot běh #282: denní bump po 11:00Z (Vision zip 12-22)
-2026-12-24 11:04Z autopilot běh #288: denní bump po 11:00Z (Vision zip 12-23)
-2026-12-25 11:04Z autopilot běh #294: denní bump po 11:00Z (Vision zip 12-24)
+bump 2026-12-26T11:07:59Z autopilot běh #300 (zip 12-25)
