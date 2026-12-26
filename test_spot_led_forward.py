@@ -448,3 +448,37 @@ class DotAuditPR172Tests(unittest.TestCase):
         self.assertTrue(calls[0][0].startswith('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY'))
         self.assertIn("event->>'kind'='CLOSE'",calls[2][0]);self.assertEqual(calls[2][1],(100,))
         self.assertEqual(st,{'cash':1});self.assertEqual(ev,[{'kind':'CLOSE'}])
+
+
+class ExitPreTickTests(unittest.IsolatedAsyncioTestCase):
+    """Dot PR #168 MAJOR 2: exits managed on a fast bulk-ticker pre-tick."""
+    async def test_position_quotes_one_bulk_request_held_only(self):
+        from unittest.mock import patch
+        calls=[]
+        inst=dict(ct=100.,lot=1.,min=1.)
+        async def fake_instruments(client): return {'XRPUSDT':inst,'BTCUSDT':inst}
+        async def fake_get(client,path,params):
+            calls.append(path)
+            return [dict(instId='XRP-USDT-SWAP',ts=str(T),bidPx='1.0',askPx='1.0001',bidSz='5',askSz='5'),
+                    dict(instId='BTC-USDT-SWAP',ts=str(T),bidPx='100',askPx='100.1',bidSz='5',askSz='5')]
+        with patch.object(b,'instruments',fake_instruments),patch.object(b,'okx_get',fake_get):
+            q=await b.position_quotes(None,['XRPUSDT'])
+        self.assertEqual(set(q),{'XRPUSDT'});self.assertEqual(calls,['/api/v5/market/tickers'])
+        self.assertEqual(q['XRPUSDT']['askQty'],500.)
+
+    def test_pretick_closes_due_position_without_signals_or_funding(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        s=observed_until(s,now+b.HOLD,f);due=now+b.HOLD
+        z,e=b.advance(s,{'BTCUSDT':quote(due+500,101,101.01)},{},{},due+600)
+        self.assertEqual([x['kind'] for x in e],['CLOSE']);self.assertEqual(z['positions'],{})
+        # A later full tick in the same cycle cannot reopen on a stale signal.
+        z2,e2=b.advance(z,{'BTCUSDT':quote(due+9000)},{'BTCUSDT':signal(T,1)},f,due+9000)
+        self.assertEqual(e2,[])
+
+    def test_worker_pretick_wired_before_capture(self):
+        import inspect
+        from research import spot_led_forward_v3 as v3
+        for src in (inspect.getsource(b.worker),inspect.getsource(v3.worker)):
+            self.assertLess(src.index('position_quotes'),src.index('await capture('))
+            self.assertIn('ExitPreTick',src)

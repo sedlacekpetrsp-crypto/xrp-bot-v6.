@@ -181,6 +181,14 @@ async def refresh_meta(client, universe, frozen):
     return _meta_cache['meta']
 
 
+async def position_quotes(client, meta, keys):
+    # Dot audit (PR #168 MAJOR 2): exit-only bulk ticker for held positions before full capture.
+    tick = await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'})
+    by = {r.get('instId'): r for r in tick if isinstance(r, dict)}
+    return {k: q for k in keys if k in meta and (q := v2.okx_quote(by.get(meta[k]['inst'], {}),
+                                                     {a: meta[k][a] for a in ('ct', 'lot', 'min')})) is not None}
+
+
 async def capture(client, universe, meta, open_symbols):
     """Bulk OKX tickers every tick; funding only for open positions and fresh signals;
     paired Binance spot / OKX swap candles only 2-75 s after a 5m close."""
@@ -255,6 +263,15 @@ async def worker(runtime, url):
                         state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
                     universe = state['universe']
                     meta = await refresh_meta(client, universe, state['universe_meta'])
+                    if state['positions']:
+                        try:  # exit-only pre-tick; failure must not block the full tick
+                            pq = await position_quotes(client, meta, sorted(state['positions']))
+                            state = await asyncio.to_thread(commit_tick, url, pq, {}, {}, int(time.time()*1000))
+                            runtime.update(state=state)
+                        except asyncio.CancelledError:
+                            raise
+                        except Exception as exc:
+                            runtime.update(last_error='ExitPreTick:'+type(exc).__name__)
                     quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']))
                     state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
                     runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,

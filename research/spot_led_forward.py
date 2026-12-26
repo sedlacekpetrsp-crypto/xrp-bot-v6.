@@ -439,6 +439,15 @@ async def instruments(client):
     return _instruments['map']
 
 
+async def position_quotes(client,keys):
+    # Dot audit (PR #168 MAJOR 2): one bulk OKX ticker request for held positions only,
+    # so exits are managed before the slow funding/candle capture of a full tick.
+    insts=await instruments(client)
+    tick=await okx_get(client,'/api/v5/market/tickers',{'instType':'SWAP'})
+    by={r.get('instId'):r for r in tick if isinstance(r,dict)}
+    return {k:q for k in keys if k in insts and k in INST and (q:=okx_quote(by.get(INST[k],{}),insts[k])) is not None}
+
+
 async def capture(client):
     # Only public GET. Perp leg = OKX USDT linear swaps (bulk tickers, per-instrument
     # funding schedule, confirmed 5m candles); spot leg = Binance spot via the app's
@@ -514,6 +523,15 @@ async def worker(runtime,url):
                             # OKX positions (quotes/funding) instead of sleeping through the ban.
                             market.blocked['binance']=max(market.blocked['binance'],deadline)
                             await asyncio.to_thread(persist_cooldown,url,deadline)
+                        held=sorted(((runtime.get('state') or {}).get('positions') or {}))
+                        if held:
+                            # Exit-only pre-tick (no signals -> no entries); a failure here must not
+                            # block the full tick (Dot PR #168 MAJOR 2).
+                            try:
+                                pq=await position_quotes(client,held)
+                                runtime.update(state=await asyncio.to_thread(commit_tick,url,pq,{},{},int(time.time()*1000)))
+                            except asyncio.CancelledError: raise
+                            except Exception as exc: runtime.update(last_error='ExitPreTick:'+type(exc).__name__)
                         quotes,signals,funding,now=await capture(client)
                         state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
                         runtime.update(status=('WAIT_API_COOLDOWN' if spot_banned else 'RUNNING') if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',
