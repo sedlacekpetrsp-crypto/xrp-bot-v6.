@@ -213,7 +213,9 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         if q is None or not sufficient_exit_depth(p,q): continue
         # Dot audit (PR #168 MAJOR 1): a quote observed at/before entry cannot close
         # the trade; a time exit needs a quote observed at/after exit_due.
-        if q['at']<=p['entry_at']: continue
+        # Dot #183 MAJOR 1: exit quote must be observed after the actual fill (filled_at,
+        # legacy positions fall back to entry_at); a pending pre-fill quote never closes it.
+        if q['at']<=p.get('filled_at',p['entry_at']): continue
         if now-p.get('last_funding_seen',p['entry_at'])>MAX_FUNDING_GAP: p['funding_gap']=True
         price=exit_fill(q,p['side'])
         # Honor actual observation, never assume a fill at the theoretical stop/open.
@@ -299,7 +301,7 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         if qty<=0: rejection('lot_size');continue
         if qty>(q['askqty'] if side==1 else q['bidqty']): rejection('top_book_depth');continue
         p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,filled_at=fill_t,qty=qty,side=side,
-               signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=now+HOLD,funding_boundary=boundary,last_funding_seen=now)
+               signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=fill_t+HOLD,funding_boundary=boundary,last_funding_seen=now)
         s['positions'][k]=p
         events.append(dict(id=p['id']+':open',kind='OPEN',symbol=k,at=now,quote_at=q['at'],**{a:b for a,b in p.items() if a!='id'}))
     s['last_tick']=now
@@ -380,8 +382,17 @@ def commit_tick(url,quotes,signals,funding,now,exits_only=False):
         quotes=inputs_at_commit(quotes,now,wall,exits_only)
         s,events=advance(row[0],quotes,signals,funding,now,exits_only=exits_only,fill_at=wall)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
+        s['rev']=int(row[0].get('rev',0))+1   # Dot #183 MAJOR 2: monotonic revision under the row lock
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(s,allow_nan=False),))
     return s
+
+
+def publish_state(runtime,state,**kw):
+    """Publish a committed state to runtime only if it is not older (by DB revision) than the one
+    already shown; a late-returning older commit cannot resurrect a closed position (Dot #183 MAJOR 2)."""
+    cur=runtime.get('state') or {}
+    if state is not None and int(state.get('rev',0))>=int(cur.get('rev',-1)): kw['state']=state
+    runtime.update(**kw)
 
 
 def recent_events(url,limit=200):
@@ -595,7 +606,7 @@ async def exit_loop(runtime,url,client,legs_of,read=None,commit=None):
                 started=time.monotonic()
                 pq,pf,pnow=await held_tick(client,await legs_of(st))
                 saved=await asyncio.to_thread(commit,url,pq,{},pf,pnow,True)
-                runtime.update(state=saved,exit_verified_at=pnow,exit_error=None,
+                publish_state(runtime,saved,exit_verified_at=pnow,exit_error=None,
                                exit_cycle_ms=round((time.monotonic()-started)*1000),
                                exit_funding_missing=sorted(set(st['positions'])-set(pf)),
                                exit_quote_missing=sorted(set(st['positions'])-set(pq)))
@@ -716,7 +727,8 @@ async def worker(runtime,url):
                         quotes,signals,funding,now=await capture(client)
                         state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
                         runtime.update(status=('WAIT_API_COOLDOWN' if spot_banned else 'RUNNING') if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',
-                                       state=state,last_error='BinanceSpotCooldown' if spot_banned else None,verified_at=int(time.time()*1000))
+                                       last_error='BinanceSpotCooldown' if spot_banned else None,verified_at=int(time.time()*1000))
+                        publish_state(runtime,state)
                         await asyncio.sleep(20)
             except asyncio.CancelledError: raise
             except Exception as exc:
@@ -728,7 +740,7 @@ async def worker(runtime,url):
                         # Failed source capture creates a known uncertainty interval.
                         # Persist it even if no executable quote exists; do not make a fill.
                         state=await asyncio.to_thread(commit_tick,url,{},{},{},int(time.time()*1000))
-                        runtime.update(state=state)
+                        publish_state(runtime,state)
                     except Exception:
                         runtime.update(last_error='CaptureAndPersistenceUnavailable')
                 # 20 s (not 60): a single failed tick must not exceed MAX_FUNDING_GAP and
