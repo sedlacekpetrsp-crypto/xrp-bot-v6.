@@ -139,3 +139,38 @@ class SpotLedV3DbIntegration(unittest.TestCase):
             st = c.execute(f'SELECT state FROM {v3.STATE_TABLE} WHERE id=1').fetchone()[0]
         self.assertEqual(n, 1); self.assertEqual(st['positions'], {}); self.assertAlmostEqual(st['equity'], st['cash'])
         self.assertEqual(st['build'], v3.BUILD)
+
+
+@unittest.skipUnless(LOCAL, 'needs SPOT_LED_TEST_DB_URL (localhost) + SPOT_LED_TEST_DB_DISPOSABLE=1')
+class SpotLedV4DbIntegration(unittest.TestCase):
+    def setUp(self):
+        from research import spot_led_forward as b
+        from research import spot_led_forward_v4 as v4
+        self.b, self.v4 = b, v4
+        self._real, b.connect = _isolate(b)
+        self.addCleanup(setattr, b, 'connect', self._real)
+        with b.connect(URL) as c:
+            c.execute(f'DROP TABLE IF EXISTS {v4.STATE_TABLE}'); c.execute(f'DROP TABLE IF EXISTS {v4.EVENT_TABLE}')
+        v4.init_db(URL)
+        st = v4.initial(); st['universe'] = ['BTCUSDT']
+        st['universe_meta'] = {'BTCUSDT': dict(inst='BTC-USDT-SWAP', ct=1., lot=.001, min=.001)}
+        with b.connect(URL) as c:
+            c.execute(f'UPDATE {v4.STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(st),))
+
+    def test_signal_retry_same_bar_one_row_and_open_committed(self):
+        from unittest.mock import patch
+        b, v4 = self.b, self.v4
+        close = (int(time.time()*1000)//b.STEP)*b.STEP      # deterministic clock inside the entry window
+        g = {'BTCUSDT': dict(close=close, side=1, received_at=close+2000)}
+        f = {'BTCUSDT': close+8*3600000}
+        with patch.object(v4.time, 'time', return_value=(close+6000)/1000):
+            v4.commit_tick(URL, {}, g, f, close+5000)                   # no quote -> non-terminal SIGNAL
+        q = dict(time=close+25000, bidPrice=100., askPrice=100.01, bidQty=100., askQty=100.)
+        with patch.object(v4.time, 'time', return_value=(close+26000)/1000):
+            v4.commit_tick(URL, {'BTCUSDT': q}, g, f, close+25500)      # same bar, fresh quote -> OPEN
+        with b.connect(URL) as c:
+            rows = c.execute(f"SELECT event FROM {v4.EVENT_TABLE} WHERE event->>'kind' IN ('SIGNAL','OPEN')").fetchall()
+        kinds = sorted(r[0]['kind'] for r in rows)
+        self.assertEqual(kinds, ['OPEN', 'SIGNAL'])
+        sigrow = [r[0] for r in rows if r[0]['kind'] == 'SIGNAL'][0]
+        self.assertTrue(sigrow['opened']); self.assertEqual(sigrow['attempts'], 2); self.assertIn('first_at', sigrow)

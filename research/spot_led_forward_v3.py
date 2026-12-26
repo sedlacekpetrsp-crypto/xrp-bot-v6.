@@ -142,7 +142,10 @@ def commit_tick(url, quotes, signals, funding, now, exits_only=False):
         wall = int(time.time()*1000)
         quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
         s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
-        for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
+        # Durable PIT signal ledger of the V3 leg, same transaction (Dot #186 R2); trading unchanged.
+        if not exits_only and s.get('last_tick') == now:
+            events = v2.ledger_events(row[0], s, signals, quotes, now, set(s.get('universe') or []), 'V3')+events
+        v2.insert_events(conn, EVENT_TABLE, events)
         s['rev'] = int(row[0].get('rev', 0))+1   # monotonic revision under the row lock (Dot #183 MAJOR 2)
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
     return s
@@ -306,6 +309,7 @@ async def worker(runtime, url):
                         quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
                                                                       on_ban=lambda: persist_spot_cooldown(url))
                         state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
+                        run_full_tick_hooks(quotes, signals, funding, now, state)
                         v2.publish_state(runtime, state, status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA',
                                          last_error=None, verified_at=int(time.time()*1000))
                         await asyncio.sleep(20)
@@ -328,6 +332,15 @@ async def worker(runtime, url):
                 await asyncio.wait_for(asyncio.shield(persist_spot_cooldown(url)), timeout=8.)
             except Exception:
                 print('SPOT_LED_FORWARD_V3 shutdown cooldown persistence unavailable', flush=True)
+
+
+FULL_TICK_HOOKS = []   # NON-BLOCKING sync sinks(quotes, signals, funding, now, v3_state); V3 never waits (Dot #186 MAJOR 3)
+
+
+def run_full_tick_hooks(quotes, signals, funding, now, v3_state=None):
+    for hook in list(FULL_TICK_HOOKS):
+        try: hook(quotes, signals, funding, now, v3_state)
+        except Exception: pass   # a hook never affects V3
 
 
 def install(app, core):
