@@ -178,3 +178,119 @@ class ReviewFixTests(unittest.IsolatedAsyncioTestCase):
 
 
 if __name__ == '__main__': unittest.main()
+
+
+class DotPR170FixTests(unittest.IsolatedAsyncioTestCase):
+    """Worker tests: deterministic sync (asyncio.Event, no fixed sleeps); HTTP client is a
+    MockTransport that fails the test on any unexpected network request."""
+
+    def test_out_of_order_tick_leaves_state_identical(self):
+        s = b.initial(); s['universe'] = ['AAAUSDT', 'BBBUSDT']
+        sa = {'AAAUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7)}
+        s1, _ = b.advance(s, {}, sa, {}, T+30000)
+        sb = {'BBBUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7)}
+        s2, ev = b.advance(s1, {}, sb, {}, T+20000)  # late tick (now < last_tick) with new signal B
+        self.assertEqual(s2, s1); self.assertEqual(ev, [])
+
+    def client_factory(self):
+        import httpx
+        unexpected = self.unexpected = []
+        def reject(request):
+            unexpected.append(str(request.url)); raise AssertionError(f'unexpected request {request.url}')
+        real = httpx.AsyncClient
+        return lambda **kw: real(transport=httpx.MockTransport(reject))
+
+    async def run_worker(self, gate, until, patches):
+        """Start the worker, wait until `until` (an asyncio.Event) is set, then cancel it."""
+        import asyncio, httpx
+        from unittest.mock import patch
+        from contextlib import ExitStack
+        rt = {}
+        with ExitStack() as st:
+            st.enter_context(patch('market_data.market', gate))
+            st.enter_context(patch.object(httpx, 'AsyncClient', self.client_factory()))
+            for (obj, name), val in patches.items(): st.enter_context(patch.object(obj, name, val))
+            task = asyncio.create_task(b.worker(rt, 'db'))
+            await asyncio.wait_for(until.wait(), timeout=5)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError): await task
+        self.assertEqual(self.unexpected, [])
+        return rt
+
+    async def test_v3_418_ban_survives_restart_without_v2_persistence(self):
+        import asyncio, time, httpx
+        from market_data import MarketData
+        loop = asyncio.get_running_loop()
+        durable = {'until': 0.}  # shared V2 field; V2 never writes in this scenario
+        persisted = asyncio.Event()
+        def read_cd(url): return durable['until']
+        def persist_cd(url, d):
+            durable['until'] = max(durable['until'], float(d)); loop.call_soon_threadsafe(persisted.set)
+        st = b.initial(); st['universe'] = ['AAAUSDT']; st['universe_meta'] = {}
+        async def meta(client, u, m): return m
+        common = {(v2, 'read_cooldown'): read_cd, (v2, 'persist_cooldown'): persist_cd, (v2, 'init_db'): lambda u: None,
+                  (b, 'init_db'): lambda u: None, (b, 'read_state'): lambda u: st, (b, 'refresh_meta'): meta,
+                  (b, 'commit_tick'): lambda *a: st}
+        gate = MarketData()
+        async def capture_418(client, u, m, p, **kw):
+            gate.blocked['binance'] = time.time()+7200
+            raise httpx.HTTPStatusError('418', request=httpx.Request('GET', 'x'), response=httpx.Response(418))
+        await self.run_worker(gate, persisted, {**common, (b, 'capture'): capture_418})
+        self.assertGreater(durable['until']-time.time(), 7100)  # V3 persisted its own ban
+        gate = MarketData(); self.assertEqual(gate.blocked['binance'], 0)  # restart: in-memory guard empty
+        seen, reached = [], asyncio.Event()
+        async def capture_check(client, u, m, p, **kw):
+            seen.append(gate.blocked['binance'] > time.time()); reached.set()
+            return {}, {}, {}, int(time.time()*1000)
+        await self.run_worker(gate, reached, {**common, (b, 'capture'): capture_check})
+        self.assertEqual(seen[0], True)  # deadline restored before the first spot request
+
+    async def test_cooldown_read_failure_is_fail_closed(self):
+        import asyncio
+        from market_data import MarketData
+        failed, called = asyncio.Event(), []
+        class Runtime(dict):
+            def update(self, *a, **kw):
+                super().update(*a, **kw)
+                if kw.get('status') == 'WAIT_DATA_OR_DB': failed.set()
+        def boom(url): raise RuntimeError('db down')
+        async def capture(*a, **kw): called.append(1); return {}, {}, {}, 0
+        import httpx
+        from unittest.mock import patch
+        rt = Runtime()
+        with patch('market_data.market', MarketData()), patch.object(httpx, 'AsyncClient', self.client_factory()), \
+             patch.object(v2, 'read_cooldown', boom), patch.object(v2, 'init_db', lambda u: None), \
+             patch.object(b, 'init_db', lambda u: None), patch.object(b, 'capture', capture), \
+             patch.object(b, 'commit_tick', lambda *a: {}):
+            task = asyncio.create_task(b.worker(rt, 'db'))
+            await asyncio.wait_for(failed.wait(), timeout=5)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError): await task
+        self.assertEqual(called, []); self.assertEqual(self.unexpected, [])
+        self.assertEqual(rt['last_error'], 'RuntimeError')
+
+    async def test_418_persisted_before_slow_sibling_requests_finish(self):
+        """Dot PR177: A gets 418 while B's requests hang; the ban must be durable before gather ends."""
+        import asyncio, time, httpx
+        from unittest.mock import patch
+        from market_data import MarketData
+        gate, hang, persisted, durable = MarketData(), asyncio.Event(), asyncio.Event(), {}
+        class Client:
+            async def get(self, url, params=None, timeout=None):
+                req = httpx.Request('GET', url)
+                if 'tickers' in url: return httpx.Response(200, json={'code': '0', 'data': []}, request=req)
+                if 'klines' in url and (params or {}).get('symbol') == 'AAAUSDT':
+                    return httpx.Response(418, headers={'Retry-After': '7200'}, json={}, request=req)
+                await hang.wait()  # B spot + all OKX candles stay in flight
+                raise AssertionError('unreachable')
+        async def on_ban():
+            durable['until'] = gate.blocked['binance']; persisted.set()
+        meta = {k: dict(inst=k[:3]+'-USDT-SWAP', ct=1., lot=1., min=1.) for k in ('AAAUSDT', 'BBBUSDT')}
+        with patch('market_data.market', gate), patch.object(v2.OKX_GATE, 'next', 0.), \
+             patch('time.time', return_value=(T+5000)/1000):
+            task = asyncio.create_task(b.capture(Client(), ['AAAUSDT', 'BBBUSDT'], meta, [], on_ban=on_ban))
+            await asyncio.wait_for(persisted.wait(), timeout=5)
+            self.assertFalse(task.done())  # siblings still pending, ban already persisted
+            self.assertGreater(durable['until']-(T+5000)/1000, 7100)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError): await task
