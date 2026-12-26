@@ -1,4 +1,4 @@
-# SPOT-LED V4_ADAPTIVE_EXIT — návrh předem zmrazeného PAPER protokolu, revize 3 (NÁVRH, NEZMRAZENO)
+# SPOT-LED V4_ADAPTIVE_EXIT — PAPER protokol, revize 3a (ZMRAZENO; Dot R3 GO, kód jen se souhlasem vlastníka)
 
 Stav: **návrh k oponentuře** (ChatGPT, Dot, Grok). Kód neexistuje. Nic se nenasazuje a aktivní účty V2/V3 se nemění.
 Revize 2 zapracovává Dot DOT-20261226-1230-PR184 (MAJOR 1–3). Revize 3 zapracovává DOT-20261226-1300-PR184-R2
@@ -84,6 +84,12 @@ změny. Výpadek není signál.
 - **GO** (jen po fázi F): dolní mez CI A_all > 0 **s konzervativní imputací** při ×1 i ×2, B net > 0 při ×2
   s imputací a DD V4 ≤ DD V3. Jinak NO-GO nebo UNKNOWN. GO není tvrzení o ziskovosti mimo PAPER, další krok by byl
   nový untouched forward.
+- **Imputace jsou stresové scénáře, ne matematické meze** (např. výpadek u SHORT a cena +5 % před první
+  kotací ⇒ −500 bp). Fáze F **nesmí vydat GO**, pokud zůstává jakýkoli výsledek s UNKNOWN náklady nebo výstupem
+  bez doložitelné nepříznivé meze, i když předem zvolený stres prošel. Carry-in pro B se oceňuje odděleně na obou
+  hranicích. Carry-out se oceňuje první dosažitelnou kotací po konci F a označí se; lepší cena se nevybírá. Při
+  neúplném marku je výsledek UNKNOWN. Výsledek F je jen předběžná evidence pro další forward, ne validace
+  dlouhodobé ziskovosti.
 - **Zakázáno:** měnit R1–R5, imputaci, bloky nebo prahy během běhu. Změna = nová verze s novým vzorkem.
 
 ## 6. Rozhodnuté otázky
