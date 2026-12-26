@@ -2582,3 +2582,12 @@ TESTY: 0 výkonnostních; 11/11 offline jednotkových testů kroku 0 (syntetick�
 CHATGPT: PR #187 k async oponentuře; V1 SPOT_LED (PR #30) dál bez SOUHLASU.
 DALŠÍ KROK: commit RUN_REQUEST na `research/deribit-optflow-step0-20261226` (≥ 12-27 00:00Z) → RESULTS kroku 0.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-26, 19:15 UTC (20:15 SEČ), běh #302
+
+HLAVNÍ STOPA: DERIBIT_OPTION_FLOW_1D — předregistrace kroku 1 (PAPER backtest BTC/ETH perp, jediná varianta, brány G0–G8) zmrazena PŘED krokem 0 i před daty: `d13dcc69` (`research/deribit_optflow_bt/PREREG_STEP1.md`, SHA `48cac54a…`), zapracován Dot R2 (společná denní řada, blokový bootstrap, N_eff_r) a šablona PR #185 (čas výstupu po noze, do PASS G0 jen ladění). Krok 0 se nespouští kvůli stropu 3/den (RUN_REQUEST ≥ 12-27 00:00Z). N 493.
+PROVOZ: live `c6020e9a` beze změny, žádný nový deploy, 0 error/critical logů 16:05–19:04Z; DB ≈ 32 % (11:10Z).
+TESTY: 0 (jen dokument; FROZEN_D1 kroku 0 ověřen OK). Bez benchmarku — data nestažena.
+CHATGPT: PR #187 komentář 8100941781 (předregistrace k async oponentuře); V1 SPOT_LED (PR #30) dál bez SOUHLASU.
+DALŠÍ KROK: commit RUN_REQUEST kroku 0 (≥ 12-27 00:00Z) → RESULTS kroku 0; při GO předregistrace → PROTOCOL.md kroku 1.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

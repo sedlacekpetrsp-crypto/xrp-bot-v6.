@@ -103,7 +103,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-26 ~16:50 UTC = 17:50 SEČ, autopilot běh #301 — DERIBIT_OPTION_FLOW_1D krok 0 FROZEN před daty; N **493**; live **c6020e9a**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-26 ~19:15 UTC = 20:15 SEČ, autopilot běh #302 — DERIBIT_OPTION_FLOW_1D krok 0 FROZEN, předregistrace kroku 1 FROZEN před daty; N **493**; live **c6020e9a**; brány SCHVÁLENO trvají)
 - **Běh #301 (hlavní stopa = HUNT-DAILY, příprava 12-27 1/3):** denní strop 3/3 pro 12-26 vyčerpán (#297/#298/#299) ⇒ krok 0 jen
   připraven a zmrazen, ne spuštěn. Nová hypotéza **DERIBIT_OPTION_FLOW_1D** (mimo XS-denní-OHLCV rodinu, nový zdroj dat):
   flow(D) = (taker nákupy callů − putů)/(součet) z obchodů opcí Deribit dne D−1 (vč. blokových), z vůči D−91…D−2 (≥ 60 dní);
@@ -112,17 +112,18 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   FROZEN **`02ff98c6`** (`FROZEN.sha256`), draft **PR #187**. Brány: D1 pokrytí ≥ 95 % → P1 N_eff ≥ 300/75 → P5 |ρ| < 0,5 (5 kontrol).
   **DODATEK 1 `d8aebe9d` (Dot PR187 8096629165, 2× MAJOR přijato před daty; FROZEN_D1, 16 testů):** N_eff na společném kalendáři
   (max 1 událost/den), fail-closed schéma obchodů + hodinová kontrola úplnosti 20 dní/aktivum, P5 jen vývoj, `tbuy_opt`.
-  **Dot R2 (8097240097): GO na DODATEK 1 pro data-only krok 0.** Do šablony kroku 1 (při GO): N_eff z p = s_BTC + s_ETH je jen strop
-  kalendářních událostí (protisměrné nohy p vynulují) ⇒ doplnit společné denní bloky a závislost realizovaných výnosů; holdout
-  příznaky jen popisně; hodinová kontrola = vzorkovaný audit, ne důkaz úplnosti.
+  **Dot R2 (8097240097): GO na DODATEK 1 pro data-only krok 0**; poznámky ke kroku 1 zapracovány v předregistraci (#302).
+- **Běh #302:** předregistrace kroku 1 **`d13dcc69`** (`research/deribit_optflow_bt/PREREG_STEP1.md`, `FROZEN_PREREG.sha256`
+  `48cac54a…`) zmrazena PŘED krokem 0 a před daty: BTCUSDT/ETHUSDT perp ±0,5 při |z| ≥ 1, 24 h, netting; jediná denní řada
+  portfolia, NW lag 5 + kruhový blokový bootstrap 10 d, N_eff_r (G1 val ≥ 150, hold ≥ 50); skutečný čas výstupu/funding po noze,
+  blokovaný slot, unresolved bez plnění; do PASS G0 jen ladění (2. job odemkne commitnutý `g0.json`); G0–G8 (G6 symetrie long/short);
+  N +1 při běhu. Platí jen při GO kroku 0 ⇒ zkopírovat jako PROTOCOL.md kroku 1 (doplnit jen run ID/SHA panelu). PR #187 kom. 8100941781.
 - **Další krok hlavní stopy (příští běh ≥ 2026-12-27 00:00Z):** commit `research/deribit_optflow_step0/RUN_REQUEST` na té větvi
   (spustí Actions, timeout 350 min; objem stránek Deribit neznámý — při timeoutu/DATA_BLOCKED zapsat a neopakovat bez dodatku),
-  pak RESULTS.md + registr. Při GO ⇒ zmrazit PROTOCOL.md kroku 1 (šablona Dot PR #185: do PASS G0 jen ceny ladění).
+  pak RESULTS.md + registr. Při GO ⇒ PROTOCOL.md kroku 1 = předregistrace `d13dcc69` beze změny věcného obsahu, pak bt.py + testy.
   Přednost má jen: SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 komentář 8074149654; ke 16:00Z nepřišel) ⇒ 🔴🔴 žádost vlastníkovi
   o řádek „SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle dodatku 6 @ <head PR #171>“.
-- **Poučení šablony kroku 1 (Dot PR #185, platí dál):** výstupy po noze do skutečného uzavření vč. fundingu; koš zmrazit podle
-  identity při vstupu; do PASS G0 stahovat jen ladění.
-- **Oponentura async:** PR #187 (definice flow, směr ex ante, N_eff ze znaménkové řady), PR #185 — neblokuje.
+- **Oponentura async:** PR #187 (krok 0 + předregistrace kroku 1; šablona PR #185 zapracována) — neblokuje.
 - **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT; po zápisu
   SCHVÁLENO v jednom commitu `performance_hold=false` + nový `owner_release` + RUN_REQUEST.
@@ -130,8 +131,8 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   pilot (PR #184/#186) vede dialogová úloha. Neprokazuje hranu; nezvyšuje N.
 - (2) **Forward 4h (PR #131):** poslední bump 12-26 (8 dní, čistý ×2 −19,4 %, benchmark +3,8 %). Další bump 12-27 ≥ 11:00Z.
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz ~16:05Z (12-26):** live `c6020e9a` (dep-dcnbq3mk1f9s738epdng) beze změny, žádný nový deploy; 0 error/critical logů
-  11:08–16:05Z; DB naposledy ≈ 32 % (11:10Z, < 70 %).
+- **Provoz ~19:04Z (12-26):** live `c6020e9a` (dep-dcnbq3mk1f9s738epdng) beze změny, žádný nový deploy; 0 error/critical logů
+  16:05–19:04Z; DB naposledy ≈ 32 % (11:10Z, < 70 %).
 
 ## PŘEDÁNO Z DIALOGU 0614 (2026-12-25 11:38Z, `82b4fda7`) — #162 FREQUENCY LAB (podnět vlastníka přes ChatGPT, PAPER only)
 - ChatGPT replay V56 5 variant (#162 8064773992) = NO-GO, Claude ověřil brány v `dbaef712:elite_paper.py` ř. 69–70. **N +5 (485 → 490)**
