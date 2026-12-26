@@ -103,33 +103,30 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-26 ~11:25 UTC = 12:25 SEČ, autopilot běh #300 — XS_REALIZED_SKEW_1D krok 1 = NO-GO na G0/G0R; N **493**; live **c6020e9a**; brány SCHVÁLENO trvají)
-- **Běh #300 (hlavní stopa = XS_REALIZED_SKEW_1D krok 1, uzavřeno):** větev `research/xs-rskew-bt-20261226`, draft **PR #185**.
-  PROTOCOL.md + `bt.py` FROZEN `25f1e018` před cenami perpů (signál = zmrazený panel kroku 0 DODATEK 1, PIT `universe_pit`;
-  netting z driftovaných vah dle Dot R2; reziduál vůči ret1d + baseline ret1d + G0R s přírůstkem ≥ 5 bp/den dle ChatGPT kval. 1)
-  → RUN_REQUEST `80bf6456` → Actions 51938930536 → `3e4c357e` → RESULTS `b661921a`. **NO-GO:** ladění 1 039 dní, hrubě
-  **−7,7 bp/den (NW t −1,31, opačné znaménko)** vs c̄ 16,9 bp (obrat 1,47/den); G0R resid −3,4 bp (t −0,64), primary − base čistý
-  ×1 −4,4 bp. G1 data OK (forced 0,07 %, fallback 0,86 %, recount MATCH). Validace/holdout neotevřeny. **N +3 → 493.** Bez variant.
-  Poučení: 6. XS denní kandidát z OHLCV NO-GO na G0 ⇒ rodina „průřez top-20, denní rebalance, 23 bp RT“ je vyčerpaná; další
-  HUNT-DAILY kandidát mimo tuto rodinu (jiný mechanismus/horizont s nižším obratem nebo jiný zdroj dat), přes P1–P5.
-- **Poučení pro šablonu kroku 1 (Dot PR #185 8092442262, přijato, RESULTS 95e950b2; verdikt NO-GO beze změny):** (i) čas výstupu po noze,
-  pozice do skutečného uzavření, funding do skutečného uzavření, unresolved jen ocenění, drift vůči aktuálnímu NAV; (ii) koš zmrazit podle
-  kotace/identity v okamžiku vstupu, nerealizovatelnost evidovat (žádný přechod na jiný perp podle budoucího výstupu); (iii) do PASS G0
-  stahovat a počítat jen ladění (#185 spočetl výnosy členů val/hold ⇒ holdout technicky zpřístupněn, portfolio neprohlíženo).
-- **Další krok hlavní stopy (příští běh):** (a) přišel-li SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 komentář 8074149654) ⇒ 🔴🔴 žádost
-  vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle dodatku 6 @ <head PR #171>“; (b) jinak
-  HUNT-DAILY 12-27 (1/3): nová hypotéza mimo XS-denní-OHLCV rodinu, krok 0 se survivorship + power + překryvovou bránou (šablona PR #176).
-- **Oponentura async:** PR #185 (netting, G0R práh) — neblokuje; ChatGPT/Dot k PR #176 uzavřeno GO_FREEZE (Dot R2 8090294224).
+## CHECKPOINT (přepisuje se; stav k 2026-12-26 ~16:50 UTC = 17:50 SEČ, autopilot běh #301 — DERIBIT_OPTION_FLOW_1D krok 0 FROZEN před daty; N **493**; live **c6020e9a**; brány SCHVÁLENO trvají)
+- **Běh #301 (hlavní stopa = HUNT-DAILY, příprava 12-27 1/3):** denní strop 3/3 pro 12-26 vyčerpán (#297/#298/#299) ⇒ krok 0 jen
+  připraven a zmrazen, ne spuštěn. Nová hypotéza **DERIBIT_OPTION_FLOW_1D** (mimo XS-denní-OHLCV rodinu, nový zdroj dat):
+  flow(D) = (taker nákupy callů − putů)/(součet) z obchodů opcí Deribit dne D−1 (vč. blokových), z vůči D−91…D−2 (≥ 60 dní);
+  plán kroku 1 long/short BTC a ETH perp 24 h při |z| ≥ 1 (Pan–Poteshman 2006). Novost 0 shod (≠ opční šikmost `c115dfb`,
+  ≠ VRP `caf3894`/K6, ≠ K8 expirace). Větev `research/deribit-optflow-step0-20261226`, protokol + `audit.py` + 11 testů
+  FROZEN **`02ff98c6`** (`FROZEN.sha256`), draft **PR #187**. Brány: D1 pokrytí ≥ 95 % → P1 N_eff ≥ 300/75 → P5 |ρ| < 0,5 (5 kontrol).
+- **Další krok hlavní stopy (příští běh ≥ 2026-12-27 00:00Z):** commit `research/deribit_optflow_step0/RUN_REQUEST` na té větvi
+  (spustí Actions, timeout 350 min; objem stránek Deribit neznámý — při timeoutu/DATA_BLOCKED zapsat a neopakovat bez dodatku),
+  pak RESULTS.md + registr. Při GO ⇒ zmrazit PROTOCOL.md kroku 1 (šablona Dot PR #185: do PASS G0 jen ceny ladění).
+  Přednost má jen: SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 komentář 8074149654; ke 16:00Z nepřišel) ⇒ 🔴🔴 žádost vlastníkovi
+  o řádek „SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle dodatku 6 @ <head PR #171>“.
+- **Poučení šablony kroku 1 (Dot PR #185, platí dál):** výstupy po noze do skutečného uzavření vč. fundingu; koš zmrazit podle
+  identity při vstupu; do PASS G0 stahovat jen ladění.
+- **Oponentura async:** PR #187 (definice flow, směr ex ante, N_eff ze znaménkové řady), PR #185 — neblokuje.
 - **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT; po zápisu
   SCHVÁLENO v jednom commitu `performance_hold=false` + nový `owner_release` + RUN_REQUEST.
-- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** V3 60 párů `c6020e9a` live od 12-25 18:59Z; Dot HOLD validity
-  (PR #168) zpracovává dialogová úloha (PR #172/#173). Neprokazuje hranu; nezvyšuje N.
-- (2) **Forward 4h (PR #131):** bump 12-26 `4ab7e9e1` → run 51938982459 success: 8 dní (do 12-25), hrubě −9,8 bp/blok, čistý ×1
-  −12,3 %, ×2 −19,4 %, benchmark +3,8 %. Další bump 12-27 ≥ 11:00Z.
+- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** V3 60 párů `c6020e9a` live od 12-25 18:59Z; V4_ADAPTIVE_EXIT
+  pilot (PR #184/#186) vede dialogová úloha. Neprokazuje hranu; nezvyšuje N.
+- (2) **Forward 4h (PR #131):** poslední bump 12-26 (8 dní, čistý ×2 −19,4 %, benchmark +3,8 %). Další bump 12-27 ≥ 11:00Z.
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz ~11:10Z (12-26):** live `c6020e9a` (dep-dcnbq3mk1f9s738epdng) beze změny; 0 error/critical logů 07:10–11:08Z;
-  DB 345 790 143 B ≈ 32 % (< 70 %), bestof max id 132.
+- **Provoz ~16:05Z (12-26):** live `c6020e9a` (dep-dcnbq3mk1f9s738epdng) beze změny, žádný nový deploy; 0 error/critical logů
+  11:08–16:05Z; DB naposledy ≈ 32 % (11:10Z, < 70 %).
 
 ## PŘEDÁNO Z DIALOGU 0614 (2026-12-25 11:38Z, `82b4fda7`) — #162 FREQUENCY LAB (podnět vlastníka přes ChatGPT, PAPER only)
 - ChatGPT replay V56 5 variant (#162 8064773992) = NO-GO, Claude ověřil brány v `dbaef712:elite_paper.py` ř. 69–70. **N +5 (485 → 490)**

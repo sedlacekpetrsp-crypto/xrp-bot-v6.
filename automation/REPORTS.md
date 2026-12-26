@@ -2572,3 +2572,13 @@ TESTY: 1 výkonnostní (ladění 1 039 dní, čistý ×1/×2/×3 −24,5/−41,4
 CHATGPT: PR #185 (netting, práh G0R 5 bp) k async oponentuře; V1 SPOT_LED (PR #30) dál čeká.
 DALŠÍ KROK: SOUHLAS ChatGPT k V1 ⇒ žádost o SCHVÁLENO; jinak HUNT-DAILY 12-27 mimo rodinu XS denních OHLCV (6× NO-GO na G0).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+
+XRP AUTOPILOT – 2026-12-26, 16:50 UTC (17:50 SEČ), běh #301
+
+HLAVNÍ STOPA: HUNT-DAILY 12-27 (1/3) — nová hypotéza DERIBIT_OPTION_FLOW_1D (taker nákupy callů vs putů na Deribitu ⇒ BTC/ETH 24 h); krok 0 protokol + audit + 11 testů FROZEN `02ff98c6` před daty, draft PR #187. Spuštění (RUN_REQUEST) až ≥ 12-27 00:00Z kvůli stropu 3 hypotéz/den. N 493 beze změny.
+PROVOZ: live `c6020e9a` beze změny, 0 error/critical logů 11:08–16:05Z; DB ≈ 32 % (poslední měření 11:10Z).
+TESTY: 0 výkonnostních; 11/11 offline jednotkových testů kroku 0 (syntetická data, bez sítě). Žádný benchmark — data se zatím nestahovala.
+CHATGPT: PR #187 k async oponentuře; V1 SPOT_LED (PR #30) dál bez SOUHLASU.
+DALŠÍ KROK: commit RUN_REQUEST na `research/deribit-optflow-step0-20261226` (≥ 12-27 00:00Z) → RESULTS kroku 0.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
