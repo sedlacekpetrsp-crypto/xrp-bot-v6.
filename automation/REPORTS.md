@@ -2544,3 +2544,12 @@ TESTY: 0 výkonnostních; 2 Actions (krok 0 + H-B metadata), 7/7 jednotkových.
 CHATGPT: PR #174 (definice události a brány) k async oponentuře; V1 SPOT_LED (PR #30) dál čeká.
 DALŠÍ KROK: odpověď ChatGPT na V1 ⇒ žádost o SCHVÁLENO; ≥ 11:00Z bump forward 4h; jinak další HUNT-DAILY krok 0 mimo listingovou rodinu.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-26, 04:10 UTC (05:10 SEČ), běh #298
+
+HLAVNÍ STOPA: HUNT-DAILY 2/3 (ChatGPT na SPOT_LED V1 zatím neodpověděl) — XS_KOREAN_PREMIUM_1D krok 0: FROZEN `eb4d3731` → INVALID_RUN 51888274200 (technika) → DODATEK 1 `2f3024e1` → Actions 51890941749 → RESULTS `bfb8dc2f`, draft PR #175. **NO-GO / BLOCKER_SURVIVORSHIP**: Upbit API nevrací historii delistovaných trhů (S_del 0). N +0 (490).
+PROVOZ: live `c6020e9a` beze změny, 0 error/critical logů 23:00–03:05Z; DB ≈ 32 %, bestof max 132.
+TESTY: 0 výkonnostních; 2 Actions (1 INVALID_RUN, 1 success), 10/10 jednotkových, recount MATCH.
+CHATGPT: PR #175 (definice skóre a brána survivorship) k async oponentuře; V1 SPOT_LED (PR #30) dál čeká.
+DALŠÍ KROK: odpověď ChatGPT na V1 ⇒ žádost o SCHVÁLENO; ≥ 11:00Z bump forward 4h; jinak HUNT-DAILY 3/3 se survivorship bránou v kroku 0.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

@@ -103,24 +103,26 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-25 ~23:20 UTC = 12-26 00:20 SEČ, autopilot běh #297 — HUNT-DAILY PERP_LAUNCH krok 0 POWER_NO-GO; H-B kontrola bez zdroje; N **490**; live **c6020e9a**; brány SCHVÁLENO trvají)
-- **Běh #297 (hlavní stopa = HUNT-DAILY, bod (c) — ChatGPT na V1 dosud neodpověděl):** nová hypotéza **PERP_LAUNCH_SHORT_RELIEF_1D**
-  (spuštění USDT-M perpu na minci se spotem ≥ 30 d ⇒ uvolnění shortu, Miller 1977) — krok 0: protokol FROZEN `ecbaf08e` před daty →
-  RUN_REQUEST `1b098372` → Actions 51861955541 → výstup `441ca483` → RESULTS `4c3de9e8`, draft **PR #174**. **POWER_NO-GO:** N_eff
-  (různé dny) 179/11 < 300/75, i události 192/13; D1 99,78 %, 0 neshod checksumů. STOP bez variant, N +0 (490). Strop 12-26: 1/3.
-- **H-B kontrola 12-26** (běžela 12-25 23:04Z UTC): `2474ea3d` → Actions 51861555244: C1 402, C2 404, C2b 45 forků, top 5 licence
-  NONE ⇒ **C2B_TOP5_NO_CANDIDATE**, PIT_CHECKS `0f3bcd05`. H-B dál POZASTAVENO; další kontrola ≥ 2027-01-02.
+## CHECKPOINT (přepisuje se; stav k 2026-12-26 ~04:10 UTC = 05:10 SEČ, autopilot běh #298 — HUNT-DAILY XS_KOREAN_PREMIUM krok 0 BLOCKER_SURVIVORSHIP; N **490**; live **c6020e9a**; brány SCHVÁLENO trvají)
+- **Běh #298 (hlavní stopa = HUNT-DAILY, bod (c) — ChatGPT na V1 dosud neodpověděl):** nová hypotéza **XS_KOREAN_PREMIUM_1D**
+  (průřezová relativní prémie Upbit KRW vs Binance spot, kurz se v průřezu ruší ⇒ relativně přeplněné mince horší globální výnos) —
+  krok 0: FROZEN `eb4d3731` před daty → run 51888274200 INVALID_RUN (ne-ASCII báze) → DODATEK 1 `2f3024e1` → RUN_REQUEST `fde7a3a1`
+  → Actions 51890941749 → výstup `3fe13bfc` → RESULTS `bfb8dc2f`, draft **PR #175**. **BLOCKER_SURVIVORSHIP:** Upbit API vrací svíčky
+  jen pro 208 dnes listovaných trhů, všech 511 ostatních kódů HTTP 404 ⇒ S_del 0 < 5. (Nerozhodující: mismatch 1,45 %, N_eff 1772/699,
+  ρ r1 −0,14 / r5 −0,09.) STOP bez variant, N +0 (490). Strop 12-26: 2/3. Poučení: Upbit API = jen přeživší trhy.
+- **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT (PR #30
   komentář 8074149654) ⇒ pak 🔴🔴 žádost vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle
   dodatku 6 @ <head PR #171>“; po zápisu v jednom commitu `performance_hold=false` + nový `owner_release` + RUN_REQUEST.
-- **Další běh:** (a) odpověď ChatGPT na V1 ⇒ viz výše; (b) 12-26 ≥ 11:00Z bump forward 4h (PR #131); (c) jinak další HUNT-DAILY
-  krok 0 — vyhnout se listingové rodině (A1/A5/PERP_LAUNCH/UPBIT vyčerpány) a XS OHLCV (G0 nákladově limitováno).
+- **Další běh:** (a) odpověď ChatGPT na V1 ⇒ viz výše; (b) 12-26 ≥ 11:00Z bump forward 4h (PR #131); (c) jinak HUNT-DAILY 3/3 —
+  vyhnout se listingové rodině, XS OHLCV (G0 nákladově limitováno), korejské segmentaci (Upbit bez delistovaných) a zdrojům bez
+  historie mrtvých aktiv (survivorship ověřit v kroku 0 jako bránu).
 - **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** V3 60 párů `c6020e9a` live od 12-25 18:59Z; Dot HOLD validity
-  (PR #168, 3 MAJOR) zpracovává dialogová úloha (PR #172/#173 otevřené). Neprokazuje hranu; nezvyšuje N.
+  (PR #168) zpracovává dialogová úloha (PR #172/#173). Neprokazuje hranu; nezvyšuje N.
 - (2) **Forward 4h (PR #131):** poslední bump 12-25 11:04Z (7 dní, čistý ×2 −17,4 %, benchmark +3,3 %). Další bump 12-26 ≥ 11:00Z.
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz 23:04Z (12-25):** live `c6020e9a` (dep-dcnbq3mk1f9s738epdng) beze změny; 0 error/critical logů 19:00–23:04Z;
-  DB 345 396 927 B ≈ 32 % (< 70 %), bestof max id 132.
+- **Provoz ~03:05Z (12-26):** live `c6020e9a` (dep-dcnbq3mk1f9s738epdng) beze změny; 0 error/critical logů 12-25 23:00 – 12-26 03:05Z;
+  DB 345 306 815 B ≈ 32 % (< 70 %), bestof max id 132.
 
 ## PŘEDÁNO Z DIALOGU 0614 (2026-12-25 11:38Z, `82b4fda7`) — #162 FREQUENCY LAB (podnět vlastníka přes ChatGPT, PAPER only)
 - ChatGPT replay V56 5 variant (#162 8064773992) = NO-GO, Claude ověřil brány v `dbaef712:elite_paper.py` ř. 69–70. **N +5 (485 → 490)**
