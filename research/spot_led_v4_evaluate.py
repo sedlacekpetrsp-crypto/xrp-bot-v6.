@@ -29,6 +29,7 @@ AS_OF_GRACE_MS = 6*3600_000       # >= R5 fuse (4 h) after F end, so in-phase tr
 V4_UNKNOWN_BPS = -150.            # stress scenario, not a bound (protocol §5)
 V3_UNKNOWN_NO_OBS_BPS = 50.
 MIN_BLOCKS, MIN_SIGNALS = 20, 100
+NAV_MAX_GAP_MS = v2.MAX_FUNDING_GAP   # same continuity bound as funding observation (60 s)
 
 
 def phase_bounds(pilot_start, phase):
@@ -125,6 +126,11 @@ def nav_path(events, start, end):
         if b < end and int(e.get('incomplete') or 0): return None, f'incomplete mark in bucket {b}'
         pts.extend((int(t), eq) for t, eq, *_ in e.get('points') or [])
     pts.sort()
+    # Cadence (Dot R3): while positions are open, consecutive audit points must be <= NAV_MAX_GAP_MS
+    # apart; a single point per bucket is not evidence of continuous observation.
+    raw = sorted((int(p[0]), p) for e in buckets.values() for p in e.get('points') or [] if start <= int(p[0]) < end)
+    for (t0, p0), (t1, _) in zip(raw, raw[1:]):
+        if len(p0) > 3 and int(p0[3]) > 0 and t1-t0 > NAV_MAX_GAP_MS: return None, f'NAV gap {t1-t0} ms with open positions at {t0}'
     inside = [(t, eq) for t, eq in pts if start <= t < end]
     after = next(((t, eq) for t, eq in pts if t >= end and eq is not None), None)
     start_mark = next(((t, eq) for t, eq in pts if t >= start and eq is not None), None)
@@ -163,7 +169,8 @@ def portfolio(events, start, end, mult=1., leg='V4'):
     for x in stressed:
         peak = max(peak, x); dd = max(dd, peak-x); ddp = max(ddp, (peak-x)/peak if peak > 0 else 0.)
     closes = [e for e in events if e.get('kind') == 'CLOSE' and start <= int(e['at']) < end]
-    return dict(net=stressed[-1]-stressed[0], max_dd=dd, max_dd_pct=ddp, status='OK',
+    quarantined = sum(1 for e in events if e.get('kind') == 'CLOSE' and start <= int(e['at']) < end and not e.get('cost_complete'))
+    return dict(net=stressed[-1]-stressed[0], max_dd=dd, max_dd_pct=ddp, status='OK', quarantined_closes=quarantined,
                 turnover=sum(float(c['entry'])*float(c['qty']) for c in closes), trades=len(closes))
 
 
@@ -202,6 +209,8 @@ def evaluate(v3_events, v4_events, pilot_start, phase='F', as_of=None):
     if x1['unknown_v4'] or x1['unknown_v3'] or x1['extra_v4_ids']: reasons.append('UNKNOWN outcomes without a documented adverse bound')
     if any(v for k, v in x1['integrity_v3'].items()) or any(v for k, v in x1['integrity_v4'].items()): reasons.append('ledger integrity issues')
     if any(x[b]['status'] != 'OK' for x in (x1, x2) for b in ('b_v3', 'b_v4')): reasons.append('B marks incomplete')
+    elif x1['b_v3']['quarantined_closes'] or x1['b_v4']['quarantined_closes']:
+        reasons.append('B contains quarantined closes (incl. carry-in) without a documented adverse bound')
     if reasons:
         report['verdict'] = 'UNKNOWN'
     else:
@@ -215,7 +224,7 @@ def evaluate(v3_events, v4_events, pilot_start, phase='F', as_of=None):
 def load(url, table):
     with v2.connect(url) as conn:
         conn.execute('SET TRANSACTION READ ONLY')
-        return [r[0] for r in conn.execute(f"SELECT event FROM {table} WHERE event->>'kind' IN ('SIGNAL','WINDOW','OPEN','CLOSE')").fetchall()]
+        return [r[0] for r in conn.execute(f"SELECT event FROM {table} WHERE event->>'kind' IN ('SIGNAL','WINDOW','OPEN','CLOSE','NAV')").fetchall()]
 
 
 if __name__ == '__main__':

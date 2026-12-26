@@ -110,3 +110,22 @@ class EvaluatorTests(unittest.TestCase):
     def test_no_go_when_v4_worse(self):
         v3, v4 = book(.6, .1)
         self.assertEqual(ev.evaluate(v3+windows(F0, F1)+nav(v3, F0, F1), v4+windows(F0, F1)+nav(v4, F0, F1), P0, 'F', as_of=AFTER)['verdict'], 'NO-GO')
+
+
+class EvaluatorR3Tests(unittest.TestCase):
+    def test_load_selects_nav(self):
+        import inspect
+        self.assertIn("'NAV'", inspect.getsource(ev.load))
+
+    def test_nav_gap_with_open_positions_unknown(self):
+        n = nav([], F0, F1)
+        n[3]['points'] = [[F0+3*STEP+1000, 10000., 100., 1]]          # position open, next point 5 min later
+        self.assertEqual(ev.portfolio(n, F0, F1)['status'], 'UNKNOWN_MARKS')
+        n2 = nav([], F0, F1)                                           # flat: 5 min between points is fine
+        self.assertEqual(ev.portfolio(n2, F0, F1)['status'], 'OK')
+
+    def test_quarantined_close_blocks_go(self):
+        v3, v4 = book(.1, .6)
+        v4[-1]['cost_complete'] = False
+        r = ev.evaluate(v3+windows(F0, F1)+nav(v3, F0, F1), v4+windows(F0, F1)+nav(v4, F0, F1), P0, 'F', as_of=AFTER)
+        self.assertEqual(r['verdict'], 'UNKNOWN')

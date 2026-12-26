@@ -174,3 +174,9 @@ class SpotLedV4DbIntegration(unittest.TestCase):
         self.assertEqual(kinds, ['OPEN', 'SIGNAL'])
         sigrow = [r[0] for r in rows if r[0]['kind'] == 'SIGNAL'][0]
         self.assertTrue(sigrow['opened']); self.assertEqual(sigrow['attempts'], 2); self.assertIn('first_at', sigrow)
+        # evaluator readback from the real DB (read-only load) includes NAV, WINDOW, SIGNAL, OPEN
+        from research import spot_led_v4_evaluate as ev
+        kinds = {e['kind'] for e in ev.load(URL, v4.EVENT_TABLE)}
+        self.assertTrue({'NAV', 'WINDOW', 'SIGNAL', 'OPEN'} <= kinds, kinds)
+        navs = [e for e in ev.load(URL, v4.EVENT_TABLE) if e['kind'] == 'NAV']
+        self.assertEqual(sum(len(e['points']) for e in navs), 2)          # two economic ticks -> two points (upsert append)
