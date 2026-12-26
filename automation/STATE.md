@@ -115,6 +115,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   6 regresních testů); D1-B cutoff K = 2023-01-01 00:05, jen 2 hraniční položky, druhý job ověří 5 podmínek před stažením;
   D1-C pokrytí vstupů/výstupů ≥ 98 % po aktivu × segmentu, funding UNKNOWN + stres 0,03 %, ≤ 1 %; D1-D kalendář vč. nul, bootstrap
   pod H0, G6 + koncentrace, G8 HAC. Signál/práh/horizont/náklady beze změny. Dotaz na Dota: PR #187 kom. 8105918580.
+- **Dot PREREG-R2 (8106411342 nad `945e482e`): GO na účetní/časovou metodiku dodatku**; podmínky pro budoucí kód kroku 1 (ne nová varianta):
+  (MAJOR) GO jen při úplném fundingu nebo doložené konzervativní mezi, která v nejhorším případě nezmění verdikt — očekávané
+  settlementy z PIT intervalů, jednoznačné přiřazení, cena v τ, bez marku UNKNOWN; stale close unresolved ≠ realizovatelný NAV
+  (stress 0,03 % jen pro screen/report); (MINOR) DSR jen modelový proxy + citlivost na konzervativnější V[SR], log výnos z ledgeru
+  při ×2 nákladech; limit expozice při vstupu vs průběžný cap, report hrubé expozice, insolventní NAV fail closed, žádný skrytý rebalance.
 - **Další krok hlavní stopy:** přečíst výsledek run 52022189939 (`run/` na větvi; při timeoutu/DATA_BLOCKED zapsat a neopakovat
   bez dodatku) → `RESULTS.md` kroku 0 + STRATEGY_REGISTRY + TEST_LOG (N +0). Při **GO_FREEZE_PROTOCOL** ⇒ nová větev
   `research/deribit-optflow-bt-<datum>`, `PROTOCOL.md` = předregistrace + DODATEK 1 beze změny věcného obsahu (doplnit run ID, SHA
