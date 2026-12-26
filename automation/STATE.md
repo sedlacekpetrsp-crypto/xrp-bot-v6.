@@ -112,6 +112,9 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   FROZEN **`02ff98c6`** (`FROZEN.sha256`), draft **PR #187**. Brány: D1 pokrytí ≥ 95 % → P1 N_eff ≥ 300/75 → P5 |ρ| < 0,5 (5 kontrol).
   **DODATEK 1 `d8aebe9d` (Dot PR187 8096629165, 2× MAJOR přijato před daty; FROZEN_D1, 16 testů):** N_eff na společném kalendáři
   (max 1 událost/den), fail-closed schéma obchodů + hodinová kontrola úplnosti 20 dní/aktivum, P5 jen vývoj, `tbuy_opt`.
+  **Dot R2 (8097240097): GO na DODATEK 1 pro data-only krok 0.** Do šablony kroku 1 (při GO): N_eff z p = s_BTC + s_ETH je jen strop
+  kalendářních událostí (protisměrné nohy p vynulují) ⇒ doplnit společné denní bloky a závislost realizovaných výnosů; holdout
+  příznaky jen popisně; hodinová kontrola = vzorkovaný audit, ne důkaz úplnosti.
 - **Další krok hlavní stopy (příští běh ≥ 2026-12-27 00:00Z):** commit `research/deribit_optflow_step0/RUN_REQUEST` na té větvi
   (spustí Actions, timeout 350 min; objem stránek Deribit neznámý — při timeoutu/DATA_BLOCKED zapsat a neopakovat bez dodatku),
   pak RESULTS.md + registr. Při GO ⇒ zmrazit PROTOCOL.md kroku 1 (šablona Dot PR #185: do PASS G0 jen ceny ladění).
