@@ -57,3 +57,26 @@ class FundingCacheTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(v2, 'okx_get', fail):
             with self.assertRaises(ValueError): await v2.funding_row(None, 'Y')
         self.assertNotIn('Y', v2.FUNDING_CACHE)
+
+
+class FundingCacheR3Tests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self): v2.FUNDING_CACHE.clear(); v2.FUNDING_INFLIGHT.clear()
+
+    async def test_late_answer_after_all_waiters_timed_out_fills_cache_one_get(self):
+        calls = []; gate = asyncio.Event()
+        async def slow(client, path, params):
+            calls.append(1); await gate.wait(); return [dict(instId='X', ts='5', fundingTime='9')]
+        with patch.object(v2, 'okx_get', slow):
+            with self.assertRaises(asyncio.TimeoutError):
+                await asyncio.wait_for(v2.funding_row(None, 'X'), .01)          # the only waiter times out
+            gate.set(); await asyncio.sleep(0); await asyncio.sleep(0)
+            await v2.FUNDING_INFLIGHT['X']                                      # task completes with no waiters
+            self.assertIn('X', v2.FUNDING_CACHE)
+            self.assertEqual(await v2.funding_row(None, 'X'), dict(instId='X', ts='5', fundingTime='9'))   # next tick: cache
+        self.assertEqual(calls, [1])
+
+    async def test_invalid_row_not_cached(self):
+        async def bad(client, path, params): return [dict(instId='X', fundingTime='9')]      # no source ts
+        with patch.object(v2, 'okx_get', bad):
+            await v2.funding_row(None, 'X')
+        self.assertNotIn('X', v2.FUNDING_CACHE)

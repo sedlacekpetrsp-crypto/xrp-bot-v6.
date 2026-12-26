@@ -651,7 +651,8 @@ FUNDING_INFLIGHT={}      # instId -> shared task (de-duplicates concurrent V2/V3
 
 
 def cache_funding(inst_id,row):
-    if isinstance(row,dict) and row.get('instId')==inst_id: FUNDING_CACHE[inst_id]=(row,time.monotonic())
+    if isinstance(row,dict) and row.get('instId')==inst_id and funding_src(row) is not None:
+        FUNDING_CACHE[inst_id]=(row,time.monotonic())
 
 
 async def funding_row(client,inst_id):
@@ -664,12 +665,18 @@ async def funding_row(client,inst_id):
     task=FUNDING_INFLIGHT.get(inst_id)
     if task is None or task.done():
         # Bounded lifetime: the shared fetch ends within FUNDING_TASK_MAX even with no waiters left.
-        task=asyncio.ensure_future(asyncio.wait_for(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}),FUNDING_TASK_MAX))
+        async def fetch():
+            rows=await asyncio.wait_for(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}),FUNDING_TASK_MAX)
+            # Cache write INSIDE the bounded task (Dot V4-CAPACITY-R3): a late answer after every
+            # waiter timed out still refreshes the cache; only a valid matching row is stored.
+            if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id and funding_src(rows[0]) is not None:
+                cache_funding(inst_id,rows[0])
+            return rows
+        task=asyncio.ensure_future(fetch())
         task.add_done_callback(lambda t: t.cancelled() or t.exception())   # consume errors of abandoned shared fetches
         FUNDING_INFLIGHT[inst_id]=task
     rows=await asyncio.shield(task)    # one waiter's timeout does not cancel the shared fetch
-    if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id:
-        cache_funding(inst_id,rows[0]); return rows[0]
+    if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id: return rows[0]   # cached inside the task
     return None
 
 
