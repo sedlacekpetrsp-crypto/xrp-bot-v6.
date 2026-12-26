@@ -449,7 +449,7 @@ def nav_event(new,now,leg):
 
 def nav_upsert_sql(table):
     return (f"INSERT INTO {table} AS t VALUES (%s,%s::jsonb) ON CONFLICT (id) DO UPDATE SET event = t.event || jsonb_build_object("
-            f"'points', COALESCE(t.event->'points','[]'::jsonb) || EXCLUDED.event->'points', "
+            f"'points', COALESCE(t.event->'points','[]'::jsonb) || COALESCE(EXCLUDED.event->'points','[]'::jsonb), "
             f"'incomplete', COALESCE((t.event->>'incomplete')::int,0)+COALESCE((EXCLUDED.event->>'incomplete')::int,0))")
 
 
