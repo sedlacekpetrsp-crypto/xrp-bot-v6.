@@ -150,18 +150,29 @@ def mark(s,quotes):
     return s['cash']+sum(pnl(p,exit_fill(quotes[k],p['side'])) for k,p in s['positions'].items())
 
 
-def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
-    """Pure deterministic live-forward tick. State + events committed atomically by caller."""
+def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_only=False):
+    """Pure deterministic live-forward tick. State + events committed atomically by caller.
+    Two clocks (owner-approved 2026-12-26, Dot #179 MAJOR 2): exits run on last_exit_tick
+    (own fast exit loop, exits_only=True, never opens), entries on last_tick (full tick).
+    A full tick older than the last exit tick still evaluates entries but skips exits."""
     s=copy.deepcopy(state); events=[]
     symbols=SYMBOLS if symbols is None else tuple(symbols)
     if s.get('build')!=(build or BUILD): raise ValueError('State version mismatch')
-    if now<=s['last_tick']: return s,events
+    exit_clock=s.get('last_exit_tick',s['last_tick'])
+    if exits_only:
+        if now<=exit_clock: return s,events
+    elif now<=s['last_tick']: return s,events
+    run_exits=now>exit_clock
     if s['started_at'] is None: s['started_at']=now
     quotes={k:q for k in symbols if (q:=valid_quote(raw_quotes.get(k),now)) is not None}
     def rejection(reason): s['rejected'][reason]=s['rejected'].get(reason,0)+1
     day=datetime.fromtimestamp(now/1000,timezone.utc).date().isoformat()
     daily=s['daily'].setdefault(day,{'closed':0,'eligible':0,'net_pnl':0.,'incomplete_cost':0,'signals':0,'observed_pairs':0})
-    for k in sorted(s['positions']):
+    if not run_exits:
+        # Stale for exits: keep only the earliest funding boundary (order-independent).
+        for k,p in s['positions'].items():
+            if isinstance(funding.get(k),int): p['funding_boundary']=min(p['funding_boundary'],funding[k])
+    for k in (sorted(s['positions']) if run_exits else ()):
         p=s['positions'][k]; q=quotes.get(k)
         # Funding is independent of quote availability. Persist the earliest
         # observed boundary before any depth/freshness return.
@@ -202,10 +213,12 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
                            cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),funding_verified_at_close=not funding_unverified,reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
                            signal_close=p['signal_close'],entry_at=p['entry_at']))
         del s['positions'][k]
+    if run_exits: s['last_exit_tick']=now
     equity=mark(s,quotes)
     if equity is not None:
         s['peak']=max(s['peak'],equity); s['max_dd']=max(s['max_dd'],1-equity/s['peak'])
         if s['max_dd']>=MAX_DD: s['halted']=True
+    if exits_only: return s,events
     # Do not open more risk on stale marks, under halt or after observation window.
     candidates=[]
     for k in symbols:
@@ -286,11 +299,11 @@ def init_db(url):
         conn.execute(f'INSERT INTO {STATE_TABLE} VALUES (1,%s::jsonb) ON CONFLICT DO NOTHING',(json.dumps(initial(),allow_nan=False),))
 
 
-def commit_tick(url,quotes,signals,funding,now):
+def commit_tick(url,quotes,signals,funding,now,exits_only=False):
     with connect(url) as conn:
         row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
-        s,events=advance(row[0],quotes,signals,funding,now)
+        s,events=advance(row[0],quotes,signals,funding,now,exits_only=exits_only)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(s,allow_nan=False),))
     return s
@@ -467,6 +480,31 @@ async def held_tick(client,legs):
     return quotes,funding,now
 
 
+EXIT_PERIOD=5.
+
+
+async def exit_loop(runtime,url,client,legs_of,read=None,commit=None):
+    """Independent exit cadence (owner-approved 2026-12-26; Dot #179 MAJOR 2): every
+    EXIT_PERIOD s read held positions from DB, observe fresh funding + bulk ticker and commit
+    an exits-only tick (own clock, never opens). Slow/hanging entry capture cannot delay it."""
+    read=read or read_state; commit=commit or commit_tick
+    while True:
+        try:
+            st=await asyncio.to_thread(read,url) or {}
+            if st.get('positions'):
+                pq,pf,pnow=await held_tick(client,await legs_of(st))
+                runtime.update(state=await asyncio.to_thread(commit,url,pq,{},pf,pnow,True),exit_verified_at=pnow,exit_error=None)
+        except asyncio.CancelledError: raise
+        except Exception as exc: runtime.update(exit_error=type(exc).__name__)
+        await asyncio.sleep(EXIT_PERIOD)
+
+
+async def stop_task(task):
+    task.cancel()
+    try: await task
+    except BaseException: pass
+
+
 def read_state(url):
     with connect(url) as conn:
         row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1').fetchone()
@@ -533,36 +571,34 @@ async def worker(runtime,url):
         while True:
             try:
                 async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=8,max_keepalive_connections=4)) as client:
-                    while True:
-                        if not ready: await asyncio.to_thread(init_db,url);ready=True
-                        # Restore own persisted ban on restart and respect live shared
-                        # guard; never invoke even a single provider request under cooldown.
-                        if pending_cooldown:
-                            await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
-                            pending_cooldown=0.
-                        deadline=max(await asyncio.to_thread(read_cooldown,url),market.blocked['binance'])
-                        spot_banned=deadline>time.time()
-                        if spot_banned:
-                            # Restore the persisted Binance ban into the shared guard: spot candle
-                            # requests then fail before any network call. V2 keeps managing open
-                            # OKX positions (quotes/funding) instead of sleeping through the ban.
-                            market.blocked['binance']=max(market.blocked['binance'],deadline)
-                            await asyncio.to_thread(persist_cooldown,url,deadline)
-                        # Exit-only pre-tick (no signals -> no entries); held pairs read from DB so it
-                        # also works right after a restart. A failure here must not block the full tick.
-                        try:
-                            held=(await asyncio.to_thread(read_state,url) or {}).get('positions') or {}
-                            if held:
-                                insts=await instruments(client)
-                                pq,pf,pnow=await held_tick(client,{k:(INST[k],insts[k]) for k in held if k in insts and k in INST})
-                                runtime.update(state=await asyncio.to_thread(commit_tick,url,pq,{},pf,pnow))
-                        except asyncio.CancelledError: raise
-                        except Exception as exc: runtime.update(last_error='ExitPreTick:'+type(exc).__name__)
-                        quotes,signals,funding,now=await capture(client)
-                        state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
-                        runtime.update(status=('WAIT_API_COOLDOWN' if spot_banned else 'RUNNING') if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',
-                                       state=state,last_error='BinanceSpotCooldown' if spot_banned else None,verified_at=int(time.time()*1000))
-                        await asyncio.sleep(20)
+                    async def legs_of(st):
+                        insts=await instruments(client)
+                        return {k:(INST[k],insts[k]) for k in st['positions'] if k in insts and k in INST}
+                    exits=None
+                    try:
+                        while True:
+                            if not ready: await asyncio.to_thread(init_db,url);ready=True
+                            if exits is None or exits.done(): exits=asyncio.create_task(exit_loop(runtime,url,client,legs_of))
+                            # Restore own persisted ban on restart and respect live shared
+                            # guard; never invoke even a single provider request under cooldown.
+                            if pending_cooldown:
+                                await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
+                                pending_cooldown=0.
+                            deadline=max(await asyncio.to_thread(read_cooldown,url),market.blocked['binance'])
+                            spot_banned=deadline>time.time()
+                            if spot_banned:
+                                # Restore the persisted Binance ban into the shared guard: spot candle
+                                # requests then fail before any network call. V2 keeps managing open
+                                # OKX positions (quotes/funding) instead of sleeping through the ban.
+                                market.blocked['binance']=max(market.blocked['binance'],deadline)
+                                await asyncio.to_thread(persist_cooldown,url,deadline)
+                            quotes,signals,funding,now=await capture(client)
+                            state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
+                            runtime.update(status=('WAIT_API_COOLDOWN' if spot_banned else 'RUNNING') if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',
+                                           state=state,last_error='BinanceSpotCooldown' if spot_banned else None,verified_at=int(time.time()*1000))
+                            await asyncio.sleep(20)
+                    finally:
+                        if exits is not None: await stop_task(exits)
             except asyncio.CancelledError: raise
             except Exception as exc:
                 runtime.update(status='WAIT_DATA_OR_DB',last_error=type(exc).__name__)

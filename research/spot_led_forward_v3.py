@@ -92,13 +92,17 @@ def funnel_update(s, signals, now):
             if ok: f[name] += 1
 
 
-def advance(state, quotes, signals, funding, now):
+def advance(state, quotes, signals, funding, now, exits_only=False):
     s = copy.deepcopy(state)
     if s.get('build') != BUILD: raise ValueError('State version mismatch')
-    # Same monotonic guard as v2.advance: a stale/out-of-order tick changes nothing (funnel included).
-    if now <= s.get('last_tick', 0): return s, []
-    funnel_update(s, signals, now)
-    s, events = v2.advance(dict(s, build=v2.BUILD), quotes, signals, funding, now, symbols=s['universe'], build=v2.BUILD)
+    # Same monotonic guards as v2.advance (separate exit/entry clocks); funnel only on full ticks.
+    if exits_only:
+        if now <= s.get('last_exit_tick', s.get('last_tick', 0)): return s, []
+    else:
+        if now <= s.get('last_tick', 0): return s, []
+        funnel_update(s, signals, now)
+    s, events = v2.advance(dict(s, build=v2.BUILD), quotes, signals, funding, now, symbols=s['universe'], build=v2.BUILD,
+                           exits_only=exits_only)
     s['build'] = BUILD
     return s, events
 
@@ -131,11 +135,11 @@ def save_universe(url, symbols, meta, now):
         return s
 
 
-def commit_tick(url, quotes, signals, funding, now):
+def commit_tick(url, quotes, signals, funding, now, exits_only=False):
     with v2.connect(url) as conn:
         row = conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
-        s, events = advance(row[0], quotes, signals, funding, now)
+        s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
     return s
@@ -268,6 +272,11 @@ async def persist_spot_cooldown(url):
     if deadline > time.time(): await asyncio.to_thread(v2.persist_cooldown, url, deadline)
 
 
+async def legs_from_state(st):
+    meta = st.get('universe_meta') or {}
+    return {k: (meta[k]['inst'], {a: meta[k][a] for a in ('ct', 'lot', 'min')}) for k in st['positions'] if k in meta}
+
+
 async def worker(runtime, url):
     import httpx
     ready = False
@@ -275,34 +284,30 @@ async def worker(runtime, url):
         while True:
             try:
                 async with httpx.AsyncClient(timeout=8., limits=httpx.Limits(max_connections=12, max_keepalive_connections=6)) as client:
-                    while True:
-                        if not ready:
-                            await asyncio.to_thread(v2.init_db, url)  # shared durable cooldown row exists
-                            await asyncio.to_thread(init_db, url); ready = True
-                        await persist_spot_cooldown(url)
-                        await sync_spot_cooldown(url)
-                        state = await asyncio.to_thread(read_state, url)
-                        if not state.get('universe'):
-                            symbols, meta = await build_universe(client, int(time.time()*1000))
-                            state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
-                        universe = state['universe']
-                        meta = await refresh_meta(client, universe, state['universe_meta'])
-                        if state['positions']:
-                            try:  # exit-only pre-tick (OKX only); failure must not block the full tick
-                                legs = {k: (meta[k]['inst'], {a: meta[k][a] for a in ('ct', 'lot', 'min')}) for k in state['positions'] if k in meta}
-                                pq, pf, pnow = await v2.held_tick(client, legs)
-                                state = await asyncio.to_thread(commit_tick, url, pq, {}, pf, pnow)
-                                runtime.update(state=state)
-                            except asyncio.CancelledError:
-                                raise
-                            except Exception as exc:
-                                runtime.update(last_error='ExitPreTick:'+type(exc).__name__)
-                        quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
-                                                                      on_ban=lambda: persist_spot_cooldown(url))
-                        state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
-                        runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
-                                       last_error=None, verified_at=int(time.time()*1000))
-                        await asyncio.sleep(20)
+                    exits = None
+                    try:
+                        while True:
+                            if not ready:
+                                await asyncio.to_thread(v2.init_db, url)  # shared durable cooldown row exists
+                                await asyncio.to_thread(init_db, url); ready = True
+                            if exits is None or exits.done():
+                                exits = asyncio.create_task(v2.exit_loop(runtime, url, client, legs_from_state, read=read_state, commit=commit_tick))
+                            await persist_spot_cooldown(url)
+                            await sync_spot_cooldown(url)
+                            state = await asyncio.to_thread(read_state, url)
+                            if not state.get('universe'):
+                                symbols, meta = await build_universe(client, int(time.time()*1000))
+                                state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
+                            universe = state['universe']
+                            meta = await refresh_meta(client, universe, state['universe_meta'])
+                            quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
+                                                                          on_ban=lambda: persist_spot_cooldown(url))
+                            state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
+                            runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
+                                           last_error=None, verified_at=int(time.time()*1000))
+                            await asyncio.sleep(20)
+                    finally:
+                        if exits is not None: await v2.stop_task(exits)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:

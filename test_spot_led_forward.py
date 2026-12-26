@@ -504,46 +504,66 @@ class ExitPreTickTests(unittest.IsolatedAsyncioTestCase):
         s,e=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':dict(close=T,side=1)},f,now)
         self.assertEqual(e,[]);self.assertEqual(s['rejected'].get('signal_time_unknown'),1)
 
-    async def test_worker_pretick_after_restart_uses_db_positions(self):
-        import asyncio, httpx
+    async def test_exit_loop_reads_db_and_commits_exits_only(self):
+        import asyncio
         from unittest.mock import patch, AsyncMock, Mock
-        from market_data import MarketData
-        class Client:
-            async def __aenter__(self): return self
-            async def __aexit__(self,*args): return False
-        order=[]
-        held=AsyncMock(side_effect=lambda c,legs:(order.append(('held',sorted(legs))) or ({'BTCUSDT':'q'},{'BTCUSDT':123},T)))
-        capture=AsyncMock(side_effect=lambda c:(order.append(('capture',)) or ({},{},{},T+1)))
-        commit=Mock(side_effect=lambda url,q,sig,f,now:(order.append(('commit',q,sig,f,now)) or {'fresh_quotes':1,'positions':{}}))
-        async def fake_instruments(client): return {'BTCUSDT':self.INST}
-        async def stop_sleep(delay): raise asyncio.CancelledError
+        calls=[]
+        held=AsyncMock(return_value=({'BTCUSDT':'q'},{'BTCUSDT':123},T))
+        commit=Mock(side_effect=lambda *a:(calls.append(a) or {'positions':{}}))
+        async def legs_of(st): return {k:('X',self.INST) for k in st['positions']}
+        async def stop_sleep(d): raise asyncio.CancelledError
         rt={'state':None}
-        with patch('market_data.market',MarketData()),patch.object(httpx,'AsyncClient',return_value=Client()),patch.object(b,'init_db'),\
-             patch.object(b,'read_cooldown',return_value=0.),patch.object(b,'read_state',return_value={'positions':{'BTCUSDT':{}}}),\
-             patch.object(b,'instruments',fake_instruments),patch.object(b,'held_tick',held),patch.object(b,'capture',capture),\
-             patch.object(b,'commit_tick',commit),patch.object(asyncio,'sleep',side_effect=stop_sleep):
-            with self.assertRaises(asyncio.CancelledError): await b.worker(rt,'db')
-        self.assertEqual(order[0],('held',['BTCUSDT']))
-        self.assertEqual(order[1],('commit',{'BTCUSDT':'q'},{},{'BTCUSDT':123},T))
-        self.assertEqual(order[2],('capture',))
+        with patch.object(b,'held_tick',held),patch.object(asyncio,'sleep',side_effect=stop_sleep):
+            with self.assertRaises(asyncio.CancelledError):
+                await b.exit_loop(rt,'db',None,legs_of,read=lambda url:{'positions':{'BTCUSDT':{}}},commit=commit)
+        self.assertEqual(calls,[('db',{'BTCUSDT':'q'},{},{'BTCUSDT':123},T,True)]);self.assertEqual(rt['exit_verified_at'],T)
 
-    async def test_worker_pretick_failure_does_not_block_full_tick(self):
-        import asyncio, httpx
-        from unittest.mock import patch, AsyncMock, Mock
-        from market_data import MarketData
-        class Client:
-            async def __aenter__(self): return self
-            async def __aexit__(self,*args): return False
-        capture=AsyncMock(return_value=({},{},{},T+1));commit=Mock(return_value={'fresh_quotes':1,'positions':{}})
-        async def fake_instruments(client): return {'BTCUSDT':self.INST}
-        async def stop_sleep(delay): raise asyncio.CancelledError
+    async def test_exit_loop_failure_recorded_and_loop_continues(self):
+        import asyncio
+        from unittest.mock import patch, AsyncMock
+        n=[]
+        async def legs_of(st): return {}
+        async def sleep(d):
+            n.append(d)
+            if len(n)==2: raise asyncio.CancelledError
         rt={}
-        with patch('market_data.market',MarketData()),patch.object(httpx,'AsyncClient',return_value=Client()),patch.object(b,'init_db'),\
-             patch.object(b,'read_cooldown',return_value=0.),patch.object(b,'read_state',return_value={'positions':{'BTCUSDT':{}}}),\
-             patch.object(b,'instruments',fake_instruments),patch.object(b,'held_tick',AsyncMock(side_effect=RuntimeError('OKX cooldown'))),\
-             patch.object(b,'capture',capture),patch.object(b,'commit_tick',commit),patch.object(asyncio,'sleep',side_effect=stop_sleep):
-            with self.assertRaises(asyncio.CancelledError): await b.worker(rt,'db')
-        capture.assert_awaited_once();commit.assert_called_once()
+        with patch.object(b,'held_tick',AsyncMock(side_effect=RuntimeError('OKX cooldown'))),patch.object(asyncio,'sleep',side_effect=sleep):
+            with self.assertRaises(asyncio.CancelledError):
+                await b.exit_loop(rt,'db',None,legs_of,read=lambda url:{'positions':{'BTCUSDT':{}}},commit=lambda *a:None)
+        self.assertEqual(rt['exit_error'],'RuntimeError');self.assertEqual(n,[b.EXIT_PERIOD,b.EXIT_PERIOD])
+
+    def test_workers_start_independent_exit_task(self):
+        import inspect
+        from research import spot_led_forward_v3 as v3
+        for src in (inspect.getsource(b.worker),inspect.getsource(v3.worker)):
+            self.assertIn('exit_loop(',src);self.assertIn('stop_task(exits)',src);self.assertNotIn('held_tick',src)
+
+
+class TwoClockTests(unittest.TestCase):
+    """Owner-approved 2026-12-26: separate exit/entry clocks."""
+    def opened(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        return observed_until(s,now+b.HOLD,f),now+b.HOLD,f
+
+    def test_exits_only_never_opens_and_has_own_clock(self):
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(T+5000)},{'BTCUSDT':signal(T,1)},{'BTCUSDT':T+9*3600000},T+5000,exits_only=True)
+        self.assertEqual(s['positions'],{});self.assertEqual(s['last_tick'],0);self.assertEqual(s['last_exit_tick'],T+5000)
+
+    def test_late_full_tick_after_exit_tick_keeps_entries_skips_exits(self):
+        s,due,f=self.opened()
+        z,e=b.advance(s,{'BTCUSDT':quote(due+5000,101,101.01)},{},f,due+5000,exits_only=True)
+        self.assertEqual([x['kind'] for x in e],['CLOSE'])
+        # full tick captured earlier (now < last_exit_tick) but newer than last entry tick: entries still evaluated
+        nxt=(due//b.STEP+1)*b.STEP
+        z2,_=b.advance(dict(z,last_exit_tick=nxt+60000),{'ETHUSDT':quote(nxt+5000)},{'ETHUSDT':signal(nxt,1)},{'ETHUSDT':nxt+9*3600000},nxt+5000,symbols=('BTCUSDT','ETHUSDT'))
+        self.assertIn('ETHUSDT',z2['positions']);self.assertEqual(z2['last_exit_tick'],nxt+60000)
+
+    def test_stale_exit_tick_ignored(self):
+        s,due,f=self.opened()
+        z,_=b.advance(s,{},{},{},due+9000,exits_only=True)
+        z2,e=b.advance(z,{'BTCUSDT':quote(due+5000,101,101.01)},{},f,due+5000,exits_only=True)
+        self.assertEqual(e,[]);self.assertEqual(z2,z)
 
 
 class DotPR179Tests(unittest.IsolatedAsyncioTestCase):
