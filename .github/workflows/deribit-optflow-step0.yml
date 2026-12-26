@@ -21,8 +21,8 @@ jobs:
         with: {python-version: '3.13'}
       - name: Offline tests
         run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_deribit_optflow_step0.py
-      - name: Verify frozen protocol + code hashes
-        run: sha256sum -c research/deribit_optflow_step0/FROZEN.sha256
+      - name: Verify frozen protocol + code hashes (DODATEK 1)
+        run: sha256sum -c research/deribit_optflow_step0/FROZEN_D1.sha256
       - name: Step 0 (Deribit opční obchody po dnech + Binance spot 1d; bez cen od D 00:00)
         run: python -I research/deribit_optflow_step0/audit.py run --outdir research/deribit_optflow_step0/run
       - name: Recount from panel

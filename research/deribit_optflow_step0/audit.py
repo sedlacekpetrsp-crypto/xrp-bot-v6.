@@ -26,8 +26,9 @@ Z_TH = 1.0
 LAGS = 10
 HOLD_FRAC = 0.20
 GATE_COV, GATE_DEV, GATE_HOLD, GATE_RHO, MIN_PAIRS = 0.95, 300, 75, 0.5, 100
-CONTROLS = ("ret1d", "ret5d", "rng", "tf1d", "dvol_opt")
-COLS = ["asset", "D", "seg", "state", "n_trades", "CB", "PB", "flow", "z", "s"] + list(CONTROLS)
+CONTROLS = ("ret1d", "ret5d", "rng", "tf1d", "tbuy_opt")   # DODATEK 1: přejmenováno z dvol_opt (jen taker-buy notional)
+COLS = ["asset", "D", "seg", "state", "n_trades", "CB", "PB", "block", "flow", "z", "s"] + list(CONTROLS)
+VERIFY_DAYS, VERIFY_SEED = 20, 20261227                 # DODATEK 1: nezávislá hodinová kontrola úplnosti
 DERIBIT = ("https://history.deribit.com/api/v2/public/get_last_trades_by_currency_and_time"
            "?currency={c}&kind=option&start_timestamp={s}&end_timestamp={e}&count=1000&sorting=asc")
 BINANCE = "https://data.binance.vision/data/spot/monthly/klines/{sym}/1d/{sym}-1d-{y}-{m:02d}.zip"
@@ -60,29 +61,43 @@ def opt_type(instrument):
     return t if t in ("C", "P") else None
 
 
+def valid_trade(t):
+    """DODATEK 1: fail-closed schéma jednoho obchodu."""
+    try:
+        tid, ts = t["trade_id"], t["timestamp"]
+        if not isinstance(tid, str) or not tid or isinstance(ts, bool) or not isinstance(ts, int):
+            return False
+        if t["direction"] not in ("buy", "sell") or opt_type(t["instrument_name"]) is None:
+            return False
+        amount, idx = float(t["amount"]), float(t["index_price"])
+        return math.isfinite(amount) and math.isfinite(idx) and amount > 0 and idx > 0
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def aggregate(trades, start_ms, end_ms):
-    """Obchody jednoho dne → dict (deduplikace trade_id, jen [start, end))."""
+    """Obchody jednoho dne → dict (deduplikace trade_id, jen [start, end)). Vadný záznam ⇒ None (den neúplný)."""
     seen, cb, pb, blk, n = set(), 0.0, 0.0, 0.0, 0
     for t in trades:
-        tid = t.get("trade_id")
-        ts = t.get("timestamp")
-        if tid in seen or ts is None or not (start_ms <= ts < end_ms):
+        if not valid_trade(t):
+            return None
+        tid, ts = t["trade_id"], t["timestamp"]
+        if tid in seen or not (start_ms <= ts < end_ms):
             continue
         seen.add(tid)
         n += 1
-        if t.get("direction") != "buy":
+        if t["direction"] != "buy":
             continue
-        ty = opt_type(t.get("instrument_name", ""))
-        notional = float(t.get("amount", 0.0)) * float(t.get("index_price", 0.0))
-        if not math.isfinite(notional) or notional < 0:
-            continue
-        if ty == "C":
+        notional = float(t["amount"]) * float(t["index_price"])
+        if opt_type(t["instrument_name"]) == "C":
             cb += notional
-        elif ty == "P":
+        else:
             pb += notional
         if t.get("block_trade_id"):
             blk += notional
-    return {"n_trades": n, "CB": cb, "PB": pb, "block": blk}
+    ids = sorted(seen)
+    return {"n_trades": n, "CB": cb, "PB": pb, "block": blk,
+            "ids_sha256": hashlib.sha256("\n".join(ids).encode()).hexdigest(), "ids": ids}
 
 
 def flow_of(cb, pb):
@@ -168,10 +183,10 @@ def _f(v):
 
 
 def stats(rows):
-    """rows: list dictů s klíči COLS (hodnoty str nebo čísla). Vrací souhrn + verdikt."""
+    """rows: list dictů s klíči COLS (hodnoty str nebo čísla). Vrací souhrn + verdikt (DODATEK 1)."""
     out = {"assets": {}, "gates": {}}
-    neff = {"dev": 0.0, "hold": 0.0}
     cov_ok, rho_ok = True, True
+    sig = {}
     for a in ASSETS:
         ra = sorted((r for r in rows if r["asset"] == a), key=lambda r: str(r["D"]))
         st = {}
@@ -183,20 +198,47 @@ def stats(rows):
             n = len(rs)
             complete = n - states.get("incomplete", 0)
             s = [int(float(r["s"])) for r in rs]
-            ne = n_eff(s)
-            neff[seg] += ne
             cov = complete / n if n else 0.0
             cov_ok = cov_ok and cov >= GATE_COV
+            tb = sum(_f(r["CB"]) + _f(r["PB"]) for r in rs if r["state"] != "incomplete")
+            bl = sum(_f(r["block"]) for r in rs if r["state"] != "incomplete")
             st[seg] = {"days": n, "states": states, "coverage": cov, "active": sum(1 for v in s if v),
-                       "long": sum(1 for v in s if v > 0), "short": sum(1 for v in s if v < 0), "n_eff": ne}
-        valid = [r for r in ra if r["state"] == "valid"]
-        z = [_f(r["z"]) for r in valid]
-        rho = {k: spearman(z, [_f(r[k]) for r in valid]) for k in CONTROLS}
-        for v in rho.values():
-            rho_ok = rho_ok and v is not None and abs(v) < GATE_RHO
-        st["rho"] = rho
+                       "long": sum(1 for v in s if v > 0), "short": sum(1 for v in s if v < 0),
+                       "n_eff_asset_descriptive": n_eff(s), "block_share": (bl / tb) if tb > 0 else None}
+            for r in rs:
+                sig.setdefault((seg, str(r["D"])), {})[a] = int(float(r["s"]))
+        for seg in ("dev", "hold"):
+            valid = [r for r in ra if r["state"] == "valid" and r["seg"] == seg]
+            z = [_f(r["z"]) for r in valid]
+            rho = {k: spearman(z, [_f(r[k]) for r in valid]) for k in CONTROLS}
+            if seg == "dev":
+                for v in rho.values():
+                    rho_ok = rho_ok and v is not None and abs(v) < GATE_RHO
+                st["rho_dev_gate"] = rho
+            else:
+                st["rho_hold_reused_descriptive"] = rho
         out["assets"][a] = st
+    neff, pooled = {}, {}
+    for seg in ("dev", "hold"):
+        ds = sorted(d for (sg, d) in sig if sg == seg)
+        sb = [sig[(seg, d)].get("BTC", 0) for d in ds]
+        se = [sig[(seg, d)].get("ETH", 0) for d in ds]
+        p = [x + y for x, y in zip(sb, se)]
+        any_act = [1 if (x or y) else 0 for x, y in zip(sb, se)]
+        n_act = sum(any_act)
+        acc = 0.0
+        for k in range(1, LAGS + 1):
+            r = autocorr(p, k)
+            if r <= 0:
+                break
+            acc += r
+        neff[seg] = min(float(n_act), n_act / (1 + 2 * acc)) if n_act else 0.0
+        both = sum(1 for x, y in zip(sb, se) if x and y)
+        pooled[seg] = {"days_any_active": n_act, "days_both_active": both,
+                       "both_same_direction": sum(1 for x, y in zip(sb, se) if x and y and x == y),
+                       "rho_sBTC_sETH": _pearson([float(x) for x in sb], [float(y) for y in se]) if len(ds) > 2 else None}
     out["n_eff"] = neff
+    out["pooled_calendar"] = pooled
     if not cov_ok:
         verdict = "DATA_NO-GO"
     elif neff["dev"] < GATE_DEV or neff["hold"] < GATE_HOLD:
@@ -245,7 +287,7 @@ def controls(spot, opt_tot, d):
     cur = opt_tot.get(d)
     base = [opt_tot.get(d - timedelta(days=k)) for k in range(2, 32)]
     if cur and cur > 0 and all(b is not None and b > 0 for b in base):
-        out["dvol_opt"] = math.log(cur / (sum(base) / len(base)))
+        out["tbuy_opt"] = math.log(cur / (sum(base) / len(base)))
     return out
 
 
@@ -273,6 +315,7 @@ def build_rows(asset, opt, spot, dlist):
         s = 0 if z is None or abs(z) < Z_TH else (1 if z > 0 else -1)
         row = {"asset": asset, "D": d.isoformat(), "seg": segment(d), "state": state,
                "n_trades": g["n_trades"] if g else 0, "CB": g["CB"] if g else 0.0, "PB": g["PB"] if g else 0.0,
+               "block": g["block"] if g else 0.0,
                "flow": flows[d], "z": z, "s": s}
         row.update(controls(spot, tot, d))
         rows.append(row)
@@ -302,8 +345,8 @@ def _get(url, tries=6):
     raise RuntimeError("fetch failed: " + url)
 
 
-def fetch_day(c, d):
-    s, e = day_ms(d), day_ms(d) + DAY_MS
+def fetch_window(c, s, e):
+    """Obchody [s, e) se stránkováním po čase (včetně), fail closed: (agregát|None, hashe stránek)."""
     trades, hashes, start = [], [], s
     try:
         for _ in range(2000):
@@ -312,19 +355,41 @@ def fetch_day(c, d):
                 return None, hashes
             hashes.append(hashlib.sha256(raw).hexdigest())
             res = json.loads(raw)["result"]
-            page = res.get("trades", [])
+            page, more = res["trades"], res["has_more"]
+            if not isinstance(page, list) or not isinstance(more, bool):
+                return None, hashes
             trades.extend(page)
-            if not res.get("has_more"):
+            if not more:
                 g = aggregate(trades, s, e)
+                if g is None:
+                    return None, hashes
                 g["pages"] = len(hashes)
                 return g, hashes
-            last = page[-1]["timestamp"] if page else start
+            if not page or not valid_trade(page[-1]):
+                return None, hashes
+            last = page[-1]["timestamp"]
             if last <= start:                              # žádný posun (zacyklení na stejném ms) ⇒ fail closed
                 return None, hashes
             start = last
         return None, hashes
     except Exception:                                      # noqa: BLE001
         return None, hashes
+
+
+def fetch_day(c, d):
+    return fetch_window(c, day_ms(d), day_ms(d) + DAY_MS)
+
+
+def verify_day_hourly(c, d, ids):
+    """DODATEK 1: nezávislá cesta stránkování (24 hodinových oken) ⇒ shoda množiny trade_id se stažením po dni."""
+    got = set()
+    for h in range(24):
+        s = day_ms(d) + h * 3_600_000
+        g, _ = fetch_window(c, s, s + 3_600_000)
+        if g is None:
+            return False
+        got.update(g["ids"])
+    return got == set(ids)
 
 
 def fetch_spot(asset):
@@ -365,6 +430,7 @@ def run(outdir):
     dlist = days(D0, D1)
     tdays = days(FETCH0, D1 - timedelta(days=1))
     sources, rows, desc = {"deribit": {}, "binance": {}}, [], {}
+    verify, verify_ok = {}, True
     for a in ASSETS:
         opt = {}
         with cf.ThreadPoolExecutor(6) as ex:
@@ -373,7 +439,18 @@ def run(outdir):
                 d = futs[f]
                 g, hs = f.result()
                 opt[d] = g
-                sources["deribit"][f"{a}:{d.isoformat()}"] = {"pages": hs, "complete": g is not None}
+                sources["deribit"][f"{a}:{d.isoformat()}"] = {"pages": hs, "complete": g is not None,
+                                                              "n_ids": len(g["ids"]) if g else None,
+                                                              "ids_sha256": g["ids_sha256"] if g else None}
+        import random
+        sample = sorted(random.Random(VERIFY_SEED).sample([d for d in tdays if opt.get(d)], VERIFY_DAYS)) \
+            if sum(1 for d in tdays if opt.get(d)) >= VERIFY_DAYS else []
+        ver = {d.isoformat(): verify_day_hourly(a, d, opt[d]["ids"]) for d in sample}
+        verify[a] = {"days": len(ver), "match": sum(ver.values()), "detail": ver}
+        verify_ok = verify_ok and len(ver) == VERIFY_DAYS and all(ver.values())
+        for g in opt.values():
+            if g:
+                g.pop("ids", None)
         spot, src = fetch_spot(a)
         sources["binance"][a] = src
         rows += build_rows(a, opt, spot, dlist)
@@ -387,13 +464,17 @@ def run(outdir):
                    "spot_months_checksum_ok": sum(1 for x in src if x["checksum_ok"]), "spot_months": len(src)}
     write_panel(f"{outdir}/panel.csv.gz", rows)
     res = stats(read_panel(f"{outdir}/panel.csv.gz"))
+    res["completeness_verify"] = {"ok": verify_ok, "assets": verify}
+    if not verify_ok and res["verdict"] != "DATA_NO-GO":
+        res["verdict"] = "DATA_NO-GO"                       # DODATEK 1: nezávislá kontrola úplnosti selhala
+        res["gates"]["D1_coverage"] = False
     zb = {r["D"]: _f(r["z"]) for r in rows if r["asset"] == "BTC"}
     ze = {r["D"]: _f(r["z"]) for r in rows if r["asset"] == "ETH"}
     common = sorted(set(zb) & set(ze))
     res["descriptive"] = {"assets": desc, "rho_zBTC_zETH": spearman([zb[d] for d in common], [ze[d] for d in common]),
                           "z_lag1_autocorr": {a: autocorr([_f(r["z"]) for r in rows if r["asset"] == a and r["z"] is not None], 1)
                                               for a in ASSETS}}
-    res["protocol"] = "research/deribit_optflow_step0/PROTOCOL_STEP0.md"
+    res["protocol"] = "research/deribit_optflow_step0/PROTOCOL_STEP0.md (+ DODATEK 1)"
     res["generated_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with open(f"{outdir}/step0.json", "w") as f:
         json.dump(res, f, indent=2, sort_keys=True, default=str)
@@ -417,7 +498,10 @@ def recount(outdir):
     mine = stats(rows)
     with open(f"{outdir}/step0.json") as f:
         theirs = json.load(f)
-    keys = ("assets", "n_eff", "gates", "verdict")
+    if not theirs.get("completeness_verify", {}).get("ok", False) and mine["verdict"] != "DATA_NO-GO":
+        mine["verdict"] = "DATA_NO-GO"                      # verifikace úplnosti je síťová, přebírá se ze step0.json
+        mine["gates"]["D1_coverage"] = False
+    keys = ("assets", "n_eff", "pooled_calendar", "gates", "verdict")
     ok = all(_cmp(mine[k], theirs[k]) for k in keys)
     with open(f"{outdir}/recount.json", "w") as f:
         json.dump({"match": ok, "verdict": mine["verdict"], "n_eff": mine["n_eff"]}, f, indent=2)

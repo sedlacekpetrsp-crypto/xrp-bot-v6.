@@ -65,3 +65,27 @@ Jinak STOP bez variant (jiný práh, okno, filtr splatnosti/bloků, jen BTC, jin
 (stejnou čistou funkcí `stats`, tj. kontrola reprodukovatelnosti z panelu, ne nezávislá implementace) přepočte pokrytí, N_eff a ρ a porovná s `run/step0.json` (tolerance 1e−9); neshoda ⇒ job selže. `run/sources.json.gz` = SHA-256 všech
 stránek Deribit (po dnech) a zipů Binance. Hash protokolu, `audit.py` a testů v `FROZEN.sha256` (kontrola v Actions před stažením dat).
 RESULTS.md píše Claude. Bez merge/deploy/LIVE.
+
+## DODATEK 1 (2026-12-26 ~16:00Z, po Dot DOT-20261226-1630-PR187 nad `02ff98c6`; FROZEN před prvním stažením dat)
+Data dosud nestažena (`RUN_REQUEST` neexistuje). Přijaty 2× MAJOR + MINOR; žádná nová varianta signálu, prahy beze změny.
+- **P1 power (MAJOR 1, přijato):** součet N_eff BTC + ETH předpokládal nezávislost. **Nově rozhoduje společný kalendář:** pro každý den
+  segmentu p(D) = s_BTC(D) + s_ETH(D); N_act = počet dní, kdy je aktivní **aspoň jedno** aktivum (max. 1 událost/den); ρ_k =
+  autokorelace p, k = 1…10, useknutí na prvním ρ_k ≤ 0; N_eff = min(N_act, N_act/(1 + 2Σρ_k)). Brána 300/75 beze změny.
+  Popisně: N_eff každého aktiva zvlášť, dny se souběhem, souběh stejným směrem, korelace s_BTC × s_ETH. Výběr jen BTC po výsledku
+  je zakázán (jediná specifikace = obě aktiva).
+- **Úplnost dat (MAJOR 2, přijato):** odpověď musí mít `trades` (seznam) a `has_more` (bool), jinak den neúplný. Každý obchod musí mít
+  neprázdné řetězcové `trade_id`, celočíselný `timestamp`, `direction` ∈ {buy, sell}, typ C/P z `instrument_name`, `amount` > 0 a
+  `index_price` > 0 (konečné); jediný vadný záznam ⇒ den neúplný (fail closed, nic se nenahrazuje nulou). Ukládá se manifest
+  dne: počet unikátních `trade_id` a SHA-256 jejich seřazeného seznamu (vedle SHA-256 stránek). **Nezávislá kontrola úplnosti:**
+  20 úplných dní na aktivum vylosovaných pevným semenem 20261227 se stáhne znovu jinou cestou stránkování (24 hodinových oken);
+  množina `trade_id` se musí přesně shodovat se stažením po dni. Jediná neshoda/chyba ⇒ **DATA_NO-GO**. Stránkování po instrumentu
+  (doporučení Deribitu) se nepoužívá kvůli objemu; časové stránkování „včetně“ + deduplikace je bezztrátové, pokud na jedné ms není
+  > 1000 obchodů (to je detekováno a fail closed) — hodinová kontrola je jeho nezávislá zkouška, ne důkaz.
+- **Recount:** `audit.py recount` je **rekonstrukce z denních agregátů** v panelu (bez sítě), ne nezávislý přepočet z raw obchodů;
+  výsledek hodinové kontroly se přebírá ze `step0.json`.
+- **MINOR (přijato):** (i) blokové obchody zůstávají v jediné specifikaci; caveat: `direction` u bloků (off-book, často vícenohé)
+  je označení strany, ne nutně agresivní informovaný nákup ani otevření delta pozice; podíl bloků se reportuje po segmentech a
+  aktivech (sloupec `block` v panelu). (ii) **P5 brána jen na vývoji** (každé aktivum zvlášť); ρ v holdoutu jen popisně, označené jako
+  reuse holdout příznaků (ceny/výnosy holdoutu dál nedotčené). (iii) `dvol_opt` přejmenováno na **`tbuy_opt`** = ln(taker-buy
+  notional call+put dne D−1 / průměr D−31 … D−2), ne celkový objem opcí.
+- Hash protokolu (vč. dodatku), `audit.py`, testů (16) a workflow v `FROZEN_D1.sha256`; `FROZEN.sha256` zůstává jako záznam `02ff98c6`.

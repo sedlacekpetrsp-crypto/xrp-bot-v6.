@@ -87,7 +87,7 @@ def test_controls_no_lookahead():
     assert abs(c["ret5d"] - math.log(101 / 106)) < 1e-12
     assert abs(c["rng"] - math.log(1.1)) < 1e-12
     assert abs(c["tf1d"] - 0.1) < 1e-12
-    assert abs(c["dvol_opt"]) < 1e-12
+    assert abs(c["tbuy_opt"]) < 1e-12
 
 
 def _synthetic_rows():
@@ -118,6 +118,7 @@ def test_run_stats_and_recount_roundtrip(tmp_path):
     rows = _synthetic_rows()
     A.write_panel(tmp_path / "panel.csv.gz", rows)
     res = A.stats(A.read_panel(tmp_path / "panel.csv.gz"))
+    res["completeness_verify"] = {"ok": True}
     assert res["verdict"] in ("GO_FREEZE_PROTOCOL", "POWER_NO-GO", "OVERLAP_NO-GO", "DATA_NO-GO")
     (tmp_path / "step0.json").write_text(json.dumps(res, default=str))
     A.recount(str(tmp_path))
@@ -136,7 +137,7 @@ def test_gate_order_coverage_first():
     for a in A.ASSETS:
         for i, d in enumerate(A.days(A.D0, A.D1)):
             rows.append({"asset": a, "D": d.isoformat(), "seg": A.segment(d),
-                         "state": "incomplete" if i % 10 == 0 else "valid", "n_trades": "500", "CB": "1", "PB": "1",
+                         "state": "incomplete" if i % 10 == 0 else "valid", "n_trades": "500", "CB": "1", "PB": "1", "block": "0",
                          "flow": "0", "z": str((i % 5) - 2), "s": str(1 if i % 5 == 4 else 0),
                          **{k: str(i % 7) for k in A.CONTROLS}})
     assert A.stats(rows)["verdict"] == "DATA_NO-GO"
@@ -158,3 +159,74 @@ def test_fetch_day_pagination_and_failclosed():
     with mock.patch.object(A, "_get", mock.Mock(side_effect=RuntimeError("x"))):
         g, _ = A.fetch_day("BTC", d)
     assert g is None
+
+
+# ---------------------------------------------------------------- DODATEK 1 (Dot DOT-20261226-1630-PR187)
+def test_failclosed_schema():
+    ok = _t("1", 10, "BTC-X-1-C")
+    assert A.aggregate([ok], 0, 20) is not None
+    for bad in ({**ok, "trade_id": None}, {**ok, "trade_id": ""}, {**ok, "amount": 0}, {**ok, "index_price": None},
+                {**ok, "direction": "x"}, {**ok, "instrument_name": "BTC-PERPETUAL"}, {**ok, "timestamp": "10"}):
+        assert A.aggregate([ok, bad], 0, 20) is None
+
+
+def test_missing_has_more_failclosed():
+    d = date(2023, 1, 1)
+    page = {"result": {"trades": [_t("1", A.day_ms(d) + 1, "BTC-X-1-C")]}}
+    with mock.patch.object(A, "_get", lambda url: json.dumps(page).encode()):
+        g, _ = A.fetch_day("BTC", d)
+    assert g is None
+    page["result"]["has_more"] = "false"
+    with mock.patch.object(A, "_get", lambda url: json.dumps(page).encode()):
+        g, _ = A.fetch_day("BTC", d)
+    assert g is None
+
+
+def _rows_from_signals(sb, se, z_ctrl=None):
+    rows = []
+    for a, sig in (("BTC", sb), ("ETH", se)):
+        for i, d in enumerate(A.days(A.D0, A.D1)):
+            v = sig[i]
+            rows.append({"asset": a, "D": d.isoformat(), "seg": A.segment(d), "state": "valid", "n_trades": "500",
+                         "CB": "1", "PB": "1", "block": "0", "flow": "0", "z": str((i * 37 % 101) / 50 - 1),
+                         "s": str(v), **{k: str((i * 53 % 97) / 97) for k in A.CONTROLS}})
+    return rows
+
+
+def test_pooled_neff_identical_series_not_doubled():
+    n = (A.D1 - A.D0).days + 1
+    alt = [(1 if (i // 2) % 2 == 0 else -1) if i % 2 == 0 else 0 for i in range(n)]
+    res_same = A.stats(_rows_from_signals(alt, alt))
+    res_one = A.stats(_rows_from_signals(alt, [0] * n))
+    assert res_same["n_eff"] == res_one["n_eff"]          # shodná řada = žádné zdvojení vzorku
+    assert res_same["pooled_calendar"]["dev"]["days_both_active"] == res_same["pooled_calendar"]["dev"]["days_any_active"]
+    desc = sum(res_same["assets"][a]["dev"]["n_eff_asset_descriptive"] for a in A.ASSETS)
+    assert desc > res_same["n_eff"]["dev"]
+
+
+def test_p5_gate_dev_only():
+    n = (A.D1 - A.D0).days + 1
+    rows = _rows_from_signals([0] * n, [0] * n)
+    for r in rows:                                       # v holdoutu kontrola = z ⇒ |ρ| = 1, gate to nesmí vidět
+        if r["seg"] == "hold":
+            r["ret1d"] = r["z"]
+    res = A.stats(rows)
+    assert res["gates"]["P5_overlap"] is True
+    assert abs(res["assets"]["BTC"]["rho_hold_reused_descriptive"]["ret1d"] - 1.0) < 1e-12
+
+
+def test_verify_day_hourly():
+    d = date(2023, 1, 1)
+    s = A.day_ms(d)
+    trades = [_t(str(i), s + i * 3_600_000 + 5, "BTC-X-1-C") for i in range(24)]
+
+    def fake(url):
+        q = dict(x.split("=") for x in url.split("?")[1].split("&"))
+        lo, hi = int(q["start_timestamp"]), int(q["end_timestamp"])
+        return json.dumps({"result": {"trades": [t for t in trades if lo <= t["timestamp"] <= hi],
+                                      "has_more": False}}).encode()
+    with mock.patch.object(A, "_get", fake):
+        g, _ = A.fetch_day("BTC", d)
+        assert g["n_trades"] == 24
+        assert A.verify_day_hourly("BTC", d, g["ids"]) is True
+        assert A.verify_day_hourly("BTC", d, g["ids"] + ["extra"]) is False
