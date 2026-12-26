@@ -414,8 +414,13 @@ def ledger_events(prev,new,signals,quotes,now,symbols,leg):
     if 2000<=now-close_now<=ENTRY_WINDOW:
         # Window heartbeat (Dot #186 R3 data gate): proves this 5m entry window was observed by a full
         # tick; a window without it is a gap in the PIT stream (UNKNOWN), not "no signal".
-        ev.append(dict(id=f'window:{close_now}',kind='WINDOW',leg=leg,at=now,window=close_now,
-                       pairs_with_signal=sum(1 for k,g in (signals or {}).items() if g and k in symbols),terminal=True))
+        # Dot V4-EVALUATOR MAJOR 1: record WHICH symbol:bar were confirmed (any side incl. 0) vs the
+        # expected universe; retries merge the union (attempted vs completed), and the window mark
+        # (equity/cash) gives B a time-ordered NAV path (Dot MAJOR 3).
+        obs=sorted(k for k,g in (signals or {}).items() if g and k in symbols and int(g.get('close',0))==close_now)
+        ev.append(dict(id=f'window:{close_now}',kind='WINDOW',leg=leg,at=now,window=close_now,observed=obs,
+                       expected=len(symbols),equity=new.get('equity'),cash=new.get('cash'),
+                       open_positions=len(new.get('positions') or {}),attempts=1))
     for k in sorted(signals or {}):
         g=signals[k]
         if not g or k not in symbols or not int(g.get('side',0)): continue
@@ -429,6 +434,12 @@ def ledger_events(prev,new,signals,quotes,now,symbols,leg):
     return ev
 
 
+def window_upsert_sql(table):
+    return (f"INSERT INTO {table} AS t VALUES (%s,%s::jsonb) ON CONFLICT (id) DO UPDATE SET event = t.event || jsonb_build_object("
+            f"'observed', (SELECT COALESCE(jsonb_agg(DISTINCT x ORDER BY x), '[]'::jsonb) FROM jsonb_array_elements(COALESCE(t.event->'observed','[]'::jsonb) || COALESCE(EXCLUDED.event->'observed','[]'::jsonb)) x), "
+            f"'attempts', COALESCE((t.event->>'attempts')::int,1)+1, 'last_at', EXCLUDED.event->'at')")
+
+
 def signal_upsert_sql(table):
     return (f"INSERT INTO {table} AS t VALUES (%s,%s::jsonb) ON CONFLICT (id) DO UPDATE SET event = "
             f"CASE WHEN (t.event->>'terminal')::bool THEN t.event || jsonb_build_object('late_attempts', COALESCE((t.event->>'late_attempts')::int,0)+1) "
@@ -436,9 +447,9 @@ def signal_upsert_sql(table):
 
 
 def insert_events(conn,table,events):
-    up=signal_upsert_sql(table)
+    up,wu=signal_upsert_sql(table),window_upsert_sql(table)
     for e in events:
-        conn.execute(up if e['kind'] in ('SIGNAL','WINDOW') else f'INSERT INTO {table} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
+        conn.execute(up if e['kind']=='SIGNAL' else wu if e['kind']=='WINDOW' else f'INSERT INTO {table} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
 
 
 def publish_state(runtime,state,**kw):

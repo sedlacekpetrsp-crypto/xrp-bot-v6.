@@ -118,8 +118,11 @@ def adopt_universe(url):
         if s.get('universe'): return s
         src = conn.execute(f'SELECT state FROM {v3.STATE_TABLE} WHERE id=1').fetchone()
         if not src or not src[0].get('universe'): return s
+        now = int(time.time()*1000)
         s.update(universe=list(src[0]['universe']), universe_meta=src[0].get('universe_meta') or {},
-                 universe_from=f"{v3.BUILD} universe_at={src[0].get('universe_at')}")
+                 universe_from=f"{v3.BUILD} universe_at={src[0].get('universe_at')}",
+                 # Immutable pilot calendar anchor (protocol §5): next UTC midnight after adoption.
+                 pilot_start=(now//86_400_000+1)*86_400_000, protocol=PROTOCOL)
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
         return s
 
