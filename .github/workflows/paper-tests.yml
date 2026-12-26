@@ -1,0 +1,43 @@
+# PAPER test-only CI (návrh, ChatGPT review #177 6513406158).
+# Pouze testy: žádné objednávky, žádné Render/deploy kroky, žádné secrets ani privátní API.
+name: paper-tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: paper-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONHASHSEED: "0"
+      DATABASE_URL: ""
+      TRADING_MODE: PAPER
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Log exact SHA
+        run: |
+          set -euo pipefail
+          echo "github.sha=${GITHUB_SHA}"
+          echo "checked_out=$(git rev-parse HEAD)"
+          echo "pr_head_sha=${{ github.event.pull_request.head.sha }}"
+          echo "pr_base_sha=${{ github.event.pull_request.base.sha }}"
+      - name: Install test deps
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          python -m pip freeze
+      - name: Full pytest suite
+        run: |
+          set -euo pipefail
+          python -m pytest -q -p no:cacheprovider
