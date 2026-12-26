@@ -256,7 +256,8 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
                            cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),funding_verified_at_close=not funding_unverified,
                            quarantine_reason=None if not incomplete else 'funding_crossed' if funding_crossed else 'funding_gap' if p.get('funding_gap') else 'funding_unverified_at_close',reason=reason,
                            signal_close=p['signal_close'],entry_at=p['entry_at'],filled_at=p.get('filled_at'),
-                           hold_ms=now-p.get('filled_at',p['entry_at']),mfe_bps=p.get('mfe_bps'),mae_bps=p.get('mae_bps')))
+                           hold_ms=now-p.get('filled_at',p['entry_at']),mfe_bps=p.get('mfe_bps'),mae_bps=p.get('mae_bps'),
+                           stale_gap_ms=p.get('stale_gap_ms'),r3_missing=p.get('r3_missing')))
         del s['positions'][k]
     if run_exits: s['last_exit_tick']=now
     equity=mark(s,quotes)
@@ -402,6 +403,36 @@ def commit_tick(url,quotes,signals,funding,now,exits_only=False):
         s['rev']=int(row[0].get('rev',0))+1   # Dot #183 MAJOR 2: monotonic revision under the row lock
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(s,allow_nan=False),))
     return s
+
+
+def ledger_events(prev,new,signals,quotes,now,symbols,leg):
+    """Per-leg PIT signal ledger (Dot #186 R2): one SIGNAL row per non-zero signal in the entry
+    window, in THIS leg's own event table and transaction (durable outbox, no cross-leg overwrite).
+    Counts unique ids only (last_ledger), retries in the same bar update the same row."""
+    out=new.get('last_tick_outcomes') or {}; seen=new.setdefault('last_ledger',{}); ev=[]
+    for k in sorted(signals or {}):
+        g=signals[k]
+        if not g or k not in symbols or not int(g.get('side',0)): continue
+        close=int(g['close'])
+        if close!=now//STEP*STEP or not 2000<=now-close<=ENTRY_WINDOW or close<=prev['last_signal'].get(k,0): continue
+        if close>seen.get(k,0): seen[k]=close; new['opportunities']=new.get('opportunities',0)+1
+        rq=(quotes or {}).get(k) or {}; o=out.get(k,'not_evaluated')
+        ev.append(dict(id=f'{k}:{close}:signal',kind='SIGNAL',leg=leg,symbol=k,at=now,signal_id=f'{k}:{close}',
+                       side=int(g['side']),received_at=g.get('received_at'),quote_time=rq.get('time'),
+                       bid=rq.get('bidPrice'),ask=rq.get('askPrice'),outcome=o,opened=o=='OPEN',terminal=o!='no_valid_quote'))
+    return ev
+
+
+def signal_upsert_sql(table):
+    return (f"INSERT INTO {table} AS t VALUES (%s,%s::jsonb) ON CONFLICT (id) DO UPDATE SET event = "
+            f"CASE WHEN (t.event->>'terminal')::bool THEN t.event || jsonb_build_object('late_attempts', COALESCE((t.event->>'late_attempts')::int,0)+1) "
+            f"ELSE EXCLUDED.event || jsonb_build_object('attempts', COALESCE((t.event->>'attempts')::int,1)+1, 'first_at', COALESCE(t.event->'first_at', t.event->'at')) END")
+
+
+def insert_events(conn,table,events):
+    up=signal_upsert_sql(table)
+    for e in events:
+        conn.execute(up if e['kind']=='SIGNAL' else f'INSERT INTO {table} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
 
 
 def publish_state(runtime,state,**kw):

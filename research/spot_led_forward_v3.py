@@ -142,7 +142,10 @@ def commit_tick(url, quotes, signals, funding, now, exits_only=False):
         wall = int(time.time()*1000)
         quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
         s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
-        for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
+        # Durable PIT signal ledger of the V3 leg, same transaction (Dot #186 R2); trading unchanged.
+        if not exits_only and s.get('last_tick') == now:
+            events = v2.ledger_events(row[0], s, signals, quotes, now, set(s.get('universe') or []), 'V3')+events
+        v2.insert_events(conn, EVENT_TABLE, events)
         s['rev'] = int(row[0].get('rev', 0))+1   # monotonic revision under the row lock (Dot #183 MAJOR 2)
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
     return s

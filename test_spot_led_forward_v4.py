@@ -8,7 +8,7 @@ STEP = v2.STEP
 
 
 def quote(t, bid=100., ask=100.01, depth=100.): return dict(time=t, bidPrice=bid, askPrice=ask, bidQty=depth, askQty=depth)
-def sig(close, side=1): return dict(close=close, side=side, received_at=close+2000)
+def sig(close, side=1): return dict(close=close, side=side, received_at=close+2000, spot_return=.003*side, perp_return=0., taker_buy_share=.7 if side > 0 else .3)
 
 
 def state():
@@ -19,7 +19,7 @@ class V4Tests(unittest.TestCase):
     def opened(self, side=1, px=100.):
         now = T+5000; f = {'BTCUSDT': now+8*3600000}
         s, e = b.advance(state(), {'BTCUSDT': quote(now, px, px+.01)}, {'BTCUSDT': sig(T, side)}, f, now)
-        self.assertEqual([x['kind'] for x in e], ['SIGNAL', 'OPEN']); self.assertTrue(e[0]['opened'])
+        self.assertEqual([x['kind'] for x in e], ['OPEN'])
         return s, now, f
 
     def test_net_bps_units_and_threshold(self):
@@ -84,12 +84,6 @@ class V4Tests(unittest.TestCase):
         s4, e = b.advance(s, {'BTCUSDT': quote(t, 100.25, 100.26)}, {'BTCUSDT': sig(nxt, 0)}, f, t)
         self.assertFalse([x for x in e if x['kind'] == 'CLOSE'])
 
-    def test_signal_ledger_records_unfilled(self):
-        now = T+5000; f = {'BTCUSDT': now+v2.HOLD+60000}   # inside funding buffer -> rejected
-        s, e = b.advance(state(), {'BTCUSDT': quote(now)}, {'BTCUSDT': sig(T)}, f, now)
-        self.assertEqual([x['kind'] for x in e], ['SIGNAL']); self.assertFalse(e[0]['opened'])
-        self.assertEqual(e[0]['signal_id'], f'BTCUSDT:{T}'); self.assertEqual(s['opportunities'], 1)
-
     def test_no_universe_no_action(self):
         s, e = b.advance(b.initial(), {'BTCUSDT': quote(T+5000)}, {'BTCUSDT': sig(T)}, {}, T+5000)
         self.assertEqual(e, [])
@@ -112,23 +106,6 @@ class V4Tests(unittest.TestCase):
 
 class DotPR186Tests(unittest.TestCase):
     """Dot DOT-20261226-1400-PR186."""
-    def test_no_quote_then_quote_same_bar_ledger_retry(self):
-        now = T+5000; f = {'BTCUSDT': now+8*3600000}
-        s, e = b.advance(state(), {}, {'BTCUSDT': sig(T)}, f, now)
-        self.assertEqual([x['kind'] for x in e], ['SIGNAL'])
-        self.assertEqual(e[0]['v4_outcome'], 'no_valid_quote'); self.assertFalse(e[0]['terminal'])
-        s, e2 = b.advance(s, {'BTCUSDT': quote(now+20000)}, {'BTCUSDT': sig(T)}, f, now+20000)
-        self.assertEqual([x['kind'] for x in e2], ['SIGNAL', 'OPEN'])
-        self.assertEqual(e2[0]['id'], e[0]['id']); self.assertTrue(e2[0]['opened']); self.assertTrue(e2[0]['terminal'])
-
-    def test_rejection_reason_and_v3_outcome_in_ledger(self):
-        now = T+5000; f = {'BTCUSDT': now+v2.HOLD+60000}
-        s, e = b.advance(state(), {'BTCUSDT': quote(now)}, {'BTCUSDT': sig(T)}, f, now, v3_outcomes={'BTCUSDT': 'funding_window'})
-        self.assertEqual(e[0]['v4_outcome'], 'funding_window'); self.assertEqual(e[0]['v3_outcome'], 'funding_window')
-        self.assertEqual(e[0]['quote_time'], now)
-        s, e = b.advance(state(), {'BTCUSDT': quote(now)}, {'BTCUSDT': sig(T)}, f, now)
-        self.assertEqual(e[0]['v3_outcome'], 'UNKNOWN')
-
     def test_no_net_trigger_after_funding_gap_even_with_new_observation(self):
         now = T+5000; f = {'BTCUSDT': now+8*3600000}
         s, _ = b.advance(state(), {'BTCUSDT': quote(now)}, {'BTCUSDT': sig(T)}, f, now)
@@ -153,7 +130,72 @@ class DotPR186Tests(unittest.TestCase):
         s, e = b.advance(s, {'BTCUSDT': quote(nxt+5000, 99.95, 99.96)}, {'BTCUSDT': dict(close=nxt, side=0)}, f, nxt+5000)
         self.assertEqual(s['positions']['BTCUSDT']['r3_missing'], 1)
 
-    def test_missed_events_are_unknown_not_no_fill(self):
-        ev = b.missed_events({'BTCUSDT': sig(T), 'ETHUSDT': sig(T, 0)}, T+5000, 'V4_QUEUE_FULL')
-        self.assertEqual(len(ev), 1); self.assertEqual(ev[0]['kind'], 'SIGNAL_MISSED')
-        self.assertTrue(ev[0]['v4_outcome'].startswith('UNKNOWN')); self.assertFalse(ev[0]['terminal'])
+
+
+def leg_tick(mod, st, quotes, signals, f, now, leg):
+    """Pure equivalent of a commit: advance + per-leg ledger (as commit_tick does)."""
+    new, ev = mod.advance(st, quotes, signals, f, now)
+    led = v2.ledger_events(st, new, signals, quotes, now, set(new['universe']), leg) if new.get('last_tick') == now else []
+    return new, led+ev
+
+
+class DotPR186R2Tests(unittest.TestCase):
+    """Dot DOT-20261226-1430-PR186-R2: per-leg ledgers, R3 persistence, audit trail."""
+    def test_v3_open_v4_no_quote_then_v4_open_legs_independent(self):
+        from research import spot_led_forward_v3 as v3
+        now = T+5000; f = {'BTCUSDT': now+8*3600000}; g = {'BTCUSDT': sig(T)}
+        s3 = v3.initial(); s3['universe'] = ['BTCUSDT', 'ETHUSDT']
+        s3, e3 = leg_tick(v3, s3, {'BTCUSDT': quote(now)}, g, f, now, 'V3')
+        s4, e4 = leg_tick(b, state(), {}, g, f, now, 'V4')
+        self.assertEqual((e3[0]['outcome'], e3[0]['leg']), ('OPEN', 'V3')); self.assertEqual(e4[0]['outcome'], 'no_valid_quote')
+        self.assertFalse(e4[0]['terminal'])
+        s3b, e3b = leg_tick(v3, s3, {'BTCUSDT': quote(now+20000)}, g, f, now+20000, 'V3')   # V3 consumed: no new V3 row
+        self.assertEqual([x for x in e3b if x['kind'] == 'SIGNAL'], [])
+        s4b, e4b = leg_tick(b, s4, {'BTCUSDT': quote(now+20000)}, g, f, now+20000, 'V4')
+        self.assertEqual([x['kind'] for x in e4b], ['SIGNAL', 'OPEN']); self.assertEqual(e4b[0]['id'], e4[0]['id'])
+        self.assertEqual(e4b[0]['leg'], 'V4'); self.assertNotIn('v3_outcome', e4b[0])
+        self.assertEqual(s4b['opportunities'], 1)        # unique id counted once despite retry
+
+    def test_v4_terminal_reject_does_not_touch_v3_leg(self):
+        from research import spot_led_forward_v3 as v3
+        now = T+5000; f = {'BTCUSDT': now+v2.HOLD+60000}; g = {'BTCUSDT': sig(T)}   # funding buffer -> reject
+        s4, e4 = leg_tick(b, state(), {'BTCUSDT': quote(now)}, g, f, now, 'V4')
+        self.assertEqual(e4[0]['outcome'], 'funding_window'); self.assertTrue(e4[0]['terminal'])
+        s3 = v3.initial(); s3['universe'] = ['BTCUSDT']
+        s3, e3 = leg_tick(v3, s3, {}, g, f, now, 'V3')
+        self.assertEqual(e3[0]['leg'], 'V3'); self.assertEqual(e3[0]['outcome'], 'no_valid_quote')
+
+    def test_r3_reversal_survives_newer_exit_tick(self):
+        now = T+5000; f = {'BTCUSDT': now+8*3600000}
+        s, _ = b.advance(state(), {'BTCUSDT': quote(now)}, {'BTCUSDT': sig(T)}, f, now)
+        nxt = T+STEP
+        for x in range(now+20000, nxt+6000, 20000):
+            s, _ = b.advance(s, {'BTCUSDT': quote(x, 100.005, 100.015)}, {}, f, x, exits_only=True)
+        s, e = b.advance(s, {'BTCUSDT': quote(nxt+6000, 100.005, 100.015)}, {}, f, nxt+6000, exits_only=True)   # newer exit tick
+        s, e = b.advance(s, {'BTCUSDT': quote(nxt+5000)}, {'BTCUSDT': sig(nxt, -1)}, f, nxt+5000)               # delayed full tick
+        self.assertFalse([x for x in e if x['kind'] == 'CLOSE']); self.assertIn('pending_r3', s['positions']['BTCUSDT'])
+        s, e = b.advance(s, {'BTCUSDT': quote(nxt+11000, 100.2, 100.21)}, {}, f, nxt+11000, exits_only=True)
+        self.assertEqual([x['reason'] for x in e if x['kind'] == 'CLOSE'], ['R3_REVERSAL'])
+        s, e = b.advance(s, {'BTCUSDT': quote(nxt+16000)}, {}, f, nxt+16000, exits_only=True)
+        self.assertEqual(e, [])
+
+    def test_missing_bar_counted_and_long_first_gap_in_close(self):
+        now = T+5000; f = {'BTCUSDT': now+8*3600000}
+        s, _ = b.advance(state(), {'BTCUSDT': quote(now)}, {'BTCUSDT': sig(T)}, f, now)
+        nxt = T+STEP
+        s, _ = b.advance(s, {'BTCUSDT': quote(nxt+5000)}, {}, f, nxt+5000)      # bar fully missing (sig None)
+        self.assertEqual(s['positions']['BTCUSDT']['r3_missing'], 1)
+        s, _ = b.advance(s, {'BTCUSDT': quote(nxt+25000)}, {}, f, nxt+25000)    # same bar again: counted once
+        self.assertEqual(s['positions']['BTCUSDT']['r3_missing'], 1)
+        s, e = b.advance(s, {'BTCUSDT': quote(nxt+30000, 98.9, 98.91)}, {}, f, nxt+30000, exits_only=True)
+        c = [x for x in e if x['kind'] == 'CLOSE'][0]
+        self.assertEqual(c['r3_missing'], 1); self.assertGreaterEqual(c['stale_gap_ms'], nxt+30000-(now+6000)-30000)
+        self.assertGreater(c['stale_gap_ms'], 0)
+
+    def test_late_confirmed_bar_undoes_missing(self):
+        now = T+5000; f = {'BTCUSDT': now+8*3600000}
+        s, _ = b.advance(state(), {'BTCUSDT': quote(now)}, {'BTCUSDT': sig(T)}, f, now)
+        nxt = T+STEP
+        s, _ = b.advance(s, {'BTCUSDT': quote(nxt+5000)}, {}, f, nxt+5000)
+        s, _ = b.advance(s, {'BTCUSDT': quote(nxt+25000)}, {'BTCUSDT': sig(nxt, 1)}, f, nxt+25000)
+        self.assertEqual(s['positions']['BTCUSDT']['r3_missing'], 0)
