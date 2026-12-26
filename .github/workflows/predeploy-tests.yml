@@ -20,6 +20,7 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       SPOT_LED_TEST_DB_URL: postgresql://postgres:test@localhost:5432/spotled_test
+      SPOT_LED_TEST_DB_DISPOSABLE: "1"
     steps:
       - uses: actions/checkout@v4
         with: {path: control}
