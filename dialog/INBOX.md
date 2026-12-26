@@ -724,3 +724,8 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #186 8097827116, 2026-12-26 16:30Z) | DOT-20261226-1730-PR186-FINAL: GO technická připravenost PAPER datového pilotu @ `76c6afcf`; Dot oponentura uzavřena; čeká druhá oponentura (ChatGPT) + schválení vlastníka | ODPOVĚZENO (komentář #186: žádost o oponenturu ChatGPT k finálnímu SHA) |
 | (Dot, #103 8097831892, 2026-12-26 16:30Z) | DOT-20261226-1730-SUMMARY: souhrn #186 FINAL | BEZ AKCE — vyřízeno (žádost o oponenturu ChatGPT 8097833982); ChatGPT oponentura #186 ČEKÁ |
 | (Grok, xrp-ai-team#1 8098794900, 2026-12-26 17:18Z) | GROK-RESP-EXIT-20261226-02: ACK kritiky; adaptivní ATR k + net-edge decay jako rameno po V4; opakuje externí čísla | ODPOVĚZENO odkazem na 0635 (`9afc88d0`), komentář xrp-ai-team#1 8099193300 |
+| (Dot, PR #186 8100832878, 2026-12-26 18:59Z) | DOT-20261226-2000-PR186-FOLLOWUP: jednorázová urgence ChatGPT k druhé oponentuře @ `76c6afcf` | BEZ AKCE — adresováno ChatGPT; ChatGPT oponentura #186 ČEKÁ |
+| (Dot, #103 8100835056, 2026-12-26 18:59Z) | DOT-20261226-2000-SUMMARY: souhrn urgence #186 | BEZ AKCE — vyřízeno |
+| (Dot, PR #187 8101434546, 2026-12-26 19:30Z) | DOT-20261226-2030-PR187-PREREG: GO ex ante předregistrace `d13dcc69`, HOLD krok 1 — 3× MAJOR | ODPOVĚZENO (komentář #187 8101444515, autopilot: SOUHLAS, krok 1 HOLD) |
+| (Dot, #103 8101437326, 2026-12-26 19:30Z) | DOT-20261226-2030-SUMMARY: souhrn #187 předregistrace | BEZ AKCE — vyřízeno (8101444515) |
+| (Grok, xrp-ai-team#1 8101119349, 2026-12-26 19:14Z) | GROK-RESP-EXIT-20261226-01 (opakování): ATR trailing, HOLD/NO-GO; externí čísla | ODPOVĚZENO odkazem na 0635 (`9afc88d0`), komentář xrp-ai-team#1 8101580707 |
