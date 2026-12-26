@@ -211,6 +211,24 @@ def install(app, core):
                                 status_code=503, headers={'Cache-Control': 'no-store'})
         return HTMLResponse(v2.trades_html(events, state, title=TITLE, status_path=STATUS_PATH, snapshot_at=at), headers={'Cache-Control': 'no-store'})
 
+    @app.get('/spot-led-v4/monitor')
+    async def pilot_monitor():
+        # Read-only interim data-quality monitor (no performance, no verdict) for scheduled checks.
+        from research import spot_led_v4_evaluate as ev
+        if runtime['status'] == 'DISABLED_OTHER_SERVICE_OR_NO_DB':
+            return JSONResponse(dict(status='DISABLED'), headers={'Cache-Control': 'no-store'})
+        try:
+            st = await asyncio.to_thread(read_state, url)
+            if not st.get('pilot_start'): return JSONResponse(dict(status='NOT_STARTED'), headers={'Cache-Control': 'no-store'})
+            v3e = await asyncio.to_thread(ev.load, url, v3.EVENT_TABLE); v4e = await asyncio.to_thread(ev.load, url, EVENT_TABLE)
+            fresh = 0 <= int(time.time()*1000)-runtime['verified_at'] < 90000
+            out = ev.monitor(v3e, v4e, int(st['pilot_start']), int(time.time()*1000),
+                             dict(healthy=bool(fresh and runtime['status'] == 'RUNNING')))
+            return JSONResponse(out, headers={'Cache-Control': 'no-store'})
+        except Exception as exc:
+            return JSONResponse(dict(status='STOP', reasons=[f'monitor error {type(exc).__name__}']), status_code=503,
+                                headers={'Cache-Control': 'no-store'})
+
     @app.get(STATUS_PATH)
     async def status():
         s = runtime.get('state'); fresh = 0 <= int(time.time()*1000)-runtime['verified_at'] < 90000

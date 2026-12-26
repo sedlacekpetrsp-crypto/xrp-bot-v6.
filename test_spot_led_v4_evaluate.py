@@ -159,3 +159,24 @@ class BoundaryGapAndMonitorTests(unittest.TestCase):
         v4b = v4+[sigrow('B', P0+DAY)]
         self.assertEqual(ev.monitor(v3+w, v4b+w+nav([], P0, now), P0, now)['status'], 'OK')
         self.assertEqual(ev.monitor([], [], P0, P0-1)['status'], 'NOT_STARTED')
+
+
+class MonitorR2Tests(unittest.TestCase):
+    """ChatGPT 8105897166: missing V4 row is never 'open'; partial windows stop."""
+    def test_missing_v4_ledger_counts_even_if_v3_open(self):
+        now = P0+3*DAY; c = P0+DAY
+        v3 = [sigrow('A', c, opened=True), opn('A', c)]           # V3 still open (normal)
+        w = windows(P0, now)
+        m = ev.monitor(v3+w, w+nav([], P0, now), P0, now)          # V4 has no row at all
+        self.assertEqual(m['status'], 'STOP'); self.assertEqual(m['unknown_share'], 1.)
+
+    def test_partial_window_stops(self):
+        now = P0+DAY; w = windows(P0, now, syms=('S0', 'S1')); w[2]['observed'] = ['S0']
+        m = ev.monitor(w, windows(P0, now)+nav([], P0, now), P0, now)
+        self.assertIn('partial windows (incomplete symbol coverage)', m['reasons'])
+
+    def test_monitor_endpoint_registered_read_only(self):
+        import inspect
+        from research import spot_led_forward_v4 as v4
+        src = inspect.getsource(v4.install)
+        self.assertIn("'/spot-led-v4/monitor'", src); self.assertNotIn('commit_tick(url', src.split("'/spot-led-v4/monitor'")[1].split('@app.get')[0])

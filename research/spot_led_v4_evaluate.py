@@ -239,12 +239,14 @@ def monitor(v3_events, v4_events, pilot_start, now, runtime_status=None):
     ids = sorted(r3)
     unknown = [i for i in ids if r3[i][0] == 'UNKNOWN' or i not in r4 or r4[i][0] == 'UNKNOWN']
     open_ok = lambda r: r[0] == 'UNKNOWN' and r[2] is None   # still open right now: not yet a problem
-    resolved_unknown = [i for i in unknown if not (open_ok(r3[i]) and (i not in r4 or open_ok(r4[i])))]
+    # A missing V4 row is NEVER treated as a normally open position (ChatGPT 8105897166).
+    resolved_unknown = [i for i in unknown if not (open_ok(r3[i]) and i in r4 and open_ok(r4[i]))]
     share = len(resolved_unknown)/len(ids) if ids else 0.
     _, nav_problem = nav_path(v4_events, start, end-STEP)
     stop = []
     if share > .2: stop.append(f'UNKNOWN share {share:.0%} > 20 %')
     if comp3['missing'] or comp4['missing']: stop.append('missing windows')
+    if comp3['partial'] or comp4['partial']: stop.append('partial windows (incomplete symbol coverage)')
     if any(v for v in i3.values()) or any(v for v in i4.values()): stop.append('ledger integrity')
     if nav_problem: stop.append(f'NAV: {nav_problem}')
     if runtime_status and runtime_status.get('healthy') is False: stop.append('V4 status not healthy')
