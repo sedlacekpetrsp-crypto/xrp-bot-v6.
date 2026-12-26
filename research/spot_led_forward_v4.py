@@ -218,11 +218,10 @@ def install(app, core):
         if runtime['status'] == 'DISABLED_OTHER_SERVICE_OR_NO_DB':
             return JSONResponse(dict(status='DISABLED'), headers={'Cache-Control': 'no-store'})
         try:
-            st = await asyncio.to_thread(read_state, url)
-            if not st.get('pilot_start'): return JSONResponse(dict(status='NOT_STARTED'), headers={'Cache-Control': 'no-store'})
-            v3e = await asyncio.to_thread(ev.load, url, v3.EVENT_TABLE); v4e = await asyncio.to_thread(ev.load, url, EVENT_TABLE)
+            st, v3e, v4e, db_now = await asyncio.to_thread(ev.load_snapshot, url, v3.EVENT_TABLE, EVENT_TABLE, STATE_TABLE)
+            if not (st or {}).get('pilot_start'): return JSONResponse(dict(status='NOT_STARTED'), headers={'Cache-Control': 'no-store'})
             fresh = 0 <= int(time.time()*1000)-runtime['verified_at'] < 90000
-            out = ev.monitor(v3e, v4e, int(st['pilot_start']), int(time.time()*1000),
+            out = ev.monitor(v3e, v4e, int(st['pilot_start']), db_now,
                              dict(healthy=bool(fresh and runtime['status'] == 'RUNNING')))
             return JSONResponse(out, headers={'Cache-Control': 'no-store'})
         except Exception as exc:

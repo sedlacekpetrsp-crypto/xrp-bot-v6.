@@ -180,3 +180,49 @@ class MonitorR2Tests(unittest.TestCase):
         from research import spot_led_forward_v4 as v4
         src = inspect.getsource(v4.install)
         self.assertIn("'/spot-led-v4/monitor'", src); self.assertNotIn('commit_tick(url', src.split("'/spot-led-v4/monitor'")[1].split('@app.get')[0])
+
+
+class MonitorPostDeployTests(unittest.TestCase):
+    """Dot DOT-20261227-0030-PR188-POSTDEPLOY: asymmetric open trade, defective rows, warm-up, snapshot."""
+    def test_asymmetric_open_v4_is_pending_not_unknown(self):
+        now = P0+3*DAY; c = P0+DAY; w = windows(P0, now)
+        v3 = [sigrow('A', c, opened=True), opn('A', c), cls('A', c, 100., 100.1)]     # V3 closed after 15 min
+        v4 = [sigrow('A', c, opened=True), opn('A', c)]                                 # V4 legitimately still open
+        m = ev.monitor(v3+w, v4+w+nav([], P0, now), P0, now)
+        self.assertEqual(m['status'], 'OK', m['reasons']); self.assertEqual(m['unknown_share'], 0.)
+        self.assertEqual(m['states_v4']['OPEN_PENDING'], 1)
+        # NO_FILL on one leg, OPEN_PENDING on the other is also fine
+        v3n = [sigrow('A', c)]
+        self.assertEqual(ev.monitor(v3n+w, v4+w+nav([], P0, now), P0, now)['status'], 'OK')
+
+    def test_unresolved_signals_without_open_are_not_exempt(self):
+        now = P0+3*DAY; c = P0+DAY; w = windows(P0, now)
+        bad = [sigrow('A', c, terminal=False)]                     # never resolved, no OPEN on either leg
+        m = ev.monitor(bad+w, bad+w+nav([], P0, now), P0, now)
+        self.assertEqual(m['status'], 'STOP'); self.assertEqual(m['unknown_share'], 1.)
+        self.assertEqual(m['states_v3']['UNKNOWN'], 1)
+
+    def test_missing_v4_row_still_stops(self):
+        now = P0+3*DAY; c = P0+DAY; w = windows(P0, now)
+        v3 = [sigrow('A', c, opened=True), opn('A', c)]
+        m = ev.monitor(v3+w, w+nav([], P0, now), P0, now)
+        self.assertEqual(m['status'], 'STOP'); self.assertEqual(m['states_v4']['MISSING'], 1)
+
+    def test_first_minutes_of_p_warm_up_not_stop(self):
+        for dt in (1, 60_000, 2*STEP-1):
+            now = P0+dt
+            m = ev.monitor([], nav([], P0, P0), P0, now)
+            self.assertEqual(m['status'], 'WARMING_UP', (dt, m))
+        self.assertEqual(ev.monitor([], [], P0, P0+60_000, dict(healthy=False))['status'], 'STOP')   # health still STOP
+        now = P0+2*STEP+1000                                        # first window completed + grace
+        m = ev.monitor(windows(P0, P0), windows(P0, P0)+nav([], P0, P0+STEP), P0, now)
+        self.assertEqual(m['status'], 'OK', m['reasons']); self.assertEqual(m['checked_until'], P0+STEP)
+        self.assertEqual(ev.monitor([], nav([], P0, P0+STEP), P0, now)['status'], 'STOP')   # window rows absent
+
+    def test_snapshot_single_repeatable_read_transaction(self):
+        import inspect
+        from research import spot_led_forward_v4 as v4
+        src = inspect.getsource(ev.load_snapshot)
+        self.assertIn('REPEATABLE READ READ ONLY', src); self.assertEqual(src.count('v2.connect('), 1)
+        ep = inspect.getsource(v4.install).split("'/spot-led-v4/monitor'")[1].split('@app.get')[0]
+        self.assertIn('ev.load_snapshot', ep); self.assertNotIn('ev.load,', ep); self.assertNotIn('read_state', ep)
