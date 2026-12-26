@@ -537,11 +537,34 @@ async def exit_loop(runtime,url,client,legs_of,read=None,commit=None):
         try:
             st=await asyncio.to_thread(read,url) or {}
             if st.get('positions'):
+                started=time.monotonic()
                 pq,pf,pnow=await held_tick(client,await legs_of(st))
-                runtime.update(state=await asyncio.to_thread(commit,url,pq,{},pf,pnow,True),exit_verified_at=pnow,exit_error=None)
+                saved=await asyncio.to_thread(commit,url,pq,{},pf,pnow,True)
+                runtime.update(state=saved,exit_verified_at=pnow,exit_error=None,
+                               exit_cycle_ms=round((time.monotonic()-started)*1000),
+                               exit_funding_missing=sorted(set(st['positions'])-set(pf)),
+                               exit_quote_missing=sorted(set(st['positions'])-set(pq)))
         except asyncio.CancelledError: raise
         except Exception as exc: runtime.update(exit_error=type(exc).__name__)
         await asyncio.sleep(EXIT_PERIOD)
+
+
+async def independent_exit_loop(runtime,url,legs_with_client,read=None,commit=None):
+    """Position management owns its HTTP pool and lifecycle, independent of entry retries.
+
+    Both paths still share OKX_GATE and its rate limits/cooldown. A provider outage
+    is not treated as verified funding; the existing quarantine guard stays intact.
+    """
+    import httpx
+    while True:
+        try:
+            async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=12,max_keepalive_connections=6)) as client:
+                async def legs_of(st): return await legs_with_client(client,st)
+                await exit_loop(runtime,url,client,legs_of,read=read,commit=commit)
+        except asyncio.CancelledError: raise
+        except Exception as exc:
+            runtime.update(exit_error=type(exc).__name__)
+            await asyncio.sleep(EXIT_PERIOD)
 
 
 async def stop_task(task):
@@ -611,39 +634,35 @@ async def capture(client):
 async def worker(runtime,url):
     import httpx
     from market_data import market
-    ready=False;pending_cooldown=0.
+    ready=False;pending_cooldown=0.;exits=None
+    async def legs_of(client,st):
+        insts=await instruments(client)
+        return {k:(INST[k],insts[k]) for k in st['positions'] if k in insts and k in INST}
     try:
         while True:
             try:
                 async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=8,max_keepalive_connections=4)) as client:
-                    async def legs_of(st):
-                        insts=await instruments(client)
-                        return {k:(INST[k],insts[k]) for k in st['positions'] if k in insts and k in INST}
-                    exits=None
-                    try:
-                        while True:
-                            if not ready: await asyncio.to_thread(init_db,url);ready=True
-                            if exits is None or exits.done(): exits=asyncio.create_task(exit_loop(runtime,url,client,legs_of))
-                            # Restore own persisted ban on restart and respect live shared
-                            # guard; never invoke even a single provider request under cooldown.
-                            if pending_cooldown:
-                                await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
-                                pending_cooldown=0.
-                            deadline=max(await asyncio.to_thread(read_cooldown,url),market.blocked['binance'])
-                            spot_banned=deadline>time.time()
-                            if spot_banned:
-                                # Restore the persisted Binance ban into the shared guard: spot candle
-                                # requests then fail before any network call. V2 keeps managing open
-                                # OKX positions (quotes/funding) instead of sleeping through the ban.
-                                market.blocked['binance']=max(market.blocked['binance'],deadline)
-                                await asyncio.to_thread(persist_cooldown,url,deadline)
-                            quotes,signals,funding,now=await capture(client)
-                            state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
-                            runtime.update(status=('WAIT_API_COOLDOWN' if spot_banned else 'RUNNING') if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',
-                                           state=state,last_error='BinanceSpotCooldown' if spot_banned else None,verified_at=int(time.time()*1000))
-                            await asyncio.sleep(20)
-                    finally:
-                        if exits is not None: await stop_task(exits)
+                    while True:
+                        if not ready: await asyncio.to_thread(init_db,url);ready=True
+                        if exits is None or exits.done(): exits=asyncio.create_task(independent_exit_loop(runtime,url,legs_of))
+                        # Restore own persisted ban on restart and respect live shared
+                        # guard; never invoke even a single provider request under cooldown.
+                        if pending_cooldown:
+                            await asyncio.to_thread(persist_cooldown,url,pending_cooldown)
+                            pending_cooldown=0.
+                        deadline=max(await asyncio.to_thread(read_cooldown,url),market.blocked['binance'])
+                        spot_banned=deadline>time.time()
+                        if spot_banned:
+                            # Restore the persisted Binance ban into the shared guard: spot candle
+                            # requests then fail before any network call. V2 keeps managing open
+                            # OKX positions (quotes/funding) instead of sleeping through the ban.
+                            market.blocked['binance']=max(market.blocked['binance'],deadline)
+                            await asyncio.to_thread(persist_cooldown,url,deadline)
+                        quotes,signals,funding,now=await capture(client)
+                        state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
+                        runtime.update(status=('WAIT_API_COOLDOWN' if spot_banned else 'RUNNING') if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',
+                                       state=state,last_error='BinanceSpotCooldown' if spot_banned else None,verified_at=int(time.time()*1000))
+                        await asyncio.sleep(20)
             except asyncio.CancelledError: raise
             except Exception as exc:
                 runtime.update(status='WAIT_DATA_OR_DB',last_error=type(exc).__name__)
@@ -661,6 +680,7 @@ async def worker(runtime,url):
                 # quarantine every open trade; Binance bans are still enforced by the shared guard.
                 await asyncio.sleep(20)
     finally:
+        if exits is not None: await stop_task(exits)
         # Runs even when cancellation is raised inside the error handler or
         # while waiting on its DB write. Requeue a bounded idempotent max-save
         # after cancellation, instead of relying on sibling except clauses.
@@ -706,6 +726,7 @@ def install(app,core):
             target_trades_per_day=100,symbols=SYMBOLS,running=bool(task and not task.done()),
             healthy=bool(fresh and runtime['status']=='RUNNING'),status=runtime['status'],
             last_error=runtime['last_error'],verified_at=runtime['verified_at'],account=s,
+            exit_monitor={k:runtime.get(k) for k in ('exit_verified_at','exit_error','exit_cycle_ms','exit_funding_missing','exit_quote_missing')},
             net_cost_verifiable=bool(s and not provisional),
             accounting_provisional=provisional,
             unresolved_quarantine_pnl=quarantine_pnl(s),
