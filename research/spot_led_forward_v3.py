@@ -95,6 +95,8 @@ def funnel_update(s, signals, now):
 def advance(state, quotes, signals, funding, now):
     s = copy.deepcopy(state)
     if s.get('build') != BUILD: raise ValueError('State version mismatch')
+    # Same monotonic guard as v2.advance: a stale/out-of-order tick changes nothing (funnel included).
+    if now <= s.get('last_tick', 0): return s, []
     funnel_update(s, signals, now)
     s, events = v2.advance(dict(s, build=v2.BUILD), quotes, signals, funding, now, symbols=s['universe'], build=v2.BUILD)
     s['build'] = BUILD
@@ -181,7 +183,21 @@ async def refresh_meta(client, universe, frozen):
     return _meta_cache['meta']
 
 
-async def capture(client, universe, meta, open_symbols):
+async def capture(client, universe, meta, open_symbols, on_ban=None):
+    """on_ban: awaited right when a Binance 418/429 is seen (before sibling requests finish),
+    so the ban is persisted without waiting for the whole gather (Dot PR177 crash window)."""
+    banned = []
+
+    async def spot_checked(k):
+        try:
+            return await spot_get(client, '/api/v3/klines', {'symbol': k, 'interval': '5m', 'limit': 3})
+        except httpx.HTTPStatusError as exc:
+            if on_ban is not None and not banned and getattr(exc.response, 'status_code', 0) in (418, 429):
+                banned.append(1)
+                try: await asyncio.wait_for(asyncio.shield(on_ban()), timeout=3.)
+                except Exception: pass  # ban stays in memory; outer error path persists again
+            raise
+
     """Bulk OKX tickers every tick; funding only for open positions and fresh signals;
     paired Binance spot / OKX swap candles only 2-75 s after a 5m close."""
     import httpx
@@ -218,7 +234,7 @@ async def capture(client, universe, meta, open_symbols):
                 async with gate:
                     if market.blocked['binance'] > time.time(): return k, None
                     a, c = await asyncio.gather(
-                        spot_get(client, '/api/v3/klines', {'symbol': k, 'interval': '5m', 'limit': 3}),
+                        spot_checked(k),
                         v2.okx_get(client, '/api/v5/market/candles', {'instId': meta[k]['inst'], 'bar': '5m', 'limit': 4}))
                     return k, v2.closed_pair(a, v2.okx_rows(c), int(time.time()*1000))
             except (ValueError, KeyError, TypeError, OverflowError): return k, None
@@ -235,42 +251,66 @@ async def capture(client, universe, meta, open_symbols):
     return quotes, signals, funding, now
 
 
+async def sync_spot_cooldown(url):
+    """Fail-closed: merge the durable shared Binance deadline into the in-memory guard
+    BEFORE any V3 spot request. A read failure raises (no request is made this tick)."""
+    from market_data import market
+    deadline = max(await asyncio.to_thread(v2.read_cooldown, url), market.blocked['binance'])
+    market.blocked['binance'] = deadline
+    return deadline
+
+
+async def persist_spot_cooldown(url):
+    """V3 also persists a live ban itself (idempotent max-save into the shared V2 field),
+    so a 418/429 seen only by V3 survives a restart even if V2 never wrote it."""
+    from market_data import market
+    deadline = market.blocked['binance']
+    if deadline > time.time(): await asyncio.to_thread(v2.persist_cooldown, url, deadline)
+
+
 async def worker(runtime, url):
     import httpx
     ready = False
-    while True:
-        try:
-            async with httpx.AsyncClient(timeout=8., limits=httpx.Limits(max_connections=12, max_keepalive_connections=6)) as client:
-                while True:
-                    if not ready:
-                        await asyncio.to_thread(init_db, url); ready = True
-                        try:  # restore V2's persisted Binance ban before any V3 spot request
-                            from market_data import market
-                            market.blocked['binance'] = max(market.blocked['binance'], await asyncio.to_thread(v2.read_cooldown, url))
-                        except Exception:
-                            pass
-                    state = await asyncio.to_thread(read_state, url)
-                    if not state.get('universe'):
-                        symbols, meta = await build_universe(client, int(time.time()*1000))
-                        state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
-                    universe = state['universe']
-                    meta = await refresh_meta(client, universe, state['universe_meta'])
-                    quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']))
-                    state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
-                    runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
-                                   last_error=None, verified_at=int(time.time()*1000))
-                    await asyncio.sleep(20)
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            runtime.update(status='WAIT_DATA_OR_DB', last_error=type(exc).__name__)
-            if ready:
-                try:
-                    state = await asyncio.to_thread(commit_tick, url, {}, {}, {}, int(time.time()*1000))
-                    runtime.update(state=state)
-                except Exception:
-                    runtime.update(last_error='CaptureAndPersistenceUnavailable')
-            await asyncio.sleep(20)
+    try:
+        while True:
+            try:
+                async with httpx.AsyncClient(timeout=8., limits=httpx.Limits(max_connections=12, max_keepalive_connections=6)) as client:
+                    while True:
+                        if not ready:
+                            await asyncio.to_thread(v2.init_db, url)  # shared durable cooldown row exists
+                            await asyncio.to_thread(init_db, url); ready = True
+                        await persist_spot_cooldown(url)
+                        await sync_spot_cooldown(url)
+                        state = await asyncio.to_thread(read_state, url)
+                        if not state.get('universe'):
+                            symbols, meta = await build_universe(client, int(time.time()*1000))
+                            state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
+                        universe = state['universe']
+                        meta = await refresh_meta(client, universe, state['universe_meta'])
+                        quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
+                                                                      on_ban=lambda: persist_spot_cooldown(url))
+                        state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
+                        runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
+                                       last_error=None, verified_at=int(time.time()*1000))
+                        await asyncio.sleep(20)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                runtime.update(status='WAIT_DATA_OR_DB', last_error=type(exc).__name__)
+                if ready:
+                    try:
+                        await persist_spot_cooldown(url)
+                        state = await asyncio.to_thread(commit_tick, url, {}, {}, {}, int(time.time()*1000))
+                        runtime.update(state=state)
+                    except Exception:
+                        runtime.update(last_error='CaptureAndPersistenceUnavailable')
+                await asyncio.sleep(20)
+    finally:
+        if ready:
+            try:
+                await asyncio.wait_for(asyncio.shield(persist_spot_cooldown(url)), timeout=8.)
+            except Exception:
+                print('SPOT_LED_FORWARD_V3 shutdown cooldown persistence unavailable', flush=True)
 
 
 def install(app, core):
