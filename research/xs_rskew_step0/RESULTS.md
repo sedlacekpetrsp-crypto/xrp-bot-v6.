@@ -17,6 +17,16 @@
   ret1d **45,4 %**, rvol 19,6 %, av 14,7 %, size 5,2 %, tf5 4,4 %; rkurt |ρ| 0,429 (popisně).
 - Nohy: průměr rsk long −0,93 / short +0,79; Jaccard noh den → den 0,35 (obrat vysoký ⇒ náklady budou hlavní riziko G0).
 
+## DODATEK 1 — výsledek s PIT univerzem (rozhoduje): **GO_FREEZE_PROTOCOL** (krok 0, není důkaz hrany)
+- DODATEK 1 FROZEN `a5d030fa` před daty → RUN_REQUEST 2 `636866d0` → Actions 51928810222 (success) → `run_d1/` `b95234bb`; 43 188
+  souborů CHECKSUM; `panel.csv.gz` SHA-256 `8e1376c7…c5d6e8dbdb`; recount **MATCH**. Univerzum `universe_pit` (perp 1d D−1 > 0 před pořadím).
+- D2 S_del 41 (3 814 členo-dnů, 3 781 platných) ✔; P1 způsobilé dny 1 963 / 505, **N_eff 1 002,3 / 298,5** ✔; P5 ρ̄ ret1d **+0,420**,
+  rvol +0,178, av +0,171, size +0,014, tf5 +0,066 ✔. Jen vývoj: ρ̄ ret1d +0,435, rvol +0,201, av +0,196; podíl dní |ρ| ≥ 0,5 ret1d 45,4 %.
+- Proti původnímu běhu se změnilo jen několik členo-dnů (vývoj 1 959 → 1 963 způsobilých dní); závěr beze změny.
+- **Obrat (Dot MINOR):** `turnover_mean` **1,44** gross/den (změna strany 2×; Jaccard 0,35 jen popis) ⇒ při 11,5 bp na stranu ≈ 16,6 bp/den
+  nákladu ×1 jen z obratu. G0 v kroku 1 bude velmi náročná; zapsat ex ante.
+- Distribuce příznaků v holdoutu je prohlédnutá (P5 přes vývoj + holdout); výnosy holdoutu nedotčené.
+
 ## Co to znamená a co ne
 - Krok 0 neviděl žádnou cenu od D 00:00 UTC ani výnos strategie. GO znamená jen: data jsou PIT, bez survivorship, síla stačí a signál
   není v průměru přejmenovaná zamítnutá rodina.
