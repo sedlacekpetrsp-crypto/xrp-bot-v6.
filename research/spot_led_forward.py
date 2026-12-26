@@ -205,17 +205,20 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         s['cash']+=value; s['provisional_pnl_ex_funding']+=value; s['trades']+=1;daily['closed']+=1
         if incomplete:
             s['incomplete_cost_trades']+=1;daily['incomplete_cost']+=1
+            why='funding_crossed' if funding_crossed else 'funding_gap' if p.get('funding_gap') else 'funding_unverified_at_close'
+            qr=s.setdefault('quarantine_reasons',{});qr[why]=qr.get(why,0)+1
         else:
             s['eligible_trades']+=1;s['net_pnl']+=value;daily['eligible']+=1;daily['net_pnl']+=value
         events.append(dict(id=p['id']+':close',kind='CLOSE',symbol=k,at=now,
                            quote_at=q['at'],entry=p['entry'],exit=price,qty=p['qty'],side=p['side'],
                            net_pnl=None if incomplete else value,provisional_ex_funding=value,
-                           cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),funding_verified_at_close=not funding_unverified,reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
+                           cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),funding_verified_at_close=not funding_unverified,
+                           quarantine_reason=None if not incomplete else 'funding_crossed' if funding_crossed else 'funding_gap' if p.get('funding_gap') else 'funding_unverified_at_close',reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
                            signal_close=p['signal_close'],entry_at=p['entry_at']))
         del s['positions'][k]
     if run_exits: s['last_exit_tick']=now
     equity=mark(s,quotes)
-    if equity is not None:
+    if run_exits and equity is not None:
         s['peak']=max(s['peak'],equity); s['max_dd']=max(s['max_dd'],1-equity/s['peak'])
         if s['max_dd']>=MAX_DD: s['halted']=True
     if exits_only: return s,events
@@ -255,9 +258,12 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
                signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=now+HOLD,funding_boundary=boundary,last_funding_seen=now)
         s['positions'][k]=p
         events.append(dict(id=p['id']+':open',kind='OPEN',symbol=k,at=now,quote_at=q['at'],**{a:b for a,b in p.items() if a!='id'}))
-    s['equity']=mark(s,quotes);s['last_tick']=now
+    s['last_tick']=now
     s['fresh_quotes']=len(quotes);s['fresh_signal_bars']=len(signals)
-    if s['equity'] is not None:
+    # Economic time never goes backward: a full tick older than the last exit tick does not
+    # overwrite equity/peak/drawdown with older marks (Dot #179 R2 contract, point 2).
+    if run_exits: s['equity']=mark(s,quotes)
+    if run_exits and s['equity'] is not None:
         s['peak']=max(s['peak'],s['equity']);s['max_dd']=max(s['max_dd'],1-s['equity']/s['peak'])
         if s['max_dd']>=MAX_DD: s['halted']=True
     return s,events
@@ -303,6 +309,7 @@ def commit_tick(url,quotes,signals,funding,now,exits_only=False):
     with connect(url) as conn:
         row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
+        if exits_only: quotes=exit_inputs_at_commit(quotes,now,int(time.time()*1000))
         s,events=advance(row[0],quotes,signals,funding,now,exits_only=exits_only)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(s,allow_nan=False),))
@@ -372,7 +379,7 @@ th{{color:#8b949e}}tr.win td:nth-child(4){{color:#3fb950}}tr.loss td:nth-child(4
 <p>Experimentální PAPER · virtuální účet · bez skutečných objednávek. {summary}</p>
 <h2>Otevřené pozice</h2><div class="wrap"><table><tr><th>Vstup</th><th>Pár</th><th>Směr</th><th>Cena vstupu</th><th>Plánovaný výstup</th><th>Množství</th></tr>{obody}</table></div>
 <h2>Posledních {len(closes)} uzavřených obchodů</h2><div class="wrap"><table>{head}{body}</table></div>
-<p class="m">P/L zahrnuje spread, 2 bp skluz na každém plnění a poplatek 9,5 bp za stranu. * = karanténa (nejistý funding): P/L bez fundingu, nezapočítáno do čistého P/L. Časy Praha. Neověřená strategie, nejde o doklad ziskovosti.</p>
+<p class="m">P/L zahrnuje spread, 2 bp skluz na každém plnění a poplatek 9,5 bp za stranu. * = karanténa (funding nejistý, nepozorovaný nebo neověřený v okamžiku uzavření): P/L bez fundingu, nezapočítáno do čistého P/L. Časy Praha. Neověřená strategie, nejde o doklad ziskovosti.</p>
 <p><a href="/">← Zpět na přehled</a> · <a href="{e(status_path)}">Technický detail (JSON)</a></p></body></html>'''
 
 
@@ -456,28 +463,39 @@ async def instruments(client):
     return _instruments['map']
 
 
+FUNDING_WAIT=2.
+
+
 async def held_tick(client,legs):
-    """Exit-only pre-tick for held positions (Dot #168 MAJOR 2; ChatGPT #179 review MAJOR).
-    legs: {symbol: (okx instId, instrument meta)}. Funding is observed fresh per held pair
-    BEFORE the bulk ticker; a pair without a fresh valid funding observation gets no quote,
-    so it cannot be closed on this pre-tick (no falsely cost-complete P/L). 429/cooldown propagate."""
-    # Dot PR #179 MAJOR 2 (part): funding requests in parallel (send slots still spaced by
-    # OKX_GATE), so a slow/timeout pair A does not delay pair B's observation.
+    """Exits-only observation for held positions (Dot #179 R2 contract, point 1).
+    legs: {symbol: (okx instId, instrument meta)}. Bulk ticker and per-pair funding run
+    concurrently; each funding request is bounded by FUNDING_WAIT. A pair without fresh funding
+    keeps its quote (a reachable exit is never dropped) - advance() then quarantines the close
+    as cost-incomplete. 429/OKX cooldown propagate (no fill under an unknown source state)."""
     async def one(k,inst_id):
         try:
-            rows=await okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id})
+            rows=await asyncio.wait_for(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}),FUNDING_WAIT)
             if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id: return k,rows[0]
         except RuntimeError: raise
         except Exception as exc:
             if getattr(getattr(exc,'response',None),'status_code',0)==429: raise
         return k,None
-    rawf={k:r for k,r in await asyncio.gather(*(one(k,i) for k,(i,_) in sorted(legs.items()))) if r is not None}
-    tick=await okx_get(client,'/api/v5/market/tickers',{'instType':'SWAP'})
+    tick,*pairs=await asyncio.gather(okx_get(client,'/api/v5/market/tickers',{'instType':'SWAP'}),
+                                     *(one(k,i) for k,(i,_) in sorted(legs.items())))
     now=int(time.time()*1000)
-    funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
+    funding={k:v for k,r in pairs if r is not None and (v:=valid_funding(r,now)) is not None}
     by={r.get('instId'):r for r in tick if isinstance(r,dict)}
-    quotes={k:q for k,(inst_id,meta) in legs.items() if k in funding and (q:=okx_quote(by.get(inst_id,{}),meta)) is not None}
+    quotes={k:q for k,(inst_id,meta) in legs.items() if (q:=okx_quote(by.get(inst_id,{}),meta)) is not None}
     return quotes,funding,now
+
+
+STALE_EXIT_MS=5000
+
+
+def exit_inputs_at_commit(quotes,now,wall_ms):
+    """Dot #179 R2 contract, point 2: re-check freshness under the row lock. An exits-only
+    tick whose observation is older than STALE_EXIT_MS at commit time fills nothing."""
+    return {} if wall_ms-now>STALE_EXIT_MS else quotes
 
 
 EXIT_PERIOD=5.

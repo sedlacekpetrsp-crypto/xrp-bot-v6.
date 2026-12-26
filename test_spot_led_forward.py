@@ -470,11 +470,11 @@ class ExitPreTickTests(unittest.IsolatedAsyncioTestCase):
             out=await b.held_tick(None,self.legs('XRPUSDT','BTCUSDT'))
         return out,calls
 
-    async def test_funding_fetched_before_ticker_and_required_for_quote(self):
+    async def test_missing_funding_keeps_quote_one_bulk_ticker(self):
         f=lambda i,bnd:dict(instId=i,ts=str(T),fundingTime=str(bnd),nextFundingTime='')
         (q,fund,now),calls=await self.run_held({'XRP-USDT-SWAP':f('XRP-USDT-SWAP',T+3600000),'BTC-USDT-SWAP':ValueError('rejected')})
-        self.assertEqual(calls[-1][0],'/api/v5/market/tickers');self.assertEqual(sum(c[0].endswith('tickers') for c in calls),1)
-        self.assertEqual(set(q),{'XRPUSDT'});self.assertEqual(fund,{'XRPUSDT':T+3600000});self.assertEqual(now,T)
+        self.assertEqual(sum(c[0].endswith('tickers') for c in calls),1)
+        self.assertEqual(set(q),{'XRPUSDT','BTCUSDT'});self.assertEqual(fund,{'XRPUSDT':T+3600000});self.assertEqual(now,T)
 
     async def test_429_on_funding_propagates(self):
         class R: status_code=429
@@ -603,3 +603,81 @@ class DotPR179Tests(unittest.IsolatedAsyncioTestCase):
         with patch.object(b,'okx_get',fake_get),patch.object(b.time,'time',return_value=T/1000):
             q,fund,now=await b.held_tick(None,{'XRPUSDT':('XRP-USDT-SWAP',inst),'BTCUSDT':('BTC-USDT-SWAP',inst)})
         self.assertEqual(set(q),{'XRPUSDT','BTCUSDT'});self.assertEqual(len(started),2)
+
+
+class DotPR179R2ContractTests(unittest.IsolatedAsyncioTestCase):
+    """Dot DOT-20261226-1000-PR179-R2 contract for the independent exit loop."""
+    INST=dict(ct=100.,lot=1.,min=1.)
+
+    def opened(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        return observed_until(s,now+b.HOLD,f),now+b.HOLD,f
+
+    async def test_funding_hang_is_bounded_and_does_not_delay_other_pair(self):
+        import asyncio
+        from unittest.mock import patch
+        async def fake_get(client,path,params):
+            if path.endswith('funding-rate'):
+                if params['instId']=='XRP-USDT-SWAP': await asyncio.Event().wait()  # hangs forever
+                return [dict(instId=params['instId'],ts=str(T),fundingTime=str(T+3600000),nextFundingTime='')]
+            return [dict(instId=i,ts=str(T),bidPx='1',askPx='1.0001',bidSz='5',askSz='5') for i in ('XRP-USDT-SWAP','BTC-USDT-SWAP')]
+        legs={'XRPUSDT':('XRP-USDT-SWAP',self.INST),'BTCUSDT':('BTC-USDT-SWAP',self.INST)}
+        loop=asyncio.get_running_loop();t0=loop.time()
+        with patch.object(b,'okx_get',fake_get),patch.object(b,'FUNDING_WAIT',.05),patch.object(b.time,'time',return_value=T/1000):
+            q,fund,now=await b.held_tick(None,legs)
+        self.assertLess(loop.time()-t0,.5)
+        self.assertEqual(set(q),{'XRPUSDT','BTCUSDT'});self.assertEqual(set(fund),{'BTCUSDT'})
+
+    async def test_exit_loop_keeps_cadence_while_entry_capture_hangs(self):
+        import asyncio
+        from unittest.mock import patch, AsyncMock
+        commits=[];state={'positions':{'BTCUSDT':{}}}
+        async def legs_of(st): return {'BTCUSDT':('BTC-USDT-SWAP',self.INST)}
+        held=AsyncMock(return_value=({'BTCUSDT':'q'},{},T))
+        hang=asyncio.Event()
+        async def entry_capture(): await hang.wait()   # entry path stuck
+        with patch.object(b,'held_tick',held),patch.object(b,'EXIT_PERIOD',.02):
+            entry=asyncio.create_task(entry_capture())
+            ex=asyncio.create_task(b.exit_loop({},'db',None,legs_of,read=lambda u:state,commit=lambda *a:(commits.append(a) or state)))
+            t0=asyncio.get_running_loop().time()
+            while len(commits)<3: await asyncio.sleep(.005)
+            elapsed=asyncio.get_running_loop().time()-t0
+            self.assertFalse(entry.done())
+            await b.stop_task(ex);await b.stop_task(entry)
+        self.assertTrue(all(c[5] is True for c in commits));self.assertLess(elapsed,.5)
+
+    def test_two_competing_exit_transactions_one_close(self):
+        s,due,f=self.opened()
+        q={'BTCUSDT':quote(due+500,101,101.01)}
+        z1,e1=b.advance(s,q,{},f,due+600,exits_only=True)
+        z2,e2=b.advance(z1,q,{},f,due+700,exits_only=True)
+        self.assertEqual(len(e1),1);self.assertEqual(e2,[]);self.assertEqual(z2['trades'],1)
+
+    def test_old_quote_cannot_close_new_position_same_symbol(self):
+        s,due,f=self.opened()
+        z,_=b.advance(s,{'BTCUSDT':quote(due+500,101,101.01)},{},f,due+600,exits_only=True)
+        nxt=(due//b.STEP+1)*b.STEP;t=nxt+5000
+        z,e=b.advance(z,{'BTCUSDT':quote(t)},{'BTCUSDT':signal(nxt,1)},{'BTCUSDT':t+8*3600000},t)
+        self.assertEqual(e[0]['kind'],'OPEN')
+        # exit observation captured before P2 entry (quote at < entry_at) must not touch P2
+        z2,e2=b.advance(z,{'BTCUSDT':quote(t-100,50,50.01)},{},{'BTCUSDT':t+8*3600000},t+100,exits_only=True)
+        self.assertEqual(e2,[]);self.assertIn('BTCUSDT',z2['positions'])
+
+    def test_stale_exit_observation_fills_nothing_at_commit(self):
+        q={'BTCUSDT':quote(T)}
+        self.assertEqual(b.exit_inputs_at_commit(q,T,T+b.STALE_EXIT_MS+1),{})
+        self.assertEqual(b.exit_inputs_at_commit(q,T,T+1000),q)
+
+    def test_late_full_tick_does_not_move_equity_backward(self):
+        s,due,f=self.opened()
+        z,_=b.advance(s,{'BTCUSDT':quote(due-1000,100,100.01)},{},f,due+9000,exits_only=True)
+        z['equity']=12345.
+        z2,_=b.advance(z,{'BTCUSDT':quote(due-2000,90,90.01)},{},f,due+8000)
+        self.assertEqual(z2['equity'],12345.);self.assertEqual(z2['max_dd'],z['max_dd'])
+
+    def test_quarantine_reason_counted(self):
+        s,due,f=self.opened()
+        z,e=b.advance(s,{'BTCUSDT':quote(due+500,101,101.01)},{},{},due+600,exits_only=True)
+        self.assertEqual(e[0]['quarantine_reason'],'funding_unverified_at_close')
+        self.assertEqual(z['quarantine_reasons'],{'funding_unverified_at_close':1})
