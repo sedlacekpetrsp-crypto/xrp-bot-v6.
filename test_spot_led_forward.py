@@ -544,3 +544,42 @@ class ExitPreTickTests(unittest.IsolatedAsyncioTestCase):
              patch.object(b,'capture',capture),patch.object(b,'commit_tick',commit),patch.object(asyncio,'sleep',side_effect=stop_sleep):
             with self.assertRaises(asyncio.CancelledError): await b.worker(rt,'db')
         capture.assert_awaited_once();commit.assert_called_once()
+
+
+class DotPR179Tests(unittest.IsolatedAsyncioTestCase):
+    """Dot DOT-20261226-0953-PR179."""
+    def test_close_without_same_tick_funding_is_quarantined_pre_and_full(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        s=observed_until(s,now+b.HOLD,f);due=now+b.HOLD
+        # pre-tick: funding timeout -> no quote -> no close
+        s1,e1=b.advance(s,{},{},{},due+100);self.assertEqual(e1,[])
+        # full tick: quote after due, funding timeout again -> close but NOT cost-complete
+        s2,e2=b.advance(s1,{'BTCUSDT':quote(due+150,101,101.01)},{},{},due+200)
+        self.assertEqual(e2[0]['reason'],'TIME_EXIT');self.assertFalse(e2[0]['cost_complete'])
+        self.assertFalse(e2[0]['funding_verified_at_close']);self.assertIsNone(e2[0]['net_pnl'])
+        self.assertEqual(s2['eligible_trades'],0);self.assertEqual(s2['incomplete_cost_trades'],1)
+        self.assertTrue(b.account_provisional(s2))
+
+    def test_close_with_same_tick_funding_is_eligible(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        s=observed_until(s,now+b.HOLD,f);due=now+b.HOLD
+        z,e=b.advance(s,{'BTCUSDT':quote(due+150,101,101.01)},{},f,due+200)
+        self.assertTrue(e[0]['cost_complete']);self.assertTrue(e[0]['funding_verified_at_close']);self.assertEqual(z['eligible_trades'],1)
+
+    async def test_held_tick_funding_requests_run_concurrently(self):
+        import asyncio
+        from unittest.mock import patch
+        started=[];release=asyncio.Event()
+        inst=dict(ct=100.,lot=1.,min=1.)
+        async def fake_get(client,path,params):
+            if path.endswith('funding-rate'):
+                started.append(params['instId'])
+                if len(started)==2: release.set()
+                await asyncio.wait_for(release.wait(),timeout=1)  # sequential code would time out here
+                return [dict(instId=params['instId'],ts=str(T),fundingTime=str(T+3600000),nextFundingTime='')]
+            return [dict(instId=i,ts=str(T),bidPx='1',askPx='1.0001',bidSz='5',askSz='5') for i in ('XRP-USDT-SWAP','BTC-USDT-SWAP')]
+        with patch.object(b,'okx_get',fake_get),patch.object(b.time,'time',return_value=T/1000):
+            q,fund,now=await b.held_tick(None,{'XRPUSDT':('XRP-USDT-SWAP',inst),'BTCUSDT':('BTC-USDT-SWAP',inst)})
+        self.assertEqual(set(q),{'XRPUSDT','BTCUSDT'});self.assertEqual(len(started),2)

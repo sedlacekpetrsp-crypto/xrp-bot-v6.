@@ -186,7 +186,10 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         funding_crossed=bool(p.get('funding_uncertain') or now>=p['funding_boundary'])
         if not (q['at']>=p['exit_due'] or loss<=-STOP or funding_crossed): continue
         value=pnl(p,price)
-        incomplete=bool(funding_crossed or p.get('funding_gap'))
+        # Dot PR #179 MAJOR 1: cost-complete only with a funding observation in THIS tick
+        # (same gate for pre-tick and full tick); otherwise exit anyway but quarantine.
+        funding_unverified=not isinstance(observed,int)
+        incomplete=bool(funding_crossed or p.get('funding_gap') or funding_unverified)
         # Quarantine this trade's net cost (kept as an event, excluded from net P/L).
         s['cash']+=value; s['provisional_pnl_ex_funding']+=value; s['trades']+=1;daily['closed']+=1
         if incomplete:
@@ -196,7 +199,7 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         events.append(dict(id=p['id']+':close',kind='CLOSE',symbol=k,at=now,
                            quote_at=q['at'],entry=p['entry'],exit=price,qty=p['qty'],side=p['side'],
                            net_pnl=None if incomplete else value,provisional_ex_funding=value,
-                           cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
+                           cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),funding_verified_at_close=not funding_unverified,reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
                            signal_close=p['signal_close'],entry_at=p['entry_at']))
         del s['positions'][k]
     equity=mark(s,quotes)
@@ -445,15 +448,17 @@ async def held_tick(client,legs):
     legs: {symbol: (okx instId, instrument meta)}. Funding is observed fresh per held pair
     BEFORE the bulk ticker; a pair without a fresh valid funding observation gets no quote,
     so it cannot be closed on this pre-tick (no falsely cost-complete P/L). 429/cooldown propagate."""
-    rawf={}
-    for k,(inst_id,_) in sorted(legs.items()):
+    # Dot PR #179 MAJOR 2 (part): funding requests in parallel (send slots still spaced by
+    # OKX_GATE), so a slow/timeout pair A does not delay pair B's observation.
+    async def one(k,inst_id):
         try:
             rows=await okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id})
-            if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id: rawf[k]=rows[0]
+            if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id: return k,rows[0]
         except RuntimeError: raise
         except Exception as exc:
             if getattr(getattr(exc,'response',None),'status_code',0)==429: raise
-            continue
+        return k,None
+    rawf={k:r for k,r in await asyncio.gather(*(one(k,i) for k,(i,_) in sorted(legs.items()))) if r is not None}
     tick=await okx_get(client,'/api/v5/market/tickers',{'instType':'SWAP'})
     now=int(time.time()*1000)
     funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
