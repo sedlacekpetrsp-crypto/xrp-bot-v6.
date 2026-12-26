@@ -110,6 +110,8 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   plán kroku 1 long/short BTC a ETH perp 24 h při |z| ≥ 1 (Pan–Poteshman 2006). Novost 0 shod (≠ opční šikmost `c115dfb`,
   ≠ VRP `caf3894`/K6, ≠ K8 expirace). Větev `research/deribit-optflow-step0-20261226`, protokol + `audit.py` + 11 testů
   FROZEN **`02ff98c6`** (`FROZEN.sha256`), draft **PR #187**. Brány: D1 pokrytí ≥ 95 % → P1 N_eff ≥ 300/75 → P5 |ρ| < 0,5 (5 kontrol).
+  **DODATEK 1 `d8aebe9d` (Dot PR187 8096629165, 2× MAJOR přijato před daty; FROZEN_D1, 16 testů):** N_eff na společném kalendáři
+  (max 1 událost/den), fail-closed schéma obchodů + hodinová kontrola úplnosti 20 dní/aktivum, P5 jen vývoj, `tbuy_opt`.
 - **Další krok hlavní stopy (příští běh ≥ 2026-12-27 00:00Z):** commit `research/deribit_optflow_step0/RUN_REQUEST` na té větvi
   (spustí Actions, timeout 350 min; objem stránek Deribit neznámý — při timeoutu/DATA_BLOCKED zapsat a neopakovat bez dodatku),
   pak RESULTS.md + registr. Při GO ⇒ zmrazit PROTOCOL.md kroku 1 (šablona Dot PR #185: do PASS G0 jen ceny ladění).
