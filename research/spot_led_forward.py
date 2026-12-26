@@ -189,7 +189,10 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
     run_exits=now>exit_clock
     if s['started_at'] is None: s['started_at']=now
     quotes={k:q for k in symbols if (q:=valid_quote(raw_quotes.get(k),now)) is not None}
-    def rejection(reason): s['rejected'][reason]=s['rejected'].get(reason,0)+1
+    outcomes={}   # per-symbol outcome of this tick's signal (diagnostic ledger, V4 SIGNAL events)
+    def rejection(reason):
+        s['rejected'][reason]=s['rejected'].get(reason,0)+1
+        outcomes[k]=reason
     day=datetime.fromtimestamp(now/1000,timezone.utc).date().isoformat()
     daily=s['daily'].setdefault(day,{'closed':0,'eligible':0,'net_pnl':0.,'incomplete_cost':0,'signals':0,'observed_pairs':0})
     if not run_exits:
@@ -227,7 +230,9 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
             reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT'
         else:
             # V4 adaptive exit (frozen protocol rev 3a): pure policy on the reachable observation.
-            reason=exit_policy(p,q,10000.*value/(p['entry']*p['qty']),isinstance(observed,int),signals.get(k),loss,funding_crossed)
+            # Dot #186 MAJOR 2: costs verified only with this tick's observation AND no earlier gap/crossing.
+            reason=exit_policy(p,q,10000.*value/(p['entry']*p['qty']),isinstance(observed,int) and not p.get('funding_gap') and not funding_crossed,
+                               signals.get(k),loss,funding_crossed)
             if reason is None: continue
         # Dot PR #179 MAJOR 1: cost-complete only with a funding observation in THIS tick
         # (same gate for pre-tick and full tick); otherwise exit anyway but quarantine.
@@ -267,7 +272,10 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
     candidates=[]
     for k in symbols:
         sig=signals.get(k)
-        if not sig or k not in quotes: continue
+        if not sig: continue
+        if k not in quotes:
+            if int(sig.get('side',0)): outcomes[k]='no_valid_quote'   # not consumed: may retry in the same bar
+            continue
         close=int(sig['close'])
         if close!=now//STEP*STEP or not 2000<=now-close<=ENTRY_WINDOW or close<=s['last_signal'].get(k,0): continue
         s['last_signal'][k]=close
@@ -311,7 +319,9 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
                signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=fill_t+(HOLD if hold is None else hold),funding_boundary=boundary,last_funding_seen=now)
         s['positions'][k]=p
         events.append(dict(id=p['id']+':open',kind='OPEN',symbol=k,at=now,quote_at=q['at'],**{a:b for a,b in p.items() if a!='id'}))
+        outcomes[k]='OPEN'
     s['last_tick']=now
+    s['last_tick_outcomes']=outcomes
     s['fresh_quotes']=len(quotes);s['fresh_signal_bars']=len(signals)
     # Economic time never goes backward: a full tick older than the last exit tick does not
     # overwrite equity/peak/drawdown with older marks (Dot #179 R2 contract, point 2).

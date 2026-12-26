@@ -32,6 +32,20 @@ R4_LEAD_MS = 120_000
 R5_FUSE_MS = 4*3600_000
 
 
+QUEUE_SIZE = 2
+
+
+def missed_events(signals, now, why):
+    """Signal ids of a tick V4 did not process: recorded as SIGNAL_MISSED (UNKNOWN), not as a no-fill."""
+    out = []
+    for k, g in sorted((signals or {}).items()):
+        if not g or not int(g.get('side', 0)): continue
+        close = int(g['close'])
+        out.append(dict(id=f'{k}:{close}:signal', kind='SIGNAL_MISSED', symbol=k, at=now, signal_id=f'{k}:{close}',
+                        side=int(g['side']), v4_outcome='UNKNOWN_' + why, terminal=False, opened=False))
+    return out
+
+
 def initial():
     s = v2.initial()
     s.update(build=BUILD, universe=[], universe_meta={}, universe_from=None, opportunities=0)
@@ -40,14 +54,21 @@ def initial():
 
 def exit_policy(p, q, net_bps, funding_ok, sig, loss, funding_crossed):
     """Pure V4 exit decision on a reachable observation (q.at > filled_at, depth and age already
-    checked by v2.advance). Returns a reason or None. Order = protocol priority."""
+    checked by v2.advance). Returns a reason or None. Order = protocol priority.
+    funding_ok = verified in this tick AND no earlier gap/crossing (Dot #186 MAJOR 2)."""
+    last = p.get('last_obs_at')
+    if last is not None: p['stale_gap_ms'] = max(p.get('stale_gap_ms', 0), q['at']-last)
+    p['last_obs_at'] = q['at']
+    if funding_ok:   # MFE/MAE audit before any exit, only with verified costs
+        p['mfe_bps'] = max(p.get('mfe_bps', net_bps), net_bps); p['mae_bps'] = min(p.get('mae_bps', net_bps), net_bps)
     if loss <= -v2.STOP: return 'R1_STOP'
     if funding_crossed or q['at'] >= p['funding_boundary']-R4_LEAD_MS: return 'R4_FUNDING'
     if q['at'] >= p.get('filled_at', p['entry_at'])+R5_FUSE_MS: return 'R5_FUSE'
-    if funding_ok:   # net triggers / MFE only with verified costs in this tick
-        p['mfe_bps'] = max(p.get('mfe_bps', net_bps), net_bps); p['mae_bps'] = min(p.get('mae_bps', net_bps), net_bps)
-        if p['mfe_bps'] >= R2_ACTIVATE_BPS and net_bps <= max(R2_FLOOR_BPS, R2_GIVEBACK*p['mfe_bps']): return 'R2_TRAIL'
+    if funding_ok and p['mfe_bps'] >= R2_ACTIVATE_BPS and net_bps <= max(R2_FLOOR_BPS, R2_GIVEBACK*p['mfe_bps']): return 'R2_TRAIL'
     # R3 only on a confirmed NEW signal: newer bar, candles received after its close, quote after receipt.
+    if sig and int(sig['close']) > p.get('r3_seen', p['signal_close']) and not (
+            isinstance(sig.get('received_at'), int) and sig['received_at'] >= int(sig['close']) and q['at'] > sig['received_at']):
+        p['r3_missing'] = p.get('r3_missing', 0)+1   # unconfirmed new bar: never treated as 0
     if sig and isinstance(sig.get('received_at'), int):
         close = int(sig['close'])
         if close > p.get('r3_seen', p['signal_close']) and sig['received_at'] >= close and q['at'] > sig['received_at']:
@@ -58,7 +79,7 @@ def exit_policy(p, q, net_bps, funding_ok, sig, loss, funding_crossed):
     return None
 
 
-def advance(state, quotes, signals, funding, now, exits_only=False, fill_at=None):
+def advance(state, quotes, signals, funding, now, exits_only=False, fill_at=None, v3_outcomes=None):
     s = copy.deepcopy(state)
     if s.get('build') != BUILD: raise ValueError('State version mismatch')
     if not s.get('universe'): return s, []
@@ -71,14 +92,20 @@ def advance(state, quotes, signals, funding, now, exits_only=False, fill_at=None
             if not g or k not in s['universe'] or not int(g.get('side', 0)): continue
             close = int(g['close'])
             if close != now//v2.STEP*v2.STEP or not 2000 <= now-close <= v2.ENTRY_WINDOW or close <= s['last_signal'].get(k, 0): continue
+            rq = quotes.get(k) or {}
             ledger.append(dict(id=f'{k}:{close}:signal', kind='SIGNAL', symbol=k, at=now, signal_id=f'{k}:{close}',
-                               side=int(g['side']), received_at=g.get('received_at')))
+                               side=int(g['side']), received_at=g.get('received_at'), source='V3_FULL_TICK',
+                               quote_time=rq.get('time'), bid=rq.get('bidPrice'), ask=rq.get('askPrice'),
+                               v3_outcome=(v3_outcomes or {}).get(k, 'UNKNOWN') if v3_outcomes is not None else 'UNKNOWN'))
         s['opportunities'] = s.get('opportunities', 0)+len(ledger)
     s, events = v2.advance(dict(s, build=v2.BUILD), quotes, signals, funding, now, symbols=s['universe'], build=v2.BUILD,
                            exits_only=exits_only, fill_at=fill_at, exit_policy=exit_policy, hold=R5_FUSE_MS)
     s['build'] = BUILD
-    opened = {e['id'][:-len(':open')] for e in events if e['kind'] == 'OPEN'}
-    for e in ledger: e['opened'] = e['signal_id'] in opened
+    out = s.get('last_tick_outcomes') or {}
+    for e in ledger:
+        e['v4_outcome'] = out.get(e['symbol'], 'not_evaluated')
+        e['opened'] = e['v4_outcome'] == 'OPEN'
+        e['terminal'] = e['v4_outcome'] != 'no_valid_quote'   # no quote: same bar may retry
     return s, ledger+events
 
 
@@ -111,14 +138,23 @@ def adopt_universe(url):
         return s
 
 
-def commit_tick(url, quotes, signals, funding, now, exits_only=False):
+SIGNAL_UPSERT = (f"INSERT INTO {EVENT_TABLE} AS t VALUES (%s,%s::jsonb) ON CONFLICT (id) DO UPDATE SET event = "
+                 f"CASE WHEN (t.event->>'terminal')::bool THEN t.event || jsonb_build_object('late_attempts', COALESCE((t.event->>'late_attempts')::int,0)+1) "
+                 f"ELSE EXCLUDED.event || jsonb_build_object('attempts', COALESCE((t.event->>'attempts')::int,1)+1, 'first_at', COALESCE(t.event->'first_at', t.event->'at')) END")
+
+
+def commit_tick(url, quotes, signals, funding, now, exits_only=False, v3_outcomes=None, extra_events=()):
     with v2.connect(url) as conn:
         row = conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
         wall = int(time.time()*1000)
         quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
-        s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
-        for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
+        s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall, v3_outcomes=v3_outcomes)
+        for e in list(extra_events)+events:
+            # Dot #186 MAJOR 1: one SIGNAL row per signal_id; a retry in the same bar updates it
+            # (attempts, final outcome) instead of a duplicate key rolling back a valid OPEN.
+            sql = SIGNAL_UPSERT if e['kind'] in ('SIGNAL', 'SIGNAL_MISSED') else f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)'
+            conn.execute(sql, (e['id'], json.dumps(e, allow_nan=False)))
         s['rev'] = int(row[0].get('rev', 0))+1
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
     return s
@@ -134,13 +170,28 @@ def install(app, core):
     runtime = {'status': 'STARTING', 'last_error': None, 'state': None, 'verified_at': 0}; tasks = []
     url = getattr(core, 'DATABASE_URL', None)
 
-    async def on_v3_full_tick(quotes, signals, funding, now):
-        # Same observation as V3's full tick; V4 failure never affects V3.
-        try:
-            st = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
-            v2.publish_state(runtime, st, status='RUNNING', last_error=None, verified_at=int(time.time()*1000))
-        except Exception as exc:
-            runtime.update(status='WAIT_DATA_OR_DB', last_error=type(exc).__name__)
+    # Dot #186 MAJOR 3: V3 never waits for V4. V3 calls a non-blocking sink; a bounded queue (2)
+    # drops the OLDEST tick and records its non-zero signal ids as SIGNAL_MISSED (never as no-fill 0).
+    queue = asyncio.Queue(maxsize=QUEUE_SIZE); missed = []
+    def on_v3_full_tick(quotes, signals, funding, now, v3_state=None):
+        item = (quotes, signals, funding, now, (v3_state or {}).get('last_tick_outcomes'))
+        if queue.full():
+            old = queue.get_nowait()
+            missed.extend(missed_events(old[1], old[3], 'V4_QUEUE_FULL'))
+            runtime['hook_dropped'] = runtime.get('hook_dropped', 0)+1
+        queue.put_nowait(item)
+
+    async def consume():
+        while True:
+            quotes, signals, funding, now, v3o = await queue.get()
+            extra = list(missed); missed.clear()
+            try:
+                st = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now, False, v3o, extra)
+                v2.publish_state(runtime, st, status='RUNNING', last_error=None, verified_at=int(time.time()*1000))
+            except asyncio.CancelledError: raise
+            except Exception as exc:
+                missed.extend(extra+missed_events(signals, now, 'V4_COMMIT_FAILED'))
+                runtime.update(status='WAIT_DATA_OR_DB', last_error=type(exc).__name__)
 
     @app.on_event('startup')
     async def start():
@@ -159,6 +210,7 @@ def install(app, core):
                 except Exception as exc: runtime.update(status='WAIT_DATA_OR_DB', last_error=type(exc).__name__)
                 await asyncio.sleep(20)
             v3.FULL_TICK_HOOKS.append(on_v3_full_tick)
+            tasks.append(asyncio.create_task(consume()))
             await v2.independent_exit_loop(runtime, url, lambda client, st: legs_from_state(st), read=read_state, commit=commit_tick)
         tasks.append(asyncio.create_task(boot()))
 
@@ -186,7 +238,7 @@ def install(app, core):
                                  status=runtime['status'], last_error=runtime['last_error'], verified_at=runtime['verified_at'], account=s,
                                  exit_monitor={k: runtime.get(k) for k in ('exit_verified_at', 'exit_error', 'exit_cycle_ms', 'exit_funding_missing', 'exit_quote_missing')},
                                  accounting_provisional=v2.account_provisional(s), unresolved_quarantine_pnl=v2.quarantine_pnl(s),
-                                 quarantine=v2.quarantine_stats(s),
+                                 quarantine=v2.quarantine_stats(s), hook_dropped=runtime.get('hook_dropped', 0),
                                  limitations='Entries identical to V3 (same signals, own slots/cash); exits R1-R5 per frozen protocol. Paper only, not validated.'),
                             headers={'Cache-Control': 'no-store'})
 

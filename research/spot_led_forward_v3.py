@@ -306,7 +306,7 @@ async def worker(runtime, url):
                         quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
                                                                       on_ban=lambda: persist_spot_cooldown(url))
                         state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
-                        await run_full_tick_hooks(quotes, signals, funding, now)
+                        run_full_tick_hooks(quotes, signals, funding, now, state)
                         v2.publish_state(runtime, state, status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA',
                                          last_error=None, verified_at=int(time.time()*1000))
                         await asyncio.sleep(20)
@@ -331,13 +331,12 @@ async def worker(runtime, url):
                 print('SPOT_LED_FORWARD_V3 shutdown cooldown persistence unavailable', flush=True)
 
 
-FULL_TICK_HOOKS = []   # async callables(quotes, signals, funding, now), e.g. V4 shares V3's observation
+FULL_TICK_HOOKS = []   # NON-BLOCKING sync sinks(quotes, signals, funding, now, v3_state); V3 never waits (Dot #186 MAJOR 3)
 
 
-async def run_full_tick_hooks(quotes, signals, funding, now):
+def run_full_tick_hooks(quotes, signals, funding, now, v3_state=None):
     for hook in list(FULL_TICK_HOOKS):
-        try: await asyncio.wait_for(hook(quotes, signals, funding, now), timeout=10.)
-        except asyncio.CancelledError: raise
+        try: hook(quotes, signals, funding, now, v3_state)
         except Exception: pass   # a hook never affects V3
 
 
