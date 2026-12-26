@@ -178,3 +178,62 @@ class ReviewFixTests(unittest.IsolatedAsyncioTestCase):
 
 
 if __name__ == '__main__': unittest.main()
+
+
+class DotPR170FixTests(unittest.IsolatedAsyncioTestCase):
+    def test_out_of_order_tick_leaves_state_identical(self):
+        s = b.initial(); s['universe'] = ['AAAUSDT', 'BBBUSDT']
+        sa = {'AAAUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7)}
+        s1, _ = b.advance(s, {}, sa, {}, T+30000)
+        sb = {'BBBUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7)}
+        s2, ev = b.advance(s1, {}, sb, {}, T+20000)  # late tick (now < last_tick) with new signal B
+        self.assertEqual(s2, s1); self.assertEqual(ev, [])
+
+    async def test_v3_418_ban_survives_restart_without_v2_persistence(self):
+        import asyncio, time, httpx
+        from unittest.mock import patch
+        from market_data import MarketData
+        durable = {'until': 0.}  # shared V2 field; V2 never writes in this scenario
+        def read_cd(url): return durable['until']
+        def persist_cd(url, d): durable['until'] = max(durable['until'], float(d))
+        st = b.initial(); st['universe'] = ['AAAUSDT']; st['universe_meta'] = {}
+        calls = []
+        async def meta(client, u, m): return m
+        async def capture_418(client, u, m, p):
+            calls.append('spot'); gate.blocked['binance'] = time.time()+7200
+            raise httpx.HTTPStatusError('418', request=httpx.Request('GET', 'x'), response=httpx.Response(418))
+        async def capture_ok(client, u, m, p):
+            calls.append('spot'); return {}, {}, {}, int(time.time()*1000)
+        async def run(capture):
+            rt = {}
+            with patch('market_data.market', gate), patch.object(v2, 'read_cooldown', read_cd), \
+                 patch.object(v2, 'persist_cooldown', persist_cd), patch.object(v2, 'init_db', lambda u: None), \
+                 patch.object(b, 'init_db', lambda u: None), patch.object(b, 'read_state', lambda u: st), \
+                 patch.object(b, 'refresh_meta', meta), patch.object(b, 'capture', capture), \
+                 patch.object(b, 'commit_tick', lambda *a: st):
+                t = asyncio.create_task(b.worker(rt, 'db')); await asyncio.sleep(.05); t.cancel()
+                with self.assertRaises(asyncio.CancelledError): await t
+            return rt
+        gate = MarketData()
+        await run(capture_418)
+        self.assertGreater(durable['until']-time.time(), 7100)  # V3 persisted its own ban
+        gate = MarketData(); self.assertEqual(gate.blocked['binance'], 0)  # restart: in-memory guard empty
+        async def capture_check(client, u, m, p):
+            calls.append('after_restart_guard=%d' % (gate.blocked['binance'] > time.time()))
+            return {}, {}, {}, int(time.time()*1000)
+        await run(capture_check)
+        self.assertEqual(calls[-1], 'after_restart_guard=1')  # deadline restored before any spot request
+
+    async def test_cooldown_read_failure_is_fail_closed(self):
+        import asyncio
+        from unittest.mock import patch
+        from market_data import MarketData
+        gate = MarketData(); called = []
+        def boom(url): raise RuntimeError('db down')
+        async def capture(*a): called.append(1); return {}, {}, {}, 0
+        with patch('market_data.market', gate), patch.object(v2, 'read_cooldown', boom), \
+             patch.object(v2, 'init_db', lambda u: None), patch.object(b, 'init_db', lambda u: None), \
+             patch.object(b, 'capture', capture), patch.object(b, 'commit_tick', lambda *a: {}):
+            rt = {}; t = asyncio.create_task(b.worker(rt, 'db')); await asyncio.sleep(.05); t.cancel()
+            with self.assertRaises(asyncio.CancelledError): await t
+        self.assertEqual(called, []); self.assertEqual(rt['status'], 'WAIT_DATA_OR_DB')
