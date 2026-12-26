@@ -174,7 +174,7 @@ def mark(s,quotes):
     return s['cash']+sum(pnl(p,exit_fill(quotes[k],p['side'])) for k,p in s['positions'].items())
 
 
-def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_only=False):
+def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_only=False,fill_at=None):
     """Pure deterministic live-forward tick. State + events committed atomically by caller.
     Two clocks (owner-approved 2026-12-26, Dot #179 MAJOR 2): exits run on last_exit_tick
     (own fast exit loop, exits_only=True, never opens), entries on last_tick (full tick).
@@ -271,11 +271,15 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         # (last committed exit before this tick), so capital/slots freed by a later exit
         # are never used at an earlier price.
         if quotes[k]['at']<=exit_clock: rejection('quote_before_watermark'); continue
+        # Dot #180 R3: the 75 s entry window binds both the decision (now) and the actual
+        # fill (DB-lock wall time, fill_at) - conservative: both must be inside.
+        fill_t=max(now,fill_at if fill_at is not None else now)
+        if not 2000<=fill_t-close<=ENTRY_WINDOW: rejection('fill_outside_entry_window'); continue
         if k in s['positions']: rejection('occupied'); continue
         if s['halted'] or equity is None: rejection('risk_or_stale'); continue
         q=quotes[k]; boundary=funding.get(k)
         # No trades whose planned exit may intersect a scheduled funding event.
-        if not isinstance(boundary,int) or boundary<=now+HOLD+120000: rejection('funding_window'); continue
+        if not isinstance(boundary,int) or boundary<=fill_t+HOLD+120000: rejection('funding_window'); continue
         if q['spread_bps']>10: rejection('spread'); continue
         # Dot audit (PR #168 MAJOR 1, PR #172 MAJOR): the fill quote must be observed
         # after the signal became available (candles received), not only after bar close.
@@ -290,7 +294,7 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         side=int(sig['side']); price=entry_fill(q,side); qty=lot_qty(q,value/price)
         if qty<=0: rejection('lot_size');continue
         if qty>(q['askqty'] if side==1 else q['bidqty']): rejection('top_book_depth');continue
-        p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,qty=qty,side=side,
+        p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,filled_at=fill_t,qty=qty,side=side,
                signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=now+HOLD,funding_boundary=boundary,last_funding_seen=now)
         s['positions'][k]=p
         events.append(dict(id=p['id']+':open',kind='OPEN',symbol=k,at=now,quote_at=q['at'],**{a:b for a,b in p.items() if a!='id'}))
@@ -345,8 +349,9 @@ def commit_tick(url,quotes,signals,funding,now,exits_only=False):
     with connect(url) as conn:
         row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
-        quotes=inputs_at_commit(quotes,now,int(time.time()*1000),exits_only)
-        s,events=advance(row[0],quotes,signals,funding,now,exits_only=exits_only)
+        wall=int(time.time()*1000)
+        quotes=inputs_at_commit(quotes,now,wall,exits_only)
+        s,events=advance(row[0],quotes,signals,funding,now,exits_only=exits_only,fill_at=wall)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(s,allow_nan=False),))
     return s

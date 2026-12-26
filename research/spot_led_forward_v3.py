@@ -92,7 +92,7 @@ def funnel_update(s, signals, now):
             if ok: f[name] += 1
 
 
-def advance(state, quotes, signals, funding, now, exits_only=False):
+def advance(state, quotes, signals, funding, now, exits_only=False, fill_at=None):
     s = copy.deepcopy(state)
     if s.get('build') != BUILD: raise ValueError('State version mismatch')
     # Same monotonic guards as v2.advance (separate exit/entry clocks); funnel only on full ticks.
@@ -102,7 +102,7 @@ def advance(state, quotes, signals, funding, now, exits_only=False):
         if now <= s.get('last_tick', 0): return s, []
         funnel_update(s, signals, now)
     s, events = v2.advance(dict(s, build=v2.BUILD), quotes, signals, funding, now, symbols=s['universe'], build=v2.BUILD,
-                           exits_only=exits_only)
+                           exits_only=exits_only, fill_at=fill_at)
     s['build'] = BUILD
     return s, events
 
@@ -139,8 +139,9 @@ def commit_tick(url, quotes, signals, funding, now, exits_only=False):
     with v2.connect(url) as conn:
         row = conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
-        quotes = v2.inputs_at_commit(quotes, now, int(time.time()*1000), exits_only)
-        s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only)
+        wall = int(time.time()*1000)
+        quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
+        s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
     return s

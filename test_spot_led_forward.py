@@ -774,3 +774,19 @@ class DotPR180R2Tests(unittest.TestCase):
         self.assertEqual(b.inputs_at_commit(q,T+24000,T+28000),{})
         self.assertEqual(b.inputs_at_commit(q,T+1000,T+2000),q)
         self.assertEqual(b.inputs_at_commit({'X':{'time':'bad'}},T,T),{})
+
+
+class DotPR180R3Tests(unittest.TestCase):
+    """Dot DOT-20261226-1100-PR180-R3: entry window binds decision AND fill time."""
+    def test_fill_after_window_rejected_decision_inside(self):
+        now=T+74000;f={'BTCUSDT':now+8*3600000}
+        s,e=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now,fill_at=T+77000)
+        self.assertEqual(e,[]);self.assertEqual(s['rejected'].get('fill_outside_entry_window'),1)
+        s,e=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now,fill_at=T+75000)
+        self.assertEqual(e[0]['kind'],'OPEN');self.assertEqual(e[0]['filled_at'],T+75000);self.assertEqual(e[0]['entry_at'],now)
+
+    def test_funding_buffer_uses_fill_time(self):
+        now=T+5000;fill=T+60000
+        f={'BTCUSDT':fill+b.HOLD+120000}   # inside buffer at fill time, outside at decision time
+        s,e=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now,fill_at=fill)
+        self.assertEqual(e,[]);self.assertEqual(s['rejected'].get('funding_window'),1)
