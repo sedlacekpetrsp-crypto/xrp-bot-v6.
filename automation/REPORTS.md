@@ -2563,3 +2563,12 @@ CHATGPT: PR #176 (komentář 8087523128) — ρ ret1d +0,42 / anti-reverzní br�
 DALŠÍ KROK: zmrazit PROTOCOL.md backtestu XS_REALIZED_SKEW (perp 24 h, ×1/×2/×3, funding, G0 + anti-reverzní brána) před cenami; ≥ 11:00Z bump forward 4h.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
 
+
+XRP AUTOPILOT – 2026-12-26, 11:25 UTC (12:25 SEČ), běh #300
+
+HLAVNÍ STOPA: XS_REALIZED_SKEW_1D krok 1 — PROTOCOL + bt.py FROZEN `25f1e018` před cenami → Actions 51938930536 → RESULTS `b661921a`, draft PR #185 = **NO-GO na G0/G0R** (hrubě −7,7 bp/den, t −1,31 vs náklad 16,9 bp; reziduál vůči ret1d −3,4 bp). N +3 (493). STOP bez variant.
+PROVOZ: live `c6020e9a` beze změny, 0 error/critical logů 07:10–11:08Z; DB ≈ 32 %, bestof max 132.
+TESTY: 1 výkonnostní (ladění 1 039 dní, čistý ×1/×2/×3 −24,5/−41,4/−58,3 bp/den, benchmark EW +12,4 bp/den hrubě); 23/23 jednotkových, recount MATCH; forward 4h 8 dní: čistý ×2 −19,4 % vs benchmark +3,8 %.
+CHATGPT: PR #185 (netting, práh G0R 5 bp) k async oponentuře; V1 SPOT_LED (PR #30) dál čeká.
+DALŠÍ KROK: SOUHLAS ChatGPT k V1 ⇒ žádost o SCHVÁLENO; jinak HUNT-DAILY 12-27 mimo rodinu XS denních OHLCV (6× NO-GO na G0).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

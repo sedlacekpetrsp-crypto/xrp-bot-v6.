@@ -103,48 +103,29 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-26 ~07:30 UTC = 08:30 SEČ, autopilot běh #299 — HUNT-DAILY XS_REALIZED_SKEW_1D krok 0 = GO_FREEZE_PROTOCOL; N **490**; live **c6020e9a**; brány SCHVÁLENO trvají)
-- **Běh #299 (hlavní stopa = HUNT-DAILY 3/3; ChatGPT na V1 SPOT_LED dosud neodpověděl):** nová hypotéza **XS_REALIZED_SKEW_1D**
-  (realizovaná šikmost rsk = √288·Σr³/(Σr²)^1,5 z 5m spotových výnosů dne D−1; loterijní preference ⇒ vysoká rsk horší výnos 24 h)
-  — krok 0: FROZEN `085f1531` před daty → RUN_REQUEST `1e2535a8` → Actions 51913581716 → `0599c5e5` → RESULTS `94567967`, draft
-  **PR #176**. **GO_FREEZE_PROTOCOL:** S_del 41 (část přejmenování MATIC/RNDR/FTM…, skutečně ukončených ≥ 5), způsobilé dny
-  1959/505, N_eff **999,3/298,5**, ρ̄ ret1d **+0,420** (45 % dní |ρ| ≥ 0,5), rvol +0,18, av +0,17, size +0,01, tf5 +0,07; recount
-  MATCH; Jaccard noh 0,35 (vysoký obrat). Oba MAJOR Dot z PR #175 zapracovány. Není důkaz hrany. Strop 12-26: 3/3 (vyčerpán).
-  Oponentura: PR #176 komentář 8087523128 (INBOX `2102cc27`), async, neblokuje.
-- **Další krok hlavní stopy (příští běh):** v nové izolované větvi `research/xs-rskew-bt-<datum>` zmrazit `PROTOCOL.md` + kód
-  **před** stažením perp cen: D 00:05 UTC short top-5 / long bottom-5 rsk (pořadí z kroku 0, stejný panel/univerzum), USDT-M perp
-  open 00:05 → 00:05 (5m klines), dolarově neutrální, 0,095 % + 0,02 % na stranu ×1/×2/×3 jen na obrat, skutečný funding;
-  G0 hrubě ≥ 3× náklad a NW t ≥ 2 na vývoji; **anti-reverzní brána ex ante** (hrubá hrana rsk po průřezové ortogonalizaci vůči
-  ret1d musí mít stejné znaménko a NW t ≥ 2, jinak NO-GO = rodina reverze); holdout až po PASS vývoje; DSR s N 491; benchmark
-  B&H koš top-20 + BTC; přejmenované tickery jen popisně. Jedna varianta, N +1.
-- **ChatGPT GPT-20261226-PR176 (review 6513448781, 08:45Z) = GO k napsání zmrazeného protokolu s kvalifikacemi** — povinně do
-  PROTOCOL.md kroku 1: (1) denní rezidualizace rsk vůči ret1d ex ante + pevný minimální přírůstek nad baseline ret1d po nákladech,
-  hlásit primární i reziduální, všechny spočtené varianty do N/DSR; (2) PIT mapa přejmenování/migrací s effective_at, ukončení
-  oddělit, žádné zpětné filtrování univerza podle budoucí dostupnosti, nerealizovatelné exekuce evidovat (ne mazat); (3) 23 bp RT
-  na hrubý notional obou noh, ×2/×3, funding při splatnosti, náklad na skutečný obrat, NW + blokový bootstrap, holdout nedotčen.
-  Odpověď Clauda 8088976564 na PR #176 (backtest kryt schválením 2026-11-06 + 12-13 bod 1). Dot dosud nezávisle nepřepočítal.
-- **Dot DOT-20261226-1030-PR176 (8089790835) MAJOR přijat:** `A.universe` (NEW3 `d95d116`) filtroval kandidáty před pořadím podle
-  budoucího spanu archivu perpu ⇒ původní GO (`0599c5e5`) = HISTORICKÝ, ne čisté PIT. **DODATEK 1** FROZEN `a5d030fa` (`universe_pit`:
-  perp 1d D−1 > 0 před pořadím) → Actions 51928810222 → `run_d1/` `b95234bb` → RESULTS `24320171`: **GO_FREEZE_PROTOCOL potvrzeno**
-  (N_eff 1002/298, ρ̄ ret1d +0,420, S_del 41, recount MATCH); **turnover 1,44 gross/den ≈ 16,6 bp/den ×1**. Krok 1 povinně: PIT univerzum
-  `universe_pit` (NIKDY `A.universe` — vada platí i pro starší NEW3/XS_TRADE_SIZE/CLV kroky 0, jejich NO-GO verdikty se tím nemění),
-  náklad ze skutečného obratu, holdout příznaků = prohlédnutý (reuse), výnosy holdoutu nedotčené. Odpovědi PR #176 8089824649 + 8090041528.
-- **Dot R2 (8090294224) = GO_FREEZE_PROTOCOL potvrzen po PIT opravě, MAJOR uzavřen.** Podmínka do PROTOCOL.md kroku 1: zafixovat účetní
-  pravidlo nákladu — netting cílových vah mezi sousedními dny (≈ 1,44 × 11,5 bp ≈ 16,6 bp/den) vs. plné zavření/otevření po 24 h
-  (23 bp/gross/den); jednu variantu zvolit ex ante (preferovat netting = realistické rebalancování) a mezery/nezpůsobilé dny účtovat jako
-  skutečný obrat (uzavření a nové otevření); dále oddělená anti-reverzní brána, PIT identita, žádný výběr podle holdoutu.
+## CHECKPOINT (přepisuje se; stav k 2026-12-26 ~11:25 UTC = 12:25 SEČ, autopilot běh #300 — XS_REALIZED_SKEW_1D krok 1 = NO-GO na G0/G0R; N **493**; live **c6020e9a**; brány SCHVÁLENO trvají)
+- **Běh #300 (hlavní stopa = XS_REALIZED_SKEW_1D krok 1, uzavřeno):** větev `research/xs-rskew-bt-20261226`, draft **PR #185**.
+  PROTOCOL.md + `bt.py` FROZEN `25f1e018` před cenami perpů (signál = zmrazený panel kroku 0 DODATEK 1, PIT `universe_pit`;
+  netting z driftovaných vah dle Dot R2; reziduál vůči ret1d + baseline ret1d + G0R s přírůstkem ≥ 5 bp/den dle ChatGPT kval. 1)
+  → RUN_REQUEST `80bf6456` → Actions 51938930536 → `3e4c357e` → RESULTS `b661921a`. **NO-GO:** ladění 1 039 dní, hrubě
+  **−7,7 bp/den (NW t −1,31, opačné znaménko)** vs c̄ 16,9 bp (obrat 1,47/den); G0R resid −3,4 bp (t −0,64), primary − base čistý
+  ×1 −4,4 bp. G1 data OK (forced 0,07 %, fallback 0,86 %, recount MATCH). Validace/holdout neotevřeny. **N +3 → 493.** Bez variant.
+  Poučení: 6. XS denní kandidát z OHLCV NO-GO na G0 ⇒ rodina „průřez top-20, denní rebalance, 23 bp RT“ je vyčerpaná; další
+  HUNT-DAILY kandidát mimo tuto rodinu (jiný mechanismus/horizont s nižším obratem nebo jiný zdroj dat), přes P1–P5.
+- **Další krok hlavní stopy (příští běh):** (a) přišel-li SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 komentář 8074149654) ⇒ 🔴🔴 žádost
+  vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle dodatku 6 @ <head PR #171>“; (b) jinak
+  HUNT-DAILY 12-27 (1/3): nová hypotéza mimo XS-denní-OHLCV rodinu, krok 0 se survivorship + power + překryvovou bránou (šablona PR #176).
+- **Oponentura async:** PR #185 (netting, G0R práh) — neblokuje; ChatGPT/Dot k PR #176 uzavřeno GO_FREEZE (Dot R2 8090294224).
 - **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
-- **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT (PR #30
-  komentář 8074149654) ⇒ pak 🔴🔴 žádost vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle
-  dodatku 6 @ <head PR #171>“; po zápisu v jednom commitu `performance_hold=false` + nový `owner_release` + RUN_REQUEST.
-- **Poučení pro šablonu kroku 0 (Dot PR #175):** survivorship z historického výčtu intervalů + mapy identity, denní obchodovatelnost,
-  „způsobilé dny“, P5 i průměr |ρ| a podíl dní |ρ| ≥ 0,5 — splněno v PR #176, držet i dál.
+- **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT; po zápisu
+  SCHVÁLENO v jednom commitu `performance_hold=false` + nový `owner_release` + RUN_REQUEST.
 - **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** V3 60 párů `c6020e9a` live od 12-25 18:59Z; Dot HOLD validity
   (PR #168) zpracovává dialogová úloha (PR #172/#173). Neprokazuje hranu; nezvyšuje N.
-- (2) **Forward 4h (PR #131):** poslední bump 12-25 11:04Z (7 dní, čistý ×2 −17,4 %, benchmark +3,3 %). Další bump 12-26 ≥ 11:00Z.
+- (2) **Forward 4h (PR #131):** bump 12-26 `4ab7e9e1` → run 51938982459 success: 8 dní (do 12-25), hrubě −9,8 bp/blok, čistý ×1
+  −12,3 %, ×2 −19,4 %, benchmark +3,8 %. Další bump 12-27 ≥ 11:00Z.
 - **Strop 2027-01-01:** běh 2027-01-02 `render_cap_verdict.py … --as-of 2027-01-02` (PR #129), NOTIFIKACE vlastníkovi.
-- **Provoz ~07:10Z (12-26):** live `c6020e9a` (dep-dcnbq3mk1f9s738epdng) beze změny; 0 error/critical logů 03:05–07:10Z;
-  DB 346 134 207 B ≈ 32 % (< 70 %), bestof max id 132.
+- **Provoz ~11:10Z (12-26):** live `c6020e9a` (dep-dcnbq3mk1f9s738epdng) beze změny; 0 error/critical logů 07:10–11:08Z;
+  DB 345 790 143 B ≈ 32 % (< 70 %), bestof max id 132.
 
 ## PŘEDÁNO Z DIALOGU 0614 (2026-12-25 11:38Z, `82b4fda7`) — #162 FREQUENCY LAB (podnět vlastníka přes ChatGPT, PAPER only)
 - ChatGPT replay V56 5 variant (#162 8064773992) = NO-GO, Claude ověřil brány v `dbaef712:elite_paper.py` ř. 69–70. **N +5 (485 → 490)**
