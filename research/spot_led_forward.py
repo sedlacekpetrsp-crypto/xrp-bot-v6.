@@ -174,7 +174,7 @@ def mark(s,quotes):
     return s['cash']+sum(pnl(p,exit_fill(quotes[k],p['side'])) for k,p in s['positions'].items())
 
 
-def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_only=False,fill_at=None):
+def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_only=False,fill_at=None,exit_policy=None,hold=None):
     """Pure deterministic live-forward tick. State + events committed atomically by caller.
     Two clocks (owner-approved 2026-12-26, Dot #179 MAJOR 2): exits run on last_exit_tick
     (own fast exit loop, exits_only=True, never opens), entries on last_tick (full tick).
@@ -221,8 +221,14 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         # Honor actual observation, never assume a fill at the theoretical stop/open.
         loss=p['side']*(price-p['entry'])/p['entry']
         funding_crossed=bool(p.get('funding_uncertain') or now>=p['funding_boundary'])
-        if not (q['at']>=p['exit_due'] or loss<=-STOP or funding_crossed): continue
         value=pnl(p,price)
+        if exit_policy is None:
+            if not (q['at']>=p['exit_due'] or loss<=-STOP or funding_crossed): continue
+            reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT'
+        else:
+            # V4 adaptive exit (frozen protocol rev 3a): pure policy on the reachable observation.
+            reason=exit_policy(p,q,10000.*value/(p['entry']*p['qty']),isinstance(observed,int),signals.get(k),loss,funding_crossed)
+            if reason is None: continue
         # Dot PR #179 MAJOR 1: cost-complete only with a funding observation in THIS tick
         # (same gate for pre-tick and full tick); otherwise exit anyway but quarantine.
         funding_unverified=not isinstance(observed,int)
@@ -243,8 +249,9 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
                            quote_at=q['at'],entry=p['entry'],exit=price,qty=p['qty'],side=p['side'],
                            net_pnl=None if incomplete else value,provisional_ex_funding=value,
                            cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),funding_verified_at_close=not funding_unverified,
-                           quarantine_reason=None if not incomplete else 'funding_crossed' if funding_crossed else 'funding_gap' if p.get('funding_gap') else 'funding_unverified_at_close',reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
-                           signal_close=p['signal_close'],entry_at=p['entry_at']))
+                           quarantine_reason=None if not incomplete else 'funding_crossed' if funding_crossed else 'funding_gap' if p.get('funding_gap') else 'funding_unverified_at_close',reason=reason,
+                           signal_close=p['signal_close'],entry_at=p['entry_at'],filled_at=p.get('filled_at'),
+                           hold_ms=now-p.get('filled_at',p['entry_at']),mfe_bps=p.get('mfe_bps'),mae_bps=p.get('mae_bps')))
         del s['positions'][k]
     if run_exits: s['last_exit_tick']=now
     equity=mark(s,quotes)
@@ -301,7 +308,7 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         if qty<=0: rejection('lot_size');continue
         if qty>(q['askqty'] if side==1 else q['bidqty']): rejection('top_book_depth');continue
         p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,filled_at=fill_t,qty=qty,side=side,
-               signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=fill_t+HOLD,funding_boundary=boundary,last_funding_seen=now)
+               signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=fill_t+(HOLD if hold is None else hold),funding_boundary=boundary,last_funding_seen=now)
         s['positions'][k]=p
         events.append(dict(id=p['id']+':open',kind='OPEN',symbol=k,at=now,quote_at=q['at'],**{a:b for a,b in p.items() if a!='id'}))
     s['last_tick']=now
