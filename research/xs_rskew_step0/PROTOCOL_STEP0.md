@@ -70,3 +70,21 @@ Jinak STOP bez variant (jiné okno 1 h / 7 d, jiná frekvence svíček, jiné un
 bez numpy) přepočte počty způsobilých dní, N_eff a ρ̄ pěti kontrol a porovná s `run/step0.json` (tolerance 1e−9); neshoda ⇒ job
 selže. `run/sources.json.gz` = SHA-256 výpisů a všech zipů. Hash protokolu, `audit.py`, testů a importovaného jádra v
 `FROZEN.sha256` (kontrola v Actions před stažením dat). RESULTS.md píše Claude. Bez merge/deploy/LIVE.
+
+## DODATEK 1 (2026-12-26 ~09:45Z, po Dot DOT-20261226-1030-PR176 MAJOR; FROZEN před novým stažením dat)
+- **Vada (přijata):** importované `A.universe` (FROZEN `d95d116`) filtruje kandidáty **před pořadím** přes `perp_available`, tj. existenci
+  měsíčního zipu měsíce D a `first ≤ D ≤ last` celého archivu perpu — `last` je z budoucnosti. Kontrola perpu D−1 v §1 přišla až po
+  výběru top-20. Výsledek runu 51913581716 (`0599c5e5`, GO_FREEZE_PROTOCOL) se proto **nevydává za čisté PIT**: zůstává v `run/` beze
+  změny jako HISTORICKÝ (budoucí dostupnost v univerzu), verdikt kroku 0 = **HOLD do výsledku tohoto dodatku**.
+- **Oprava (jediná změna definice):** univerzum dne D = top-20 spot USDT podle Σ quote volume D−30 … D−1 (30 přítomných dní) **jen z
+  kandidátů, jejichž některý perp (mapa `perp_for`) má 1d svíčku D−1 s quote volume > 0**; filtr se aplikuje před pořadím na všechny
+  kandidáty (perp 1d se stahuje pro všechny perpy všech kandidátů, všechny měsíce 2019-11 … 2026-11). Žádný měsíc D, žádný span
+  archivu, žádná budoucí svíčka. Zrcadlově: perp listovaný v D (bez svíčky D−1) je kandidátem nejdřív v D+1; perp ukončený v D je v D
+  ještě kandidátem (nerealizovatelnost se v kroku 1 eviduje při exekuci, dny se nemažou). Implementace `universe_pit`, režim
+  `audit.py run-pit`, výstup do **`run_d1/`** (starý `run/` se nepřepisuje).
+- Vše ostatní (§2 platný člen, §3 stavy, §4 N_eff, §5 brány a jejich pořadí, prahy, split) **beze změny**, žádné ladění.
+- **Popisně navíc (Dot MINOR + pozn.):** `turnover_mean` = průměr Σ|w_D − w_{D−1}| při vahách ±1/10 (gross 1; změna strany 2×) místo
+  Jaccardu; `rho_mean_dev` (P5 jen vývoj). Brána P5 zůstává podle §5 (průměr přes vývoj + holdout) — **distribuce příznaků v holdoutu
+  je tím prohlédnutá** (ceny/výnosy holdoutu ne); v kroku 1 to bude uvedeno jako reuse a OOS výnosy zůstanou nedotčené.
+- Hash protokolu (včetně tohoto dodatku), `audit.py`, testů a importovaného jádra v `FROZEN_D1.sha256`; původní `FROZEN.sha256`
+  zůstává jako záznam stavu `085f1531`.

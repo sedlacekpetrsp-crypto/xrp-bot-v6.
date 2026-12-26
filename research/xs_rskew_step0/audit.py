@@ -98,6 +98,32 @@ def perp_ok(perp1d, perps, d):
     return any((perp1d.get(p) or {}).get(y, (0.0,))[0] > 0 for p in perps)
 
 
+def universe_pit(spot1d, perp1d, perp_of, d):
+    """DODATEK 1 (Dot PR #176 MAJOR): top-20 spot podle Σ quote volume D−30 … D−1 (30 přítomných dní) jen z kandidátů,
+    jejichž některý perp má 1d svíčku D−1 s quote volume > 0 — filtr PŘED pořadím, bez budoucích měsíců/spanu archivu."""
+    cand = []
+    for sym, daily in spot1d.items():
+        if not perp_ok(perp1d, perp_of.get(sym, ()), d):
+            continue
+        tot = 0.0
+        for k in range(1, A.TURN_DAYS + 1):
+            v = daily.get(d - timedelta(days=k))
+            if v is None:
+                break
+            tot += v[0]
+        else:
+            cand.append((-tot, sym))
+    cand.sort()
+    return [s for _, s in cand[:TOP]]
+
+
+def turnover(prev, cur):
+    """Σ|w_D − w_{D−1}| při vahách +1/(2·LEG) long, −1/(2·LEG) short (gross 1); změna strany se počítá 2×."""
+    w0 = {s: 1 / (2 * LEG) for s in prev[0]} | {s: -1 / (2 * LEG) for s in prev[1]}
+    w1 = {s: 1 / (2 * LEG) for s in cur[0]} | {s: -1 / (2 * LEG) for s in cur[1]}
+    return sum(abs(w1.get(s, 0.0) - w0.get(s, 0.0)) for s in set(w0) | set(w1))
+
+
 def day_status(n_univ, vals):
     if n_univ < TOP:
         return "univ_lt20"
@@ -166,7 +192,7 @@ def neff_numpy(vdays):
 
 def analyze(panel, surv):
     status, vdays = group(panel)
-    res = {"segments": {}, "rho_mean": {}, "rho_abs_mean_dev": {}, "rho_share_ge05_dev": {}, "rho_days": {}}
+    res = {"segments": {}, "rho_mean": {}, "rho_mean_dev": {}, "rho_abs_mean_dev": {}, "rho_share_ge05_dev": {}, "rho_days": {}}
     for seg in ("dev", "hold"):
         sd = {d: s for d, s in status.items() if segment(d) == seg}
         cnt = {}
@@ -188,6 +214,7 @@ def analyze(panel, surv):
                 if segment(d) == "dev":
                     dev.append(v)
         res["rho_mean"][key] = sum(vals) / len(vals) if vals else None
+        res["rho_mean_dev"][key] = sum(dev) / len(dev) if dev else None
         res["rho_abs_mean_dev"][key] = sum(abs(v) for v in dev) / len(dev) if dev else None
         res["rho_share_ge05_dev"][key] = sum(abs(v) >= GATE_RHO for v in dev) / len(dev) if dev else None
         res["rho_days"][key] = len(vals)
@@ -198,9 +225,12 @@ def analyze(panel, surv):
     surv["member_days_dead_valid"] = sum(r["valid"] for r in md)
     surv["member_days_total"] = len(panel)
     res["survivorship"] = surv
-    la, sa, jac, prev = [], [], [], None
+    la, sa, jac, prev, tov, pl = [], [], [], None, [], None
     for d in sorted(vdays):
         lo, sh = legs(vdays[d])
+        if pl is not None and (d - pl[0]).days == 1:
+            tov.append(turnover(pl[1], (lo, sh)))
+        pl = (d, (lo, sh))
         m = {r["sym"]: r["rsk"] for r in vdays[d]}
         la.append(sum(m[s] for s in lo) / LEG)
         sa.append(sum(m[s] for s in sh) / LEG)
@@ -210,7 +240,8 @@ def analyze(panel, surv):
         prev = (d, cur)
     res["legs"] = {"mean_rsk_long": sum(la) / len(la) if la else None,
                    "mean_rsk_short": sum(sa) / len(sa) if sa else None,
-                   "jaccard_mean": sum(jac) / len(jac) if jac else None}
+                   "jaccard_mean": sum(jac) / len(jac) if jac else None,
+                   "turnover_mean": sum(tov) / len(tov) if tov else None}
     res["gate"] = gate(res)
     return res
 
@@ -341,7 +372,7 @@ def build_member(d, rank, s, spot, perp1d, perps, bars):
     return r
 
 
-def run(outdir):
+def run(outdir, pit=False):
     os.makedirs(outdir, exist_ok=True)
     t0 = datetime.now(timezone.utc).isoformat()
     sp, _ = A.s3_list(A.SPOT)
@@ -355,9 +386,14 @@ def run(outdir):
                "um_listing_sha256": hashlib.sha256("\n".join(sorted(perps)).encode()).hexdigest(),
                "spot_listing_count": len(spot_all), "um_listing_count": len(perps),
                "perp_of": {k: list(v) for k, v in perp_of.items()}, "files": []}
-    perp_info = {}
+    perp_info, perp1d = {}, {}
+    if pit:
+        with cf.ThreadPoolExecutor(A.WORKERS) as ex:
+            for perp, daily, srcs in ex.map(_fetch_1d, [(A.UM, p) for p in sorted({p for ps in perp_of.values() for p in ps})]):
+                sources["files"] += srcs
+                perp1d[perp] = daily
     with cf.ThreadPoolExecutor(A.WORKERS) as ex:
-        for perp, info, srcs in ex.map(A._perp_span, sorted({p for ps in perp_of.values() for p in ps})):
+        for perp, info, srcs in ([] if pit else ex.map(A._perp_span, sorted({p for ps in perp_of.values() for p in ps}))):
             sources["files"] += srcs
             if info:
                 perp_info[perp] = info
@@ -371,14 +407,14 @@ def run(outdir):
     univ, need = {}, {}
     d = D0
     while d <= D1:
-        univ[d] = A.universe({s: v for s, v in spot1d.items()}, perp_info, perp_of, d)
+        univ[d] = (universe_pit(spot1d, perp1d, perp_of, d) if pit
+                   else A.universe({s: v for s, v in spot1d.items()}, perp_info, perp_of, d))
         for s in univ[d]:
             need.setdefault(s, set()).add(d - timedelta(days=1))
         d += timedelta(days=1)
     ever = set(need)
-    perp1d = {}
     with cf.ThreadPoolExecutor(A.WORKERS) as ex:
-        for perp, daily, srcs in ex.map(_fetch_1d, [(A.UM, p) for p in sorted({p for s in ever for p in perp_of[s]})]):
+        for perp, daily, srcs in ([] if pit else ex.map(_fetch_1d, [(A.UM, p) for p in sorted({p for s in ever for p in perp_of[s]})])):
             sources["files"] += srcs
             perp1d[perp] = daily
     jobs = []
@@ -407,7 +443,8 @@ def run(outdir):
     write_panel(f"{outdir}/panel.csv.gz", panel)
     surv = survivorship({s: max(v) for s, v in spot1d.items() if v}, ever)
     res = analyze(read_panel(f"{outdir}/panel.csv.gz"), surv)
-    res.update({"protocol": "research/xs_rskew_step0/PROTOCOL_STEP0.md", "started": t0,
+    res.update({"protocol": "research/xs_rskew_step0/PROTOCOL_STEP0.md" + (" + DODATEK 1 (PIT univerzum)" if pit else ""),
+                "universe": "universe_pit (perp D−1 před pořadím)" if pit else "A.universe (FROZEN d95d116)", "started": t0,
                 "finished": datetime.now(timezone.utc).isoformat(), "run_id": os.environ.get("GITHUB_RUN_ID"),
                 "symbols_ever_top20": len(ever), "zips_5m": len(jobs), "files_total": len(sources["files"]),
                 "panel_sha256": hashlib.sha256(open(f"{outdir}/panel.csv.gz", "rb").read()).hexdigest(),
@@ -440,6 +477,9 @@ def do_recount(outdir):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if len(a) != 3 or a[0] not in ("run", "recount") or a[1] != "--outdir":
-        sys.exit("usage: audit.py run|recount --outdir DIR")
-    (run if a[0] == "run" else do_recount)(a[2])
+    if len(a) != 3 or a[0] not in ("run", "run-pit", "recount") or a[1] != "--outdir":
+        sys.exit("usage: audit.py run|run-pit|recount --outdir DIR")
+    if a[0] == "recount":
+        do_recount(a[2])
+    else:
+        run(a[2], pit=a[0] == "run-pit")

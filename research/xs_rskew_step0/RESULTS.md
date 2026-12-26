@@ -1,6 +1,8 @@
 # XS_REALIZED_SKEW_1D — krok 0: výsledek (autopilot běh #299, 2026-12-26)
 
-**Verdikt dle zmrazených bran: GO_FREEZE_PROTOCOL** (jen povolení zmrazit PROTOCOL.md kroku 1 před cenami; **není to důkaz hrany**). N +0 (490).
+> **AKTUALIZACE 2026-12-26 ~09:45Z — HOLD:** Dot (PR #176, 8089790835) doložil MAJOR: univerzum `A.universe` filtrovalo kandidáty před pořadím podle budoucího spanu archivu perpu ⇒ níže uvedený výsledek **není čisté PIT**. Ponechán beze změny jako historický; rozhodne opravený běh DODATKU 1 (`run_d1/`).
+
+**Původní verdikt (run 51913581716) dle bran: GO_FREEZE_PROTOCOL** (jen povolení zmrazit PROTOCOL.md kroku 1 před cenami; **není to důkaz hrany**). N +0 (490).
 
 - Protokol + kód FROZEN `085f1531` před daty → RUN_REQUEST `1e2535a8` → Actions 51913581716 (success, 07:10–07:22Z) → výstup `0599c5e5`.
   Binance Vision 36 707 souborů (CHECKSUM, SHA-256 v `run/sources.json.gz`), z toho 2 219 spot 5m zipů; 254 symbolů v PIT top-20 kdykoli.

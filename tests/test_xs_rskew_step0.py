@@ -134,3 +134,28 @@ def test_overlap_gate():
     assert T.gate(res)["verdict"] == "OVERLAP_NO-GO"
     res["rho_mean"]["rvol"] = None
     assert T.gate(res)["verdict"] == "OVERLAP_NO-GO"
+
+
+def test_universe_pit_filters_before_ranking_without_future():
+    # A: největší objem, perp svíčka D−1 je; archiv končí D−1 (žádná D) ⇒ PIT musí A zařadit
+    spot = {f"S{i:02d}USDT": _spot(days=31, qv=1000.0 - i) for i in range(22)}
+    spot["AUSDT"] = _spot(days=31, qv=5000.0)
+    perp1d = {f"S{i:02d}USDT": {Y: (1.0, 0.5, 1.0), D: (1.0, 0.5, 1.0)} for i in range(22)}
+    perp1d["AUSDT"] = {Y: (1.0, 0.5, 1.0)}
+    perp_of = {s: (s,) for s in spot}
+    u = T.universe_pit(spot, perp1d, perp_of, D)
+    assert u[0] == "AUSDT" and len(u) == 20 and "S19USDT" not in u
+    # nový perp listovaný až v D (bez svíčky D−1) ⇒ v D ještě není kandidát
+    perp1d["AUSDT"] = {D: (1.0, 0.5, 1.0)}
+    assert "AUSDT" not in T.universe_pit(spot, perp1d, perp_of, D)
+    # budoucí data (den D a později) pořadí nemění
+    spot["S05USDT"][D] = (1e12, 0.0, 1.0)
+    assert T.universe_pit(spot, perp1d, perp_of, D)[0] == "S00USDT"
+
+
+def test_turnover_counts_side_flip_twice():
+    lo, sh = {"A", "B", "C", "D", "E"}, {"F", "G", "H", "I", "J"}
+    assert abs(T.turnover((lo, sh), (lo, sh))) < 1e-12
+    assert abs(T.turnover((lo, sh), (sh, lo)) - 2.0) < 1e-12
+    lo2 = {"A", "B", "C", "D", "K"}
+    assert abs(T.turnover((lo, sh), (lo2, sh)) - 0.2) < 1e-12
