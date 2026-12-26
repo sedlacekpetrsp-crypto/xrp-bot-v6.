@@ -110,6 +110,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   → Actions 51890941749 → výstup `3fe13bfc` → RESULTS `bfb8dc2f`, draft **PR #175**. **BLOCKER_SURVIVORSHIP:** Upbit API vrací svíčky
   jen pro 208 dnes listovaných trhů, všech 511 ostatních kódů HTTP 404 ⇒ S_del 0 < 5. (Nerozhodující: mismatch 1,45 %, N_eff 1772/699,
   ρ r1 −0,14 / r5 −0,09.) STOP bez variant, N +0 (490). Strop 12-26: 2/3. Poučení: Upbit API = jen přeživší trhy.
+  **Dot review PR #175 (8087163649) = verdikt POTVRZEN** + 2 MAJOR pro BUDOUCÍ protokoly kroku 0 (výsledek se nemění): (1) survivorship
+  bránu stavět na historickém seznamu listing/delisting intervalů + mapě identity, ne na počtu „≥ 5 dostupných mrtvých“; tradovatelnost
+  denně (ne měsíční existence ZIP); P1 nazývat „způsobilé dny“, u překrývajících se držení uvést blokovou efektivní sílu; (2) P5 nehodnotit
+  jen průměrem ρ — uvést i průměr |ρ| a podíl dní s |ρ| ≥ 0,5 (jen dev).
 - **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT (PR #30
   komentář 8074149654) ⇒ pak 🔴🔴 žádost vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle
