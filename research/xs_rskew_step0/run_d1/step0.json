@@ -1,0 +1,167 @@
+{
+ "segments": {
+  "dev": {
+   "days": 2020,
+   "status": {
+    "univ_lt20": 43,
+    "valid": 1963,
+    "incomplete": 14
+   },
+   "eligible_days": 1963,
+   "neff": 1002.2545379932635,
+   "rho_lags": [
+    0.06872133675380958,
+    0.056442685397731424,
+    0.05020442176921098,
+    0.04519675988822004,
+    0.04870657827846432,
+    0.046456818506733076,
+    0.04705473081946676,
+    0.04103494036171298,
+    0.03206774640108611,
+    0.04340613046794152
+   ],
+   "mean_members_eligible": 20.0
+  },
+  "hold": {
+   "days": 505,
+   "status": {
+    "valid": 505
+   },
+   "eligible_days": 505,
+   "neff": 298.46147319524493,
+   "rho_lags": [
+    0.03244065691167852,
+    0.047871138372086744,
+    0.0248464726629787,
+    0.050291900597566656,
+    0.027467310703354442,
+    0.04342099076585952,
+    0.03632504881262576,
+    0.03367599482547623,
+    0.00829413373028562,
+    0.04137169225809466
+   ],
+   "mean_members_eligible": 19.91881188118812
+  }
+ },
+ "rho_mean": {
+  "ret1d": 0.4202774951133603,
+  "rvol": 0.17804356921477113,
+  "av": 0.1713981828250389,
+  "size": 0.014253419776733766,
+  "tf5": 0.06592809007933122,
+  "rkurt": 0.018067352335457768
+ },
+ "rho_mean_dev": {
+  "ret1d": 0.4345230291786416,
+  "rvol": 0.20072238671053588,
+  "av": 0.19631947554706478,
+  "size": 0.011451401302412593,
+  "tf5": 0.07068665040083653,
+  "rkurt": 0.019347400595222133
+ },
+ "rho_abs_mean_dev": {
+  "ret1d": 0.4518480534050252,
+  "rvol": 0.3067378073303483,
+  "av": 0.2734511555641872,
+  "size": 0.2130027229380779,
+  "tf5": 0.20083729445876533,
+  "rkurt": 0.42921261380654896
+ },
+ "rho_share_ge05_dev": {
+  "ret1d": 0.45389709628120223,
+  "rvol": 0.19612837493632196,
+  "av": 0.14760147601476015,
+  "size": 0.05271481286241434,
+  "tf5": 0.04381049414161997,
+  "rkurt": 0.38818135506877227
+ },
+ "rho_days": {
+  "ret1d": 2468,
+  "rvol": 2468,
+  "av": 2367,
+  "size": 2367,
+  "tf5": 2468,
+  "rkurt": 2468
+ },
+ "survivorship": {
+  "s_del": 41,
+  "dead": [
+   "AGIXUSDT",
+   "BAKEUSDT",
+   "BLZUSDT",
+   "BNXUSDT",
+   "BONDUSDT",
+   "BTTUSDT",
+   "DARUSDT",
+   "DENTUSDT",
+   "EOSUSDT",
+   "FLMUSDT",
+   "FRONTUSDT",
+   "FTMUSDT",
+   "GALUSDT",
+   "HIFIUSDT",
+   "HOOKUSDT",
+   "IDEXUSDT",
+   "KLAYUSDT",
+   "LENDUSDT",
+   "LEVERUSDT",
+   "LINAUSDT",
+   "LOOMUSDT",
+   "LRCUSDT",
+   "MATICUSDT",
+   "OMGUSDT",
+   "OMUSDT",
+   "PERPUSDT",
+   "RDNTUSDT",
+   "REEFUSDT",
+   "RNDRUSDT",
+   "SRMUSDT",
+   "STGUSDT",
+   "STMXUSDT",
+   "STORJUSDT",
+   "SXPUSDT",
+   "TONUSDT",
+   "TRUUSDT",
+   "UNFIUSDT",
+   "WAVESUSDT",
+   "XEMUSDT",
+   "XMRUSDT",
+   "YFIIUSDT"
+  ],
+  "ever": 254,
+  "member_days_dead": 3814,
+  "member_days_dead_valid": 3781,
+  "member_days_total": 50045
+ },
+ "legs": {
+  "mean_rsk_long": -0.9329872259596437,
+  "mean_rsk_short": 0.790525035987065,
+  "jaccard_mean": 0.35417583091720656,
+  "turnover_mean": 1.439461883408072
+ },
+ "gate": {
+  "checks": {
+   "s_del>=5": true,
+   "neff_dev>=300": true,
+   "neff_hold>=75": true,
+   "|rho_ret1d|<0.5": true,
+   "|rho_rvol|<0.5": true,
+   "|rho_av|<0.5": true,
+   "|rho_size|<0.5": true,
+   "|rho_tf5|<0.5": true
+  },
+  "verdict": "GO_FREEZE_PROTOCOL"
+ },
+ "protocol": "research/xs_rskew_step0/PROTOCOL_STEP0.md + DODATEK 1 (PIT univerzum)",
+ "universe": "universe_pit (perp D−1 před pořadím)",
+ "started": "2026-12-26T09:33:47.844561+00:00",
+ "finished": "2026-12-26T09:45:10.502456+00:00",
+ "run_id": "51928810222",
+ "symbols_ever_top20": 254,
+ "zips_5m": 2231,
+ "files_total": 43188,
+ "panel_sha256": "8e1376c7e8fa8d4fe97bd492d39dda6469a7591c4f82b2788be431c5d6e8dbdb",
+ "note": "Krok 0: žádné ceny po rozhodnutí (D 00:00 UTC), žádné výnosy/PnL. N +0."
+}
