@@ -32,3 +32,14 @@ def _strategy_tests_without_owner_pause(request, monkeypatch):
     if local is not None and getattr(local, "ENTRIES_ARCHIVED", False):
         monkeypatch.setattr(local, "ENTRIES_ARCHIVED", False)
     yield
+
+
+@pytest.fixture(autouse=True)
+def _spot_led_funding_cache_isolation():
+    """The shared SPOT-LED funding cache/in-flight map is process-global; isolate every test."""
+    mod = sys.modules.get("research.spot_led_forward")
+    if mod is not None and hasattr(mod, "FUNDING_CACHE"):
+        mod.FUNDING_CACHE.clear(); mod.FUNDING_INFLIGHT.clear()
+    yield
+    if mod is not None and hasattr(mod, "FUNDING_CACHE"):
+        mod.FUNDING_CACHE.clear(); mod.FUNDING_INFLIGHT.clear()

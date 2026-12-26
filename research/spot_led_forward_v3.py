@@ -141,8 +141,13 @@ def commit_tick(url, quotes, signals, funding, now, exits_only=False):
         if not row: raise ValueError('Missing PAPER account')
         wall = int(time.time()*1000)
         quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
+        funding = v2.funding_at_commit(funding, wall)
         s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
-        for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
+        # Durable PIT signal ledger of the V3 leg, same transaction (Dot #186 R2); trading unchanged.
+        if not exits_only and s.get('last_tick') == now:
+            events = v2.ledger_events(row[0], s, signals, quotes, now, set(s.get('universe') or []), 'V3')+events
+        events = events+v2.nav_event(s, now, 'V3')
+        v2.insert_events(conn, EVENT_TABLE, events)
         s['rev'] = int(row[0].get('rev', 0))+1   # monotonic revision under the row lock (Dot #183 MAJOR 2)
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
     return s
@@ -221,7 +226,8 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
             if k not in meta: continue
             try:
                 rows = await v2.okx_get(client, '/api/v5/public/funding-rate', {'instId': meta[k]['inst']})
-                if rows and isinstance(rows[0], dict) and rows[0].get('instId') == meta[k]['inst']: out[k] = rows[0]
+                if rows and isinstance(rows[0], dict) and rows[0].get('instId') == meta[k]['inst']:
+                    out[k] = rows[0]; v2.cache_funding(meta[k]['inst'], rows[0])
             except ValueError: v2.record_funding('http_or_reject', k); continue
             except httpx.HTTPStatusError as exc:
                 if exc.response is not None and exc.response.status_code == 429: v2.record_funding('http_429', k); raise
@@ -254,7 +260,8 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
         quotes = quotes_from(await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'}))
         rawf = await funding_for(sorted(set(open_symbols) | {k for k, v in signals.items() if v['side']}))
     now = int(time.time()*1000)
-    funding = {k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None}
+    funding = v2.Funding({k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None})
+    funding.src = {k: v2.funding_src(rawf[k]) for k in funding}
     return quotes, signals, funding, now
 
 
@@ -306,6 +313,7 @@ async def worker(runtime, url):
                         quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
                                                                       on_ban=lambda: persist_spot_cooldown(url))
                         state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
+                        run_full_tick_hooks(quotes, signals, funding, now, state)
                         v2.publish_state(runtime, state, status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA',
                                          last_error=None, verified_at=int(time.time()*1000))
                         await asyncio.sleep(20)
@@ -328,6 +336,15 @@ async def worker(runtime, url):
                 await asyncio.wait_for(asyncio.shield(persist_spot_cooldown(url)), timeout=8.)
             except Exception:
                 print('SPOT_LED_FORWARD_V3 shutdown cooldown persistence unavailable', flush=True)
+
+
+FULL_TICK_HOOKS = []   # NON-BLOCKING sync sinks(quotes, signals, funding, now, v3_state); V3 never waits (Dot #186 MAJOR 3)
+
+
+def run_full_tick_hooks(quotes, signals, funding, now, v3_state=None):
+    for hook in list(FULL_TICK_HOOKS):
+        try: hook(quotes, signals, funding, now, v3_state)
+        except Exception: pass   # a hook never affects V3
 
 
 def install(app, core):
@@ -376,7 +393,7 @@ def install(app, core):
                             headers={'Cache-Control': 'no-store'})
 
 
-CARD = '''<div class="card" id="spotLedV3"><h3>SPOT-LED MULTI 5m · V3 · 60 párů · experimentální PAPER</h3>
+CARD = '''<div class="card" id="spotLedV3"><h3>SPOT-LED MULTI 5m · V3 · 60 párů · experimentální PAPER · kontrolní baseline (fixní 15 min)</h3>
 <p>Stejná pravidla jako V2, širší výběr párů (zmrazený při startu) · počáteční virtuální účet 10 000 USDT · bez skutečných objednávek.</p>
 <p id="spotLedV3Info">Čekám na ověření dat…</p><p id="spotLedV3Q"></p><p id="spotLedV3Funnel"></p><a href="/spot-led-v3/trades">Seznam obchodů</a> · <a href="/spot-led-v3/status">Technický detail</a></div>
 <script>(()=>{let seq=0;async function refresh(){let my=++seq;let e=document.getElementById('spotLedV3Info'),f=document.getElementById('spotLedV3Funnel'),g=document.getElementById('spotLedV3Q');let clear=()=>{if(g){g.textContent='';g.style.color='';}if(f){f.textContent='';}};try{let r=await fetch('/spot-led-v3/status',{cache:'no-store'});let d=await r.json();if(my!==seq)return;let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';clear();return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/'+d.universe_size+' · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · čisté P/L (bez karantény) '+n(a.net_pnl)+' USDT';'''+v2.QUARANTINE_JS+'''let u=a.funnel||{};f.textContent='Trychtýř: zkontrolováno '+(u.observed||0)+' · pohyb ≥0,2 % '+(u.move||0)+' · převaha nákupů/prodejů '+(u.flow||0)+' · pohyb+převaha '+(u.move_flow||0)+' · všechny 3 podmínky '+(u.all||0);}catch(x){if(my!==seq)return;e.textContent='Stav nedostupný';clear();}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
