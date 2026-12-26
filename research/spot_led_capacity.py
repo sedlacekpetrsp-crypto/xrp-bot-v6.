@@ -1,102 +1,176 @@
-"""Fake-clock capacity model of the shared OKX gate for SPOT-LED V2 + V3 + V4 (PAPER).
+"""Deadline-aware fake-clock capacity model of the shared OKX gate for SPOT-LED V2 + V3 + V4 (PAPER).
 
-Deterministic discrete-event simulation (no network, no running bot touched). Models the code paths:
-- OKX_GATE: one send slot every GATE_SPACING s, FIFO by issue time, response after RTT.
-- Exit loops V2/V3/V4 (`held_tick`): every EXIT_PERIOD s after the previous cycle ends, 1 bulk
-  ticker + 1 funding request per held position issued concurrently (each funding bounded by
-  FUNDING_WAIT, which only cuts the wait, not the gate slot).
-- V2 full tick: snapshot = ticker + 12 funding SEQUENTIAL; in the entry window additionally 12 OKX
-  candle requests (semaphore 4) and a second snapshot; then sleep 20 s.
-- V3 full tick: ticker + funding for held positions sequential; in the entry window 60 OKX candle
-  requests (semaphore 8), ticker again and funding for held + fresh signals; then sleep 20 s.
-  (Binance spot requests use a separate gate and are not modelled.)
-Output: distribution of exit-cycle durations (issue -> last response) per loop and gate utilization.
-It is a model, not a live measurement; live cadence comes from `exit_verified_at` after deployment.
+Deterministic time-stepped simulation (dt = 10 ms; no network, no running bot touched) of the code paths:
+- OKX_GATE: one dispatch every GATE_SPACING s, strict FIFO by ENQUEUE time; response RTT later.
+- `held_tick` exit loops V2/V3/V4: every EXIT_PERIOD s after the previous cycle, 1 bulk ticker + one
+  funding request per held instrument, each funding bounded by FUNDING_WAIT measured from ENQUEUE
+  (gate wait + RTT, exactly like `asyncio.wait_for(okx_get(...))`). A request whose deadline passes
+  while queued is cancelled (no slot); one that is dispatched but answers after the deadline is lost.
+- Shared funding cache (`v2.FUNDING_CACHE`, TTL FUNDING_TTL) and in-flight de-duplication per
+  instrument: a loop reuses a fresh observation instead of issuing its own request. Freshness is the
+  SOURCE time of the observation (a failure never renews it).
+- V2 full tick: ticker + 12 funding sequential (8 s timeout); in the entry window 12 candles
+  (semaphore 4) and a second snapshot; sleep 20 s. V3 full tick: ticker + funding for held sequential;
+  in the entry window 60 candles (semaphore 8), ticker, funding for held + fresh signals; sleep 20 s.
+Measured per held position and loop: gaps between consecutive ticks at which the loop had a VALID
+(source age <= 25 s) funding observation, funding timeouts, ticker age at use, gate utilization.
+It is a model, not a live measurement; live evidence = `exit_verified_at`, NAV points, `funding_diag`.
 """
 from __future__ import annotations
 
-import heapq
+from collections import deque
 
 GATE_SPACING = .12
 RTT = .25
+DT = .01
 EXIT_PERIOD = 5.
+FUNDING_WAIT = 2.
+FUNDING_TTL = 10.
+MAX_SOURCE_AGE = 25.
 STEP = 300.
 ENTRY_WINDOW = (2., 75.)
-
-
-class Gate:
-    def __init__(self): self.next = 0.; self.busy = 0.
-    def send(self, t):
-        slot = max(t, self.next); self.next = slot+GATE_SPACING; self.busy += GATE_SPACING
-        return slot+RTT
 
 
 def in_window(t): return ENTRY_WINDOW[0] <= t % STEP <= ENTRY_WINDOW[1]
 
 
-def simulate(seconds=1800., held=(10, 10, 10), v3_signals=10, v2_pairs=12, v3_pairs=60):
-    """held = open positions of (V2, V3, V4). Returns per-loop exit-cycle stats and gate utilization."""
-    gate = Gate(); heap = []; cycles = {'V2': [], 'V3': [], 'V4': []}; seq = [0]
+class Sim:
+    def __init__(self, cache=True):
+        self.t = 0.; self.queue = deque(); self.next_free = 0.; self.busy = 0.
+        self.flight = []          # (done_t, req)
+        self.cache = {}           # inst -> source time of last successful observation
+        self.inflight = {}        # inst -> req
+        self.use_cache = cache; self.timeouts = 0; self.cancelled = 0
 
-    def push(t, gen):
-        seq[0] += 1; heapq.heappush(heap, (t, seq[0], gen))
+    def enqueue(self, kind, inst=None, deadline=None):
+        req = dict(kind=kind, inst=inst, enq=self.t, deadline=deadline, done=None, ok=None)
+        self.queue.append(req); return req
 
-    def exit_loop(name, n):
-        t = yield None
-        while True:
-            if not n:                                              # exit_loop skips I/O when flat
-                t = yield t+EXIT_PERIOD; continue
-            start = t
-            done = max(gate.send(t) for _ in range(1+n))          # concurrent batch
-            cycles[name].append(done-start)
-            t = yield done+EXIT_PERIOD
+    def step(self):
+        while self.queue and self.t >= self.next_free:
+            r = self.queue.popleft()
+            if r['deadline'] is not None and self.t >= r['deadline']:
+                if r['done'] is None: r['done'], r['ok'] = self.t, False
+                self.cancelled += 1
+                if r['kind'] == 'funding' and self.inflight.get(r['inst']) is r: self.inflight.pop(r['inst'])
+                continue
+            self.next_free = self.t+GATE_SPACING; self.busy += GATE_SPACING
+            self.flight.append((self.t+RTT, r))
+        keep = []
+        for done, r in self.flight:
+            if done <= self.t:
+                ok = r['deadline'] is None or done <= r['deadline']
+                r['done'], r['ok'] = done, ok
+                if r['kind'] == 'funding':
+                    if ok: self.cache[r['inst']] = done
+                    else: self.timeouts += 1
+                    self.inflight.pop(r['inst'], None)
+            else: keep.append((done, r))
+        self.flight = keep
+        for r in list(self.queue):
+            if r['deadline'] is not None and self.t >= r['deadline'] and r['done'] is None:
+                r['done'], r['ok'] = self.t, False; self.timeouts += r['kind'] == 'funding'
+                if r['kind'] == 'funding' and self.inflight.get(r['inst']) is r: self.inflight.pop(r['inst'])
 
-    def batch_conc(t, k, sem):
-        """k requests with at most `sem` in flight; returns completion time."""
-        inflight, end = [], t
-        for _ in range(k):
-            if len(inflight) >= sem:
-                inflight.sort(); t = inflight.pop(0)
-            c = gate.send(t); inflight.append(c); end = max(end, c)
-        return end
 
-    def seqreq(t, k):
-        for _ in range(k): t = gate.send(t)
-        return t
+def simulate(seconds=1800., held=(10, 10, 10), overlap_v3_v4=True, v3_signals=10, cache=True):
+    sim = Sim(cache)
+    insts = {'V2': [f'v2_{i}' for i in range(held[0])], 'V3': [f'u_{i}' for i in range(held[1])],
+             'V4': [f'u_{i}' if overlap_v3_v4 else f'v4_{i}' for i in range(held[2])]}
+    loops = {}
+    for name in ('V2', 'V3', 'V4'):
+        loops[name] = dict(state='idle', next=0.01*len(loops), reqs=[], start=0., ticks=[])
+    last_valid = {(n, i): None for n in insts for i in insts[n]}
+    gaps = {k: 0. for k in last_valid}
+    ticker_age = []
 
-    def v2_full():
-        t = yield None
-        while True:
-            t = seqreq(t, 1+v2_pairs)                              # snapshot
-            if in_window(t):
-                t = batch_conc(t, v2_pairs, 4); t = seqreq(t, 1+v2_pairs)
-            t = yield t+20.
+    def funding_req(inst, deadline):
+        if sim.use_cache:
+            src = sim.cache.get(inst)
+            if src is not None and sim.t-src <= FUNDING_TTL: return None          # cache hit
+            r = sim.inflight.get(inst)
+            if r is not None and r['done'] is None: return r                     # join in-flight
+        r = sim.enqueue('funding', inst, deadline); sim.inflight[inst] = r; return r
 
-    def v3_full(n_held):
-        t = yield None
-        while True:
-            t = seqreq(t, 1+n_held)
-            if in_window(t):
-                t = batch_conc(t, v3_pairs, 8); t = seqreq(t, 1+n_held+v3_signals)
-            t = yield t+20.
+    # full-tick clients as simple sequential programs
+    full = {'V2': dict(prog=deque(), cur=None, next=0.05, running=False), 'V3': dict(prog=deque(), cur=None, next=0.07, running=False)}
 
-    gens = [exit_loop('V2', held[0]), exit_loop('V3', held[1]), exit_loop('V4', held[2]), v2_full(), v3_full(held[1])]
-    for i, g in enumerate(gens):
-        next(g); push(i*.01, g)
-    while heap:
-        t, _, g = heapq.heappop(heap)
-        if t > seconds: break
-        push(g.send(t), g)
+    def build_full(name):
+        p = deque()
+        if name == 'V2':
+            p.append(('seq', 'ticker', None)); p.extend(('seq', 'funding', f'v2_{i}') for i in range(12))
+            if in_window(sim.t):
+                p.append(('conc', 'candle', 12, 4)); p.append(('seq', 'ticker', None))
+                p.extend(('seq', 'funding', f'v2_{i}') for i in range(12))
+        else:
+            p.append(('seq', 'ticker', None)); p.extend(('seq', 'funding', i) for i in insts['V3'])
+            if in_window(sim.t):
+                p.append(('conc', 'candle', 60, 8)); p.append(('seq', 'ticker', None))
+                p.extend(('seq', 'funding', i) for i in insts['V3']+[f'sig_{j}' for j in range(v3_signals)])
+        return p
+
+    steps = int(seconds/DT)
+    for _ in range(steps):
+        sim.step(); t = sim.t
+        # exit loops
+        for name, L in loops.items():
+            if not insts[name]: continue
+            if L['state'] == 'idle' and t >= L['next']:
+                L['start'] = t; L['ticker'] = sim.enqueue('ticker')
+                L['fund'] = {i: funding_req(i, t+FUNDING_WAIT) for i in insts[name]}
+                L['state'] = 'wait'
+            if L['state'] == 'wait':
+                pend = [L['ticker']]+[r for r in L['fund'].values() if r is not None]
+                if all(r['done'] is not None for r in pend):
+                    commit_t = t; ticker_age.append(commit_t-L['ticker']['done']+RTT/2)
+                    L['ticks'].append(commit_t-L['start'])
+                    for i in insts[name]:
+                        r = L['fund'][i]
+                        if r is not None: valid = bool(r['ok'])                     # own or joined request this tick
+                        else:                                                        # cache hit: source age bound
+                            src = sim.cache.get(i); valid = src is not None and commit_t-src <= MAX_SOURCE_AGE
+                        if valid:
+                            prev = last_valid[(name, i)]
+                            if prev is not None: gaps[(name, i)] = max(gaps[(name, i)], commit_t-prev)
+                            last_valid[(name, i)] = commit_t
+                    L['state'] = 'idle'; L['next'] = t+EXIT_PERIOD
+        # full ticks: sequential programs, candles concurrent under a semaphore
+        for name, F in full.items():
+            cur = F['cur']
+            if cur is not None:
+                if cur[0] == 'one':
+                    if cur[1] is None or cur[1]['done'] is not None: F['cur'] = None
+                else:
+                    _, reqs, todo, sem = cur
+                    while todo and sum(1 for r in reqs if r['done'] is None) < sem:
+                        reqs.append(sim.enqueue('candle')); todo -= 1
+                    F['cur'] = ('conc', reqs, todo, sem)
+                    if not todo and all(r['done'] is not None for r in reqs): F['cur'] = None
+            if F['cur'] is not None: continue
+            if not F['prog']:
+                if F['running']: F['running'] = False; F['next'] = t+20.
+                if t < F['next']: continue
+                F['prog'] = build_full(name); F['running'] = True
+            op = F['prog'].popleft()
+            if op[0] == 'seq':
+                F['cur'] = ('one', funding_req(op[2], t+8.) if op[1] == 'funding' else sim.enqueue(op[1]))
+            else:
+                F['cur'] = ('conc', [], op[2], op[3])
+        sim.t = round(sim.t+DT, 6)
 
     def stats(xs):
         if not xs: return dict(n=0, p50=None, p95=None, max=None)
         xs = sorted(xs)
         return dict(n=len(xs), p50=xs[len(xs)//2], p95=xs[int(.95*(len(xs)-1))], max=xs[-1])
-    return dict(gate_utilization=gate.busy/seconds, exit_cycle_s={k: stats(v) for k, v in cycles.items()},
-                exit_period_effective_max_s={k: EXIT_PERIOD+max(v) for k, v in cycles.items() if v})
+    never = [k for k, v in last_valid.items() if v is None]
+    return dict(gate_utilization=sim.busy/seconds, funding_timeouts=sim.timeouts, cancelled=sim.cancelled,
+                exit_cycle_s={k: stats(v['ticks']) for k, v in loops.items()},
+                max_valid_funding_gap_s=max(gaps.values()) if gaps else 0., never_valid=len(never),
+                ticker_age_at_commit_s=stats(ticker_age))
 
 
 if __name__ == '__main__':
     import json
-    for held in ((0, 0, 0), (3, 3, 3), (10, 10, 10)):
-        print(held, json.dumps(simulate(held=held), indent=1))
+    for cache in (False, True):
+        for held in ((3, 3, 3), (10, 10, 10)):
+            print('cache', cache, held, json.dumps(simulate(held=held, cache=cache), indent=1))

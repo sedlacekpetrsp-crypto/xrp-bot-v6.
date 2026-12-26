@@ -627,6 +627,31 @@ async def instruments(client):
 
 
 FUNDING_WAIT=2.
+FUNDING_TTL=10.          # shared observation reuse window (source ts still validated <= 25 s by valid_funding)
+FUNDING_CACHE={}         # instId -> (row, monotonic receive time); written by every successful funding fetch
+FUNDING_INFLIGHT={}      # instId -> shared task (de-duplicates concurrent V2/V3/V4 exit loops)
+
+
+def cache_funding(inst_id,row):
+    if isinstance(row,dict) and row.get('instId')==inst_id: FUNDING_CACHE[inst_id]=(row,time.monotonic())
+
+
+async def funding_row(client,inst_id):
+    """Shared funding observation (Dot V4-CAPACITY): reuse a cached row younger than FUNDING_TTL,
+    otherwise join/issue ONE request per instrument. A failure never renews freshness; the row's own
+    source ts is still checked by valid_funding against the tick's now."""
+    c=FUNDING_CACHE.get(inst_id)
+    if c and time.monotonic()-c[1]<=FUNDING_TTL:
+        record_funding('cache_hit'); return c[0]
+    task=FUNDING_INFLIGHT.get(inst_id)
+    if task is None or task.done():
+        task=asyncio.ensure_future(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}))
+        task.add_done_callback(lambda t: t.cancelled() or t.exception())   # consume errors of abandoned shared fetches
+        FUNDING_INFLIGHT[inst_id]=task
+    rows=await asyncio.shield(task)    # one waiter's timeout does not cancel the shared fetch
+    if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id:
+        cache_funding(inst_id,rows[0]); return rows[0]
+    return None
 
 
 async def held_tick(client,legs):
@@ -637,8 +662,8 @@ async def held_tick(client,legs):
     as cost-incomplete. 429/OKX cooldown propagate (no fill under an unknown source state)."""
     async def one(k,inst_id):
         try:
-            rows=await asyncio.wait_for(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}),FUNDING_WAIT)
-            if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id: return k,rows[0]
+            row=await asyncio.wait_for(funding_row(client,inst_id),FUNDING_WAIT)
+            if row is not None: return k,row
             record_funding('empty_or_mismatch',k)
         except RuntimeError: record_funding('okx_cooldown',k); raise
         except asyncio.TimeoutError: record_funding('timeout',k)
@@ -745,7 +770,7 @@ async def capture(client):
         for k in insts:
             try:
                 rows=await okx_get(client,'/api/v5/public/funding-rate',{'instId':INST[k]})
-                if rows and isinstance(rows[0],dict) and rows[0].get('instId')==INST[k]: rawf[k]=rows[0]
+                if rows and isinstance(rows[0],dict) and rows[0].get('instId')==INST[k]: rawf[k]=rows[0]; cache_funding(INST[k],rows[0])
             except ValueError: continue
             except httpx.HTTPStatusError as exc:
                 # One instrument's transient 4xx/5xx must not drop the whole tick; 429 propagates.

@@ -225,7 +225,8 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
             if k not in meta: continue
             try:
                 rows = await v2.okx_get(client, '/api/v5/public/funding-rate', {'instId': meta[k]['inst']})
-                if rows and isinstance(rows[0], dict) and rows[0].get('instId') == meta[k]['inst']: out[k] = rows[0]
+                if rows and isinstance(rows[0], dict) and rows[0].get('instId') == meta[k]['inst']:
+                    out[k] = rows[0]; v2.cache_funding(meta[k]['inst'], rows[0])
             except ValueError: v2.record_funding('http_or_reject', k); continue
             except httpx.HTTPStatusError as exc:
                 if exc.response is not None and exc.response.status_code == 429: v2.record_funding('http_429', k); raise
