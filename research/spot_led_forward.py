@@ -65,7 +65,8 @@ def closed_pair(spot, perp, now):
     if vol<=0 or not 0<=buy<=vol: return None
     portion=buy/vol; rs=finite(s1[4])/finite(s0[4])-1; rp=finite(p1[4])/finite(p0[4])-1
     side=1 if portion>.65 and rs>.002 and rp<.001 else -1 if portion<.35 and rs<-.002 and rp>-.001 else 0
-    return {'close':close,'side':side,'spot_return':rs,'perp_return':rp,'taker_buy_share':portion}
+    # received_at = when both candle sets were in hand (signal availability, Dot PR #172 MAJOR).
+    return {'close':close,'side':side,'spot_return':rs,'perp_return':rp,'taker_buy_share':portion,'received_at':int(now)}
 
 
 def valid_quote(raw, now):
@@ -225,9 +226,9 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         # No trades whose planned exit may intersect a scheduled funding event.
         if not isinstance(boundary,int) or boundary<=now+HOLD+120000: rejection('funding_window'); continue
         if q['spread_bps']>10: rejection('spread'); continue
-        # Dot audit (PR #168 MAJOR 1): the fill quote must be observed after the
-        # signal bar closed (no pre-signal price within MAX_QUOTE_AGE).
-        if q['at']<close: rejection('quote_before_signal'); continue
+        # Dot audit (PR #168 MAJOR 1, PR #172 MAJOR): the fill quote must be observed
+        # after the signal became available (candles received), not only after bar close.
+        if q['at']<max(close,int(sig.get('received_at',close))): rejection('quote_before_signal'); continue
         candidates.append((k,sig,q,boundary))
     # Deterministic order, no profitability-dependent choice, stable sizing from realized cash.
     for k,sig,q,boundary in candidates:

@@ -304,7 +304,7 @@ class CaptureEndToEndTests(unittest.IsolatedAsyncioTestCase):
         def c(t,px,conf='1'):return [str(t),px,px,px,px,'10','1','10',conf]
         routes={
           '/api/v5/public/instruments':okx([inst,dict(inst,instId='BTC-USD-SWAP')]),
-          '/api/v5/market/tickers':okx([dict(instId='XRP-USDT-SWAP',ts=str(now-500),bidPx='1.0000',askPx='1.0001',bidSz='50',askSz='50'),dict(instId='ETH-USDT-SWAP',ts=str(now),bidPx='1',askPx='2',bidSz='1',askSz='1')]),
+          '/api/v5/market/tickers':okx([dict(instId='XRP-USDT-SWAP',ts=str(now),bidPx='1.0000',askPx='1.0001',bidSz='50',askSz='50'),dict(instId='ETH-USDT-SWAP',ts=str(now),bidPx='1',askPx='2',bidSz='1',askSz='1')]),
           '/api/v5/public/funding-rate':okx([dict(instId='XRP-USDT-SWAP',ts=str(now-500),fundingTime=str(now+8*3600000),nextFundingTime=str(now+16*3600000),fundingRate='0.0001')]),
           '/api/v5/market/candles':okx([c(T,'1','0'),c(T-b.STEP,'1.0005'),c(T-2*b.STEP,'1.0000')]),
           '/api/v3/klines':[bar(T-2*b.STEP,1.0),bar(T-b.STEP,1.003)],
@@ -431,3 +431,34 @@ class DotAuditFixTests(unittest.TestCase):
         src=inspect.getsource(b.trades_snapshot)
         self.assertIn('REPEATABLE READ READ ONLY',src);self.assertIn("event->>'kind'='CLOSE'",src)
         self.assertNotIn('INSERT',src);self.assertNotIn('UPDATE',src)
+
+
+class DotAuditPR172Tests(unittest.TestCase):
+    """Dot DOT-20261226-0801-PR172."""
+    def test_quote_must_follow_signal_availability(self):
+        now=T+60000;f={'BTCUSDT':now+8*3600000}
+        g={'BTCUSDT':dict(signal(T,1),received_at=T+50000)}
+        s,e=b.advance(b.initial(),{'BTCUSDT':quote(T+45000)},g,f,now)
+        self.assertEqual(e,[]);self.assertEqual(s['rejected'].get('quote_before_signal'),1)
+        s,e=b.advance(b.initial(),{'BTCUSDT':quote(T+51000)},g,f,now);self.assertEqual(e[0]['kind'],'OPEN')
+
+    def test_closed_pair_records_received_at(self):
+        s=[bar(T-2*b.STEP,100),bar(T-b.STEP,100.3)];p=[bar(T-2*b.STEP,100),bar(T-b.STEP,100.05)]
+        self.assertEqual(b.closed_pair(s,p,T+50000)['received_at'],T+50000)
+
+    def test_snapshot_statement_order_and_close_limit(self):
+        from unittest.mock import patch
+        calls=[]
+        class Cur:
+            def __init__(self,sql): self.sql=sql
+            def fetchone(self): return ({'cash':1},) if 'FROM' in self.sql and 'state' in self.sql else ('2026-12-26',)
+            def fetchall(self): return [({'kind':'CLOSE'},)]
+        class Conn:
+            def __enter__(self): return self
+            def __exit__(self,*a): return False
+            def execute(self,sql,params=None): calls.append((sql,params)); return Cur(sql)
+        with patch.object(b,'connect',lambda url:Conn()):
+            st,ev,at=b.trades_snapshot('x',limit=100)
+        self.assertTrue(calls[0][0].startswith('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY'))
+        self.assertIn("event->>'kind'='CLOSE'",calls[2][0]);self.assertEqual(calls[2][1],(100,))
+        self.assertEqual(st,{'cash':1});self.assertEqual(ev,[{'kind':'CLOSE'}])
