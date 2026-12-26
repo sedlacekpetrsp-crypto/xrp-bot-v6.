@@ -112,6 +112,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   ×1 −4,4 bp. G1 data OK (forced 0,07 %, fallback 0,86 %, recount MATCH). Validace/holdout neotevřeny. **N +3 → 493.** Bez variant.
   Poučení: 6. XS denní kandidát z OHLCV NO-GO na G0 ⇒ rodina „průřez top-20, denní rebalance, 23 bp RT“ je vyčerpaná; další
   HUNT-DAILY kandidát mimo tuto rodinu (jiný mechanismus/horizont s nižším obratem nebo jiný zdroj dat), přes P1–P5.
+- **Poučení pro šablonu kroku 1 (Dot PR #185 8092442262, přijato, RESULTS 95e950b2; verdikt NO-GO beze změny):** (i) čas výstupu po noze,
+  pozice do skutečného uzavření, funding do skutečného uzavření, unresolved jen ocenění, drift vůči aktuálnímu NAV; (ii) koš zmrazit podle
+  kotace/identity v okamžiku vstupu, nerealizovatelnost evidovat (žádný přechod na jiný perp podle budoucího výstupu); (iii) do PASS G0
+  stahovat a počítat jen ladění (#185 spočetl výnosy členů val/hold ⇒ holdout technicky zpřístupněn, portfolio neprohlíženo).
 - **Další krok hlavní stopy (příští běh):** (a) přišel-li SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 komentář 8074149654) ⇒ 🔴🔴 žádost
   vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle dodatku 6 @ <head PR #171>“; (b) jinak
   HUNT-DAILY 12-27 (1/3): nová hypotéza mimo XS-denní-OHLCV rodinu, krok 0 se survivorship + power + překryvovou bránou (šablona PR #176).
