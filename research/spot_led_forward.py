@@ -245,7 +245,11 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
     if run_exits and equity is not None:
         s['peak']=max(s['peak'],equity); s['max_dd']=max(s['max_dd'],1-equity/s['peak'])
         if s['max_dd']>=MAX_DD: s['halted']=True
-    if exits_only: return s,events
+    if exits_only:
+        # Dot #180 MAJOR 2: exit-only tick stores its own current mark (None if incomplete;
+        # flat => cash), so equity is not left at a pre-exit value while entry capture stalls.
+        if run_exits: s['equity']=equity
+        return s,events
     # Do not open more risk on stale marks, under halt or after observation window.
     candidates=[]
     for k in symbols:
@@ -259,6 +263,10 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         if side not in (-1,0,1): raise ValueError('Invalid side')
         if not side: continue
         s['signals']+=1;daily['signals']+=1
+        # Dot #180 MAJOR 1: a full tick older than the economic watermark (last exit tick)
+        # must not fill: its quotes predate state it would act on (look-ahead). Signal is
+        # consumed and counted, fill rejected with an explicit reason.
+        if not run_exits: rejection('stale_full_tick'); continue
         if k in s['positions']: rejection('occupied'); continue
         if s['halted'] or equity is None: rejection('risk_or_stale'); continue
         q=quotes[k]; boundary=funding.get(k)

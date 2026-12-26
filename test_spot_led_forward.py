@@ -556,8 +556,10 @@ class TwoClockTests(unittest.TestCase):
         self.assertEqual([x['kind'] for x in e],['CLOSE'])
         # full tick captured earlier (now < last_exit_tick) but newer than last entry tick: entries still evaluated
         nxt=(due//b.STEP+1)*b.STEP
-        z2,_=b.advance(dict(z,last_exit_tick=nxt+60000),{'ETHUSDT':quote(nxt+5000)},{'ETHUSDT':signal(nxt,1)},{'ETHUSDT':nxt+9*3600000},nxt+5000,symbols=('BTCUSDT','ETHUSDT'))
-        self.assertIn('ETHUSDT',z2['positions']);self.assertEqual(z2['last_exit_tick'],nxt+60000)
+        z2,e2=b.advance(dict(z,last_exit_tick=nxt+60000),{'ETHUSDT':quote(nxt+5000)},{'ETHUSDT':signal(nxt,1)},{'ETHUSDT':nxt+9*3600000},nxt+5000,symbols=('BTCUSDT','ETHUSDT'))
+        # Dot #180 MAJOR 1: no retroactive fill behind the exit watermark; signal consumed + counted
+        self.assertEqual(e2,[]);self.assertNotIn('ETHUSDT',z2['positions']);self.assertEqual(z2['last_exit_tick'],nxt+60000)
+        self.assertEqual(z2['rejected'].get('stale_full_tick'),1);self.assertEqual(z2['last_signal']['ETHUSDT'],nxt);self.assertEqual(z2['last_tick'],nxt+5000)
 
     def test_stale_exit_tick_ignored(self):
         s,due,f=self.opened()
@@ -717,3 +719,32 @@ class FundingIncidentTests(unittest.TestCase):
         while not e:
             t+=70000;s,e=b.advance(s,{'BTCUSDT':quote(t)},{},f,t)
         self.assertTrue(e[0]['funding_gap']);self.assertFalse(e[0]['cost_complete'])
+
+
+class DotPR180Tests(unittest.TestCase):
+    """Dot DOT-20261226-1005-PR180."""
+    def opened(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        return observed_until(s,now+b.HOLD,f),now+b.HOLD,f
+
+    def test_p1_closed_by_later_exit_then_older_full_tick_cannot_open_p2_same_symbol(self):
+        s,due,f=self.opened()
+        nxt=(due//b.STEP+1)*b.STEP
+        z,e=b.advance(s,{'BTCUSDT':quote(nxt+60000,101,101.01)},{},f,nxt+60000,exits_only=True)
+        self.assertEqual(e[0]['kind'],'CLOSE')
+        z2,e2=b.advance(z,{'BTCUSDT':quote(nxt+5000)},{'BTCUSDT':signal(nxt,1)},f,nxt+5000)
+        self.assertEqual(e2,[]);self.assertEqual(z2['positions'],{});self.assertEqual(z2['rejected'].get('stale_full_tick'),1)
+
+    def test_exit_only_flat_equity_equals_cash(self):
+        s,due,f=self.opened();s['equity']=10000.
+        z,e=b.advance(s,{'BTCUSDT':quote(due+500,99,99.01)},{},f,due+600,exits_only=True)
+        self.assertEqual(e[0]['kind'],'CLOSE');self.assertEqual(z['positions'],{})
+        self.assertEqual(z['equity'],z['cash']);self.assertLess(z['cash'],10000.)
+
+    def test_exit_only_incomplete_marks_equity_none(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000,'ETHUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now),'ETHUSDT':quote(now)},{'BTCUSDT':signal(T,1),'ETHUSDT':signal(T,1)},f,now)
+        self.assertEqual(len(s['positions']),2)
+        z,_=b.advance(s,{'BTCUSDT':quote(now+5000)},{},f,now+5000,exits_only=True)
+        self.assertIsNone(z['equity'])
