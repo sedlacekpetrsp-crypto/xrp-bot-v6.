@@ -18,6 +18,7 @@ def _isolate(module):
     def connect(url):
         conn = real(url)
         conn.execute(f'CREATE SCHEMA IF NOT EXISTS {SCHEMA}'); conn.execute(f'SET search_path TO {SCHEMA}')
+        conn.commit()   # session-level search_path persists; next statement starts a fresh transaction
         return conn
     return real, connect
 
