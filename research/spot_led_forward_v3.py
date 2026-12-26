@@ -183,7 +183,21 @@ async def refresh_meta(client, universe, frozen):
     return _meta_cache['meta']
 
 
-async def capture(client, universe, meta, open_symbols):
+async def capture(client, universe, meta, open_symbols, on_ban=None):
+    """on_ban: awaited right when a Binance 418/429 is seen (before sibling requests finish),
+    so the ban is persisted without waiting for the whole gather (Dot PR177 crash window)."""
+    banned = []
+
+    async def spot_checked(k):
+        try:
+            return await spot_get(client, '/api/v3/klines', {'symbol': k, 'interval': '5m', 'limit': 3})
+        except httpx.HTTPStatusError as exc:
+            if on_ban is not None and not banned and getattr(exc.response, 'status_code', 0) in (418, 429):
+                banned.append(1)
+                try: await asyncio.wait_for(asyncio.shield(on_ban()), timeout=3.)
+                except Exception: pass  # ban stays in memory; outer error path persists again
+            raise
+
     """Bulk OKX tickers every tick; funding only for open positions and fresh signals;
     paired Binance spot / OKX swap candles only 2-75 s after a 5m close."""
     import httpx
@@ -220,7 +234,7 @@ async def capture(client, universe, meta, open_symbols):
                 async with gate:
                     if market.blocked['binance'] > time.time(): return k, None
                     a, c = await asyncio.gather(
-                        spot_get(client, '/api/v3/klines', {'symbol': k, 'interval': '5m', 'limit': 3}),
+                        spot_checked(k),
                         v2.okx_get(client, '/api/v5/market/candles', {'instId': meta[k]['inst'], 'bar': '5m', 'limit': 4}))
                     return k, v2.closed_pair(a, v2.okx_rows(c), int(time.time()*1000))
             except (ValueError, KeyError, TypeError, OverflowError): return k, None
@@ -273,7 +287,8 @@ async def worker(runtime, url):
                             state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
                         universe = state['universe']
                         meta = await refresh_meta(client, universe, state['universe_meta'])
-                        quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']))
+                        quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
+                                                                      on_ban=lambda: persist_spot_cooldown(url))
                         state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
                         runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
                                        last_error=None, verified_at=int(time.time()*1000))

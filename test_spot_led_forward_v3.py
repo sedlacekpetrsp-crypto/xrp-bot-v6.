@@ -232,14 +232,14 @@ class DotPR170FixTests(unittest.IsolatedAsyncioTestCase):
                   (b, 'init_db'): lambda u: None, (b, 'read_state'): lambda u: st, (b, 'refresh_meta'): meta,
                   (b, 'commit_tick'): lambda *a: st}
         gate = MarketData()
-        async def capture_418(client, u, m, p):
+        async def capture_418(client, u, m, p, **kw):
             gate.blocked['binance'] = time.time()+7200
             raise httpx.HTTPStatusError('418', request=httpx.Request('GET', 'x'), response=httpx.Response(418))
         await self.run_worker(gate, persisted, {**common, (b, 'capture'): capture_418})
         self.assertGreater(durable['until']-time.time(), 7100)  # V3 persisted its own ban
         gate = MarketData(); self.assertEqual(gate.blocked['binance'], 0)  # restart: in-memory guard empty
         seen, reached = [], asyncio.Event()
-        async def capture_check(client, u, m, p):
+        async def capture_check(client, u, m, p, **kw):
             seen.append(gate.blocked['binance'] > time.time()); reached.set()
             return {}, {}, {}, int(time.time()*1000)
         await self.run_worker(gate, reached, {**common, (b, 'capture'): capture_check})
@@ -254,7 +254,7 @@ class DotPR170FixTests(unittest.IsolatedAsyncioTestCase):
                 super().update(*a, **kw)
                 if kw.get('status') == 'WAIT_DATA_OR_DB': failed.set()
         def boom(url): raise RuntimeError('db down')
-        async def capture(*a): called.append(1); return {}, {}, {}, 0
+        async def capture(*a, **kw): called.append(1); return {}, {}, {}, 0
         import httpx
         from unittest.mock import patch
         rt = Runtime()
@@ -268,3 +268,29 @@ class DotPR170FixTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(asyncio.CancelledError): await task
         self.assertEqual(called, []); self.assertEqual(self.unexpected, [])
         self.assertEqual(rt['last_error'], 'RuntimeError')
+
+    async def test_418_persisted_before_slow_sibling_requests_finish(self):
+        """Dot PR177: A gets 418 while B's requests hang; the ban must be durable before gather ends."""
+        import asyncio, time, httpx
+        from unittest.mock import patch
+        from market_data import MarketData
+        gate, hang, persisted, durable = MarketData(), asyncio.Event(), asyncio.Event(), {}
+        class Client:
+            async def get(self, url, params=None, timeout=None):
+                req = httpx.Request('GET', url)
+                if 'tickers' in url: return httpx.Response(200, json={'code': '0', 'data': []}, request=req)
+                if 'klines' in url and (params or {}).get('symbol') == 'AAAUSDT':
+                    return httpx.Response(418, headers={'Retry-After': '7200'}, json={}, request=req)
+                await hang.wait()  # B spot + all OKX candles stay in flight
+                raise AssertionError('unreachable')
+        async def on_ban():
+            durable['until'] = gate.blocked['binance']; persisted.set()
+        meta = {k: dict(inst=k[:3]+'-USDT-SWAP', ct=1., lot=1., min=1.) for k in ('AAAUSDT', 'BBBUSDT')}
+        with patch('market_data.market', gate), patch.object(v2.OKX_GATE, 'next', 0.), \
+             patch('time.time', return_value=(T+5000)/1000):
+            task = asyncio.create_task(b.capture(Client(), ['AAAUSDT', 'BBBUSDT'], meta, [], on_ban=on_ban))
+            await asyncio.wait_for(persisted.wait(), timeout=5)
+            self.assertFalse(task.done())  # siblings still pending, ban already persisted
+            self.assertGreater(durable['until']-(T+5000)/1000, 7100)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError): await task
