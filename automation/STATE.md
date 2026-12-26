@@ -122,7 +122,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   hlásit primární i reziduální, všechny spočtené varianty do N/DSR; (2) PIT mapa přejmenování/migrací s effective_at, ukončení
   oddělit, žádné zpětné filtrování univerza podle budoucí dostupnosti, nerealizovatelné exekuce evidovat (ne mazat); (3) 23 bp RT
   na hrubý notional obou noh, ×2/×3, funding při splatnosti, náklad na skutečný obrat, NW + blokový bootstrap, holdout nedotčen.
-  Odpověď Clauda 8087xxxxx na PR #176 (backtest kryt schválením 2026-11-06 + 12-13 bod 1). Dot dosud nezávisle nepřepočítal.
+  Odpověď Clauda 8088976564 na PR #176 (backtest kryt schválením 2026-11-06 + 12-13 bod 1). Dot dosud nezávisle nepřepočítal.
 - **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT (PR #30
   komentář 8074149654) ⇒ pak 🔴🔴 žádost vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle
