@@ -281,34 +281,32 @@ async def legs_from_state(st):
 async def worker(runtime, url):
     import httpx
     ready = False
+    exits = None
+    async def legs_of(client, st): return await legs_from_state(st)
     try:
         while True:
             try:
                 async with httpx.AsyncClient(timeout=8., limits=httpx.Limits(max_connections=12, max_keepalive_connections=6)) as client:
-                    exits = None
-                    try:
-                        while True:
-                            if not ready:
-                                await asyncio.to_thread(v2.init_db, url)  # shared durable cooldown row exists
-                                await asyncio.to_thread(init_db, url); ready = True
-                            if exits is None or exits.done():
-                                exits = asyncio.create_task(v2.exit_loop(runtime, url, client, legs_from_state, read=read_state, commit=commit_tick))
-                            await persist_spot_cooldown(url)
-                            await sync_spot_cooldown(url)
-                            state = await asyncio.to_thread(read_state, url)
-                            if not state.get('universe'):
-                                symbols, meta = await build_universe(client, int(time.time()*1000))
-                                state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
-                            universe = state['universe']
-                            meta = await refresh_meta(client, universe, state['universe_meta'])
-                            quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
-                                                                          on_ban=lambda: persist_spot_cooldown(url))
-                            state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
-                            runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
-                                           last_error=None, verified_at=int(time.time()*1000))
-                            await asyncio.sleep(20)
-                    finally:
-                        if exits is not None: await v2.stop_task(exits)
+                    while True:
+                        if not ready:
+                            await asyncio.to_thread(v2.init_db, url)  # shared durable cooldown row exists
+                            await asyncio.to_thread(init_db, url); ready = True
+                        if exits is None or exits.done():
+                            exits = asyncio.create_task(v2.independent_exit_loop(runtime, url, legs_of, read=read_state, commit=commit_tick))
+                        await persist_spot_cooldown(url)
+                        await sync_spot_cooldown(url)
+                        state = await asyncio.to_thread(read_state, url)
+                        if not state.get('universe'):
+                            symbols, meta = await build_universe(client, int(time.time()*1000))
+                            state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
+                        universe = state['universe']
+                        meta = await refresh_meta(client, universe, state['universe_meta'])
+                        quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
+                                                                      on_ban=lambda: persist_spot_cooldown(url))
+                        state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
+                        runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
+                                       last_error=None, verified_at=int(time.time()*1000))
+                        await asyncio.sleep(20)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
@@ -322,6 +320,7 @@ async def worker(runtime, url):
                         runtime.update(last_error='CaptureAndPersistenceUnavailable')
                 await asyncio.sleep(20)
     finally:
+        if exits is not None: await v2.stop_task(exits)
         if ready:
             try:
                 await asyncio.wait_for(asyncio.shield(persist_spot_cooldown(url)), timeout=8.)
@@ -365,6 +364,7 @@ def install(app, core):
                                  universe_size=len((s or {}).get('universe') or []), running=bool(task and not task.done()),
                                  healthy=bool(fresh and runtime['status'] == 'RUNNING'), status=runtime['status'],
                                  last_error=runtime['last_error'], verified_at=runtime['verified_at'], account=s,
+                                 exit_monitor={k:runtime.get(k) for k in ('exit_verified_at','exit_error','exit_cycle_ms','exit_funding_missing','exit_quote_missing')},
                                  accounting_provisional=v2.account_provisional(s), unresolved_quarantine_pnl=v2.quarantine_pnl(s),
                                  spot_requests=SPOT_GATE.requests, okx_requests=v2.OKX_GATE.requests,
                                  limitations='Same rule/costs/risk as V2_OKX on a frozen 60-pair universe (rule in account.universe_rule). '
