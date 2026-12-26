@@ -2591,3 +2591,12 @@ TESTY: 0 (jen dokument; FROZEN_D1 kroku 0 ověřen OK). Bez benchmarku — data 
 CHATGPT: PR #187 komentář 8100941781 (předregistrace k async oponentuře); V1 SPOT_LED (PR #30) dál bez SOUHLASU.
 DALŠÍ KROK: commit RUN_REQUEST kroku 0 (≥ 12-27 00:00Z) → RESULTS kroku 0; při GO předregistrace → PROTOCOL.md kroku 1.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-26, 23:20 UTC (00:20 SEČ 12-27), běh #303
+
+HLAVNÍ STOPA: DERIBIT_OPTION_FLOW_1D krok 0 spuštěn — `RUN_REQUEST` `1e420cba` (frozen `d8aebe9d` beze změny, 16/16 testů, FROZEN_D1 OK) ⇒ Actions 52022189939 běží; DODATEK 1 předregistrace kroku 1 `945e482e` (3× MAJOR Dot: ledger/NAV z qty, izolace G0 cutoff K, brána pokrytí ≥ 98 %, funding UNKNOWN) FROZEN před výstupem kroku 0 a před cenami. Poznámka: RUN_REQUEST 23:03Z, tj. 57 min před plánovanými 00:00Z (strop počítán v SEČ).
+PROVOZ: live `c6020e9a` beze změny, žádný nový deploy, 0 error/critical logů 19:00–23:04Z; DB 346 339 007 B ≈ 32 % (< 70 %).
+TESTY: 16 offline testů kroku 0 (pass); krok 0 data-only (bez výnosů), N +0. Bez nákladů/benchmarku — výsledek kroku 0 zatím není.
+CHATGPT: PR #187 kom. 8105918580 — žádost o verdikt Dota nad DODATKEM 1 `945e482e` (krok 1 na HOLD); V1 SPOT_LED (PR #30) dál bez SOUHLASU.
+DALŠÍ KROK: vyhodnotit run 52022189939 → RESULTS.md kroku 0 + registr; při GO protokol kroku 1 + bt.py/recount.py/testy bez cen.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
