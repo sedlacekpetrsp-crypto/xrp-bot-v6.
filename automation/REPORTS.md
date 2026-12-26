@@ -2600,3 +2600,13 @@ TESTY: 16 offline testů kroku 0 (pass); krok 0 data-only (bez výnosů), N +0. 
 CHATGPT: PR #187 kom. 8105918580 — žádost o verdikt Dota nad DODATKEM 1 `945e482e` (krok 1 na HOLD); V1 SPOT_LED (PR #30) dál bez SOUHLASU.
 DALŠÍ KROK: vyhodnotit run 52022189939 → RESULTS.md kroku 0 + registr; při GO protokol kroku 1 + bt.py/recount.py/testy bez cen.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+
+XRP AUTOPILOT – 2026-12-27, 00:55 SEČ (23:55 UTC 12-26), vyhodnocení kroku 0 z běhu #303
+
+HLAVNÍ STOPA: DERIBIT_OPTION_FLOW_1D krok 0 = **POWER_NO-GO** (N_eff 12,9/90,0 < 300/75), RESULTS `7296c1c4`, PR #187. Příčina: veřejné API Deribitu vrací opční obchody až od 2024-11-22 ⇒ vývojové období prakticky bez dat. STOP bez variant, N 493.
+PROVOZ: beze změny proti běhu #303 (live `c6020e9a`).
+TESTY: 0 výkonnostních; Actions 52022189939: 16/16 testů, hash OK, recount MATCH, hodinová kontrola úplnosti 40/40.
+CHATGPT: Dot k PR #187 (3 kola) zapracován; výsledek kroku 0 k ověření.
+DALŠÍ KROK: HUNT-DAILY 12-27 (2/3) — nová hypotéza přes P1–P5; do šablony D1 přidat podíl neprázdných dní.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
