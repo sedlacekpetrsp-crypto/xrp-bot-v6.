@@ -49,7 +49,7 @@ class FunnelAndAdvanceTests(unittest.TestCase):
 
     def test_funnel_counts_conditions(self):
         now = T+5000
-        sig = {'AAAUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7),
+        sig = {'AAAUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7, received_at=T+2000),
                'BBBUSDT': dict(close=T, side=0, spot_return=.003, perp_return=.0005, taker_buy_share=.5)}
         s, _ = b.advance(self.state(), {}, sig, {}, now)
         f = s['funnel']
@@ -59,8 +59,8 @@ class FunnelAndAdvanceTests(unittest.TestCase):
 
     def test_trades_only_universe_and_build_preserved(self):
         now = T+5000
-        sig = {'AAAUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7),
-               'BTCUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7)}
+        sig = {'AAAUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7, received_at=T+2000),
+               'BTCUSDT': dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7, received_at=T+2000)}
         q = {'AAAUSDT': quote(now), 'BTCUSDT': quote(now)}
         f = {'AAAUSDT': now+8*3600000, 'BTCUSDT': now+8*3600000}
         s, e = b.advance(self.state(), q, sig, f, now)
@@ -74,7 +74,7 @@ class FunnelAndAdvanceTests(unittest.TestCase):
 
     def test_same_risk_rules_as_v2(self):
         now = T+5000; u = [f'C{i:02d}USDT' for i in range(20)]
-        sig = {k: dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7) for k in u}
+        sig = {k: dict(close=T, side=1, spot_return=.003, perp_return=.0005, taker_buy_share=.7, received_at=T+2000) for k in u}
         s, e = b.advance(self.state(u), {k: quote(now) for k in u}, sig, {k: now+8*3600000 for k in u}, now)
         self.assertEqual(len(e), v2.MAX_POSITIONS)
         self.assertEqual(s['rejected'].get('portfolio_cap'), 10)
