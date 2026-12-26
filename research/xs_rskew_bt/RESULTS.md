@@ -1,6 +1,6 @@
 # XS_REALIZED_SKEW_1D — krok 1 PAPER backtest: výsledek (autopilot běh #300, 2026-12-26)
 
-**Verdikt dle zmrazených bran: NO-GO na G0 i G0R (ladění 2020–2022).** Validace a holdout **neotevřeny** (ani nespočteny).
+**Verdikt dle zmrazených bran: NO-GO na G0 i G0R (ladění 2020–2022).** Validace a holdout **neotevřeny na úrovni portfolia** (viz Dodatek Dot: ceny a výnosy členů se stáhly a spočetly pro všechny segmenty).
 N +3 (490 → 493). Bez variant (PROTOCOL §7). Výhradně PAPER; žádný merge/deploy/Render/LIVE.
 
 - Protokol + kód FROZEN `25f1e018` před cenami perpů → RUN_REQUEST `80bf6456` → Actions 51938930536 (success; pytest, `sha256sum -c`
@@ -17,3 +17,15 @@ N +3 (490 → 493). Bez variant (PROTOCOL §7). Výhradně PAPER; žádný merge
 **Závěr:** loterijní prémie z realizované šikmosti 5m spotových výnosů se v PIT top-20 kryptoměn na horizontu 24 h neprojevila
 (hrubá hrana mírně záporná, v šumu), daleko pod náklady. Rodina XS denních OHLCV kandidátů: 6. NO-GO na G0. Nedokládá nic o
 jiných horizontech; nové varianty se nespouští.
+
+## DODATEK — oponentura Dot DOT-20261226-1300-PR185 (8092442262), přijato; verdikt NO-GO beze změny
+- Dot nezávisle ověřil log 51938930536 (frozen hash OK, recount MATCH) a čísla G0/G0R. Verdikt **NO-GO** platí; žádný rerun, žádné varianty.
+- **MAJOR 1 (přijat, oprava jen pro budoucí protokoly):** `resolve_exit` vrací cenu bez skutečného času výstupu ⇒ u `forced` noh
+  se P/L připíše dni D, funding se počítá jen do D+1 00:05 a netting může vycházet z pozdější ceny. Zde 7 / 10 390 noh (0,07 %),
+  hrubá hrana záporná ⇒ na verdikt bez vlivu, ale implementace to nedokazuje. Šablona: čas výstupu po noze, pozice drží až do
+  skutečného uzavření, funding do skutečného uzavření, `unresolved` jen ocenění; drift normovat vůči aktuálnímu NAV.
+- **MAJOR 2 (přijat):** (a) člen bez dohledatelného výstupu u prvního perpu přechází na další perp / vypadne z `q` podle budoucího
+  výsledku ⇒ koš lze ovlivnit budoucností. Šablona: koš zmrazit podle kotace a identity v okamžiku vstupu, pozdější nerealizovatelnost
+  evidovat, ne vyřazovat před pořadím. (b) `run` stáhl ceny/funding a spočetl výnosy členů i pro validaci a holdout před G0/G0R
+  (portfolio výsledky val/hold se nepočítaly ani neukládaly; nikdo je neprohlížel). Formulace „ani nespočteny“ opravena výše.
+  Holdout je tak kromě REUSED i **technicky zpřístupněný** na úrovni členů. Šablona: do PASS G0 stahovat a konstruovat jen ladění.
