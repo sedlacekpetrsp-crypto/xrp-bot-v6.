@@ -410,6 +410,12 @@ def ledger_events(prev,new,signals,quotes,now,symbols,leg):
     window, in THIS leg's own event table and transaction (durable outbox, no cross-leg overwrite).
     Counts unique ids only (last_ledger), retries in the same bar update the same row."""
     out=new.get('last_tick_outcomes') or {}; seen=new.setdefault('last_ledger',{}); ev=[]
+    close_now=now//STEP*STEP
+    if 2000<=now-close_now<=ENTRY_WINDOW:
+        # Window heartbeat (Dot #186 R3 data gate): proves this 5m entry window was observed by a full
+        # tick; a window without it is a gap in the PIT stream (UNKNOWN), not "no signal".
+        ev.append(dict(id=f'window:{close_now}',kind='WINDOW',leg=leg,at=now,window=close_now,
+                       pairs_with_signal=sum(1 for k,g in (signals or {}).items() if g and k in symbols),terminal=True))
     for k in sorted(signals or {}):
         g=signals[k]
         if not g or k not in symbols or not int(g.get('side',0)): continue
@@ -432,7 +438,7 @@ def signal_upsert_sql(table):
 def insert_events(conn,table,events):
     up=signal_upsert_sql(table)
     for e in events:
-        conn.execute(up if e['kind']=='SIGNAL' else f'INSERT INTO {table} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
+        conn.execute(up if e['kind'] in ('SIGNAL','WINDOW') else f'INSERT INTO {table} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
 
 
 def publish_state(runtime,state,**kw):

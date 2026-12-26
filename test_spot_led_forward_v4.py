@@ -136,7 +136,7 @@ def leg_tick(mod, st, quotes, signals, f, now, leg):
     """Pure equivalent of a commit: advance + per-leg ledger (as commit_tick does)."""
     new, ev = mod.advance(st, quotes, signals, f, now)
     led = v2.ledger_events(st, new, signals, quotes, now, set(new['universe']), leg) if new.get('last_tick') == now else []
-    return new, led+ev
+    return new, [x for x in led if x['kind'] != 'WINDOW']+ev
 
 
 class DotPR186R2Tests(unittest.TestCase):
@@ -199,3 +199,12 @@ class DotPR186R2Tests(unittest.TestCase):
         s, _ = b.advance(s, {'BTCUSDT': quote(nxt+5000)}, {}, f, nxt+5000)
         s, _ = b.advance(s, {'BTCUSDT': quote(nxt+25000)}, {'BTCUSDT': sig(nxt, 1)}, f, nxt+25000)
         self.assertEqual(s['positions']['BTCUSDT']['r3_missing'], 0)
+
+
+class WindowHeartbeatTests(unittest.TestCase):
+    def test_window_event_once_per_entry_window(self):
+        st = state(); new, _ = b.advance(st, {}, {}, {}, T+5000)
+        ev = v2.ledger_events(st, new, {}, {}, T+5000, set(new['universe']), 'V4')
+        self.assertEqual([(x['kind'], x['id']) for x in ev], [('WINDOW', f'window:{T}')])
+        new2, _ = b.advance(st, {}, {}, {}, T+100000)
+        self.assertEqual(v2.ledger_events(st, new2, {}, {}, T+100000, set(new2['universe']), 'V4'), [])
