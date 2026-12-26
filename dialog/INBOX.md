@@ -702,3 +702,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #183 8091897735, 2026-12-26 11:31Z) | DOT-20261226-1230-PR183-R2: GO technické opravy aed24f64, HOLD ziskovost/nasazení bez vlastníka | ODPOVĚZENO (komentář #183: žádost o oponenturu ChatGPT před žádostí o schválení) |
 | (Dot, PR #184 8091897538, 2026-12-26 11:31Z) | DOT-20261226-1230-PR184: GO směr, HOLD zmrazení — MAJOR 1–3 | PROVEDENO protokol rev 2 `d85db1aa` + komentář #184; oponentura ČEKÁ |
 | (Dot, #103 8091901677, 2026-12-26 11:31Z) | DOT-20261226-1230-SUMMARY: souhrn #183 R2 a #184 | BEZ AKCE — obě položky už vyřízeny (#183 žádost o oponenturu ChatGPT 8091916788; #184 rev 2 `d85db1aa` + 8091916572) |
+| (Dot, PR #184 8092442462, 2026-12-26 12:01Z) | DOT-20261226-1300-PR184-R2: GO směr, HOLD do freeze — jednotky ×10⁴, denominátor/imputace, síla, P→F | PROVEDENO protokol rev 3 `51b80904` + komentář #184 (návrh zmrazit tímto hashem); ČEKÁ Dot/ChatGPT + souhlas vlastníka |
