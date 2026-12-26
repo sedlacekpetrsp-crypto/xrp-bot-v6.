@@ -1,0 +1,45 @@
+name: XS_REALIZED_SKEW_1D backtest krok 1 (PAPER research, N +3)
+# research/xs_rskew_bt/PROTOCOL.md (FROZEN). Jen veřejné Binance Vision. Žádné secrets, Render ani objednávky.
+on:
+  push:
+    branches: [research/xs-rskew-bt-20261226]
+    paths: ['research/xs_rskew_bt/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: xs-rskew-bt
+  cancel-in-progress: false
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: research/xs-rskew-bt-20261226}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest numpy && python -m pytest -q -p no:cacheprovider tests/test_xs_rskew_step0.py tests/test_xs_rskew_bt.py
+      - name: Verify frozen protocol + code + panel hashes
+        run: sha256sum -c research/xs_rskew_bt/FROZEN.sha256
+      - name: Backtest (panel kroku 0, perp 5m 00:05→00:05, skutečný funding, netting)
+        run: python -I research/xs_rskew_bt/bt.py run --outdir research/xs_rskew_bt/run
+      - name: Independent recount from trades.csv.gz
+        run: python -I research/xs_rskew_bt/bt.py recount --outdir research/xs_rskew_bt/run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: xs-rskew-bt, path: research/xs_rskew_bt/run/}
+      - name: Commit results (retry on concurrent pushes)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/xs_rskew_bt/run/ || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "XS_REALIZED_SKEW krok 1: výsledek backtestu (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/xs-rskew-bt-20261226 && git push origin HEAD:research/xs-rskew-bt-20261226 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
