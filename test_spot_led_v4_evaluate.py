@@ -11,6 +11,19 @@ def sigrow(sym, close, terminal=True, opened=False): return dict(kind='SIGNAL', 
 def opn(sym, close): return dict(kind='OPEN', symbol=sym, signal_close=close)
 def cls(sym, close, entry, exit_, side=1, ok=True, at=None):
     return dict(kind='CLOSE', symbol=sym, signal_close=close, entry=entry, exit=exit_, side=side, qty=1., cost_complete=ok, at=at or close+60000)
+def nav(events, start, end, base=10000., dips=None):
+    """NAV buckets reconciled with the CLOSE events (equity = base + realized net P/L), one point per bucket."""
+    closes = sorted((int(e['at']), float(e['entry'])*float(e['qty'])*ev.net_bps(e)/1e4) for e in events if e.get('kind') == 'CLOSE')
+    out, cum, k = [], 0., 0
+    for b in range(start, end+STEP, STEP):
+        t = b+1000
+        while k < len(closes) and closes[k][0] <= t: cum += closes[k][1]; k += 1
+        pts = [[t, base+cum, 0., 0]]
+        if dips and b in dips: pts.append([b+2000, base+cum-dips[b], 100., 1]); pts.append([b+3000, base+cum, 0., 0])
+        out.append(dict(kind='NAV', bucket=b, points=pts, incomplete=0))
+    return out
+
+
 def windows(start, end, syms=('S0',), equity=lambda t: 10000.):
     return [dict(kind='WINDOW', window=w, observed=list(syms), expected=len(syms), equity=equity(w)) for w in range(start, end+STEP, STEP)]
 
@@ -39,9 +52,14 @@ class EvaluatorTests(unittest.TestCase):
 
     def test_go_only_with_full_28d_complete_stream(self):
         v3, v4 = book(.1, .6)
-        grow = lambda t: 10000.+(t-F0)/DAY*10.
-        r = ev.evaluate(v3+windows(F0, F1), v4+windows(F0, F1, equity=grow), P0, 'F', as_of=AFTER)
-        self.assertEqual(r['verdict'], 'GO', r['reasons']); self.assertEqual(r['by_cost']['x1']['a_matched_n'], 140)
+        r = ev.evaluate(v3+windows(F0, F1)+nav(v3, F0, F1), v4+windows(F0, F1)+nav(v4, F0, F1), P0, 'F', as_of=AFTER)
+        self.assertEqual(r['verdict'], 'GO', r['reasons'])
+        exp = 140*(100*ev.net_bps(cls('S0', F0, 100., 100.6))/1e4)       # reconciliation: B net == sum of closes
+        self.assertAlmostEqual(r['by_cost']['x1']['b_v4']['net'], exp, places=6)
+        # V4 partial window (expected 1, observed []) blocks GO
+        w4 = windows(F0, F1); w4[7]['observed'] = []
+        r = ev.evaluate(v3+windows(F0, F1)+nav(v3, F0, F1), v4+w4+nav(v4, F0, F1), P0, 'F', as_of=AFTER)
+        self.assertEqual(r['verdict'], 'UNKNOWN'); self.assertIn('incomplete V4 stream (missing/partial windows)', r['reasons']); self.assertEqual(r['by_cost']['x1']['a_matched_n'], 140)
         # shifted pilot start (F not covered by data) -> power fails, never GO
         self.assertNotEqual(ev.evaluate(v3+windows(F0, F1), v4+windows(F0, F1), P0+5*DAY, 'F', as_of=AFTER+5*DAY)['verdict'], 'GO')
         self.assertEqual(ev.evaluate(v3+windows(F0, F1), v4+windows(F0, F1), P0, 'P', as_of=AFTER)['verdict'], 'UNKNOWN')
@@ -68,15 +86,27 @@ class EvaluatorTests(unittest.TestCase):
         r = ev.evaluate(v3+windows(F0, F1), v4+windows(F0, F1), P0, 'F', as_of=AFTER)['by_cost']['x1']
         self.assertEqual(r['integrity_v4']['close_after_end'], [f'A:{c}']); self.assertEqual(r['unknown_v4'], 1)
 
-    def test_b_uses_nav_path_drawdown_and_boundary_marks(self):
-        # realized close +60 bp but NAV dipped -500 bp mid-phase: DD must be visible
-        dip = lambda t: 9950. if t == F0+10*STEP else 10000.
-        b = ev.portfolio(windows(F0, F1, equity=dip), F0, F1)
-        self.assertAlmostEqual(b['max_dd'], 50.); self.assertEqual(b['status'], 'OK')
-        w = windows(F0, F1); w[5]['equity'] = None
-        self.assertEqual(ev.portfolio(w, F0, F1)['status'], 'UNKNOWN_MARKS')
-        self.assertEqual(ev.portfolio(windows(F0, F1-STEP), F0, F1)['status'], 'UNKNOWN_MARKS')   # no end mark
+    def test_b_intrawindow_dip_and_marks(self):
+        b = ev.portfolio(nav([], F0, F1, dips={F0+10*STEP: 50.}), F0, F1)
+        self.assertEqual(b['status'], 'OK'); self.assertAlmostEqual(b['max_dd'], 50.); self.assertAlmostEqual(b['net'], 0.)
+        n = nav([], F0, F1); n[5]['incomplete'] = 1
+        self.assertEqual(ev.portfolio(n, F0, F1)['status'], 'UNKNOWN_MARKS')
+        n = nav([], F0, F1); del n[9]
+        self.assertEqual(ev.portfolio(n, F0, F1)['status'], 'UNKNOWN_MARKS')
+        self.assertEqual(ev.portfolio(nav([], F0, F1-STEP), F0, F1)['status'], 'UNKNOWN_MARKS')     # no end mark
+
+    def test_b_carry_in_quarantine_imputed_and_cost_stress_on_path(self):
+        c = cls('A', F0-STEP, 100., 101., ok=False, at=F0+STEP)           # carry-in from P, quarantined in F
+        b1 = ev.portfolio([c]+nav([c], F0, F1), F0, F1, 1., 'V4')
+        self.assertAlmostEqual(b1['net'], 100*ev.V4_UNKNOWN_BPS/1e4, places=6)
+        ok = cls('A', F0+STEP, 100., 101., at=F0+2*STEP)
+        b2 = ev.portfolio([ok]+nav([ok], F0, F1), F0, F1, 2., 'V4')
+        self.assertAlmostEqual(b2['net'], 100*ev.net_bps(ok, 2.)/1e4, places=6)
+
+    def test_expected_missing_is_partial(self):
+        w = windows(F0, F0+STEP); del w[0]['expected']
+        self.assertEqual(ev.window_completeness(w, F0, F0+STEP)['partial'], 1)
 
     def test_no_go_when_v4_worse(self):
         v3, v4 = book(.6, .1)
-        self.assertEqual(ev.evaluate(v3+windows(F0, F1), v4+windows(F0, F1), P0, 'F', as_of=AFTER)['verdict'], 'NO-GO')
+        self.assertEqual(ev.evaluate(v3+windows(F0, F1)+nav(v3, F0, F1), v4+windows(F0, F1)+nav(v4, F0, F1), P0, 'F', as_of=AFTER)['verdict'], 'NO-GO')

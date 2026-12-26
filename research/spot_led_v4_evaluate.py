@@ -87,7 +87,8 @@ def window_completeness(events, start, end):
     for t in range(first, end, STEP):
         e = w.get(t)
         if e is None: missing.append(t)
-        elif len(set(e.get('observed') or [])) < int(e.get('expected') or 0): partial.append(t)
+        elif not isinstance(e.get('expected'), int) or e['expected'] <= 0 or len(set(e.get('observed') or [])) < e['expected']:
+            partial.append(t)       # frozen identity required: absent/zero expected = incomplete
     return dict(missing=len(missing), partial=len(partial), first_missing=missing[:5], first_partial=partial[:5])
 
 
@@ -110,27 +111,60 @@ def block_bootstrap_ci(by_day, n=2000, seed=7):
     return means[int(.025*n)], means[int(.975*n)-1]
 
 
-def portfolio(events, start, end, mult=1.):
-    """B (Dot MAJOR 3): time-ordered NAV path from WINDOW marks (equity at the first full tick of
-    every 5m window). Boundary marks = first window mark at/after start and at/after end
-    (carry-in/out valued at the first reachable mark, never a later better price). Extra costs at
-    x2/x3 are charged on closes and on carry-in/out notional crossing the boundary. Any missing or
-    incomplete (None) mark in the phase -> net/DD UNKNOWN."""
-    marks = sorted((int(e['window']), e.get('equity')) for e in events if e.get('kind') == 'WINDOW' and start <= int(e['window']) <= end)
-    in_phase = [m for m in marks if m[0] < end]
-    end_mark = next((m for m in marks if m[0] >= end), None)
+def nav_path(events, start, end):
+    """Tick-resolution NAV path [(t, equity)] from NAV buckets in [start, end] plus the first point
+    at/after end (boundary mark). Returns (path, problem) - problem != None means UNKNOWN."""
+    buckets = {int(e['bucket']): e for e in events if e.get('kind') == 'NAV'}
     first = -(-start//STEP)*STEP
-    expected = len(range(first, end, STEP))
-    if len(in_phase) < expected or end_mark is None or any(v is None for _, v in in_phase) or end_mark[1] is None:
-        return dict(net=None, max_dd=None, max_dd_pct=None, turnover=None, status='UNKNOWN_MARKS')
-    closes = [e for e in events if e.get('kind') == 'CLOSE' and start <= int(e['at']) < end]
-    extra = sum(float(c['entry'])*float(c['qty'])*((mult-1.)*(v2.FEE*(1+float(c['exit'])/float(c['entry']))+2*v2.ADVERSE)) for c in closes)
-    path = [v for _, v in in_phase]+[end_mark[1]]
-    peak, dd, ddp = path[0], 0., 0.
-    for x in path:
+    pts = []
+    for b in range(first, end+STEP, STEP):
+        e = buckets.get(b)
+        if e is None:
+            if b < end: return None, f'missing NAV bucket {b}'
+            continue
+        if b < end and int(e.get('incomplete') or 0): return None, f'incomplete mark in bucket {b}'
+        pts.extend((int(t), eq) for t, eq, *_ in e.get('points') or [])
+    pts.sort()
+    inside = [(t, eq) for t, eq in pts if start <= t < end]
+    after = next(((t, eq) for t, eq in pts if t >= end and eq is not None), None)
+    start_mark = next(((t, eq) for t, eq in pts if t >= start and eq is not None), None)
+    if not inside or after is None or start_mark is None: return None, 'missing boundary mark'
+    if any(eq is None for _, eq in inside): return None, 'incomplete mark'
+    return inside+[after], None
+
+
+def portfolio(events, start, end, mult=1., leg='V4'):
+    """B (Dot V4-EVALUATOR-R2 MAJOR 2): exact NAV path from per-tick audit points (intra-window dips
+    included, stale full ticks never mark). Boundary marks = first point at/after start and at/after
+    end (carry-in/out at the first reachable mark). Quarantined closes inside the phase (incl. carry-in
+    from P) are re-valued with the A imputation instead of their provisional cash; at x2/x3 the extra
+    cost of every close and of the carry-out notional is charged on the path at its time, and DD is
+    computed on that stressed path. Any gap/incomplete mark -> UNKNOWN."""
+    path, problem = nav_path(events, start, end)
+    if problem: return dict(net=None, max_dd=None, max_dd_pct=None, turnover=None, status='UNKNOWN_MARKS', why=problem)
+    adj = []
+    for c in (e for e in events if e.get('kind') == 'CLOSE' and start <= int(e['at']) < end):
+        notional = float(c['entry'])*float(c['qty']); e_, x_ = float(c['entry']), float(c['exit'])
+        delta = -notional*(mult-1.)*(v2.FEE*(1+x_/e_)+2*v2.ADVERSE)
+        if not c.get('cost_complete'):
+            prov = net_bps(c, 1.); imp = V4_UNKNOWN_BPS if leg == 'V4' else max(prov, 0.)
+            delta += notional*(imp-prov)/1e4
+        adj.append((int(c['at']), delta))
+    carry_out = 0.
+    nav_b = [e for e in events if e.get('kind') == 'NAV']
+    last_inside = max((p for e in nav_b for p in e.get('points') or [] if int(p[0]) < end), default=None, key=lambda p: p[0])
+    if last_inside is not None and len(last_inside) > 2: carry_out = float(last_inside[2])
+    adj.append((end, -carry_out*(mult-1.)*(v2.FEE+v2.ADVERSE)))
+    adj.sort(); stressed, cum, k = [], 0., 0
+    for t, eq in path:
+        while k < len(adj) and adj[k][0] <= t: cum += adj[k][1]; k += 1
+        stressed.append(eq+cum)
+    peak, dd, ddp = stressed[0], 0., 0.
+    for x in stressed:
         peak = max(peak, x); dd = max(dd, peak-x); ddp = max(ddp, (peak-x)/peak if peak > 0 else 0.)
-    turnover = sum(float(c['entry'])*float(c['qty']) for c in closes)
-    return dict(net=end_mark[1]-path[0]-extra, max_dd=dd, max_dd_pct=ddp, turnover=turnover, trades=len(closes), status='OK')
+    closes = [e for e in events if e.get('kind') == 'CLOSE' and start <= int(e['at']) < end]
+    return dict(net=stressed[-1]-stressed[0], max_dd=dd, max_dd_pct=ddp, status='OK',
+                turnover=sum(float(c['entry'])*float(c['qty']) for c in closes), trades=len(closes))
 
 
 def evaluate(v3_events, v4_events, pilot_start, phase='F', as_of=None):
@@ -158,12 +192,13 @@ def evaluate(v3_events, v4_events, pilot_start, phase='F', as_of=None):
             unknown_share=(len(set(unknown4) | set(unknown3))/len(ids)) if ids else None,
             a_all_mean_imputed=(sum(diffs)/len(diffs)) if diffs else None, a_all_ci95=block_bootstrap_ci(by_day),
             a_matched_n=len(matched), a_matched_mean=(sum(matched)/len(matched)) if matched else None,
-            b_v3=portfolio(v3_events, start, end, mult), b_v4=portfolio(v4_events, start, end, mult))
+            b_v3=portfolio(v3_events, start, end, mult, 'V3'), b_v4=portfolio(v4_events, start, end, mult, 'V4'))
     x1, x2 = report['by_cost']['x1'], report['by_cost']['x2']
     reasons = []
     if phase != 'F': reasons.append('phase P: no performance verdict')
     if x1['blocks'] < MIN_BLOCKS or x1['signals'] < MIN_SIGNALS: reasons.append('insufficient power')
     if comp3['missing'] or comp3['partial']: reasons.append('incomplete V3 PIT stream (missing/partial windows)')
+    if comp4['missing'] or comp4['partial']: reasons.append('incomplete V4 stream (missing/partial windows)')
     if x1['unknown_v4'] or x1['unknown_v3'] or x1['extra_v4_ids']: reasons.append('UNKNOWN outcomes without a documented adverse bound')
     if any(v for k, v in x1['integrity_v3'].items()) or any(v for k, v in x1['integrity_v4'].items()): reasons.append('ledger integrity issues')
     if any(x[b]['status'] != 'OK' for x in (x1, x2) for b in ('b_v3', 'b_v4')): reasons.append('B marks incomplete')

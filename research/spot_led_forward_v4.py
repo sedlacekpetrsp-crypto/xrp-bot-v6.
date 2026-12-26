@@ -136,6 +136,7 @@ def commit_tick(url, quotes, signals, funding, now, exits_only=False):
         s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
         if not exits_only and s.get('last_tick') == now:
             events = v2.ledger_events(row[0], s, signals, quotes, now, set(s['universe']), 'V4')+events
+        events = events+v2.nav_event(s, now, 'V4')
         v2.insert_events(conn, EVENT_TABLE, events)
         s['rev'] = int(row[0].get('rev', 0))+1
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))

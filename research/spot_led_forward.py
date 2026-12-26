@@ -434,6 +434,25 @@ def ledger_events(prev,new,signals,quotes,now,symbols,leg):
     return ev
 
 
+def nav_event(new,now,leg):
+    """Audit NAV point for every economic tick that recomputed equity (exit-only and in-order full
+    ticks; a stale full tick behind the exit watermark does not mark). Points are bucketed per 5m and
+    appended, so the evaluator sees the exact tick-resolution path incl. intra-window dips (Dot
+    V4-EVALUATOR-R2 MAJOR 2). equity None = incomplete mark (UNKNOWN for B)."""
+    if new.get('last_exit_tick')!=now: return []
+    pos=new.get('positions') or {}
+    eq=new.get('equity')
+    return [dict(id=f'nav:{now//STEP*STEP}',kind='NAV',leg=leg,bucket=now//STEP*STEP,at=now,
+                 points=[[now,eq,sum(float(p['entry'])*float(p['qty']) for p in pos.values()),len(pos)]],
+                 incomplete=1 if eq is None else 0)]
+
+
+def nav_upsert_sql(table):
+    return (f"INSERT INTO {table} AS t VALUES (%s,%s::jsonb) ON CONFLICT (id) DO UPDATE SET event = t.event || jsonb_build_object("
+            f"'points', COALESCE(t.event->'points','[]'::jsonb) || EXCLUDED.event->'points', "
+            f"'incomplete', COALESCE((t.event->>'incomplete')::int,0)+COALESCE((EXCLUDED.event->>'incomplete')::int,0))")
+
+
 def window_upsert_sql(table):
     return (f"INSERT INTO {table} AS t VALUES (%s,%s::jsonb) ON CONFLICT (id) DO UPDATE SET event = t.event || jsonb_build_object("
             f"'observed', (SELECT COALESCE(jsonb_agg(DISTINCT x ORDER BY x), '[]'::jsonb) FROM jsonb_array_elements(COALESCE(t.event->'observed','[]'::jsonb) || COALESCE(EXCLUDED.event->'observed','[]'::jsonb)) x), "
@@ -447,9 +466,9 @@ def signal_upsert_sql(table):
 
 
 def insert_events(conn,table,events):
-    up,wu=signal_upsert_sql(table),window_upsert_sql(table)
+    up,wu,nu=signal_upsert_sql(table),window_upsert_sql(table),nav_upsert_sql(table)
     for e in events:
-        conn.execute(up if e['kind']=='SIGNAL' else wu if e['kind']=='WINDOW' else f'INSERT INTO {table} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
+        conn.execute(up if e['kind']=='SIGNAL' else wu if e['kind']=='WINDOW' else nu if e['kind']=='NAV' else f'INSERT INTO {table} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
 
 
 def publish_state(runtime,state,**kw):

@@ -208,3 +208,16 @@ class WindowHeartbeatTests(unittest.TestCase):
         self.assertEqual([(x['kind'], x['id']) for x in ev], [('WINDOW', f'window:{T}')])
         new2, _ = b.advance(st, {}, {}, {}, T+100000)
         self.assertEqual(v2.ledger_events(st, new2, {}, {}, T+100000, set(new2['universe']), 'V4'), [])
+
+
+class NavAuditTests(unittest.TestCase):
+    def test_nav_point_on_economic_ticks_not_on_stale_full_tick(self):
+        now = T+5000; f = {'BTCUSDT': now+8*3600000}
+        s, _ = b.advance(state(), {'BTCUSDT': quote(now)}, {'BTCUSDT': sig(T)}, f, now)
+        n = v2.nav_event(s, now, 'V4'); self.assertEqual(n[0]['points'][0][0], now); self.assertEqual(n[0]['points'][0][3], 1)
+        s, _ = b.advance(s, {'BTCUSDT': quote(now+9000)}, {}, f, now+9000, exits_only=True)
+        self.assertEqual(len(v2.nav_event(s, now+9000, 'V4')), 1)
+        s2, _ = b.advance(s, {'BTCUSDT': quote(now+8000)}, {}, f, now+8000)   # stale full tick behind exit watermark
+        self.assertEqual(v2.nav_event(s2, now+8000, 'V4'), [])
+        s3, _ = b.advance(s, {}, {}, f, now+12000, exits_only=True)          # no quote -> incomplete mark
+        self.assertEqual(v2.nav_event(s3, now+12000, 'V4')[0]['incomplete'], 1)
