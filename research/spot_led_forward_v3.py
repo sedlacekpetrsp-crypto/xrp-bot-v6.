@@ -92,11 +92,17 @@ def funnel_update(s, signals, now):
             if ok: f[name] += 1
 
 
-def advance(state, quotes, signals, funding, now):
+def advance(state, quotes, signals, funding, now, exits_only=False, fill_at=None):
     s = copy.deepcopy(state)
     if s.get('build') != BUILD: raise ValueError('State version mismatch')
-    funnel_update(s, signals, now)
-    s, events = v2.advance(dict(s, build=v2.BUILD), quotes, signals, funding, now, symbols=s['universe'], build=v2.BUILD)
+    # Same monotonic guards as v2.advance (separate exit/entry clocks); funnel only on full ticks.
+    if exits_only:
+        if now <= s.get('last_exit_tick', s.get('last_tick', 0)): return s, []
+    else:
+        if now <= s.get('last_tick', 0): return s, []
+        funnel_update(s, signals, now)
+    s, events = v2.advance(dict(s, build=v2.BUILD), quotes, signals, funding, now, symbols=s['universe'], build=v2.BUILD,
+                           exits_only=exits_only, fill_at=fill_at)
     s['build'] = BUILD
     return s, events
 
@@ -129,12 +135,15 @@ def save_universe(url, symbols, meta, now):
         return s
 
 
-def commit_tick(url, quotes, signals, funding, now):
+def commit_tick(url, quotes, signals, funding, now, exits_only=False):
     with v2.connect(url) as conn:
         row = conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
-        s, events = advance(row[0], quotes, signals, funding, now)
+        wall = int(time.time()*1000)
+        quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
+        s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
+        s['rev'] = int(row[0].get('rev', 0))+1   # monotonic revision under the row lock (Dot #183 MAJOR 2)
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
     return s
 
@@ -181,7 +190,21 @@ async def refresh_meta(client, universe, frozen):
     return _meta_cache['meta']
 
 
-async def capture(client, universe, meta, open_symbols):
+async def capture(client, universe, meta, open_symbols, on_ban=None):
+    """on_ban: awaited right when a Binance 418/429 is seen (before sibling requests finish),
+    so the ban is persisted without waiting for the whole gather (Dot PR177 crash window)."""
+    banned = []
+
+    async def spot_checked(k):
+        try:
+            return await spot_get(client, '/api/v3/klines', {'symbol': k, 'interval': '5m', 'limit': 3})
+        except httpx.HTTPStatusError as exc:
+            if on_ban is not None and not banned and getattr(exc.response, 'status_code', 0) in (418, 429):
+                banned.append(1)
+                try: await asyncio.wait_for(asyncio.shield(on_ban()), timeout=3.)
+                except Exception: pass  # ban stays in memory; outer error path persists again
+            raise
+
     """Bulk OKX tickers every tick; funding only for open positions and fresh signals;
     paired Binance spot / OKX swap candles only 2-75 s after a 5m close."""
     import httpx
@@ -199,17 +222,17 @@ async def capture(client, universe, meta, open_symbols):
             try:
                 rows = await v2.okx_get(client, '/api/v5/public/funding-rate', {'instId': meta[k]['inst']})
                 if rows and isinstance(rows[0], dict) and rows[0].get('instId') == meta[k]['inst']: out[k] = rows[0]
-            except ValueError: continue
+            except ValueError: v2.record_funding('http_or_reject', k); continue
             except httpx.HTTPStatusError as exc:
-                if exc.response is not None and exc.response.status_code == 429: raise
-                continue
-            except httpx.TransportError: continue
+                if exc.response is not None and exc.response.status_code == 429: v2.record_funding('http_429', k); raise
+                v2.record_funding('http_or_reject', k); continue
+            except httpx.TransportError: v2.record_funding('transport', k); continue
         return out
 
     quotes = quotes_from(await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'}))
     rawf = await funding_for(sorted(open_symbols))
     now = int(time.time()*1000); signals = {}
-    initial_funding = {k: v for k, r in rawf.items() if (v := v2.valid_funding(r, now)) is not None}
+    initial_funding = {k: v for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None}
     if 2000 <= now % v2.STEP <= v2.ENTRY_WINDOW and market.blocked['binance'] <= time.time():
         gate = asyncio.Semaphore(8)
 
@@ -218,7 +241,7 @@ async def capture(client, universe, meta, open_symbols):
                 async with gate:
                     if market.blocked['binance'] > time.time(): return k, None
                     a, c = await asyncio.gather(
-                        spot_get(client, '/api/v3/klines', {'symbol': k, 'interval': '5m', 'limit': 3}),
+                        spot_checked(k),
                         v2.okx_get(client, '/api/v5/market/candles', {'instId': meta[k]['inst'], 'bar': '5m', 'limit': 4}))
                     return k, v2.closed_pair(a, v2.okx_rows(c), int(time.time()*1000))
             except (ValueError, KeyError, TypeError, OverflowError): return k, None
@@ -231,46 +254,80 @@ async def capture(client, universe, meta, open_symbols):
         quotes = quotes_from(await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'}))
         rawf = await funding_for(sorted(set(open_symbols) | {k for k, v in signals.items() if v['side']}))
     now = int(time.time()*1000)
-    funding = {k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now)) is not None}
+    funding = {k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None}
     return quotes, signals, funding, now
+
+
+async def sync_spot_cooldown(url):
+    """Fail-closed: merge the durable shared Binance deadline into the in-memory guard
+    BEFORE any V3 spot request. A read failure raises (no request is made this tick)."""
+    from market_data import market
+    deadline = max(await asyncio.to_thread(v2.read_cooldown, url), market.blocked['binance'])
+    market.blocked['binance'] = deadline
+    return deadline
+
+
+async def persist_spot_cooldown(url):
+    """V3 also persists a live ban itself (idempotent max-save into the shared V2 field),
+    so a 418/429 seen only by V3 survives a restart even if V2 never wrote it."""
+    from market_data import market
+    deadline = market.blocked['binance']
+    if deadline > time.time(): await asyncio.to_thread(v2.persist_cooldown, url, deadline)
+
+
+async def legs_from_state(st):
+    meta = st.get('universe_meta') or {}
+    return {k: (meta[k]['inst'], {a: meta[k][a] for a in ('ct', 'lot', 'min')}) for k in st['positions'] if k in meta}
 
 
 async def worker(runtime, url):
     import httpx
     ready = False
-    while True:
-        try:
-            async with httpx.AsyncClient(timeout=8., limits=httpx.Limits(max_connections=12, max_keepalive_connections=6)) as client:
-                while True:
-                    if not ready:
-                        await asyncio.to_thread(init_db, url); ready = True
-                        try:  # restore V2's persisted Binance ban before any V3 spot request
-                            from market_data import market
-                            market.blocked['binance'] = max(market.blocked['binance'], await asyncio.to_thread(v2.read_cooldown, url))
-                        except Exception:
-                            pass
-                    state = await asyncio.to_thread(read_state, url)
-                    if not state.get('universe'):
-                        symbols, meta = await build_universe(client, int(time.time()*1000))
-                        state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
-                    universe = state['universe']
-                    meta = await refresh_meta(client, universe, state['universe_meta'])
-                    quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']))
-                    state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
-                    runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
-                                   last_error=None, verified_at=int(time.time()*1000))
-                    await asyncio.sleep(20)
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            runtime.update(status='WAIT_DATA_OR_DB', last_error=type(exc).__name__)
-            if ready:
-                try:
-                    state = await asyncio.to_thread(commit_tick, url, {}, {}, {}, int(time.time()*1000))
-                    runtime.update(state=state)
-                except Exception:
-                    runtime.update(last_error='CaptureAndPersistenceUnavailable')
-            await asyncio.sleep(20)
+    exits = None
+    async def legs_of(client, st): return await legs_from_state(st)
+    try:
+        while True:
+            try:
+                async with httpx.AsyncClient(timeout=8., limits=httpx.Limits(max_connections=12, max_keepalive_connections=6)) as client:
+                    while True:
+                        if not ready:
+                            await asyncio.to_thread(v2.init_db, url)  # shared durable cooldown row exists
+                            await asyncio.to_thread(init_db, url); ready = True
+                        if exits is None or exits.done():
+                            exits = asyncio.create_task(v2.independent_exit_loop(runtime, url, legs_of, read=read_state, commit=commit_tick))
+                        await persist_spot_cooldown(url)
+                        await sync_spot_cooldown(url)
+                        state = await asyncio.to_thread(read_state, url)
+                        if not state.get('universe'):
+                            symbols, meta = await build_universe(client, int(time.time()*1000))
+                            state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
+                        universe = state['universe']
+                        meta = await refresh_meta(client, universe, state['universe_meta'])
+                        quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
+                                                                      on_ban=lambda: persist_spot_cooldown(url))
+                        state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
+                        v2.publish_state(runtime, state, status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA',
+                                         last_error=None, verified_at=int(time.time()*1000))
+                        await asyncio.sleep(20)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                runtime.update(status='WAIT_DATA_OR_DB', last_error=type(exc).__name__)
+                if ready:
+                    try:
+                        await persist_spot_cooldown(url)
+                        state = await asyncio.to_thread(commit_tick, url, {}, {}, {}, int(time.time()*1000))
+                        v2.publish_state(runtime, state)
+                    except Exception:
+                        runtime.update(last_error='CaptureAndPersistenceUnavailable')
+                await asyncio.sleep(20)
+    finally:
+        if exits is not None: await v2.stop_task(exits)
+        if ready:
+            try:
+                await asyncio.wait_for(asyncio.shield(persist_spot_cooldown(url)), timeout=8.)
+            except Exception:
+                print('SPOT_LED_FORWARD_V3 shutdown cooldown persistence unavailable', flush=True)
 
 
 def install(app, core):
@@ -296,11 +353,11 @@ def install(app, core):
         if runtime['status'] == 'DISABLED_OTHER_SERVICE_OR_NO_DB':
             return HTMLResponse(v2.trades_html([], None, title=TITLE, status_path=STATUS_PATH), headers={'Cache-Control': 'no-store'})
         try:
-            events = await asyncio.to_thread(recent_events, core.DATABASE_URL, 200)
+            state, events, at = await asyncio.to_thread(v2.trades_snapshot, core.DATABASE_URL, STATE_TABLE, EVENT_TABLE)
         except Exception:
             return HTMLResponse('<!doctype html><meta charset="utf-8"><p>Obchody jsou dočasně nedostupné (databáze).</p><p><a href="/">Zpět</a></p>',
                                 status_code=503, headers={'Cache-Control': 'no-store'})
-        return HTMLResponse(v2.trades_html(events, runtime.get('state'), title=TITLE, status_path=STATUS_PATH), headers={'Cache-Control': 'no-store'})
+        return HTMLResponse(v2.trades_html(events, state, title=TITLE, status_path=STATUS_PATH, snapshot_at=at), headers={'Cache-Control': 'no-store'})
 
     @app.get(STATUS_PATH)
     async def status():
@@ -309,6 +366,10 @@ def install(app, core):
                                  universe_size=len((s or {}).get('universe') or []), running=bool(task and not task.done()),
                                  healthy=bool(fresh and runtime['status'] == 'RUNNING'), status=runtime['status'],
                                  last_error=runtime['last_error'], verified_at=runtime['verified_at'], account=s,
+                                 exit_monitor={k:runtime.get(k) for k in ('exit_verified_at','exit_error','exit_cycle_ms','exit_funding_missing','exit_quote_missing')},
+                                 accounting_provisional=v2.account_provisional(s), unresolved_quarantine_pnl=v2.quarantine_pnl(s),
+                                 funding_diag=v2.FUNDING_DIAG, exit_verified_at=runtime.get('exit_verified_at'), exit_error=runtime.get('exit_error'),
+                                 quarantine=v2.quarantine_stats(s),
                                  spot_requests=SPOT_GATE.requests, okx_requests=v2.OKX_GATE.requests,
                                  limitations='Same rule/costs/risk as V2_OKX on a frozen 60-pair universe (rule in account.universe_rule). '
                                              'Funnel counts which conditions held. Paper only, not validated.'),
@@ -316,12 +377,13 @@ def install(app, core):
 
 
 CARD = '''<div class="card" id="spotLedV3"><h3>SPOT-LED MULTI 5m · V3 · 60 párů · experimentální PAPER</h3>
-<p>Stejná pravidla jako V2, širší výběr párů (zmrazený při startu) · virtuální účet 10 000 USDT · bez skutečných objednávek.</p>
-<p id="spotLedV3Info">Čekám na ověření dat…</p><p id="spotLedV3Funnel"></p><a href="/spot-led-v3/trades">Seznam obchodů</a> · <a href="/spot-led-v3/status">Technický detail</a></div>
-<script>(()=>{async function refresh(){let e=document.getElementById('spotLedV3Info'),f=document.getElementById('spotLedV3Funnel');try{let r=await fetch('/spot-led-v3/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/'+d.universe_size+' · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · čisté P/L '+n(a.net_pnl)+' USDT';let u=a.funnel||{};f.textContent='Trychtýř: zkontrolováno '+(u.observed||0)+' · pohyb ≥0,2 % '+(u.move||0)+' · převaha nákupů/prodejů '+(u.flow||0)+' · pohyb+převaha '+(u.move_flow||0)+' · všechny 3 podmínky '+(u.all||0);}catch(x){e.textContent='Stav nedostupný';}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
+<p>Stejná pravidla jako V2, širší výběr párů (zmrazený při startu) · počáteční virtuální účet 10 000 USDT · bez skutečných objednávek.</p>
+<p id="spotLedV3Info">Čekám na ověření dat…</p><p id="spotLedV3Q"></p><p id="spotLedV3Funnel"></p><a href="/spot-led-v3/trades">Seznam obchodů</a> · <a href="/spot-led-v3/status">Technický detail</a></div>
+<script>(()=>{let seq=0;async function refresh(){let my=++seq;let e=document.getElementById('spotLedV3Info'),f=document.getElementById('spotLedV3Funnel'),g=document.getElementById('spotLedV3Q');let clear=()=>{if(g){g.textContent='';g.style.color='';}if(f){f.textContent='';}};try{let r=await fetch('/spot-led-v3/status',{cache:'no-store'});let d=await r.json();if(my!==seq)return;let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';clear();return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/'+d.universe_size+' · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · čisté P/L (bez karantény) '+n(a.net_pnl)+' USDT';'''+v2.QUARANTINE_JS+'''let u=a.funnel||{};f.textContent='Trychtýř: zkontrolováno '+(u.observed||0)+' · pohyb ≥0,2 % '+(u.move||0)+' · převaha nákupů/prodejů '+(u.flow||0)+' · pohyb+převaha '+(u.move_flow||0)+' · všechny 3 podmínky '+(u.all||0);}catch(x){if(my!==seq)return;e.textContent='Stav nedostupný';clear();}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
 
 
 def enhance(html):
     if 'id="spotLedV3"' in html: return html
     marker = '<div class="card muted" id="health">'
     return html.replace(marker, CARD+marker, 1) if marker in html else html.replace('</body>', CARD+'</body>', 1)
+
