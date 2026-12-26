@@ -123,7 +123,15 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   pak RESULTS.md + registr. Při GO ⇒ PROTOCOL.md kroku 1 = předregistrace `d13dcc69` beze změny věcného obsahu, pak bt.py + testy.
   Přednost má jen: SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 komentář 8074149654; ke 16:00Z nepřišel) ⇒ 🔴🔴 žádost vlastníkovi
   o řádek „SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle dodatku 6 @ <head PR #171>“.
-- **Oponentura async:** PR #187 (krok 0 + předregistrace kroku 1; šablona PR #185 zapracována) — neblokuje.
+- **Oponentura async:** PR #187 (krok 0 + předregistrace kroku 1; šablona PR #185 zapracována) — neblokuje krok 0.
+  **Dot PREREG (8101434546 nad `d13dcc69`): GO na směr/předregistraci, HOLD kroku 1 — 3 MAJOR k opravě DODATKEM před daty kroku 1**
+  (krok 0 se tím nemění): (i) ledger/NAV ze skutečných qty, cash, mark, fundingu (50% slot × denní výnosy složené dává falešný
+  P/L: 100→110→100 = +0,227 %), nezávislý recount z qty/cen/fee/fundingu, testy kulatého pohybu, carry-over, DD, unresolved v NAV;
+  (ii) G0 izolace: přesný cutoff/boundary kotace (lednový ZIP 2023 obsahuje validaci; forced výstup nesmí číst ceny za hranicí, jinak
+  INCONCLUSIVE), druhý job ověří identitu frozen kódu/panelu, run/commit + hash g0.json, test NO-GO ⇒ 0 stažených val/hold dat;
+  (iii) data gate: ex ante pokrytí entry/funding časů po aktivech/segmentech (checksum ≠ pokrytí), chybějící funding = UNKNOWN/fail closed.
+  Další: G1 150/50 jen screening; NW/bootstrap na souvislém UTC kalendáři vč. nul; bootstrap centrovaný pod H0; G6 jen diagnostika;
+  G8 HAC SE interceptu; benchmark ve stejných dnech; 23 bp = model, bez exekučního GO. Zapracovat jen při GO kroku 0, před cenami.
 - **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT; po zápisu
   SCHVÁLENO v jednom commitu `performance_hold=false` + nový `owner_release` + RUN_REQUEST.
