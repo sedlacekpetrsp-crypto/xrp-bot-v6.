@@ -681,3 +681,39 @@ class DotPR179R2ContractTests(unittest.IsolatedAsyncioTestCase):
         z,e=b.advance(s,{'BTCUSDT':quote(due+500,101,101.01)},{},{},due+600,exits_only=True)
         self.assertEqual(e[0]['quarantine_reason'],'funding_unverified_at_close')
         self.assertEqual(z['quarantine_reasons'],{'funding_unverified_at_close':1})
+
+
+class FundingIncidentTests(unittest.TestCase):
+    """ChatGPT #180 8089257556: V3 PAPER, 14/14 closes funding_gap."""
+    def setUp(self): b.FUNDING_DIAG.update(counts={},ts_age_ms_max=0,ts_age_ms_last=None,by_symbol={})
+
+    def test_funding_reason_codes(self):
+        row=lambda ts,ft='5000000',nxt='':dict(ts=str(ts),fundingTime=ft,nextFundingTime=nxt)
+        now=1_000_000
+        self.assertEqual(b.funding_reason(row(now-1000),now)[:2],(5000000,'ok'))
+        self.assertEqual(b.funding_reason(row(now-b.MAX_QUOTE_AGE-1),now)[1],'ts_stale')
+        self.assertEqual(b.funding_reason(row(now+1),now)[1],'ts_in_future')
+        self.assertEqual(b.funding_reason(row(now,'5000000','4000000'),now)[1],'bad_next_funding_time')
+        self.assertEqual(b.funding_reason({},now)[1],'unparseable')
+        b.valid_funding(row(now-30000),now,'BTCUSDT')
+        self.assertEqual(b.FUNDING_DIAG['counts'],{'ts_stale':1});self.assertEqual(b.FUNDING_DIAG['ts_age_ms_max'],30000)
+        self.assertEqual(b.FUNDING_DIAG['by_symbol']['BTCUSDT']['last_reason'],'ts_stale')
+
+    def test_exit_loop_funding_keeps_trade_verified_while_entry_ticks_are_slow(self):
+        # 60-pair entry capture takes long (no full ticks for 3 min); exit-only ticks every 5 s
+        # carry valid funding -> last_funding_seen stays fresh, close is cost-complete.
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        t=now
+        while t<now+b.HOLD:
+            t+=5000;s,e=b.advance(s,{'BTCUSDT':quote(t)},{},f,t,exits_only=True)
+        self.assertEqual(e[0]['kind'],'CLOSE');self.assertTrue(e[0]['cost_complete']);self.assertFalse(e[0]['funding_gap'])
+
+    def test_full_ticks_only_with_70s_cycle_produce_gap(self):
+        # Reproduces the incident mechanism: observations only every 70 s (> MAX_FUNDING_GAP).
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        t=now;e=[]
+        while not e:
+            t+=70000;s,e=b.advance(s,{'BTCUSDT':quote(t)},{},f,t)
+        self.assertTrue(e[0]['funding_gap']);self.assertFalse(e[0]['cost_complete'])

@@ -83,17 +83,41 @@ def valid_quote(raw, now):
     except (KeyError,TypeError,ValueError,OverflowError): return None
 
 
-def valid_funding(raw,now):
-    """OKX /public/funding-rate row: fundingTime is the upcoming settlement,
-    nextFundingTime the one after it. Use fundingTime (earliest), source ts must be fresh."""
+FUNDING_DIAG={'counts':{},'ts_age_ms_max':0,'ts_age_ms_last':None,'by_symbol':{}}
+
+
+def record_funding(reason,symbol=None,age=None,now=None):
+    """Runtime diagnostics for the V3 funding-gap incident (ChatGPT #180 8089257556):
+    why an observation was (not) usable. Exposed in status JSON; not part of PAPER state."""
+    c=FUNDING_DIAG['counts'];c[reason]=c.get(reason,0)+1
+    if age is not None:
+        FUNDING_DIAG['ts_age_ms_last']=age;FUNDING_DIAG['ts_age_ms_max']=max(FUNDING_DIAG['ts_age_ms_max'],age)
+    if symbol:
+        d=FUNDING_DIAG['by_symbol'].setdefault(symbol,{})
+        d['last_reason']=reason;d['last_at']=now
+        if reason=='ok': d['last_ok_at']=now
+
+
+def funding_reason(raw,now):
+    """(boundary or None, reason, source ts age ms)."""
     try:
         t=int(raw['ts']); boundary=int(raw['fundingTime'])
         nxt=raw.get('nextFundingTime')
         # nextFundingTime may be empty for some funding methods; validate it only if present.
-        if nxt not in (None,'') and int(nxt)<=boundary: return None
-        if 0<=now-t<=MAX_QUOTE_AGE and boundary>0: return boundary
-    except (KeyError,TypeError,ValueError,OverflowError): pass
-    return None
+        if nxt not in (None,'') and int(nxt)<=boundary: return None,'bad_next_funding_time',now-t
+        if boundary<=0: return None,'bad_boundary',now-t
+        if now-t<0: return None,'ts_in_future',now-t
+        if now-t>MAX_QUOTE_AGE: return None,'ts_stale',now-t
+        return boundary,'ok',now-t
+    except (KeyError,TypeError,ValueError,OverflowError): return None,'unparseable',None
+
+
+def valid_funding(raw,now,symbol=None):
+    """OKX /public/funding-rate row: fundingTime is the upcoming settlement,
+    nextFundingTime the one after it. Use fundingTime (earliest), source ts must be fresh."""
+    boundary,reason,age=funding_reason(raw,now)
+    record_funding(reason,symbol,age,now)
+    return boundary
 
 
 def okx_rows(data):
@@ -476,14 +500,17 @@ async def held_tick(client,legs):
         try:
             rows=await asyncio.wait_for(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}),FUNDING_WAIT)
             if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id: return k,rows[0]
-        except RuntimeError: raise
+            record_funding('empty_or_mismatch',k)
+        except RuntimeError: record_funding('okx_cooldown',k); raise
+        except asyncio.TimeoutError: record_funding('timeout',k)
         except Exception as exc:
-            if getattr(getattr(exc,'response',None),'status_code',0)==429: raise
+            if getattr(getattr(exc,'response',None),'status_code',0)==429: record_funding('http_429',k); raise
+            record_funding('http_or_reject',k)
         return k,None
     tick,*pairs=await asyncio.gather(okx_get(client,'/api/v5/market/tickers',{'instType':'SWAP'}),
                                      *(one(k,i) for k,(i,_) in sorted(legs.items())))
     now=int(time.time()*1000)
-    funding={k:v for k,r in pairs if r is not None and (v:=valid_funding(r,now)) is not None}
+    funding={k:v for k,r in pairs if r is not None and (v:=valid_funding(r,now,k)) is not None}
     by={r.get('instId'):r for r in tick if isinstance(r,dict)}
     quotes={k:q for k,(inst_id,meta) in legs.items() if (q:=okx_quote(by.get(inst_id,{}),meta)) is not None}
     return quotes,funding,now
@@ -555,7 +582,7 @@ async def capture(client):
         return quotes,rawf
     quotes,rawf=await snapshot()
     now=int(time.time()*1000); signals={}
-    initial_funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
+    initial_funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now,k)) is not None}
     # Under a Binance spot ban skip candles entirely (no orphaned OKX candle requests).
     if 2000<=now%STEP<=ENTRY_WINDOW and market.blocked['binance']<=time.time():
         gate=asyncio.Semaphore(4)
@@ -577,7 +604,7 @@ async def capture(client):
             if v is not None: signals[k]=v
         quotes,rawf=await snapshot()
     now=int(time.time()*1000)
-    funding={k:min(v,initial_funding.get(k,v)) for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
+    funding={k:min(v,initial_funding.get(k,v)) for k,r in rawf.items() if (v:=valid_funding(r,now,k)) is not None}
     return quotes,signals,funding,now
 
 
@@ -682,6 +709,7 @@ def install(app,core):
             net_cost_verifiable=bool(s and not provisional),
             accounting_provisional=provisional,
             unresolved_quarantine_pnl=quarantine_pnl(s),
+            funding_diag=FUNDING_DIAG,exit_verified_at=runtime.get('exit_verified_at'),exit_error=runtime.get('exit_error'),
             okx_requests=OKX_GATE.requests,okx_cooldown_seconds=max(0,math.ceil(OKX_GATE.blocked-time.time())),
             limitations='Binance spot signal + OKX USDT swap execution leg (cross-venue, V2). Observed bid/ask + adverse fill and fees; OKX lot sizes; funding-window avoidance; no fills during stale data; funding-uncertain trades quarantined and excluded from net P/L; no real orders; execution depth approximated by top-of-book. Not validated.',
             ),headers={'Cache-Control':'no-store'})

@@ -220,17 +220,17 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
             try:
                 rows = await v2.okx_get(client, '/api/v5/public/funding-rate', {'instId': meta[k]['inst']})
                 if rows and isinstance(rows[0], dict) and rows[0].get('instId') == meta[k]['inst']: out[k] = rows[0]
-            except ValueError: continue
+            except ValueError: v2.record_funding('http_or_reject', k); continue
             except httpx.HTTPStatusError as exc:
-                if exc.response is not None and exc.response.status_code == 429: raise
-                continue
-            except httpx.TransportError: continue
+                if exc.response is not None and exc.response.status_code == 429: v2.record_funding('http_429', k); raise
+                v2.record_funding('http_or_reject', k); continue
+            except httpx.TransportError: v2.record_funding('transport', k); continue
         return out
 
     quotes = quotes_from(await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'}))
     rawf = await funding_for(sorted(open_symbols))
     now = int(time.time()*1000); signals = {}
-    initial_funding = {k: v for k, r in rawf.items() if (v := v2.valid_funding(r, now)) is not None}
+    initial_funding = {k: v for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None}
     if 2000 <= now % v2.STEP <= v2.ENTRY_WINDOW and market.blocked['binance'] <= time.time():
         gate = asyncio.Semaphore(8)
 
@@ -252,7 +252,7 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
         quotes = quotes_from(await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'}))
         rawf = await funding_for(sorted(set(open_symbols) | {k for k, v in signals.items() if v['side']}))
     now = int(time.time()*1000)
-    funding = {k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now)) is not None}
+    funding = {k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None}
     return quotes, signals, funding, now
 
 
@@ -366,6 +366,7 @@ def install(app, core):
                                  healthy=bool(fresh and runtime['status'] == 'RUNNING'), status=runtime['status'],
                                  last_error=runtime['last_error'], verified_at=runtime['verified_at'], account=s,
                                  accounting_provisional=v2.account_provisional(s), unresolved_quarantine_pnl=v2.quarantine_pnl(s),
+                                 funding_diag=v2.FUNDING_DIAG, exit_verified_at=runtime.get('exit_verified_at'), exit_error=runtime.get('exit_error'),
                                  spot_requests=SPOT_GATE.requests, okx_requests=v2.OKX_GATE.requests,
                                  limitations='Same rule/costs/risk as V2_OKX on a frozen 60-pair universe (rule in account.universe_rule). '
                                              'Funnel counts which conditions held. Paper only, not validated.'),
