@@ -50,6 +50,8 @@ def candidate_bases(spot_symbols):
         if not s.endswith("USDT") or len(s) <= 4:
             continue
         b = s[:-4]
+        if not re.fullmatch(r"[A-Z0-9]+", b):  # DODATEK 1: jen ASCII tickery (Upbit kódy trhů jsou ASCII)
+            continue
         if b in STABLE or LEVER.match(b):
             continue
         out.add(b)

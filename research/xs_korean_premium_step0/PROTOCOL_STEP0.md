@@ -53,3 +53,9 @@ v měsíci D.
 ## Výstupy
 `run/coins.csv`, `run/daily.csv` (datum, n_valid, n_mismatch, n_tradable, ρ r1, ρ r5, split; žádné budoucí výnosy),
 `run/step0.json`, `run/sources.json.gz`; nezávislý přepočet bran z CSV (`recount`). RESULTS.md píše Claude. Bez merge/deploy/LIVE.
+
+## DODATEK 1 (2026-12-26 ~03:40Z, po technickém selhání runu 51888274200 — INVALID_RUN, žádný výstup bran)
+Run 51888274200 spadl v kroku stahování Upbitu na `UnicodeEncodeError`: S3 výpis Binance obsahuje spotový symbol s ne-ASCII
+bází, kterou nelze vložit do URL. Oprava čistě technická: kandidátní báze musí odpovídat `[A-Z0-9]+` (kódy trhů Upbitu jsou
+ASCII, takže taková báze nemůže mít KRW protějšek — výčet ani brány se tím nemění). Výstup runu 51888274200 neexistuje (spadl
+před výpočtem bran); viděny jen průběžné počty stažených bází, žádné počty dní, ρ ani ceny. Prahy, split, směr beze změny.

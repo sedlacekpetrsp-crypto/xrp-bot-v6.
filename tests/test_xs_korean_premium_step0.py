@@ -6,7 +6,7 @@ from research.xs_korean_premium_step0 import audit as A
 
 
 def test_candidate_bases_filters_stables_and_leveraged():
-    syms = ["BTCUSDT", "XRPUSDT", "USDCUSDT", "BTCUPUSDT", "ETHDOWNUSDT", "BNBBULLUSDT", "ETHBTC", "FDUSDUSDT", "USDT"]
+    syms = ["BTCUSDT", "XRPUSDT", "USDCUSDT", "BTCUPUSDT", "ETHDOWNUSDT", "BNBBULLUSDT", "ETHBTC", "FDUSDUSDT", "USDT", "\u5e01\u5b89USDT", "a1USDT"]
     assert A.candidate_bases(syms) == ["BTC", "XRP"]
 
 
