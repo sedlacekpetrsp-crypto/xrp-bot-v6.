@@ -129,3 +129,33 @@ class EvaluatorR3Tests(unittest.TestCase):
         v4[-1]['cost_complete'] = False
         r = ev.evaluate(v3+windows(F0, F1)+nav(v3, F0, F1), v4+windows(F0, F1)+nav(v4, F0, F1), P0, 'F', as_of=AFTER)
         self.assertEqual(r['verdict'], 'UNKNOWN')
+
+
+class BoundaryGapAndMonitorTests(unittest.TestCase):
+    """ChatGPT 8105817752."""
+    def test_gap_across_end_with_open_position_unknown(self):
+        n = nav([], F0, F1)
+        n[-2]['points'] = [[F1-120000, 10000., 100., 1]]     # last inside point, position open, end-120 s
+        n[-1]['points'] = [[F1+1000, 10000., 0., 0]]         # first boundary mark end+1 s -> 121 s gap
+        n = [x for x in n if not (F1-120000 < x['bucket'] < F1-STEP)]
+        self.assertEqual(ev.portfolio(n, F0, F1)['status'], 'UNKNOWN_MARKS')
+
+    def test_gap_across_start_with_carry_in_unknown(self):
+        n = nav([], F0-STEP, F1)
+        n[0]['points'] = [[F0-90000, 10000., 100., 1]]       # carry-in open before start, next point after start
+        self.assertEqual(ev.portfolio(n, F0, F1)['status'], 'UNKNOWN_MARKS')
+
+    def test_open_positions_without_end_mark_unknown(self):
+        n = nav([], F0, F1-STEP)
+        n[-1]['points'] = [[F1-STEP+1000, 10000., 100., 1]]
+        self.assertEqual(ev.portfolio(n, F0, F1)['status'], 'UNKNOWN_MARKS')
+
+    def test_monitor_flags_stop_and_ok_without_verdict(self):
+        now = P0+3*DAY
+        v3 = [sigrow('A', P0+DAY), sigrow('B', P0+DAY)]; v4 = [sigrow('A', P0+DAY)]
+        w = windows(P0, now); m = ev.monitor(v3+w, v4+w+nav([], P0, now), P0, now)
+        self.assertEqual(m['status'], 'STOP'); self.assertIn('UNKNOWN share 50% > 20 %', m['reasons'])
+        self.assertNotIn('verdict', m); self.assertEqual(m['phase'], 'P')
+        v4b = v4+[sigrow('B', P0+DAY)]
+        self.assertEqual(ev.monitor(v3+w, v4b+w+nav([], P0, now), P0, now)['status'], 'OK')
+        self.assertEqual(ev.monitor([], [], P0, P0-1)['status'], 'NOT_STARTED')

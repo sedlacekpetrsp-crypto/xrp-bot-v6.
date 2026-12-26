@@ -128,9 +128,16 @@ def nav_path(events, start, end):
     pts.sort()
     # Cadence (Dot R3): while positions are open, consecutive audit points must be <= NAV_MAX_GAP_MS
     # apart; a single point per bucket is not evidence of continuous observation.
-    raw = sorted((int(p[0]), p) for e in buckets.values() for p in e.get('points') or [] if start <= int(p[0]) < end)
+    # Boundaries included (ChatGPT 8105817752): the last point before start (carry-in) and the
+    # boundary mark at/after end take part in the gap check, so a gap across start/end is caught.
+    allp = sorted((int(p[0]), p) for e in buckets.values() for p in e.get('points') or [])
+    before = [x for x in allp if x[0] < start]
+    end_mark = next((x for x in allp if x[0] >= end), None)
+    raw = before[-1:]+[x for x in allp if start <= x[0] < end]+([end_mark] if end_mark else [])
     for (t0, p0), (t1, _) in zip(raw, raw[1:]):
         if len(p0) > 3 and int(p0[3]) > 0 and t1-t0 > NAV_MAX_GAP_MS: return None, f'NAV gap {t1-t0} ms with open positions at {t0}'
+    if raw and len(raw[-1][1]) > 3 and int(raw[-1][1][3]) > 0 and raw[-1][0] < end:
+        return None, 'open positions without a boundary mark after end'
     inside = [(t, eq) for t, eq in pts if start <= t < end]
     after = next(((t, eq) for t, eq in pts if t >= end and eq is not None), None)
     start_mark = next(((t, eq) for t, eq in pts if t >= start and eq is not None), None)
@@ -221,6 +228,30 @@ def evaluate(v3_events, v4_events, pilot_start, phase='F', as_of=None):
     return report
 
 
+def monitor(v3_events, v4_events, pilot_start, now, runtime_status=None):
+    """Interim DATA-QUALITY monitor for phase P/F (ChatGPT 8105817752): no performance metric, no
+    verdict. Flags STOP when the frozen protocol's stop conditions are met (technical error, or
+    UNKNOWN share > 20 %) so the owner can be notified early; it never touches running bots."""
+    p0 = pilot_start; start, end = p0, min(now, p0+(P_DAYS+F_DAYS)*DAY)
+    if end <= start: return dict(status='NOT_STARTED')
+    comp3, comp4 = window_completeness(v3_events, start, end-STEP), window_completeness(v4_events, start, end-STEP)
+    (r3, i3), (r4, i4) = leg_results(v3_events, start, end), leg_results(v4_events, start, end)
+    ids = sorted(r3)
+    unknown = [i for i in ids if r3[i][0] == 'UNKNOWN' or i not in r4 or r4[i][0] == 'UNKNOWN']
+    open_ok = lambda r: r[0] == 'UNKNOWN' and r[2] is None   # still open right now: not yet a problem
+    resolved_unknown = [i for i in unknown if not (open_ok(r3[i]) and (i not in r4 or open_ok(r4[i])))]
+    share = len(resolved_unknown)/len(ids) if ids else 0.
+    _, nav_problem = nav_path(v4_events, start, end-STEP)
+    stop = []
+    if share > .2: stop.append(f'UNKNOWN share {share:.0%} > 20 %')
+    if comp3['missing'] or comp4['missing']: stop.append('missing windows')
+    if any(v for v in i3.values()) or any(v for v in i4.values()): stop.append('ledger integrity')
+    if nav_problem: stop.append(f'NAV: {nav_problem}')
+    if runtime_status and runtime_status.get('healthy') is False: stop.append('V4 status not healthy')
+    return dict(status='STOP' if stop else 'OK', reasons=stop, signals=len(ids), unknown_share=share,
+                windows_v3=comp3, windows_v4=comp4, phase='P' if now < p0+P_DAYS*DAY else 'F', as_of=now)
+
+
 def load(url, table):
     with v2.connect(url) as conn:
         conn.execute('SET TRANSACTION READ ONLY')
@@ -230,8 +261,11 @@ def load(url, table):
 if __name__ == '__main__':
     from research import spot_led_forward_v3 as v3, spot_led_forward_v4 as v4
     ap = argparse.ArgumentParser(); ap.add_argument('--db', required=True); ap.add_argument('--phase', default='P')
+    ap.add_argument('--monitor', action='store_true', help='interim data-quality check only (no verdict)')
     a = ap.parse_args()
     with v2.connect(a.db) as conn:
         conn.execute('SET TRANSACTION READ ONLY')
         pilot_start = conn.execute(f'SELECT state FROM {v4.STATE_TABLE} WHERE id=1').fetchone()[0]['pilot_start']
-    print(json.dumps(evaluate(load(a.db, v3.EVENT_TABLE), load(a.db, v4.EVENT_TABLE), int(pilot_start), a.phase), indent=2))
+    v3e, v4e = load(a.db, v3.EVENT_TABLE), load(a.db, v4.EVENT_TABLE)
+    if a.monitor: print(json.dumps(monitor(v3e, v4e, int(pilot_start), int(time.time()*1000)), indent=2))
+    else: print(json.dumps(evaluate(v3e, v4e, int(pilot_start), a.phase), indent=2))
