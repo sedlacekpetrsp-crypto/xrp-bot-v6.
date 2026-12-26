@@ -92,13 +92,17 @@ def funnel_update(s, signals, now):
             if ok: f[name] += 1
 
 
-def advance(state, quotes, signals, funding, now):
+def advance(state, quotes, signals, funding, now, exits_only=False, fill_at=None):
     s = copy.deepcopy(state)
     if s.get('build') != BUILD: raise ValueError('State version mismatch')
-    # Same monotonic guard as v2.advance: a stale/out-of-order tick changes nothing (funnel included).
-    if now <= s.get('last_tick', 0): return s, []
-    funnel_update(s, signals, now)
-    s, events = v2.advance(dict(s, build=v2.BUILD), quotes, signals, funding, now, symbols=s['universe'], build=v2.BUILD)
+    # Same monotonic guards as v2.advance (separate exit/entry clocks); funnel only on full ticks.
+    if exits_only:
+        if now <= s.get('last_exit_tick', s.get('last_tick', 0)): return s, []
+    else:
+        if now <= s.get('last_tick', 0): return s, []
+        funnel_update(s, signals, now)
+    s, events = v2.advance(dict(s, build=v2.BUILD), quotes, signals, funding, now, symbols=s['universe'], build=v2.BUILD,
+                           exits_only=exits_only, fill_at=fill_at)
     s['build'] = BUILD
     return s, events
 
@@ -131,11 +135,13 @@ def save_universe(url, symbols, meta, now):
         return s
 
 
-def commit_tick(url, quotes, signals, funding, now):
+def commit_tick(url, quotes, signals, funding, now, exits_only=False):
     with v2.connect(url) as conn:
         row = conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
-        s, events = advance(row[0], quotes, signals, funding, now)
+        wall = int(time.time()*1000)
+        quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
+        s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
     return s
@@ -215,17 +221,17 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
             try:
                 rows = await v2.okx_get(client, '/api/v5/public/funding-rate', {'instId': meta[k]['inst']})
                 if rows and isinstance(rows[0], dict) and rows[0].get('instId') == meta[k]['inst']: out[k] = rows[0]
-            except ValueError: continue
+            except ValueError: v2.record_funding('http_or_reject', k); continue
             except httpx.HTTPStatusError as exc:
-                if exc.response is not None and exc.response.status_code == 429: raise
-                continue
-            except httpx.TransportError: continue
+                if exc.response is not None and exc.response.status_code == 429: v2.record_funding('http_429', k); raise
+                v2.record_funding('http_or_reject', k); continue
+            except httpx.TransportError: v2.record_funding('transport', k); continue
         return out
 
     quotes = quotes_from(await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'}))
     rawf = await funding_for(sorted(open_symbols))
     now = int(time.time()*1000); signals = {}
-    initial_funding = {k: v for k, r in rawf.items() if (v := v2.valid_funding(r, now)) is not None}
+    initial_funding = {k: v for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None}
     if 2000 <= now % v2.STEP <= v2.ENTRY_WINDOW and market.blocked['binance'] <= time.time():
         gate = asyncio.Semaphore(8)
 
@@ -247,7 +253,7 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
         quotes = quotes_from(await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'}))
         rawf = await funding_for(sorted(set(open_symbols) | {k for k, v in signals.items() if v['side']}))
     now = int(time.time()*1000)
-    funding = {k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now)) is not None}
+    funding = {k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None}
     return quotes, signals, funding, now
 
 
@@ -268,9 +274,16 @@ async def persist_spot_cooldown(url):
     if deadline > time.time(): await asyncio.to_thread(v2.persist_cooldown, url, deadline)
 
 
+async def legs_from_state(st):
+    meta = st.get('universe_meta') or {}
+    return {k: (meta[k]['inst'], {a: meta[k][a] for a in ('ct', 'lot', 'min')}) for k in st['positions'] if k in meta}
+
+
 async def worker(runtime, url):
     import httpx
     ready = False
+    exits = None
+    async def legs_of(client, st): return await legs_from_state(st)
     try:
         while True:
             try:
@@ -279,6 +292,8 @@ async def worker(runtime, url):
                         if not ready:
                             await asyncio.to_thread(v2.init_db, url)  # shared durable cooldown row exists
                             await asyncio.to_thread(init_db, url); ready = True
+                        if exits is None or exits.done():
+                            exits = asyncio.create_task(v2.independent_exit_loop(runtime, url, legs_of, read=read_state, commit=commit_tick))
                         await persist_spot_cooldown(url)
                         await sync_spot_cooldown(url)
                         state = await asyncio.to_thread(read_state, url)
@@ -287,16 +302,6 @@ async def worker(runtime, url):
                             state = await asyncio.to_thread(save_universe, url, symbols, meta, int(time.time()*1000))
                         universe = state['universe']
                         meta = await refresh_meta(client, universe, state['universe_meta'])
-                        if state['positions']:
-                            try:  # exit-only pre-tick (OKX only); failure must not block the full tick
-                                legs = {k: (meta[k]['inst'], {a: meta[k][a] for a in ('ct', 'lot', 'min')}) for k in state['positions'] if k in meta}
-                                pq, pf, pnow = await v2.held_tick(client, legs)
-                                state = await asyncio.to_thread(commit_tick, url, pq, {}, pf, pnow)
-                                runtime.update(state=state)
-                            except asyncio.CancelledError:
-                                raise
-                            except Exception as exc:
-                                runtime.update(last_error='ExitPreTick:'+type(exc).__name__)
                         quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
                                                                       on_ban=lambda: persist_spot_cooldown(url))
                         state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
@@ -316,6 +321,7 @@ async def worker(runtime, url):
                         runtime.update(last_error='CaptureAndPersistenceUnavailable')
                 await asyncio.sleep(20)
     finally:
+        if exits is not None: await v2.stop_task(exits)
         if ready:
             try:
                 await asyncio.wait_for(asyncio.shield(persist_spot_cooldown(url)), timeout=8.)
@@ -359,7 +365,9 @@ def install(app, core):
                                  universe_size=len((s or {}).get('universe') or []), running=bool(task and not task.done()),
                                  healthy=bool(fresh and runtime['status'] == 'RUNNING'), status=runtime['status'],
                                  last_error=runtime['last_error'], verified_at=runtime['verified_at'], account=s,
+                                 exit_monitor={k:runtime.get(k) for k in ('exit_verified_at','exit_error','exit_cycle_ms','exit_funding_missing','exit_quote_missing')},
                                  accounting_provisional=v2.account_provisional(s), unresolved_quarantine_pnl=v2.quarantine_pnl(s),
+                                 funding_diag=v2.FUNDING_DIAG, exit_verified_at=runtime.get('exit_verified_at'), exit_error=runtime.get('exit_error'),
                                  spot_requests=SPOT_GATE.requests, okx_requests=v2.OKX_GATE.requests,
                                  limitations='Same rule/costs/risk as V2_OKX on a frozen 60-pair universe (rule in account.universe_rule). '
                                              'Funnel counts which conditions held. Paper only, not validated.'),

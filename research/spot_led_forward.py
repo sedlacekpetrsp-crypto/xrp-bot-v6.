@@ -83,17 +83,41 @@ def valid_quote(raw, now):
     except (KeyError,TypeError,ValueError,OverflowError): return None
 
 
-def valid_funding(raw,now):
-    """OKX /public/funding-rate row: fundingTime is the upcoming settlement,
-    nextFundingTime the one after it. Use fundingTime (earliest), source ts must be fresh."""
+FUNDING_DIAG={'counts':{},'ts_age_ms_max':0,'ts_age_ms_last':None,'by_symbol':{}}
+
+
+def record_funding(reason,symbol=None,age=None,now=None):
+    """Runtime diagnostics for the V3 funding-gap incident (ChatGPT #180 8089257556):
+    why an observation was (not) usable. Exposed in status JSON; not part of PAPER state."""
+    c=FUNDING_DIAG['counts'];c[reason]=c.get(reason,0)+1
+    if age is not None:
+        FUNDING_DIAG['ts_age_ms_last']=age;FUNDING_DIAG['ts_age_ms_max']=max(FUNDING_DIAG['ts_age_ms_max'],age)
+    if symbol:
+        d=FUNDING_DIAG['by_symbol'].setdefault(symbol,{})
+        d['last_reason']=reason;d['last_at']=now
+        if reason=='ok': d['last_ok_at']=now
+
+
+def funding_reason(raw,now):
+    """(boundary or None, reason, source ts age ms)."""
     try:
         t=int(raw['ts']); boundary=int(raw['fundingTime'])
         nxt=raw.get('nextFundingTime')
         # nextFundingTime may be empty for some funding methods; validate it only if present.
-        if nxt not in (None,'') and int(nxt)<=boundary: return None
-        if 0<=now-t<=MAX_QUOTE_AGE and boundary>0: return boundary
-    except (KeyError,TypeError,ValueError,OverflowError): pass
-    return None
+        if nxt not in (None,'') and int(nxt)<=boundary: return None,'bad_next_funding_time',now-t
+        if boundary<=0: return None,'bad_boundary',now-t
+        if now-t<0: return None,'ts_in_future',now-t
+        if now-t>MAX_QUOTE_AGE: return None,'ts_stale',now-t
+        return boundary,'ok',now-t
+    except (KeyError,TypeError,ValueError,OverflowError): return None,'unparseable',None
+
+
+def valid_funding(raw,now,symbol=None):
+    """OKX /public/funding-rate row: fundingTime is the upcoming settlement,
+    nextFundingTime the one after it. Use fundingTime (earliest), source ts must be fresh."""
+    boundary,reason,age=funding_reason(raw,now)
+    record_funding(reason,symbol,age,now)
+    return boundary
 
 
 def okx_rows(data):
@@ -150,18 +174,29 @@ def mark(s,quotes):
     return s['cash']+sum(pnl(p,exit_fill(quotes[k],p['side'])) for k,p in s['positions'].items())
 
 
-def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
-    """Pure deterministic live-forward tick. State + events committed atomically by caller."""
+def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_only=False,fill_at=None):
+    """Pure deterministic live-forward tick. State + events committed atomically by caller.
+    Two clocks (owner-approved 2026-12-26, Dot #179 MAJOR 2): exits run on last_exit_tick
+    (own fast exit loop, exits_only=True, never opens), entries on last_tick (full tick).
+    A full tick older than the last exit tick still evaluates entries but skips exits."""
     s=copy.deepcopy(state); events=[]
     symbols=SYMBOLS if symbols is None else tuple(symbols)
     if s.get('build')!=(build or BUILD): raise ValueError('State version mismatch')
-    if now<=s['last_tick']: return s,events
+    exit_clock=s.get('last_exit_tick',s['last_tick'])
+    if exits_only:
+        if now<=exit_clock: return s,events
+    elif now<=s['last_tick']: return s,events
+    run_exits=now>exit_clock
     if s['started_at'] is None: s['started_at']=now
     quotes={k:q for k in symbols if (q:=valid_quote(raw_quotes.get(k),now)) is not None}
     def rejection(reason): s['rejected'][reason]=s['rejected'].get(reason,0)+1
     day=datetime.fromtimestamp(now/1000,timezone.utc).date().isoformat()
     daily=s['daily'].setdefault(day,{'closed':0,'eligible':0,'net_pnl':0.,'incomplete_cost':0,'signals':0,'observed_pairs':0})
-    for k in sorted(s['positions']):
+    if not run_exits:
+        # Stale for exits: keep only the earliest funding boundary (order-independent).
+        for k,p in s['positions'].items():
+            if isinstance(funding.get(k),int): p['funding_boundary']=min(p['funding_boundary'],funding[k])
+    for k in (sorted(s['positions']) if run_exits else ()):
         p=s['positions'][k]; q=quotes.get(k)
         # Funding is independent of quote availability. Persist the earliest
         # observed boundary before any depth/freshness return.
@@ -194,18 +229,27 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         s['cash']+=value; s['provisional_pnl_ex_funding']+=value; s['trades']+=1;daily['closed']+=1
         if incomplete:
             s['incomplete_cost_trades']+=1;daily['incomplete_cost']+=1
+            why='funding_crossed' if funding_crossed else 'funding_gap' if p.get('funding_gap') else 'funding_unverified_at_close'
+            qr=s.setdefault('quarantine_reasons',{});qr[why]=qr.get(why,0)+1
         else:
             s['eligible_trades']+=1;s['net_pnl']+=value;daily['eligible']+=1;daily['net_pnl']+=value
         events.append(dict(id=p['id']+':close',kind='CLOSE',symbol=k,at=now,
                            quote_at=q['at'],entry=p['entry'],exit=price,qty=p['qty'],side=p['side'],
                            net_pnl=None if incomplete else value,provisional_ex_funding=value,
-                           cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),funding_verified_at_close=not funding_unverified,reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
+                           cost_complete=not incomplete,funding_gap=bool(p.get('funding_gap')),funding_verified_at_close=not funding_unverified,
+                           quarantine_reason=None if not incomplete else 'funding_crossed' if funding_crossed else 'funding_gap' if p.get('funding_gap') else 'funding_unverified_at_close',reason='FUNDING_UNCERTAIN' if funding_crossed else 'STOP_OBSERVED' if loss<=-STOP else 'TIME_EXIT',
                            signal_close=p['signal_close'],entry_at=p['entry_at']))
         del s['positions'][k]
+    if run_exits: s['last_exit_tick']=now
     equity=mark(s,quotes)
-    if equity is not None:
+    if run_exits and equity is not None:
         s['peak']=max(s['peak'],equity); s['max_dd']=max(s['max_dd'],1-equity/s['peak'])
         if s['max_dd']>=MAX_DD: s['halted']=True
+    if exits_only:
+        # Dot #180 MAJOR 2: exit-only tick stores its own current mark (None if incomplete;
+        # flat => cash), so equity is not left at a pre-exit value while entry capture stalls.
+        if run_exits: s['equity']=equity
+        return s,events
     # Do not open more risk on stale marks, under halt or after observation window.
     candidates=[]
     for k in symbols:
@@ -219,11 +263,23 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         if side not in (-1,0,1): raise ValueError('Invalid side')
         if not side: continue
         s['signals']+=1;daily['signals']+=1
+        # Dot #180 MAJOR 1: a full tick older than the economic watermark (last exit tick)
+        # must not fill: its quotes predate state it would act on (look-ahead). Signal is
+        # consumed and counted, fill rejected with an explicit reason.
+        if not run_exits: rejection('stale_full_tick'); continue
+        # Dot #180 R2 MAJOR: the fill quote must be observed after the economic watermark
+        # (last committed exit before this tick), so capital/slots freed by a later exit
+        # are never used at an earlier price.
+        if quotes[k]['at']<=exit_clock: rejection('quote_before_watermark'); continue
+        # Dot #180 R3: the 75 s entry window binds both the decision (now) and the actual
+        # fill (DB-lock wall time, fill_at) - conservative: both must be inside.
+        fill_t=max(now,fill_at if fill_at is not None else now)
+        if not 2000<=fill_t-close<=ENTRY_WINDOW: rejection('fill_outside_entry_window'); continue
         if k in s['positions']: rejection('occupied'); continue
         if s['halted'] or equity is None: rejection('risk_or_stale'); continue
         q=quotes[k]; boundary=funding.get(k)
         # No trades whose planned exit may intersect a scheduled funding event.
-        if not isinstance(boundary,int) or boundary<=now+HOLD+120000: rejection('funding_window'); continue
+        if not isinstance(boundary,int) or boundary<=fill_t+HOLD+120000: rejection('funding_window'); continue
         if q['spread_bps']>10: rejection('spread'); continue
         # Dot audit (PR #168 MAJOR 1, PR #172 MAJOR): the fill quote must be observed
         # after the signal became available (candles received), not only after bar close.
@@ -238,13 +294,16 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         side=int(sig['side']); price=entry_fill(q,side); qty=lot_qty(q,value/price)
         if qty<=0: rejection('lot_size');continue
         if qty>(q['askqty'] if side==1 else q['bidqty']): rejection('top_book_depth');continue
-        p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,qty=qty,side=side,
+        p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,filled_at=fill_t,qty=qty,side=side,
                signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=now+HOLD,funding_boundary=boundary,last_funding_seen=now)
         s['positions'][k]=p
         events.append(dict(id=p['id']+':open',kind='OPEN',symbol=k,at=now,quote_at=q['at'],**{a:b for a,b in p.items() if a!='id'}))
-    s['equity']=mark(s,quotes);s['last_tick']=now
+    s['last_tick']=now
     s['fresh_quotes']=len(quotes);s['fresh_signal_bars']=len(signals)
-    if s['equity'] is not None:
+    # Economic time never goes backward: a full tick older than the last exit tick does not
+    # overwrite equity/peak/drawdown with older marks (Dot #179 R2 contract, point 2).
+    if run_exits: s['equity']=mark(s,quotes)
+    if run_exits and s['equity'] is not None:
         s['peak']=max(s['peak'],s['equity']);s['max_dd']=max(s['max_dd'],1-s['equity']/s['peak'])
         if s['max_dd']>=MAX_DD: s['halted']=True
     return s,events
@@ -286,11 +345,13 @@ def init_db(url):
         conn.execute(f'INSERT INTO {STATE_TABLE} VALUES (1,%s::jsonb) ON CONFLICT DO NOTHING',(json.dumps(initial(),allow_nan=False),))
 
 
-def commit_tick(url,quotes,signals,funding,now):
+def commit_tick(url,quotes,signals,funding,now,exits_only=False):
     with connect(url) as conn:
         row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
-        s,events=advance(row[0],quotes,signals,funding,now)
+        wall=int(time.time()*1000)
+        quotes=inputs_at_commit(quotes,now,wall,exits_only)
+        s,events=advance(row[0],quotes,signals,funding,now,exits_only=exits_only,fill_at=wall)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(s,allow_nan=False),))
     return s
@@ -359,7 +420,7 @@ th{{color:#8b949e}}tr.win td:nth-child(4){{color:#3fb950}}tr.loss td:nth-child(4
 <p>Experimentální PAPER · virtuální účet · bez skutečných objednávek. {summary}</p>
 <h2>Otevřené pozice</h2><div class="wrap"><table><tr><th>Vstup</th><th>Pár</th><th>Směr</th><th>Cena vstupu</th><th>Plánovaný výstup</th><th>Množství</th></tr>{obody}</table></div>
 <h2>Posledních {len(closes)} uzavřených obchodů</h2><div class="wrap"><table>{head}{body}</table></div>
-<p class="m">P/L zahrnuje spread, 2 bp skluz na každém plnění a poplatek 9,5 bp za stranu. * = karanténa (nejistý funding): P/L bez fundingu, nezapočítáno do čistého P/L. Časy Praha. Neověřená strategie, nejde o doklad ziskovosti.</p>
+<p class="m">P/L zahrnuje spread, 2 bp skluz na každém plnění a poplatek 9,5 bp za stranu. * = karanténa (funding nejistý, nepozorovaný nebo neověřený v okamžiku uzavření): P/L bez fundingu, nezapočítáno do čistého P/L. Časy Praha. Neověřená strategie, nejde o doklad ziskovosti.</p>
 <p><a href="/">← Zpět na přehled</a> · <a href="{e(status_path)}">Technický detail (JSON)</a></p></body></html>'''
 
 
@@ -443,28 +504,101 @@ async def instruments(client):
     return _instruments['map']
 
 
+FUNDING_WAIT=2.
+
+
 async def held_tick(client,legs):
-    """Exit-only pre-tick for held positions (Dot #168 MAJOR 2; ChatGPT #179 review MAJOR).
-    legs: {symbol: (okx instId, instrument meta)}. Funding is observed fresh per held pair
-    BEFORE the bulk ticker; a pair without a fresh valid funding observation gets no quote,
-    so it cannot be closed on this pre-tick (no falsely cost-complete P/L). 429/cooldown propagate."""
-    # Dot PR #179 MAJOR 2 (part): funding requests in parallel (send slots still spaced by
-    # OKX_GATE), so a slow/timeout pair A does not delay pair B's observation.
+    """Exits-only observation for held positions (Dot #179 R2 contract, point 1).
+    legs: {symbol: (okx instId, instrument meta)}. Bulk ticker and per-pair funding run
+    concurrently; each funding request is bounded by FUNDING_WAIT. A pair without fresh funding
+    keeps its quote (a reachable exit is never dropped) - advance() then quarantines the close
+    as cost-incomplete. 429/OKX cooldown propagate (no fill under an unknown source state)."""
     async def one(k,inst_id):
         try:
-            rows=await okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id})
+            rows=await asyncio.wait_for(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}),FUNDING_WAIT)
             if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id: return k,rows[0]
-        except RuntimeError: raise
+            record_funding('empty_or_mismatch',k)
+        except RuntimeError: record_funding('okx_cooldown',k); raise
+        except asyncio.TimeoutError: record_funding('timeout',k)
         except Exception as exc:
-            if getattr(getattr(exc,'response',None),'status_code',0)==429: raise
+            if getattr(getattr(exc,'response',None),'status_code',0)==429: record_funding('http_429',k); raise
+            record_funding('http_or_reject',k)
         return k,None
-    rawf={k:r for k,r in await asyncio.gather(*(one(k,i) for k,(i,_) in sorted(legs.items()))) if r is not None}
-    tick=await okx_get(client,'/api/v5/market/tickers',{'instType':'SWAP'})
+    tick,*pairs=await asyncio.gather(okx_get(client,'/api/v5/market/tickers',{'instType':'SWAP'}),
+                                     *(one(k,i) for k,(i,_) in sorted(legs.items())))
     now=int(time.time()*1000)
-    funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
+    funding={k:v for k,r in pairs if r is not None and (v:=valid_funding(r,now,k)) is not None}
     by={r.get('instId'):r for r in tick if isinstance(r,dict)}
-    quotes={k:q for k,(inst_id,meta) in legs.items() if k in funding and (q:=okx_quote(by.get(inst_id,{}),meta)) is not None}
+    quotes={k:q for k,(inst_id,meta) in legs.items() if (q:=okx_quote(by.get(inst_id,{}),meta)) is not None}
     return quotes,funding,now
+
+
+STALE_EXIT_MS=5000
+
+
+def inputs_at_commit(quotes,now,wall_ms,exits_only=False):
+    """Re-check freshness under the row lock against WALL time (Dot #179 R2 point 2,
+    Dot #180 R2 MAJOR): an exits-only observation older than STALE_EXIT_MS fills nothing,
+    and every quote (entry or exit path) must still be <= MAX_QUOTE_AGE old at commit."""
+    if exits_only and wall_ms-now>STALE_EXIT_MS: return {}
+    out={}
+    for k,q in (quotes or {}).items():
+        try:
+            if 0<=wall_ms-int(q['time'])<=MAX_QUOTE_AGE: out[k]=q
+        except (KeyError,TypeError,ValueError): pass
+    return out
+
+
+def exit_inputs_at_commit(quotes,now,wall_ms):
+    return inputs_at_commit(quotes,now,wall_ms,exits_only=True)
+
+
+EXIT_PERIOD=5.
+
+
+async def exit_loop(runtime,url,client,legs_of,read=None,commit=None):
+    """Independent exit cadence (owner-approved 2026-12-26; Dot #179 MAJOR 2): every
+    EXIT_PERIOD s read held positions from DB, observe fresh funding + bulk ticker and commit
+    an exits-only tick (own clock, never opens). Slow/hanging entry capture cannot delay it."""
+    read=read or read_state; commit=commit or commit_tick
+    while True:
+        try:
+            st=await asyncio.to_thread(read,url) or {}
+            if st.get('positions'):
+                started=time.monotonic()
+                pq,pf,pnow=await held_tick(client,await legs_of(st))
+                saved=await asyncio.to_thread(commit,url,pq,{},pf,pnow,True)
+                runtime.update(state=saved,exit_verified_at=pnow,exit_error=None,
+                               exit_cycle_ms=round((time.monotonic()-started)*1000),
+                               exit_funding_missing=sorted(set(st['positions'])-set(pf)),
+                               exit_quote_missing=sorted(set(st['positions'])-set(pq)))
+        except asyncio.CancelledError: raise
+        except Exception as exc: runtime.update(exit_error=type(exc).__name__)
+        await asyncio.sleep(EXIT_PERIOD)
+
+
+async def independent_exit_loop(runtime,url,legs_with_client,read=None,commit=None):
+    """Position management owns its HTTP pool and lifecycle, independent of entry retries.
+
+    Both paths still share OKX_GATE and its rate limits/cooldown. A provider outage
+    is not treated as verified funding; the existing quarantine guard stays intact.
+    """
+    import httpx
+    while True:
+        try:
+            async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=12,max_keepalive_connections=6)) as client:
+                async def legs_of(st): return await legs_with_client(client,st)
+                await exit_loop(runtime,url,client,legs_of,read=read,commit=commit)
+        except asyncio.CancelledError: raise
+        except Exception as exc:
+            runtime.update(exit_error=type(exc).__name__)
+            await asyncio.sleep(EXIT_PERIOD)
+
+
+async def stop_task(task):
+    task.cancel()
+    try: await task
+    except BaseException: pass
 
 
 def read_state(url):
@@ -499,7 +633,7 @@ async def capture(client):
         return quotes,rawf
     quotes,rawf=await snapshot()
     now=int(time.time()*1000); signals={}
-    initial_funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
+    initial_funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now,k)) is not None}
     # Under a Binance spot ban skip candles entirely (no orphaned OKX candle requests).
     if 2000<=now%STEP<=ENTRY_WINDOW and market.blocked['binance']<=time.time():
         gate=asyncio.Semaphore(4)
@@ -521,20 +655,24 @@ async def capture(client):
             if v is not None: signals[k]=v
         quotes,rawf=await snapshot()
     now=int(time.time()*1000)
-    funding={k:min(v,initial_funding.get(k,v)) for k,r in rawf.items() if (v:=valid_funding(r,now)) is not None}
+    funding={k:min(v,initial_funding.get(k,v)) for k,r in rawf.items() if (v:=valid_funding(r,now,k)) is not None}
     return quotes,signals,funding,now
 
 
 async def worker(runtime,url):
     import httpx
     from market_data import market
-    ready=False;pending_cooldown=0.
+    ready=False;pending_cooldown=0.;exits=None
+    async def legs_of(client,st):
+        insts=await instruments(client)
+        return {k:(INST[k],insts[k]) for k in st['positions'] if k in insts and k in INST}
     try:
         while True:
             try:
                 async with httpx.AsyncClient(timeout=8.,limits=httpx.Limits(max_connections=8,max_keepalive_connections=4)) as client:
                     while True:
                         if not ready: await asyncio.to_thread(init_db,url);ready=True
+                        if exits is None or exits.done(): exits=asyncio.create_task(independent_exit_loop(runtime,url,legs_of))
                         # Restore own persisted ban on restart and respect live shared
                         # guard; never invoke even a single provider request under cooldown.
                         if pending_cooldown:
@@ -548,16 +686,6 @@ async def worker(runtime,url):
                             # OKX positions (quotes/funding) instead of sleeping through the ban.
                             market.blocked['binance']=max(market.blocked['binance'],deadline)
                             await asyncio.to_thread(persist_cooldown,url,deadline)
-                        # Exit-only pre-tick (no signals -> no entries); held pairs read from DB so it
-                        # also works right after a restart. A failure here must not block the full tick.
-                        try:
-                            held=(await asyncio.to_thread(read_state,url) or {}).get('positions') or {}
-                            if held:
-                                insts=await instruments(client)
-                                pq,pf,pnow=await held_tick(client,{k:(INST[k],insts[k]) for k in held if k in insts and k in INST})
-                                runtime.update(state=await asyncio.to_thread(commit_tick,url,pq,{},pf,pnow))
-                        except asyncio.CancelledError: raise
-                        except Exception as exc: runtime.update(last_error='ExitPreTick:'+type(exc).__name__)
                         quotes,signals,funding,now=await capture(client)
                         state=await asyncio.to_thread(commit_tick,url,quotes,signals,funding,now)
                         runtime.update(status=('WAIT_API_COOLDOWN' if spot_banned else 'RUNNING') if state.get('fresh_quotes',0)>0 else 'WAIT_DATA',
@@ -580,6 +708,7 @@ async def worker(runtime,url):
                 # quarantine every open trade; Binance bans are still enforced by the shared guard.
                 await asyncio.sleep(20)
     finally:
+        if exits is not None: await stop_task(exits)
         # Runs even when cancellation is raised inside the error handler or
         # while waiting on its DB write. Requeue a bounded idempotent max-save
         # after cancellation, instead of relying on sibling except clauses.
@@ -625,9 +754,11 @@ def install(app,core):
             target_trades_per_day=100,symbols=SYMBOLS,running=bool(task and not task.done()),
             healthy=bool(fresh and runtime['status']=='RUNNING'),status=runtime['status'],
             last_error=runtime['last_error'],verified_at=runtime['verified_at'],account=s,
+            exit_monitor={k:runtime.get(k) for k in ('exit_verified_at','exit_error','exit_cycle_ms','exit_funding_missing','exit_quote_missing')},
             net_cost_verifiable=bool(s and not provisional),
             accounting_provisional=provisional,
             unresolved_quarantine_pnl=quarantine_pnl(s),
+            funding_diag=FUNDING_DIAG,exit_verified_at=runtime.get('exit_verified_at'),exit_error=runtime.get('exit_error'),
             okx_requests=OKX_GATE.requests,okx_cooldown_seconds=max(0,math.ceil(OKX_GATE.blocked-time.time())),
             limitations='Binance spot signal + OKX USDT swap execution leg (cross-venue, V2). Observed bid/ask + adverse fill and fees; OKX lot sizes; funding-window avoidance; no fills during stale data; funding-uncertain trades quarantined and excluded from net P/L; no real orders; execution depth approximated by top-of-book. Not validated.',
             ),headers={'Cache-Control':'no-store'})
