@@ -141,6 +141,7 @@ def commit_tick(url, quotes, signals, funding, now, exits_only=False):
         if not row: raise ValueError('Missing PAPER account')
         wall = int(time.time()*1000)
         quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
+        funding = v2.funding_at_commit(funding, wall)
         s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
         # Durable PIT signal ledger of the V3 leg, same transaction (Dot #186 R2); trading unchanged.
         if not exits_only and s.get('last_tick') == now:
@@ -259,7 +260,8 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
         quotes = quotes_from(await v2.okx_get(client, '/api/v5/market/tickers', {'instType': 'SWAP'}))
         rawf = await funding_for(sorted(set(open_symbols) | {k for k, v in signals.items() if v['side']}))
     now = int(time.time()*1000)
-    funding = {k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None}
+    funding = v2.Funding({k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None})
+    funding.src = {k: v2.funding_src(rawf[k]) for k in funding}
     return quotes, signals, funding, now
 
 

@@ -133,6 +133,7 @@ def commit_tick(url, quotes, signals, funding, now, exits_only=False):
         if not row: raise ValueError('Missing PAPER account')
         wall = int(time.time()*1000)
         quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
+        funding = v2.funding_at_commit(funding, wall)
         s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
         if not exits_only and s.get('last_tick') == now:
             events = v2.ledger_events(row[0], s, signals, quotes, now, set(s['universe']), 'V4')+events

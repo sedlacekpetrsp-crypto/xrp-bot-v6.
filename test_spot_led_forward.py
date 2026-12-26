@@ -835,3 +835,36 @@ class DotPR183Tests(unittest.TestCase):
         b.publish_state(rt,{'rev':4,'positions':{'BTCUSDT':{}}},verified_at=1)   # late older commit (entry thread A)
         self.assertEqual(rt['state'],{'rev':5,'positions':{}});self.assertEqual(rt['verified_at'],1);self.assertEqual(rt['status'],'RUNNING')
         b.publish_state(rt,{'rev':6,'positions':{'X':{}}});self.assertEqual(rt['state']['rev'],6)
+
+
+class FundingSourceContinuityTests(unittest.TestCase):
+    """Dot DOT-20261226-1630-V4-CAPACITY-R2: continuity on SOURCE time."""
+    def opened(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},b.Funding(f,src={'BTCUSDT':now}),now)
+        return s,now,f
+
+    def test_cache_hit_does_not_renew_and_70s_source_gap_detected(self):
+        s,now,f=self.opened()
+        s,_=b.advance(s,{'BTCUSDT':quote(now+10000)},{},b.Funding(f,src={'BTCUSDT':now}),now+10000,exits_only=True)   # cache hit, same src
+        self.assertEqual(s['positions']['BTCUSDT']['last_funding_seen'],now)
+        s,_=b.advance(s,{'BTCUSDT':quote(now+70000)},{},b.Funding(f,src={'BTCUSDT':now+70000}),now+70000,exits_only=True)
+        self.assertTrue(s['positions']['BTCUSDT']['funding_gap'])
+
+    def test_repeated_source_ts_cannot_fake_continuity(self):
+        s,now,f=self.opened()
+        for t in range(now+5000,now+70000,5000):
+            s,_=b.advance(s,{'BTCUSDT':quote(t)},{},b.Funding(f,src={'BTCUSDT':now}),t,exits_only=True)
+        self.assertTrue(s['positions']['BTCUSDT']['funding_gap'])
+
+    def test_fresh_sources_keep_continuity(self):
+        s,now,f=self.opened()
+        for t in range(now+5000,now+120000,5000):
+            s,_=b.advance(s,{'BTCUSDT':quote(t)},{},b.Funding(f,src={'BTCUSDT':t-1000}),t,exits_only=True)
+        self.assertFalse(s['positions']['BTCUSDT'].get('funding_gap',False))
+
+    def test_funding_at_commit_drops_stale_source(self):
+        f=b.Funding({'A':1,'B':2},src={'A':T,'B':T-b.MAX_QUOTE_AGE-1})
+        out=b.funding_at_commit(f,T+1000)
+        self.assertEqual(dict(out),{'A':1});self.assertEqual(out.src,{'A':T})
+        self.assertEqual(b.funding_at_commit({'X':1},T),{'X':1})

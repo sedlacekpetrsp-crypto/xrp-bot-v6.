@@ -21,13 +21,13 @@ class CapacityModelTests(unittest.TestCase):
         self.assertEqual(ok, int((c.FUNDING_WAIT-c.RTT)/c.GATE_SPACING)+1)
 
     def test_full_books_per_position_funding_continuity_below_60s(self):
-        for cache in (False, True):
-            r = c.simulate(seconds=1800., held=(10, 10, 10), cache=cache)
+        for cache, overlap in ((False, True), (True, True), (True, False)):
+            r = c.simulate(seconds=1800., held=(10, 10, 10), cache=cache, overlap_v3_v4=overlap)
             self.assertEqual(r['never_valid'], 0)
             self.assertLess(r['max_valid_funding_gap_s']*1000, v2.MAX_FUNDING_GAP, cache)
             self.assertLess(r['ticker_age_at_commit_s']['max']*1000, v2.MAX_QUOTE_AGE)
         nc, wc = c.simulate(1800., (10, 10, 10), cache=False), c.simulate(1800., (10, 10, 10), cache=True)
-        self.assertLess(wc['funding_timeouts'], nc['funding_timeouts']); self.assertLess(wc['gate_utilization'], nc['gate_utilization'])
+        self.assertLess(wc['waiter_deadline_misses'], nc['waiter_deadline_misses']); self.assertLess(wc['gate_utilization'], nc['gate_utilization'])
 
 
 class FundingCacheTests(unittest.IsolatedAsyncioTestCase):

@@ -98,6 +98,18 @@ def record_funding(reason,symbol=None,age=None,now=None):
         if reason=='ok': d['last_ok_at']=now
 
 
+class Funding(dict):
+    """{symbol: boundary} plus .src = {symbol: SOURCE ts of the observation} (Dot V4-CAPACITY-R2).
+    Continuity is tracked on source time, so a cached/repeated row never fakes a fresh observation."""
+    def __init__(self,*a,src=None,**k):
+        super().__init__(*a,**k); self.src=dict(src or {})
+
+
+def funding_src(raw):
+    try: return int(raw['ts'])
+    except (KeyError,TypeError,ValueError): return None
+
+
 def funding_reason(raw,now):
     """(boundary or None, reason, source ts age ms)."""
     try:
@@ -208,9 +220,14 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         # quarantines THIS trade's net cost; it does not halt the whole account.
         observed=funding.get(k)
         if isinstance(observed,int):
-            if now-p.get('last_funding_seen',p['entry_at'])>MAX_FUNDING_GAP: p['funding_gap']=True
+            # Source-time continuity: the gap is measured between SOURCE timestamps and
+            # last_funding_seen only moves forward with newer source evidence (a cache hit or a
+            # repeated row does not renew it). Plain dicts (no .src) keep the legacy tick time.
+            src=getattr(funding,'src',{}).get(k,now)
+            last=p.get('last_funding_seen',p['entry_at'])
+            if src-last>MAX_FUNDING_GAP or now-max(last,src)>MAX_FUNDING_GAP: p['funding_gap']=True
             p['funding_boundary']=min(p['funding_boundary'],observed)
-            p['last_funding_seen']=now
+            p['last_funding_seen']=max(last,src)
         if now>=p['funding_boundary']:
             p['funding_uncertain']=True
         if q is None or not sufficient_exit_depth(p,q): continue
@@ -397,7 +414,7 @@ def commit_tick(url,quotes,signals,funding,now,exits_only=False):
         row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
         wall=int(time.time()*1000)
-        quotes=inputs_at_commit(quotes,now,wall,exits_only)
+        quotes=inputs_at_commit(quotes,now,wall,exits_only); funding=funding_at_commit(funding,wall)
         s,events=advance(row[0],quotes,signals,funding,now,exits_only=exits_only,fill_at=wall)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
         s['rev']=int(row[0].get('rev',0))+1   # Dot #183 MAJOR 2: monotonic revision under the row lock
@@ -627,6 +644,7 @@ async def instruments(client):
 
 
 FUNDING_WAIT=2.
+FUNDING_TASK_MAX=8.
 FUNDING_TTL=10.          # shared observation reuse window (source ts still validated <= 25 s by valid_funding)
 FUNDING_CACHE={}         # instId -> (row, monotonic receive time); written by every successful funding fetch
 FUNDING_INFLIGHT={}      # instId -> shared task (de-duplicates concurrent V2/V3/V4 exit loops)
@@ -645,7 +663,8 @@ async def funding_row(client,inst_id):
         record_funding('cache_hit'); return c[0]
     task=FUNDING_INFLIGHT.get(inst_id)
     if task is None or task.done():
-        task=asyncio.ensure_future(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}))
+        # Bounded lifetime: the shared fetch ends within FUNDING_TASK_MAX even with no waiters left.
+        task=asyncio.ensure_future(asyncio.wait_for(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}),FUNDING_TASK_MAX))
         task.add_done_callback(lambda t: t.cancelled() or t.exception())   # consume errors of abandoned shared fetches
         FUNDING_INFLIGHT[inst_id]=task
     rows=await asyncio.shield(task)    # one waiter's timeout does not cancel the shared fetch
@@ -674,7 +693,8 @@ async def held_tick(client,legs):
     tick,*pairs=await asyncio.gather(okx_get(client,'/api/v5/market/tickers',{'instType':'SWAP'}),
                                      *(one(k,i) for k,(i,_) in sorted(legs.items())))
     now=int(time.time()*1000)
-    funding={k:v for k,r in pairs if r is not None and (v:=valid_funding(r,now,k)) is not None}
+    funding=Funding({k:v for k,r in pairs if r is not None and (v:=valid_funding(r,now,k)) is not None})
+    funding.src={k:funding_src(r) for k,r in pairs if k in funding}
     by={r.get('instId'):r for r in tick if isinstance(r,dict)}
     quotes={k:q for k,(inst_id,meta) in legs.items() if (q:=okx_quote(by.get(inst_id,{}),meta)) is not None}
     return quotes,funding,now
@@ -694,6 +714,15 @@ def inputs_at_commit(quotes,now,wall_ms,exits_only=False):
             if 0<=wall_ms-int(q['time'])<=MAX_QUOTE_AGE: out[k]=q
         except (KeyError,TypeError,ValueError): pass
     return out
+
+
+def funding_at_commit(funding,wall_ms):
+    """Revalidate funding evidence under the row lock: drop observations whose SOURCE ts is older
+    than MAX_QUOTE_AGE at commit (Dot V4-CAPACITY-R2). Plain dicts without .src pass unchanged."""
+    src=getattr(funding,'src',None)
+    if src is None: return funding
+    keep={k:v for k,v in funding.items() if isinstance(src.get(k),int) and 0<=wall_ms-src[k]<=MAX_QUOTE_AGE}
+    return Funding(keep,src={k:src[k] for k in keep})
 
 
 def exit_inputs_at_commit(quotes,now,wall_ms):
@@ -802,7 +831,8 @@ async def capture(client):
             if v is not None: signals[k]=v
         quotes,rawf=await snapshot()
     now=int(time.time()*1000)
-    funding={k:min(v,initial_funding.get(k,v)) for k,r in rawf.items() if (v:=valid_funding(r,now,k)) is not None}
+    funding=Funding({k:min(v,initial_funding.get(k,v)) for k,r in rawf.items() if (v:=valid_funding(r,now,k)) is not None})
+    funding.src={k:funding_src(rawf[k]) for k in funding}
     return quotes,signals,funding,now
 
 
