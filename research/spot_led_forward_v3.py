@@ -143,6 +143,7 @@ def commit_tick(url, quotes, signals, funding, now, exits_only=False):
         quotes = v2.inputs_at_commit(quotes, now, wall, exits_only)
         s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only, fill_at=wall)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
+        s['rev'] = int(row[0].get('rev', 0))+1   # monotonic revision under the row lock (Dot #183 MAJOR 2)
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))
     return s
 
@@ -305,8 +306,8 @@ async def worker(runtime, url):
                         quotes, signals, funding, now = await capture(client, universe, meta, list(state['positions']),
                                                                       on_ban=lambda: persist_spot_cooldown(url))
                         state = await asyncio.to_thread(commit_tick, url, quotes, signals, funding, now)
-                        runtime.update(status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA', state=state,
-                                       last_error=None, verified_at=int(time.time()*1000))
+                        v2.publish_state(runtime, state, status='RUNNING' if state.get('fresh_quotes', 0) > 0 else 'WAIT_DATA',
+                                         last_error=None, verified_at=int(time.time()*1000))
                         await asyncio.sleep(20)
             except asyncio.CancelledError:
                 raise
@@ -316,7 +317,7 @@ async def worker(runtime, url):
                     try:
                         await persist_spot_cooldown(url)
                         state = await asyncio.to_thread(commit_tick, url, {}, {}, {}, int(time.time()*1000))
-                        runtime.update(state=state)
+                        v2.publish_state(runtime, state)
                     except Exception:
                         runtime.update(last_error='CaptureAndPersistenceUnavailable')
                 await asyncio.sleep(20)

@@ -808,3 +808,30 @@ class DotPR180R3Tests(unittest.TestCase):
         f={'BTCUSDT':fill+b.HOLD+120000}   # inside buffer at fill time, outside at decision time
         s,e=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now,fill_at=fill)
         self.assertEqual(e,[]);self.assertEqual(s['rejected'].get('funding_window'),1)
+
+
+class DotPR183Tests(unittest.TestCase):
+    """Dot DOT-20261226-1200-PR183."""
+    def test_quote_before_fill_cannot_close_and_exit_due_from_fill(self):
+        now=T+5000;fill=T+9000;f={'BTCUSDT':now+8*3600000}
+        s,e=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now,fill_at=fill)
+        p=s['positions']['BTCUSDT'];self.assertEqual(p['filled_at'],fill);self.assertEqual(p['exit_due'],fill+b.HOLD)
+        # pending quote from C+7s (before fill C+9s) showing a >1 % loss: must not close
+        z,e2=b.advance(s,{'BTCUSDT':quote(T+7000,98.5,98.51)},{},f,T+10000,exits_only=True)
+        self.assertEqual(e2,[]);self.assertIn('BTCUSDT',z['positions'])
+        z,e3=b.advance(s,{'BTCUSDT':quote(T+9500,98.5,98.51)},{},f,T+10000,exits_only=True)
+        self.assertEqual(e3[0]['reason'],'STOP_OBSERVED')
+
+    def test_legacy_position_without_filled_at_uses_entry_at(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        del s['positions']['BTCUSDT']['filled_at']
+        z,e=b.advance(s,{'BTCUSDT':quote(now,98.5,98.51)},{},f,now+5000,exits_only=True)
+        self.assertEqual(e,[])
+
+    def test_publish_state_ignores_older_revision(self):
+        rt={'state':None}
+        b.publish_state(rt,{'rev':5,'positions':{}},status='RUNNING')
+        b.publish_state(rt,{'rev':4,'positions':{'BTCUSDT':{}}},verified_at=1)   # late older commit (entry thread A)
+        self.assertEqual(rt['state'],{'rev':5,'positions':{}});self.assertEqual(rt['verified_at'],1);self.assertEqual(rt['status'],'RUNNING')
+        b.publish_state(rt,{'rev':6,'positions':{'X':{}}});self.assertEqual(rt['state']['rev'],6)

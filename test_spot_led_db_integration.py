@@ -7,14 +7,28 @@ import copy, json, os, threading, time, unittest
 from urllib.parse import urlparse
 
 URL = os.getenv('SPOT_LED_TEST_DB_URL', '')
-LOCAL = urlparse(URL).hostname in ('localhost', '127.0.0.1') if URL else False
+# Fail-closed (Dot #183 MINOR): needs a local URL AND an explicit disposable marker; all tables
+# live in a fresh per-run schema via search_path, so real table names in public are never touched.
+LOCAL = bool(URL) and urlparse(URL).hostname in ('localhost', '127.0.0.1') and os.getenv('SPOT_LED_TEST_DB_DISPOSABLE') == '1'
+SCHEMA = f'spotled_it_{os.getpid()}'
 
 
-@unittest.skipUnless(LOCAL, 'needs SPOT_LED_TEST_DB_URL to a local throwaway Postgres')
+def _isolate(module):
+    real = module.connect
+    def connect(url):
+        conn = real(url)
+        conn.execute(f'CREATE SCHEMA IF NOT EXISTS {SCHEMA}'); conn.execute(f'SET search_path TO {SCHEMA}')
+        return conn
+    return real, connect
+
+
+@unittest.skipUnless(LOCAL, 'needs SPOT_LED_TEST_DB_URL (localhost) + SPOT_LED_TEST_DB_DISPOSABLE=1')
 class SpotLedDbIntegration(unittest.TestCase):
     def setUp(self):
         from research import spot_led_forward as b
         self.b = b
+        self._real, b.connect = _isolate(b)
+        self.addCleanup(setattr, b, 'connect', self._real)
         with b.connect(URL) as c:
             c.execute(f'DROP TABLE IF EXISTS {b.STATE_TABLE}'); c.execute(f'DROP TABLE IF EXISTS {b.EVENT_TABLE}')
         b.init_db(URL)
@@ -64,7 +78,7 @@ class SpotLedDbIntegration(unittest.TestCase):
                 c.execute(f'INSERT INTO {b.EVENT_TABLE} VALUES (%s,%s::jsonb)', (f'c{i}', json.dumps(dict(kind='CLOSE', at=1000+i))))
             for i in range(10):
                 c.execute(f'INSERT INTO {b.EVENT_TABLE} VALUES (%s,%s::jsonb)', (f'o{i}', json.dumps(dict(kind='OPEN', at=5000+i))))
-        real = b.connect
+        real = b.connect   # already schema-isolated
         class Wrapped:
             def __init__(self, conn): self.conn = conn
             def __enter__(self): self.conn.__enter__(); return self
@@ -84,3 +98,43 @@ class SpotLedDbIntegration(unittest.TestCase):
         self.assertEqual(len(closes), 100); self.assertTrue(all(e['kind'] == 'CLOSE' for e in closes))
         self.assertNotIn(99999, [e['at'] for e in closes]); self.assertNotEqual(st['trades'], 999)
         self.assertEqual(closes[0]['at'], 1104)
+
+
+@unittest.skipUnless(LOCAL, 'needs SPOT_LED_TEST_DB_URL (localhost) + SPOT_LED_TEST_DB_DISPOSABLE=1')
+class SpotLedV3DbIntegration(unittest.TestCase):
+    def setUp(self):
+        from research import spot_led_forward as b
+        from research import spot_led_forward_v3 as v3
+        self.b, self.v3 = b, v3
+        self._real, b.connect = _isolate(b)
+        self.addCleanup(setattr, b, 'connect', self._real)
+        with b.connect(URL) as c:
+            c.execute(f'DROP TABLE IF EXISTS {v3.STATE_TABLE}'); c.execute(f'DROP TABLE IF EXISTS {v3.EVENT_TABLE}')
+        v3.init_db(URL)
+
+    def test_v3_concurrent_exits_one_close_and_monotonic_rev(self):
+        b, v3 = self.b, self.v3; wall = int(time.time()*1000)
+        s = v3.initial(); entry = wall-20*60000
+        s.update(universe=['BTCUSDT'], universe_meta={'BTCUSDT': dict(inst='BTC-USDT-SWAP', ct=1., lot=1., min=1.)})
+        s['last_tick'] = s['last_exit_tick'] = wall-30000
+        s['positions']['BTCUSDT'] = dict(id=f'BTCUSDT:{entry}', entry=100., entry_at=entry, filled_at=entry, qty=1., side=1,
+                                         signal_close=entry-5000, signal_received_at=entry-3000, exit_due=entry+b.HOLD,
+                                         funding_boundary=wall+8*3600000, last_funding_seen=wall-30000)
+        with b.connect(URL) as c:
+            c.execute(f'UPDATE {v3.STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s),))
+        errors, revs = [], []
+        def run():
+            try:
+                now = int(time.time()*1000)
+                q = dict(time=now, bidPrice=101., askPrice=101.01, bidQty=100., askQty=100.)
+                revs.append(v3.commit_tick(URL, {'BTCUSDT': q}, {}, {'BTCUSDT': now+8*3600000}, now, True)['rev'])
+            except Exception as exc: errors.append(exc)
+        ts = [threading.Thread(target=run) for _ in range(4)]
+        for t in ts: t.start()
+        for t in ts: t.join()
+        self.assertEqual(errors, []); self.assertEqual(sorted(revs), [1, 2, 3, 4])
+        with b.connect(URL) as c:
+            n = c.execute(f"SELECT count(*) FROM {v3.EVENT_TABLE} WHERE event->>'kind'='CLOSE'").fetchone()[0]
+            st = c.execute(f'SELECT state FROM {v3.STATE_TABLE} WHERE id=1').fetchone()[0]
+        self.assertEqual(n, 1); self.assertEqual(st['positions'], {}); self.assertAlmostEqual(st['equity'], st['cash'])
+        self.assertEqual(st['build'], v3.BUILD)
