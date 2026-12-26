@@ -2553,3 +2553,13 @@ TESTY: 0 výkonnostních; 2 Actions (1 INVALID_RUN, 1 success), 10/10 jednotkov�
 CHATGPT: PR #175 (definice skóre a brána survivorship) k async oponentuře; V1 SPOT_LED (PR #30) dál čeká.
 DALŠÍ KROK: odpověď ChatGPT na V1 ⇒ žádost o SCHVÁLENO; ≥ 11:00Z bump forward 4h; jinak HUNT-DAILY 3/3 se survivorship bránou v kroku 0.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-26, 07:30 UTC (08:30 SEČ), běh #299
+
+HLAVNÍ STOPA: HUNT-DAILY 3/3 — nová hypotéza XS_REALIZED_SKEW_1D (realizovaná šikmost 5m výnosů D−1, loterijní preference) krok 0: FROZEN `085f1531` před daty → RUN_REQUEST `1e2535a8` → Actions 51913581716 → `0599c5e5` → RESULTS `94567967`, draft PR #176 ⇒ **GO_FREEZE_PROTOCOL** (S_del 41, N_eff 999/298, ρ̄ ret1d +0,42 < 0,5; recount MATCH). Není důkaz hrany.
+PROVOZ: live `c6020e9a` beze změny, 0 error/critical logů 03:05–07:10Z; DB 346 MB ≈ 32 %, bestof max 132.
+TESTY: 0 výkonnostních; 1 Actions (success), 10/10 jednotkových; bez výnosů, N +0 (490).
+CHATGPT: PR #176 (komentář 8087523128) — ρ ret1d +0,42 / anti-reverzní brána, přejmenované tickery, plán kroku 1; async.
+DALŠÍ KROK: zmrazit PROTOCOL.md backtestu XS_REALIZED_SKEW (perp 24 h, ×1/×2/×3, funding, G0 + anti-reverzní brána) před cenami; ≥ 11:00Z bump forward 4h.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
