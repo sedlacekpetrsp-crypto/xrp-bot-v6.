@@ -65,7 +65,8 @@ def closed_pair(spot, perp, now):
     if vol<=0 or not 0<=buy<=vol: return None
     portion=buy/vol; rs=finite(s1[4])/finite(s0[4])-1; rp=finite(p1[4])/finite(p0[4])-1
     side=1 if portion>.65 and rs>.002 and rp<.001 else -1 if portion<.35 and rs<-.002 and rp>-.001 else 0
-    return {'close':close,'side':side,'spot_return':rs,'perp_return':rp,'taker_buy_share':portion}
+    # received_at = when both candle sets were in hand (signal availability, Dot PR #172 MAJOR).
+    return {'close':close,'side':side,'spot_return':rs,'perp_return':rp,'taker_buy_share':portion,'received_at':int(now)}
 
 
 def valid_quote(raw, now):
@@ -175,12 +176,15 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         if now>=p['funding_boundary']:
             p['funding_uncertain']=True
         if q is None or not sufficient_exit_depth(p,q): continue
+        # Dot audit (PR #168 MAJOR 1): a quote observed at/before entry cannot close
+        # the trade; a time exit needs a quote observed at/after exit_due.
+        if q['at']<=p['entry_at']: continue
         if now-p.get('last_funding_seen',p['entry_at'])>MAX_FUNDING_GAP: p['funding_gap']=True
         price=exit_fill(q,p['side'])
         # Honor actual observation, never assume a fill at the theoretical stop/open.
         loss=p['side']*(price-p['entry'])/p['entry']
         funding_crossed=bool(p.get('funding_uncertain') or now>=p['funding_boundary'])
-        if not (now>=p['exit_due'] or loss<=-STOP or funding_crossed): continue
+        if not (q['at']>=p['exit_due'] or loss<=-STOP or funding_crossed): continue
         value=pnl(p,price)
         incomplete=bool(funding_crossed or p.get('funding_gap'))
         # Quarantine this trade's net cost (kept as an event, excluded from net P/L).
@@ -218,6 +222,9 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         # No trades whose planned exit may intersect a scheduled funding event.
         if not isinstance(boundary,int) or boundary<=now+HOLD+120000: rejection('funding_window'); continue
         if q['spread_bps']>10: rejection('spread'); continue
+        # Dot audit (PR #168 MAJOR 1, PR #172 MAJOR): the fill quote must be observed
+        # after the signal became available (candles received), not only after bar close.
+        if q['at']<max(close,int(sig.get('received_at',close))): rejection('quote_before_signal'); continue
         candidates.append((k,sig,q,boundary))
     # Deterministic order, no profitability-dependent choice, stable sizing from realized cash.
     for k,sig,q,boundary in candidates:
@@ -237,6 +244,30 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
         s['peak']=max(s['peak'],s['equity']);s['max_dd']=max(s['max_dd'],1-s['equity']/s['peak'])
         if s['max_dd']>=MAX_DD: s['halted']=True
     return s,events
+
+
+def account_provisional(s):
+    # Dot audit (PR #168 MAJOR 3): quarantined (funding-incomplete) closes stay in cash,
+    # equity, drawdown and sizing; the account is never 'verified' while any exists.
+    if not s: return True
+    return bool(s.get('incomplete_cost_trades',0) or any(p.get('funding_uncertain') or p.get('funding_gap') for p in s['positions'].values()))
+
+
+def quarantine_pnl(s):
+    if not s: return None
+    return s.get('provisional_pnl_ex_funding',0.)-s.get('net_pnl',0.)
+
+
+def trades_snapshot(url,state_table=None,event_table=None,limit=100):
+    # Read-only, one transaction (REPEATABLE READ): state and CLOSE events from the same
+    # DB snapshot (Dot audit PR #169 MAJOR), newest `limit` CLOSE events (PR #169 MINOR).
+    st,et=state_table or STATE_TABLE,event_table or EVENT_TABLE
+    with connect(url) as conn:
+        conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+        row=conn.execute(f'SELECT state FROM {st} WHERE id=1').fetchone()
+        rows=conn.execute(f"SELECT event FROM {et} WHERE event->>'kind'='CLOSE' ORDER BY (event->>'at')::bigint DESC, id DESC LIMIT %s",(int(limit),)).fetchall()
+        at=conn.execute('SELECT now()').fetchone()[0]
+    return (row[0] if row else None),[r[0] for r in rows],at
 
 
 def connect(url):
@@ -279,7 +310,7 @@ def _when(ms):
 REASONS={'TIME_EXIT':'čas (15 min)','STOP_OBSERVED':'stop −1 %','FUNDING_UNCERTAIN':'funding (karanténa)'}
 
 
-def trades_html(events,state,limit=100,title='SPOT-LED MULTI 5m · V2 OKX',status_path='/spot-led-forward/status'):
+def trades_html(events,state,limit=100,title='SPOT-LED MULTI 5m · V2 OKX',status_path='/spot-led-forward/status',snapshot_at=None):
     """Read-only, escaped HTML table of closed trades (newest first) and open positions."""
     from html import escape as e
     def num(v,d=4):
@@ -305,11 +336,16 @@ def trades_html(events,state,limit=100,title='SPOT-LED MULTI 5m · V2 OKX',statu
         opens.append('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'%(
             e(_when(p.get('entry_at',0))),e(str(k).replace('USDT','')),side(p.get('side')),px(p.get('entry')),e(_when(p.get('exit_due',0))),num(p.get('qty'),4)))
     st=state or {}
-    summary='Uzavřeno celkem %s · z toho v karanténě %s · čisté P/L (bez karantény) %s USDT · hotovost %s USDT'%(
-        e(str(st.get('trades',0))),e(str(st.get('incomplete_cost_trades',0))),num(st.get('net_pnl',0),2),num(st.get('cash',0),2))
+    if state is None:
+        summary='Stav účtu nedostupný (neověřeno) — souhrn ani otevřené pozice nelze zobrazit.'
+    else:
+        summary='Uzavřeno celkem %s · z toho v karanténě %s · čisté P/L (bez karantény) %s USDT · hotovost %s USDT%s'%(
+            e(str(st.get('trades',0))),e(str(st.get('incomplete_cost_trades',0))),num(st.get('net_pnl',0),2),num(st.get('cash',0),2),
+            ' (vč. karanténních obchodů %s USDT — účet neověřený)'%num(quarantine_pnl(st),2) if st.get('incomplete_cost_trades') else '')
+        if snapshot_at: summary+=' · snímek DB '+e(str(snapshot_at))
     head='<tr><th>Čas výstupu</th><th>Pár</th><th>Směr</th><th>P/L USDT</th><th>Důvod</th><th>Vstup</th><th>Výstup</th><th>Množství</th></tr>'
     body=''.join(rows) or '<tr><td colspan="8">Zatím žádný uzavřený obchod.</td></tr>'
-    obody=''.join(opens) or '<tr><td colspan="6">Žádná otevřená pozice.</td></tr>'
+    obody=''.join(opens) or ('<tr><td colspan="6">Stav nedostupný.</td></tr>' if state is None else '<tr><td colspan="6">Žádná otevřená pozice.</td></tr>')
     return f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} · obchody (PAPER)</title><style>
 body{{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;margin:12px}}h1{{font-size:20px}}h2{{font-size:17px;margin-top:22px}}
@@ -533,20 +569,21 @@ def install(app,core):
         if runtime['status']=='DISABLED_OTHER_SERVICE_OR_NO_DB':
             return HTMLResponse(trades_html([],None),headers={'Cache-Control':'no-store'})
         try:
-            events=await asyncio.to_thread(recent_events,core.DATABASE_URL,200)
+            state,events,at=await asyncio.to_thread(trades_snapshot,core.DATABASE_URL)
         except Exception:
             return HTMLResponse('<!doctype html><meta charset="utf-8"><p>Obchody jsou dočasně nedostupné (databáze).</p><p><a href="/">Zpět</a></p>',status_code=503,headers={'Cache-Control':'no-store'})
-        return HTMLResponse(trades_html(events,runtime.get('state')),headers={'Cache-Control':'no-store'})
+        return HTMLResponse(trades_html(events,state,snapshot_at=at),headers={'Cache-Control':'no-store'})
     @app.get('/spot-led-forward/status')
     async def status():
         s=runtime.get('state');fresh=0<=int(time.time()*1000)-runtime['verified_at']<90000
-        provisional=bool(s and any(p.get('funding_uncertain') or p.get('funding_gap') for p in s['positions'].values()))
+        provisional=account_provisional(s)
         return JSONResponse(dict(build=BUILD,mode='EXPERIMENTAL_PAPER_UNVALIDATED',orders_enabled=False,
             target_trades_per_day=100,symbols=SYMBOLS,running=bool(task and not task.done()),
             healthy=bool(fresh and runtime['status']=='RUNNING'),status=runtime['status'],
             last_error=runtime['last_error'],verified_at=runtime['verified_at'],account=s,
             net_cost_verifiable=bool(s and not provisional),
             accounting_provisional=provisional,
+            unresolved_quarantine_pnl=quarantine_pnl(s),
             okx_requests=OKX_GATE.requests,okx_cooldown_seconds=max(0,math.ceil(OKX_GATE.blocked-time.time())),
             limitations='Binance spot signal + OKX USDT swap execution leg (cross-venue, V2). Observed bid/ask + adverse fill and fees; OKX lot sizes; funding-window avoidance; no fills during stale data; funding-uncertain trades quarantined and excluded from net P/L; no real orders; execution depth approximated by top-of-book. Not validated.',
             ),headers={'Cache-Control':'no-store'})
