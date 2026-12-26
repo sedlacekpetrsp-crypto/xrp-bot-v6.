@@ -193,6 +193,7 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None):
             s['incomplete_cost_trades']+=1;daily['incomplete_cost']+=1
             # Why quarantined: crossed a funding boundary vs. a gap in funding observation.
             reasons=s.setdefault('quarantine_reasons',{})
+            s['quarantine_reason_trades']=s.get('quarantine_reason_trades',0)+1
             for r,hit in (('funding_crossed',funding_crossed),('funding_gap',bool(p.get('funding_gap')))):
                 if hit: reasons[r]=reasons.get(r,0)+1
         else:
@@ -274,11 +275,14 @@ def quarantine_stats(s):
     return dict(start_cash=START_CASH, cash=cash, equity=equity,
                 pnl_incl_quarantine=cash-START_CASH, net_pnl_ex_quarantine=s.get('net_pnl',0.),
                 quarantined=q, trades=trades, share=share, reasons=dict(s.get('quarantine_reasons') or {}),
+                # Closes quarantined before reason counting existed have no reason: mark incomplete.
+                reasons_complete=int(s.get('quarantine_reason_trades',0))>=q,
                 warning=bool(share is not None and trades>=QUARANTINE_WARN_MIN_TRADES and share>=QUARANTINE_WARN_SHARE))
 
 
 QUARANTINE_JS=("let qs=d.quarantine;if(qs&&g){let pc=qs.share==null?'–':Math.round(qs.share*100)+' %';"
  "g.textContent='Hotovost '+n(qs.cash)+' USDT · hodnota účtu '+(qs.equity==null?'–':n(qs.equity))+' USDT · P/L vč. karantény '+n(qs.pnl_incl_quarantine)+' USDT (neověřené) · karanténa '+qs.quarantined+'/'+qs.trades+' = '+pc"
+ "+(qs.quarantined?' (přes funding '+((qs.reasons||{}).funding_crossed||0)+' · výpadek dat fundingu '+((qs.reasons||{}).funding_gap||0)+(qs.reasons_complete?'':' · důvody neúplné, starší obchody bez záznamu')+')':'')"
  "+(qs.warning?' ⚠ většina obchodů v karanténě, čisté P/L nevypovídá':'');g.style.color=qs.warning?'#f5a623':'';}else if(g){g.textContent='';g.style.color='';}")
 
 

@@ -76,7 +76,7 @@ class TestForward(unittest.TestCase):
         self.assertFalse(z['halted']);self.assertEqual(z['incomplete_cost_trades'],1);self.assertEqual(z['eligible_trades'],0)
         self.assertEqual(z['net_pnl'],0);self.assertIsNone(events[0]['net_pnl']);self.assertFalse(events[0]['cost_complete'])
         self.assertEqual(events[0]['reason'],'FUNDING_UNCERTAIN')
-        self.assertEqual(z['quarantine_reasons'].get('funding_crossed'),1)
+        self.assertEqual(z['quarantine_reasons'].get('funding_crossed'),1);self.assertEqual(z['quarantine_reason_trades'],1)
 
     def test_depth_and_stale_mark_do_not_force_fill(self):
         now=T+5000;q,g,f=self.data(now);s,_=b.advance(b.initial(),q,g,f,now)
@@ -410,6 +410,10 @@ class DotAuditFixTests(unittest.TestCase):
 
     def test_quarantine_stats_display(self):
         self.assertIsNone(b.quarantine_stats(None))
+        legacy=b.quarantine_stats(dict(b.initial(),trades=2,incomplete_cost_trades=2))
+        self.assertFalse(legacy['reasons_complete'])
+        self.assertTrue(b.quarantine_stats(dict(b.initial(),trades=2,incomplete_cost_trades=2,quarantine_reason_trades=2))['reasons_complete'])
+        self.assertTrue(b.quarantine_stats(dict(b.initial()))['reasons_complete'])
         z=b.quarantine_stats(dict(b.initial()))
         self.assertIsNone(z['share']);self.assertFalse(z['warning']);self.assertEqual(z['pnl_incl_quarantine'],0.)
         st=dict(b.initial(),trades=2,incomplete_cost_trades=2,cash=10012.5,equity=10020.,quarantine_reasons={'funding_crossed':2})
