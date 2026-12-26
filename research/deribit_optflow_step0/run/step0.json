@@ -1,0 +1,198 @@
+{
+  "assets": {
+    "BTC": {
+      "dev": {
+        "active": 54,
+        "block_share": 0.40198625685771067,
+        "coverage": 1.0,
+        "days": 2168,
+        "long": 20,
+        "n_eff_asset_descriptive": 13.721238614423344,
+        "short": 34,
+        "states": {
+          "no_base": 61,
+          "thin": 1971,
+          "valid": 136
+        }
+      },
+      "hold": {
+        "active": 192,
+        "block_share": 0.5009247310870305,
+        "coverage": 1.0,
+        "days": 542,
+        "long": 86,
+        "n_eff_asset_descriptive": 71.27662190813916,
+        "short": 106,
+        "states": {
+          "valid": 542
+        }
+      },
+      "rho_dev_gate": {
+        "ret1d": 0.3952864844234531,
+        "ret5d": 0.47960020991364916,
+        "rng": -0.11471303850007156,
+        "tbuy_opt": 0.048666571251371596,
+        "tf1d": 0.2899241448404179
+      },
+      "rho_hold_reused_descriptive": {
+        "ret1d": 0.4095233257353968,
+        "ret5d": 0.35864919499268005,
+        "rng": -0.11208150285769561,
+        "tbuy_opt": 0.0033150075682290914,
+        "tf1d": 0.26794085947211527
+      }
+    },
+    "ETH": {
+      "dev": {
+        "active": 60,
+        "block_share": 0.22271620636453318,
+        "coverage": 1.0,
+        "days": 2168,
+        "long": 18,
+        "n_eff_asset_descriptive": 8.182621413206014,
+        "short": 42,
+        "states": {
+          "no_base": 61,
+          "thin": 1971,
+          "valid": 136
+        }
+      },
+      "hold": {
+        "active": 206,
+        "block_share": 0.2859473790747814,
+        "coverage": 1.0,
+        "days": 542,
+        "long": 107,
+        "n_eff_asset_descriptive": 64.49901734308489,
+        "short": 99,
+        "states": {
+          "valid": 542
+        }
+      },
+      "rho_dev_gate": {
+        "ret1d": 0.38632221745145745,
+        "ret5d": 0.2653117694766471,
+        "rng": -0.06318877916129956,
+        "tbuy_opt": 0.19563952101521873,
+        "tf1d": 0.3249510996612757
+      },
+      "rho_hold_reused_descriptive": {
+        "ret1d": 0.4889846250409481,
+        "ret5d": 0.3760717041612466,
+        "rng": -0.05198388142621634,
+        "tbuy_opt": 0.04259005989126485,
+        "tf1d": 0.24462407398146954
+      }
+    }
+  },
+  "completeness_verify": {
+    "assets": {
+      "BTC": {
+        "days": 20,
+        "detail": {
+          "2020-01-08": true,
+          "2020-04-19": true,
+          "2020-07-03": true,
+          "2020-08-01": true,
+          "2020-08-21": true,
+          "2021-10-01": true,
+          "2021-10-20": true,
+          "2021-11-19": true,
+          "2022-01-25": true,
+          "2022-05-19": true,
+          "2022-09-18": true,
+          "2023-05-14": true,
+          "2023-07-31": true,
+          "2023-09-24": true,
+          "2023-11-07": true,
+          "2025-04-18": true,
+          "2025-09-30": true,
+          "2026-02-22": true,
+          "2026-08-01": true,
+          "2026-08-28": true
+        },
+        "match": 20
+      },
+      "ETH": {
+        "days": 20,
+        "detail": {
+          "2020-01-08": true,
+          "2020-04-19": true,
+          "2020-07-03": true,
+          "2020-08-01": true,
+          "2020-08-21": true,
+          "2021-10-01": true,
+          "2021-10-20": true,
+          "2021-11-19": true,
+          "2022-01-25": true,
+          "2022-05-19": true,
+          "2022-09-18": true,
+          "2023-05-14": true,
+          "2023-07-31": true,
+          "2023-09-24": true,
+          "2023-11-07": true,
+          "2025-04-18": true,
+          "2025-09-30": true,
+          "2026-02-22": true,
+          "2026-08-01": true,
+          "2026-08-28": true
+        },
+        "match": 20
+      }
+    },
+    "ok": true
+  },
+  "descriptive": {
+    "assets": {
+      "BTC": {
+        "block_share_taker_buy_notional": 0.4770598992760944,
+        "median_trades_per_day": 0,
+        "pages_total": 11695,
+        "spot_months": 93,
+        "spot_months_checksum_ok": 93,
+        "trade_days_complete": 2801,
+        "trade_days_fetched": 2801
+      },
+      "ETH": {
+        "block_share_taker_buy_notional": 0.2685955875763581,
+        "median_trades_per_day": 0,
+        "pages_total": 7618,
+        "spot_months": 93,
+        "spot_months_checksum_ok": 93,
+        "trade_days_complete": 2801,
+        "trade_days_fetched": 2801
+      }
+    },
+    "rho_zBTC_zETH": 0.390356251467561,
+    "z_lag1_autocorr": {
+      "BTC": 0.3320821939974341,
+      "ETH": 0.4074480310232745
+    }
+  },
+  "gates": {
+    "D1_coverage": true,
+    "P1_power": false,
+    "P5_overlap": true
+  },
+  "generated_utc": "2026-12-26T23:36:22+00:00",
+  "n_eff": {
+    "dev": 12.858526230319502,
+    "hold": 90.00760253075829
+  },
+  "pooled_calendar": {
+    "dev": {
+      "both_same_direction": 24,
+      "days_any_active": 86,
+      "days_both_active": 28,
+      "rho_sBTC_sETH": 0.3497087699675571
+    },
+    "hold": {
+      "both_same_direction": 62,
+      "days_any_active": 322,
+      "days_both_active": 76,
+      "rho_sBTC_sETH": 0.24337757180936354
+    }
+  },
+  "protocol": "research/deribit_optflow_step0/PROTOCOL_STEP0.md (+ DODATEK 1)",
+  "verdict": "POWER_NO-GO"
+}

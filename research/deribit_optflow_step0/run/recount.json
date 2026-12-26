@@ -1,0 +1,8 @@
+{
+  "match": true,
+  "verdict": "POWER_NO-GO",
+  "n_eff": {
+    "dev": 12.858526230319502,
+    "hold": 90.00760253075829
+  }
+}
