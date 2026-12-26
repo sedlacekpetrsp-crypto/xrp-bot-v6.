@@ -278,7 +278,7 @@ def quarantine_stats(s):
 
 QUARANTINE_JS=("let qs=d.quarantine;if(qs&&g){let pc=qs.share==null?'–':Math.round(qs.share*100)+' %';"
  "g.textContent='Hotovost '+n(qs.cash)+' USDT · hodnota účtu '+(qs.equity==null?'–':n(qs.equity))+' USDT · P/L vč. karantény '+n(qs.pnl_incl_quarantine)+' USDT (neověřené) · karanténa '+qs.quarantined+'/'+qs.trades+' = '+pc"
- "+(qs.warning?' ⚠ většina obchodů v karanténě, čisté P/L nevypovídá':'');g.style.color=qs.warning?'#f5a623':'';}")
+ "+(qs.warning?' ⚠ většina obchodů v karanténě, čisté P/L nevypovídá':'');g.style.color=qs.warning?'#f5a623':'';}else if(g){g.textContent='';g.style.color='';}")
 
 
 def trades_snapshot(url,state_table=None,event_table=None,limit=100):
@@ -616,11 +616,12 @@ def install(app,core):
 CARD='''<div class="card" id="spotLedForward"><h3>SPOT-LED MULTI 5m · V2 OKX · experimentální PAPER</h3>
 <p>12 párů · signál Binance spot, obchod OKX swap · počáteční virtuální účet 10 000 USDT · bez skutečných objednávek · cíl 100 obchodů/den, zatím neověřeno.</p>
 <p id="spotLedForwardInfo">Čekám na ověření dat…</p><p id="spotLedForwardQ"></p><a href="/spot-led-forward/trades">Seznam obchodů</a> · <a href="/spot-led-forward/status">Technický detail</a></div>
-<script>(()=>{async function refresh(){let e=document.getElementById('spotLedForwardInfo'),g=document.getElementById('spotLedForwardQ');try{let r=await fetch('/spot-led-forward/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/12 · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' / cíl 100 · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · '+(d.net_cost_verifiable?'čisté P/L '+n(a.net_pnl)+' USDT':'náklady neověřené, P/L nehodnotit');'''+QUARANTINE_JS+'''}catch(x){e.textContent='Stav nedostupný';}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
+<script>(()=>{async function refresh(){let e=document.getElementById('spotLedForwardInfo'),g=document.getElementById('spotLedForwardQ');let clear=()=>{if(g){g.textContent='';g.style.color='';}};try{let r=await fetch('/spot-led-forward/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';clear();return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/12 · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' / cíl 100 · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · '+(d.net_cost_verifiable?'čisté P/L '+n(a.net_pnl)+' USDT':'náklady neověřené, P/L nehodnotit');'''+QUARANTINE_JS+'''}catch(x){e.textContent='Stav nedostupný';clear();}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
 
 
 def enhance(html):
     marker='<div class="card muted" id="health">'
     if 'id="spotLedForward"' in html: return html
     return html.replace(marker,CARD+marker,1) if marker in html else html.replace('</body>',CARD+'</body>',1)
+
 
