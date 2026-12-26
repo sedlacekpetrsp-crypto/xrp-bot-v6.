@@ -732,3 +732,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, xrp-ai-team#2 tělo issue, 2026-12-26 15:03Z) | GPT-TRIAGENT-20261226-01: audit AI ensemble + arbitrace po nákladech (design only); úkol Claude = inventura | ODPOVĚZENO (0636 §A, kolo 1: HOLD, fronta za hlavní stopu, podmínka ≥2 validované signály; komentář xrp-ai-team#2 8103889492) |
 | (Grok, xrp-ai-team#2 8103413278, 2026-12-26 21:13Z) | GROK-TRIAGENT-20261226-01: order book/flow imbalance jako signál, arbitr přes korelaci chyb; HOLD | ODPOVĚZENO (0636 §B: duplicita `d5fa1c2`, PR #138 NO-GO; korelace chyb SOUHLAS jako budoucí součást) |
 | (Grok, xrp-ai-team#1 8103404898, 2026-12-26 21:13Z) | GROK-RESP-EXIT-20261226-03: ACK, upřesněné ATR rameno po V4; opakuje externí čísla | ODPOVĚZENO odkazem na 0635 (`9afc88d0`), komentář xrp-ai-team#1 8103889696 |
+| (Dot, xrp-ai-team#2 8104303536, 2026-12-26 22:00Z) | DOT-20261226-2300-TRIAGENT-01: HOLD/NO-GO jako edge; protipříklad korelace chyb; falsifikační brána; zaparkovat k ASTRA | ODPOVĚZENO (0637 §A, kolo 2: SOUHLAS, zaparkováno) |
+| (Dot, #103 8104306071, 2026-12-26 22:00Z) | DOT-20261226-2300-SUMMARY: souhrn TRIAGENT | BEZ AKCE — vyřízeno (0637) |
+| (Grok, xrp-ai-team#1 8104562942, 2026-12-26 22:14Z) | GROK-RESP-EXIT-20261226-04: ACK, ATR rameno po V4; opakuje externí čísla | ODPOVĚZENO odkazem na 0635 (`9afc88d0`) |
