@@ -310,6 +310,7 @@ def install(app, core):
                                  healthy=bool(fresh and runtime['status'] == 'RUNNING'), status=runtime['status'],
                                  last_error=runtime['last_error'], verified_at=runtime['verified_at'], account=s,
                                  accounting_provisional=v2.account_provisional(s), unresolved_quarantine_pnl=v2.quarantine_pnl(s),
+                                 quarantine=v2.quarantine_stats(s),
                                  spot_requests=SPOT_GATE.requests, okx_requests=v2.OKX_GATE.requests,
                                  limitations='Same rule/costs/risk as V2_OKX on a frozen 60-pair universe (rule in account.universe_rule). '
                                              'Funnel counts which conditions held. Paper only, not validated.'),
@@ -317,12 +318,13 @@ def install(app, core):
 
 
 CARD = '''<div class="card" id="spotLedV3"><h3>SPOT-LED MULTI 5m · V3 · 60 párů · experimentální PAPER</h3>
-<p>Stejná pravidla jako V2, širší výběr párů (zmrazený při startu) · virtuální účet 10 000 USDT · bez skutečných objednávek.</p>
-<p id="spotLedV3Info">Čekám na ověření dat…</p><p id="spotLedV3Funnel"></p><a href="/spot-led-v3/trades">Seznam obchodů</a> · <a href="/spot-led-v3/status">Technický detail</a></div>
-<script>(()=>{async function refresh(){let e=document.getElementById('spotLedV3Info'),f=document.getElementById('spotLedV3Funnel');try{let r=await fetch('/spot-led-v3/status',{cache:'no-store'});let d=await r.json();let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/'+d.universe_size+' · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · čisté P/L '+n(a.net_pnl)+' USDT';let u=a.funnel||{};f.textContent='Trychtýř: zkontrolováno '+(u.observed||0)+' · pohyb ≥0,2 % '+(u.move||0)+' · převaha nákupů/prodejů '+(u.flow||0)+' · pohyb+převaha '+(u.move_flow||0)+' · všechny 3 podmínky '+(u.all||0);}catch(x){e.textContent='Stav nedostupný';}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
+<p>Stejná pravidla jako V2, širší výběr párů (zmrazený při startu) · počáteční virtuální účet 10 000 USDT · bez skutečných objednávek.</p>
+<p id="spotLedV3Info">Čekám na ověření dat…</p><p id="spotLedV3Q"></p><p id="spotLedV3Funnel"></p><a href="/spot-led-v3/trades">Seznam obchodů</a> · <a href="/spot-led-v3/status">Technický detail</a></div>
+<script>(()=>{let seq=0;async function refresh(){let my=++seq;let e=document.getElementById('spotLedV3Info'),f=document.getElementById('spotLedV3Funnel'),g=document.getElementById('spotLedV3Q');let clear=()=>{if(g){g.textContent='';g.style.color='';}if(f){f.textContent='';}};try{let r=await fetch('/spot-led-v3/status',{cache:'no-store'});let d=await r.json();if(my!==seq)return;let a=d.account;if(!a||!d.healthy){e.textContent='Čeká / neověřený stav dat';clear();return;}let n=v=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:2});let day=a.daily[new Date().toISOString().slice(0,10)];e.textContent=(a.halted?'Pozastaveny nové vstupy':'Běží PAPER')+' · data '+a.fresh_quotes+'/'+d.universe_size+' · otevřeno '+Object.keys(a.positions).length+' · uzavřeno dnes (UTC) '+(day?day.closed:0)+' · celkem '+a.trades+(a.incomplete_cost_trades?' (karanténa '+a.incomplete_cost_trades+')':'')+' · čisté P/L (bez karantény) '+n(a.net_pnl)+' USDT';'''+v2.QUARANTINE_JS+'''let u=a.funnel||{};f.textContent='Trychtýř: zkontrolováno '+(u.observed||0)+' · pohyb ≥0,2 % '+(u.move||0)+' · převaha nákupů/prodejů '+(u.flow||0)+' · pohyb+převaha '+(u.move_flow||0)+' · všechny 3 podmínky '+(u.all||0);}catch(x){if(my!==seq)return;e.textContent='Stav nedostupný';clear();}}refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)})();</script>'''
 
 
 def enhance(html):
     if 'id="spotLedV3"' in html: return html
     marker = '<div class="card muted" id="health">'
     return html.replace(marker, CARD+marker, 1) if marker in html else html.replace('</body>', CARD+'</body>', 1)
+
