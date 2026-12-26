@@ -267,6 +267,10 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         # must not fill: its quotes predate state it would act on (look-ahead). Signal is
         # consumed and counted, fill rejected with an explicit reason.
         if not run_exits: rejection('stale_full_tick'); continue
+        # Dot #180 R2 MAJOR: the fill quote must be observed after the economic watermark
+        # (last committed exit before this tick), so capital/slots freed by a later exit
+        # are never used at an earlier price.
+        if quotes[k]['at']<=exit_clock: rejection('quote_before_watermark'); continue
         if k in s['positions']: rejection('occupied'); continue
         if s['halted'] or equity is None: rejection('risk_or_stale'); continue
         q=quotes[k]; boundary=funding.get(k)
@@ -341,7 +345,7 @@ def commit_tick(url,quotes,signals,funding,now,exits_only=False):
     with connect(url) as conn:
         row=conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
-        if exits_only: quotes=exit_inputs_at_commit(quotes,now,int(time.time()*1000))
+        quotes=inputs_at_commit(quotes,now,int(time.time()*1000),exits_only)
         s,events=advance(row[0],quotes,signals,funding,now,exits_only=exits_only)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)',(e['id'],json.dumps(e,allow_nan=False)))
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1',(json.dumps(s,allow_nan=False),))
@@ -527,10 +531,21 @@ async def held_tick(client,legs):
 STALE_EXIT_MS=5000
 
 
+def inputs_at_commit(quotes,now,wall_ms,exits_only=False):
+    """Re-check freshness under the row lock against WALL time (Dot #179 R2 point 2,
+    Dot #180 R2 MAJOR): an exits-only observation older than STALE_EXIT_MS fills nothing,
+    and every quote (entry or exit path) must still be <= MAX_QUOTE_AGE old at commit."""
+    if exits_only and wall_ms-now>STALE_EXIT_MS: return {}
+    out={}
+    for k,q in (quotes or {}).items():
+        try:
+            if 0<=wall_ms-int(q['time'])<=MAX_QUOTE_AGE: out[k]=q
+        except (KeyError,TypeError,ValueError): pass
+    return out
+
+
 def exit_inputs_at_commit(quotes,now,wall_ms):
-    """Dot #179 R2 contract, point 2: re-check freshness under the row lock. An exits-only
-    tick whose observation is older than STALE_EXIT_MS at commit time fills nothing."""
-    return {} if wall_ms-now>STALE_EXIT_MS else quotes
+    return inputs_at_commit(quotes,now,wall_ms,exits_only=True)
 
 
 EXIT_PERIOD=5.

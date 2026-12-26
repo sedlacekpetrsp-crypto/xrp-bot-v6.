@@ -139,7 +139,7 @@ def commit_tick(url, quotes, signals, funding, now, exits_only=False):
     with v2.connect(url) as conn:
         row = conn.execute(f'SELECT state FROM {STATE_TABLE} WHERE id=1 FOR UPDATE').fetchone()
         if not row: raise ValueError('Missing PAPER account')
-        if exits_only: quotes = v2.exit_inputs_at_commit(quotes, now, int(time.time()*1000))
+        quotes = v2.inputs_at_commit(quotes, now, int(time.time()*1000), exits_only)
         s, events = advance(row[0], quotes, signals, funding, now, exits_only=exits_only)
         for e in events: conn.execute(f'INSERT INTO {EVENT_TABLE} VALUES (%s,%s::jsonb)', (e['id'], json.dumps(e, allow_nan=False)))
         conn.execute(f'UPDATE {STATE_TABLE} SET state=%s::jsonb WHERE id=1', (json.dumps(s, allow_nan=False),))

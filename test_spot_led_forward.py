@@ -748,3 +748,29 @@ class DotPR180Tests(unittest.TestCase):
         self.assertEqual(len(s['positions']),2)
         z,_=b.advance(s,{'BTCUSDT':quote(now+5000)},{},f,now+5000,exits_only=True)
         self.assertIsNone(z['equity'])
+
+
+class DotPR180R2Tests(unittest.TestCase):
+    """Dot DOT-20261226-1030-PR180-R2."""
+    def test_entry_quote_before_exit_watermark_rejected_same_bar(self):
+        # P1 open on BTC; within next bar C: P2 signal (ETH) received C+2s, entry quote C+5s,
+        # exit of P1 commits at C+10s, full tick commits at C+20s -> P2 must not fill at C+5s.
+        now=T+5000;f={'BTCUSDT':now+8*3600000,'ETHUSDT':now+9*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now,symbols=('BTCUSDT','ETHUSDT'))
+        s=observed_until(s,now+b.HOLD,f)
+        C=((now+b.HOLD)//b.STEP+1)*b.STEP
+        s,e=b.advance(s,{'BTCUSDT':quote(C+10000,101,101.01)},{},f,C+10000,symbols=('BTCUSDT','ETHUSDT'),exits_only=True)
+        self.assertEqual(e[0]['kind'],'CLOSE')
+        z,e2=b.advance(s,{'ETHUSDT':quote(C+5000)},{'ETHUSDT':signal(C,1)},f,C+20000,symbols=('BTCUSDT','ETHUSDT'))
+        self.assertEqual(e2,[]);self.assertEqual(z['rejected'].get('quote_before_watermark'),1)
+        # fresh re-observed quote after the watermark fills
+        z,e3=b.advance(s,{'ETHUSDT':quote(C+15000)},{'ETHUSDT':signal(C,1)},f,C+20000,symbols=('BTCUSDT','ETHUSDT'))
+        self.assertEqual(e3[0]['kind'],'OPEN')
+
+    def test_commit_time_quote_age_uses_quote_timestamp(self):
+        q={'BTCUSDT':quote(T)}
+        # 24 s old quote + 4 s DB wait = 28 s at commit -> dropped (both paths)
+        self.assertEqual(b.inputs_at_commit(q,T+24000,T+28000,exits_only=True),{})
+        self.assertEqual(b.inputs_at_commit(q,T+24000,T+28000),{})
+        self.assertEqual(b.inputs_at_commit(q,T+1000,T+2000),q)
+        self.assertEqual(b.inputs_at_commit({'X':{'time':'bad'}},T,T),{})
