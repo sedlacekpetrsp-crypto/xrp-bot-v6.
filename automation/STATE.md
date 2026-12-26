@@ -129,6 +129,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   (N_eff 1002/298, ρ̄ ret1d +0,420, S_del 41, recount MATCH); **turnover 1,44 gross/den ≈ 16,6 bp/den ×1**. Krok 1 povinně: PIT univerzum
   `universe_pit` (NIKDY `A.universe` — vada platí i pro starší NEW3/XS_TRADE_SIZE/CLV kroky 0, jejich NO-GO verdikty se tím nemění),
   náklad ze skutečného obratu, holdout příznaků = prohlédnutý (reuse), výnosy holdoutu nedotčené. Odpovědi PR #176 8089824649 + 8090041528.
+- **Dot R2 (8090294224) = GO_FREEZE_PROTOCOL potvrzen po PIT opravě, MAJOR uzavřen.** Podmínka do PROTOCOL.md kroku 1: zafixovat účetní
+  pravidlo nákladu — netting cílových vah mezi sousedními dny (≈ 1,44 × 11,5 bp ≈ 16,6 bp/den) vs. plné zavření/otevření po 24 h
+  (23 bp/gross/den); jednu variantu zvolit ex ante (preferovat netting = realistické rebalancování) a mezery/nezpůsobilé dny účtovat jako
+  skutečný obrat (uzavření a nové otevření); dále oddělená anti-reverzní brána, PIT identita, žádný výběr podle holdoutu.
 - **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT (PR #30
   komentář 8074149654) ⇒ pak 🔴🔴 žádost vlastníkovi o řádek „2026-12-2x SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle
