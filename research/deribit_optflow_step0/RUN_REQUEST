@@ -1,0 +1,4 @@
+RUN_REQUEST krok 0 DERIBIT_OPTION_FLOW_1D
+autopilot běh #303, 2026-12-27 ~00:10Z (≥ 12-27 00:00Z dle checkpointu #302)
+frozen: 02ff98c6 + DODATEK 1 d8aebe9d (FROZEN_D1.sha256 OK, 16/16 testů lokálně); předregistrace kroku 1 d13dcc69 beze změny
+N +0 (data-only audit, bez výnosů)
