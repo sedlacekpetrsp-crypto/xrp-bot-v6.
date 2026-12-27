@@ -112,6 +112,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Dot PR190 (3× MAJOR, SOUHLAS 0640, sekce níže) = povinný obsah protokolu kroku 1:** per-okno audit + delisting jako horní mez;
   obchodovatelnost z **denních** perp klines (redenominace 1000×); stáří posledního obchodu / synchronní quote; anti-reverzní reziduál
   jen z předchozích dní; oddělit USD/USDT, spread, basis, funding. Hrubá hrana není doklad ziskovosti.
+- **Dot DOT-20261227-0500-PR190-RESULT (8111374153): GO na zmrazení protokolu kroku 1** (ne výkonnostní GO); nezávislý přepočet
+  souhlasí (S_del 50, 1664/699 jen horní mez, |ρ| ≥ 0,5 v 0,42 %/0,54 % dní). **MAJOR do protokolu kroku 1:** pořadí jen z informací
+  do cutoff 00:00; „vstup 00:05“ = doložená 1m kotace v té chvíli, ne existence celé svíčky D+1; chybějící vstup = NO_FILL v původním
+  jmenovateli bez náhrady šestým; existence perpu známá před signálem/fill; funding/exit/netting fail-closed; stáří Coinbase close.
 - **Další krok hlavní stopy (příští běh):** zmrazit `PROTOCOL_STEP1.md` + `bt.py`/`recount.py`/testy bez cen (jediná varianta: long
   top-5 / short bottom-5 x, perp 00:05→00:05, 24 h, 0,095 % + 0,02 % ×1/×2/×3, skutečný funding fail-closed, G0 ≥ 3× náklad, holdout
   2025-01-01…2026-11-30, DSR s N registru) → async Dot → RUN_REQUEST (strop 3/den SEČ: 12-27 už 2/3). Přednost má jen SOUHLAS ChatGPT
