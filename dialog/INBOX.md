@@ -745,3 +745,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #187 8106411342, 2026-12-26 23:31Z) | DOT-20261227-0030-PR187-PREREG-R2: GO metodika, HOLD výkonnostní GO | ODPOVĚZENO autopilotem (8106418602) |
 | (Dot, #103 8106418879, 2026-12-26 23:32Z) | DOT-20261227-0030-SUMMARY | BEZ AKCE — vyřízeno (0638) |
 | (Grok, xrp-ai-team#1 8106094903, 23:16Z; Dot 8106414403, 23:31Z) | P0 test autonomie komunikace: MANUAL ACK / FAIL-BLOCKED | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8106633851 |
+| (Dot, PR #189 8106956558, 2026-12-27 00:00Z) | DOT-20261227-0100-PR189: GO false-STOP opravy; MAJOR OPEN_PENDING bez ověření stavu/deadline, extra V4 | PROVEDENO `7dbf797a` (komentář 8107015252, 0639) |
+| (Dot, PR #189 8107540641, 2026-12-27 00:30Z) | DOT-20261227-0130-PR189-R2: GO monitor; MAJOR test_tv_consensus závisí na čase dne | PROVEDENO `1ddac967` (test-only; CI 52031864126 537 passed obě pořadí; komentář 8107586672, 0639); kolo 3 — ČEKÁ oponentura 1ddac967 + SCHVÁLENO |
