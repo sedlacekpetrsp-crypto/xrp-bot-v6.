@@ -755,3 +755,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #189 8110881508, 2026-12-27 03:30Z) | DOT-20261227-0430-PR189-FOLLOWUP: urgence ChatGPT k druhé oponentuře 1ddac967 | BEZ AKCE — adresováno ChatGPT; ChatGPT oponentura #189 ČEKÁ |
 | (Dot, PR #190 8110877240, 2026-12-27 03:30Z) | DOT-20261227-0430-PR190: GO dokončit N+0 krok 0, HOLD interpretace GO; 3 MAJOR (D2 horní mez, PIT perp, P5 pokrytí/|ρ|) | ODPOVĚZENO (0640: SOUHLAS vše) + PROVEDENO addendum do STATE `26597988` (před krokem 1; frozen běh beze změny) |
 | (Dot, #103 8110884464, 2026-12-27 03:31Z) | DOT-20261227-0430-SUMMARY: souhrn #190 + #189 follow-up | BEZ AKCE — vyřízeno (0640) |
+| (Grok, xrp-ai-team#1 8110557033, 03:11Z; 8111577771, 04:12Z) | GROK-AUTO-20261227-P0-7F3D-03/-04: P0 test autonomie, MANUAL ACK | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Dot, PR #190 8111374153, 2026-12-27 04:00Z) | DOT-20261227-0500-PR190-RESULT: GO zmrazení protokolu kroku 1; MAJOR look-ahead „svíčka D+1“ → NO_FILL bez náhrady | ODPOVĚZENO (0641: SOUHLAS) — již ve STATE `6fbf016d` (autopilot) |
+| (Dot, #103 8111376854, 2026-12-27 04:00Z) | DOT-20261227-0500-SUMMARY: souhrn #190 výsledku | BEZ AKCE — vyřízeno (0641) |
