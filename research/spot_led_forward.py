@@ -317,6 +317,12 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         if k in s['positions']: rejection('occupied'); continue
         if s['halted'] or equity is None: rejection('risk_or_stale'); continue
         q=quotes[k]; boundary=funding.get(k)
+        # Dot DOT-20261227-0900-V4-FUNDING-DIAG MAJOR: funding continuity starts at the SOURCE ts
+        # of the entry observation, never at tick time. Funding evidence without a source ts
+        # fails closed (no entry). Plain dicts (no .src) keep the legacy tick time.
+        fsrc=getattr(funding,'src',None)
+        if fsrc is not None and isinstance(boundary,int) and not (isinstance(fsrc.get(k),int) and fsrc[k]<=now):
+            rejection('funding_source_unknown'); continue
         # No trades whose planned exit may intersect a scheduled funding event.
         if not isinstance(boundary,int) or boundary<=fill_t+HOLD+120000: rejection('funding_window'); continue
         if q['spread_bps']>10: rejection('spread'); continue
@@ -324,9 +330,9 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         # after the signal became available (candles received), not only after bar close.
         if not isinstance(sig.get('received_at'),int): rejection('signal_time_unknown'); continue
         if q['at']<max(close,sig['received_at']): rejection('quote_before_signal'); continue
-        candidates.append((k,sig,q,boundary))
+        candidates.append((k,sig,q,boundary,fsrc[k] if fsrc is not None else now))
     # Deterministic order, no profitability-dependent choice, stable sizing from realized cash.
-    for k,sig,q,boundary in candidates:
+    for k,sig,q,boundary,seen in candidates:
         value=max(0.,min(START_CASH*ALLOCATION,s['cash']*ALLOCATION)); gross=sum(p['entry']*p['qty'] for p in s['positions'].values())
         if len(s['positions'])>=MAX_POSITIONS or gross+value>max(0.,s['cash']*MAX_GROSS)+1e-8 or value<10:
             rejection('portfolio_cap');continue
@@ -334,7 +340,7 @@ def advance(state,raw_quotes,signals,funding,now,symbols=None,build=None,exits_o
         if qty<=0: rejection('lot_size');continue
         if qty>(q['askqty'] if side==1 else q['bidqty']): rejection('top_book_depth');continue
         p=dict(id=f'{k}:{sig["close"]}',entry=price,entry_at=now,filled_at=fill_t,qty=qty,side=side,
-               signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=fill_t+(HOLD if hold is None else hold),funding_boundary=boundary,last_funding_seen=now)
+               signal_close=sig['close'],signal_received_at=sig['received_at'],exit_due=fill_t+(HOLD if hold is None else hold),funding_boundary=boundary,last_funding_seen=seen)
         s['positions'][k]=p
         events.append(dict(id=p['id']+':open',kind='OPEN',symbol=k,at=now,quote_at=q['at'],**{a:b for a,b in p.items() if a!='id'}))
         outcomes[k]='OPEN'

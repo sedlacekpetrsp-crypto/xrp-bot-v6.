@@ -868,3 +868,44 @@ class FundingSourceContinuityTests(unittest.TestCase):
         out=b.funding_at_commit(f,T+1000)
         self.assertEqual(dict(out),{'A':1});self.assertEqual(out.src,{'A':T})
         self.assertEqual(b.funding_at_commit({'X':1},T),{'X':1})
+
+
+class FundingEntrySourceInitTests(unittest.TestCase):
+    """Dot DOT-20261227-0900-V4-FUNDING-DIAG MAJOR: continuity initialised at the entry SOURCE ts."""
+    def open_with(self,src):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,ev=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},b.Funding(f,src=src),now)
+        return s,ev,now,f
+
+    def test_stale_but_valid_entry_then_46s_source_detects_70s_gap(self):
+        s,_,now,f=self.open_with({'BTCUSDT':T+5000-24000})
+        self.assertEqual(s['positions']['BTCUSDT']['last_funding_seen'],now-24000)
+        s,_=b.advance(s,{'BTCUSDT':quote(now+46000)},{},b.Funding(f,src={'BTCUSDT':now+46000}),now+46000,exits_only=True)
+        self.assertTrue(s['positions']['BTCUSDT']['funding_gap'])
+
+    def test_stale_but_valid_entry_then_continuous_series_stays_clean(self):
+        s,_,now,f=self.open_with({'BTCUSDT':T+5000-24000})
+        for t in (now+30000,now+80000,now+130000):
+            s,_=b.advance(s,{'BTCUSDT':quote(t)},{},b.Funding(f,src={'BTCUSDT':t-5000}),t,exits_only=True)
+        self.assertFalse(s['positions']['BTCUSDT'].get('funding_gap'))
+        self.assertEqual(s['positions']['BTCUSDT']['last_funding_seen'],now+125000)
+
+    def test_missing_source_ts_fails_closed(self):
+        s,_,now,f=self.open_with({})
+        self.assertEqual(s['positions'],{})
+        self.assertEqual(s['rejected'].get('funding_source_unknown'),1)
+
+    def test_future_source_ts_fails_closed(self):
+        s,_,now,f=self.open_with({'BTCUSDT':T+5000+1})
+        self.assertEqual(s['positions'],{})
+
+    def test_open_event_carries_source_ts(self):
+        now_src=T+5000-3000
+        s,ev,now,f=self.open_with({'BTCUSDT':now_src})
+        o=[e for e in ev if e['kind']=='OPEN'][0]
+        self.assertEqual(o['last_funding_seen'],now_src)
+
+    def test_plain_dict_legacy_keeps_tick_time(self):
+        now=T+5000;f={'BTCUSDT':now+8*3600000}
+        s,_=b.advance(b.initial(),{'BTCUSDT':quote(now)},{'BTCUSDT':signal(T,1)},f,now)
+        self.assertEqual(s['positions']['BTCUSDT']['last_funding_seen'],now)
