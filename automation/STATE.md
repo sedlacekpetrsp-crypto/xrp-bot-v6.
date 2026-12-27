@@ -116,7 +116,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   **Dot PR192-R2 (kom. 8119797463): GO chronologie/funding, 3 MAJOR** (falešný netting notionalu při různých cenách; náklad 1. dne
   a off-grid výstupů mimo řadu; chybí strop expozice a solventnost) ⇒ **r3 `bb8d305b`**: netting Δqty jen při shodné ceně, NAV 1 před
   startem, náklady (t_prev,t], povinný `gross_cap` (FAIL_CAP), NAV > 0 po každé události, reconcile z obchodů; 34/34; odpověď
-  kom. 8119827246. **HOLD použití trvá do kontroly r3.**
+  kom. 8119827246.
+  **Dot PR192-R3 (kom. 8120348617): GO na účetní šablonu, věcná kola uzavřena** ⇒ **r4 `1d9237f6`**: `gross_cap` na všech známých
+  časech knihy (kalendář/settlement/výstup/mark), omezení intradenních rizik zdokumentováno; exact CI `xs-ledger-ci.yml` run
+  52108859956 success (36 testů); odpověď kom. 8120387265. **Podmínka před použitím:** pre-registration kandidáta musí uvést
+  zmrazený `gross_cap` (strop na všech známých časech, ne intradenní limit) a exact CI na finálním SHA šablony.
 - Strop RUN_REQUEST 12-27 SEČ vyčerpán (3/3) ⇒ další výpočet ≥ 12-28 00:00 SEČ.
 - **Další krok hlavní stopy (příští běh):** HUNT-DAILY 12-28 (1/3) — nový kandidát s nízkým obratem (≤ 0,3/den) přes P1–P5 a tabulku
   duplicit (registr + inventář; pozor: 52W high, BAB, XS momentum, weekend, SMA200, broad trend, carry už v registru) ⇒ krok 0 FROZEN ⇒ RUN_REQUEST.
