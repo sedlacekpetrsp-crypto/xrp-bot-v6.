@@ -1,0 +1,1834 @@
+{
+ "vision": [
+  {
+   "file": "USDCUSDT-1m-2018-12.zip",
+   "sha256": "aebe5a684b32a7df6555f7127a6a6cdac3d11ca9e7dac254d6f0fdbbe434f952",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-01.zip",
+   "sha256": "759e5ebb843876d6de23d8844fc791f84bbec1085f0200f51672522e6233c5b6",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-02.zip",
+   "sha256": "25f946f55a876e5b30a6f3c28e9ecba009da74eeade938a44883330679bc58fc",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-03.zip",
+   "sha256": "ba61b4123e9c7fc92a06e00cdbbdc3b393133b47b92b8507431cd014c1a780e1",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-04.zip",
+   "sha256": "f45f54586b881c11ee8f0c340f7e37760479743f87cf4b565dd5a985cf9096b4",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-05.zip",
+   "sha256": "57bfc437a0583dfd16b5688d83948633ab95a2c0e9fdc68c35bef551ca6ccfee",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-06.zip",
+   "sha256": "d6accf224a8e13792a29b23cf032c3f8075797c1df983ed45f46c6e3d16ae868",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-07.zip",
+   "sha256": "109ae4b365d65449d6825be984e2c7ef76abfd025f4bf033ad320562923f2efd",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-08.zip",
+   "sha256": "6b035030e45c2c7a54ccad3f3054d0d146c5a939a119943d84d6ccda15360e63",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-09.zip",
+   "sha256": "fba029225e1fdaadbea760fa3a746be514a9e3283df14cb4b0c9794445ef5ea7",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-10.zip",
+   "sha256": "e89c2791f8324129ab4f926de5fa59d3574750f3fd63e4b8d00dfec8829acb26",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-11.zip",
+   "sha256": "e039195e183b498e2d0590db27c88ef326b70c4344ebbaae8a0ddaf6f886a4cb",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2019-12.zip",
+   "sha256": "1cca4e9d4e0d07c3ce90148e186ec916257ee5e02e9a7535a259a9e29c7869cd",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-01.zip",
+   "sha256": "3bd86fb74b418bb23aa4890a79756398f7e1817dc4604007b80aa8e30ab18e0b",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-02.zip",
+   "sha256": "505567c2cb0ca797f91a28bcae116e8e0e0eba8b4a93eb9308c05cfaa039e3cb",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-03.zip",
+   "sha256": "743f3acbdfa061cf2f4b7f3dd6eb00b0eb482d92d6cb1d6a8e162d689e9eb781",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-04.zip",
+   "sha256": "6e0015516e740320d4edef7b18b0fe09ce971fa668d4ec5f5c0ef3643d06849e",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-05.zip",
+   "sha256": "f2ff86917eb1dcddf9598cd0d499a921bcae7a501f7d32370689aa5086221dfb",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-06.zip",
+   "sha256": "f4c2fc6b7cc905eabfa0570a2d3326cab645ba85cdc2db4fcb2dd24ce066b204",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-07.zip",
+   "sha256": "8d4b13b3c74f7f594c31d2f8aba09aca63f58d1940fdd869a7aa717bdec0836d",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-08.zip",
+   "sha256": "8a35ab3ac2c1f4ba5d10ee5b55adcd3978924ba4e268bee62969bb57c0adb123",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-09.zip",
+   "sha256": "adfdc657b6a15d276493a2caf89e88b93ed2e9544972c3c744588949cf335803",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-10.zip",
+   "sha256": "d8b41ca20b87306b626fc3d478ff4455479602f38017f9edbf751182603b6179",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-11.zip",
+   "sha256": "e65f9c7bea83ab8f7928f104024c9110e77eef4d11a746b57912c4305bac2ae5",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2020-12.zip",
+   "sha256": "8b91cdc155afd1a8649d33d60666d8ade0d49df5b4bd3f959d49eca3f5b6635f",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-01.zip",
+   "sha256": "dc51bbeba45bae7fdc169746acf1c4ab258a1cd960a711ef0aeccfed1a6aa1b4",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-02.zip",
+   "sha256": "be51747277bd952669dfe8aa175520982e0a9f88146409b5311d21b520446142",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-03.zip",
+   "sha256": "ab5114fed07b240b7b1dbe3bcdecaf4b6f8701e70d3faa71df7d00df3688f087",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-04.zip",
+   "sha256": "9c4bbdfe1aa33843d55dabaf4eaccd83dc6003a141ea781dbd899611b486c90b",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-05.zip",
+   "sha256": "d6482e0459a248446883766a4bcf4bc96e2e220ce30c4b78fcb219d532e1aabf",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-06.zip",
+   "sha256": "3f4f5898591442c0bf787ec1b5c064896d55ed281dc22724f09a3e90b6278690",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-07.zip",
+   "sha256": "23c1e3a9467e4723bce3adbfc22e634e8bbe04e65e5bf878ea3fc88d76d3cd12",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-08.zip",
+   "sha256": "94faf87a3aa1d0838558e141c33c4b0fe83a27059d2ef61cef041bd6b877bf17",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-09.zip",
+   "sha256": "065b2d4964c6a164634b23f6b3fefbb7b72f46d5dea1b65ecc595611aecfc544",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-10.zip",
+   "sha256": "4f2af9319386d1297be6cc87c8826368666ecc2b53c5201bf90c6787519b2f7a",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-11.zip",
+   "sha256": "c8466fa31aa1cce330f0b533a5d2f16218bd5428514a35114ac6614d71416ad9",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2021-12.zip",
+   "sha256": "0e49d238c2f1ce90019f9e410c50ad98fb63a4c05c7a7a1e8ee19f9f6d409abe",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2022-01.zip",
+   "sha256": "cff5ccd0ff4253569cf1e87e561422919255e752e53cb6a88db10b2b1057e0b9",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2022-02.zip",
+   "sha256": "2535a6ee4526a75ca89ce35e0177aa6a2f4872e2762f39582c900919bda1a54f",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2022-03.zip",
+   "sha256": "0b528b921434db0fa3c4e9938d9bf06e6a6a9210ca43c1bd3c667e2861ea8537",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2022-04.zip",
+   "sha256": "c9828ee91d5a663b63ce0127300255e2c7ccd6218efc1a8923084b5d0827cbeb",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2022-05.zip",
+   "sha256": "850cc5387dfa2dd90674426798a816f559a2f1e88c042bd006c1b5ba991c29d3",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2022-06.zip",
+   "sha256": "b4331df72db96b08a369a7e46ace2a7f78a37b4f11dd786dd3322ef54cad2208",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2022-07.zip",
+   "sha256": "d1a45929817f16a42b1edc3ccab9cd0eafb71549019e740e460a8292e771aad8",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2022-08.zip",
+   "sha256": "719e71baa3516d44a10cac990d9cbe610af6d95ab21004fe5b7577cbf2882f98",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2022-09.zip",
+   "sha256": "53adaae4f1ebf4cb39caf8ff494b18e1725afa7a146f0aaaa4ca957e4abcdeef",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-03.zip",
+   "sha256": "531af60d212c8ef114340f8a216aa7ae0d9370531bcda679cdeaf305f744ccd6",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-04.zip",
+   "sha256": "9eaaeda2e49f8a1de4c02f6ec54f2f9e958549123c3174b250c701991a418d0a",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-05.zip",
+   "sha256": "0c14d3f59cf158c45cd6225ea71888da3b55cb49acd47e1807771031b007a381",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-06.zip",
+   "sha256": "e85d59b85bc11ee04b31fdd06895ae000a964c3e9884ff8076aa81b20f06de15",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-07.zip",
+   "sha256": "0545adfd84c117455828e17d5dba1d5d5fbe999cf0d994128ec132834a80bbb6",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-08.zip",
+   "sha256": "11644905cc37c981c97fe8503a4ca2c739d683715c81505260d487fe568ccc34",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-09.zip",
+   "sha256": "f89fd65b10fd58c8efbb48102dd497cfdcf31e07f2340fa579acbc57f4cb3324",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-10.zip",
+   "sha256": "079281097745343574ecf4c7c784a8dd13196d403d9de8d10b219b19f733ff92",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-11.zip",
+   "sha256": "23ac0c1447343bf048457e0aa3be58ab879f064794f406b3e1518bd54bfb75f7",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2023-12.zip",
+   "sha256": "5e688234a77534bc270f94b84e41bdd06d9ded46bca5b3b53f145d4a732c4afa",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-01.zip",
+   "sha256": "7b507c01d0764e6e56d7dfbd36b3dd24ec759bb2f0bf4275e7420cc6d68a0dc7",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-02.zip",
+   "sha256": "986cac48adb239c1ce0e61de25c7ae68c41d760159463832e0a6cf5fca083e0c",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-03.zip",
+   "sha256": "833e6605699aed249d0769543f56ca5733286821b3273a5249b2b2d26b20885f",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-04.zip",
+   "sha256": "dd741866b20c89c32897d24fa12f18e07c0a5921184836d458b425432f4a7748",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-05.zip",
+   "sha256": "1a097fd1681bb381ff6f1aaa0e40a4b408c225e09caa680a5627f28e9e22d119",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-06.zip",
+   "sha256": "17f1c09d3005b87d7e06fe233c8a57aaf508d24519bcd98ff139ed69a8c0bb84",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-07.zip",
+   "sha256": "7d4c444e16dfbe061be717ca3d9b978a6c4b732dc2751f806a5f6265fc6c3fbc",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-08.zip",
+   "sha256": "2faf143f14e868678e948b11357688401c17e5746082d2a7fc7117053e7bfcb3",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-09.zip",
+   "sha256": "0b33f74f63665c0cd431323e5d09324812b6533200c883e8cdf83a9d8ceb69fa",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-10.zip",
+   "sha256": "e646946372204628d1cada77545ea4707ed7a16b3de76d3d9937a7b23433c023",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-11.zip",
+   "sha256": "0a4932f99301e40642427727b906e8b69700e913ec3d3f53e65be8029b746628",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2024-12.zip",
+   "sha256": "463d3415f59a5c5d342485ac545afd8837bf3d44037ba827558906983e5323c0",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-01.zip",
+   "sha256": "935ec6b95e2e4ff3ae6ffe2faf1ca14105df95959bc8ad9e465fd546b1d98e5c",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-02.zip",
+   "sha256": "fe38413bea753bc1557a08a104fb0ab8642f555a513d3dbc8a2fe35ff8110207",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-03.zip",
+   "sha256": "cfaf0605e090465e7ef414ef19df76c57ca65d71a60c2ac0a23e64a210502f09",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-04.zip",
+   "sha256": "882b55339d39537f13a14b23ded81f0cc010608f47aa237f7a95f012e3492348",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-05.zip",
+   "sha256": "3afa499c9e41ee3899cf1dccf6f8e0945b850cd7987d4fd3260f7eba96abeb06",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-06.zip",
+   "sha256": "37f75a5717311047af8b1acaf38aedd7d19d7dc712e1b7cf095d3ff9be98bfe8",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-07.zip",
+   "sha256": "4c8dc27522c8762f619ce63ee09907e2b081f6a4f18e3f39fff30c9d1433052e",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-08.zip",
+   "sha256": "2cd9fbb7b6cf2caafdd4b44260068acf92740549a769dcaa59b91df42b9669a2",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-09.zip",
+   "sha256": "5f8bb66492884f0c67a75e8dfbff37b46c9a22eb1c4a9a8db9968b2f226d3b68",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-10.zip",
+   "sha256": "404d54db75344cb9361fa200b21e356a37a5c7f413421e889c7dabd132e618e6",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-11.zip",
+   "sha256": "c8f052fecb3455572356d9d5498e487c0d582b099e8cd46e2b9dad7a6dcc556c",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2025-12.zip",
+   "sha256": "3cf410277ed796dd7188c1969c351cfbb866b392c0337a6da3a5bb44732699ed",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-01.zip",
+   "sha256": "4cc8a187dc1bd0bdc3d015d9334d88895426c8e9f513f29abdece4b701e8dd3e",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-02.zip",
+   "sha256": "08fbf4c1f8f45fd473aa17eb6d863f0d7ad9364311874ad7b2a311dc52d103ca",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-03.zip",
+   "sha256": "da83fd3b30e62182c2986271cb31d538a526127b7e019cab58cb72a6cc225e9a",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-04.zip",
+   "sha256": "ca436019940ef4ebbae4a841ca965838bcd1a64eed491c7f34b75d1c737bec59",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-05.zip",
+   "sha256": "beb915f1669d84f931c369600e6d7e2366eb2fb55b4dfbb3b10a1e2516bfcc04",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-06.zip",
+   "sha256": "4e6d629fafb0d29c134c4dcf95ba1367e7e8f643732e4e980137d86cd02083bd",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-07.zip",
+   "sha256": "50a7153894af1c5457484e8f57399d824333ce11daa47345eb16016647753bb6",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-08.zip",
+   "sha256": "f0b38140abd589db8bd7fd7dfdbb9ce76f7165453ba70aaf3cfdd3e239c4a4dc",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-09.zip",
+   "sha256": "0685329e9c246e996f14f3af1733fe3c38fc2f130a6d8cddf503f65ad100e15b",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-10.zip",
+   "sha256": "73c557766aee97c9db7617693cc8487571c67a42713ed35f5e7afdcc92305763",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDCUSDT-1m-2026-11.zip",
+   "sha256": "24c66e4762dae33b6b9504bd6ee4753eda7f39aed8651cfac3dd23b5b4b54e8c",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2019-09.zip",
+   "sha256": "0ff672fc4c1bcb302dec9fe499c50d02dd3c5e2770e6c72903e7b45f7e081a09",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2019-10.zip",
+   "sha256": "c9792c0c6c100d2115626ea47fa91c7a90c5e22d4e531a23aa8474fdca673019",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2019-11.zip",
+   "sha256": "97bba14403e7de478aa958ae445305c18d65238b450363b6334580b3b5ac7204",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2019-12.zip",
+   "sha256": "9d1c88df939281ba588c31bad6290bcd18e14105642f4865beda543e171204a4",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-01.zip",
+   "sha256": "0a5a2253b3e0a2b40e8b1572ba57d441e406e4a0717cc903b69675050968829c",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-02.zip",
+   "sha256": "86213050bf66ffb70a4f69e3c2e0034f4d2a61e62f6870ca207e7479f7301f86",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-03.zip",
+   "sha256": "f32f180222007a0eb4038cb163557d2f4589f02180c472aa760335f41ce19646",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-04.zip",
+   "sha256": "937c480b12b2d70cfeaffdc000987fac3973f5f26774375d0437b31d5f23c0ea",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-05.zip",
+   "sha256": "b9b2acfa67fcf71ef8ec1c7739510e3755dbd864febd45d39ec02c7ca4e2380b",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-06.zip",
+   "sha256": "c54332a4e9d12fd0ca2ca2de1a8cb3198e8b3611ad66588667217d94a228c1b3",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-07.zip",
+   "sha256": "e3eb0652acae4b67291816c7d595ced0c6a51984ff5f211f2797b5bcf70fa5af",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-08.zip",
+   "sha256": "55e544e3292a7f2ab6103abd719051ff56a9e0f938053c4b303050138e2a1aa0",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-09.zip",
+   "sha256": "46b16b742b2ef3193a7a6da77dbbba6b94b0c66e0ff931ab0d03c09402e33356",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-10.zip",
+   "sha256": "684c2ccd0adcf2aa9e33f477d9b85bf52b92282277ff209cc9845cadee4f234b",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-11.zip",
+   "sha256": "93d84acdfb21e4779502a5b19b8ce552b42207edc832c3cb145c3745580c1d68",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2020-12.zip",
+   "sha256": "0ed982bc7eacd48223cda56f9485f095260b3caf233d755464a453f71e32113e",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-01.zip",
+   "sha256": "68149993a77df1a133211611a1b66390fb5659f3d8c711f6598ddcac4220c579",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-02.zip",
+   "sha256": "3911b9cff1d574b5a8795e2069e57af39e65e2330a909e42527caf85518cf74c",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-03.zip",
+   "sha256": "cfc8c5315360adf4e9f00029564cd5fb3c326125087a85ca0a34317165be649b",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-04.zip",
+   "sha256": "fa4384618c57e4e66dc3dc9539f4c6c73c10fe38aad3de3b31a0e2f716da2788",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-05.zip",
+   "sha256": "f8c19e9799c0e1ad65ee9a26a3c83a45af4700a4fab68f62a3bc62aa1fca7e31",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-06.zip",
+   "sha256": "76b69802d203a97aa5ad8488fc0ad3a327ca032c3d3baab6dd5941bfc3facda8",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-07.zip",
+   "sha256": "1fae4f1dfaa233d6fe8b651c2edd604420614085f02c39d0f45d58b85ab76cd2",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-08.zip",
+   "sha256": "22897059d56d7c6d4732cf0b9b4d6f3f7d5da78303bbbd0e8939e2eed3d845bc",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-09.zip",
+   "sha256": "68041fbe900c44b593c6faade4feb0bc003f7f7abb22831f2065d4b9bea2cdbc",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-10.zip",
+   "sha256": "989396e1279d62c306f93f6c232510ad2c9c62e4264626222e976cd3e4b9cfd5",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-11.zip",
+   "sha256": "1640ea9a88512ba97751683c3f52eff0fae549e66117b7870fd236d9f3c8f54b",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2021-12.zip",
+   "sha256": "61a452e7fb7e8a4623d9b34fdd558e8e90badaab8cceb4de24626d5486d44312",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-01.zip",
+   "sha256": "5671398d93df271fb04107f47ebc3afce718cd0026fbaa6423a5c4592684a034",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-02.zip",
+   "sha256": "64d0eaf2164fb9856725082735ede7ad7c96e0f9e9f1f5cc12af4151c5abc87f",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-03.zip",
+   "sha256": "25242c6c3db5c6d1c1a2e862a59d120176173a23db761594cf5cd2170c2dffae",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-04.zip",
+   "sha256": "4fe9ece6a551744e3a115cc15d0fa7ce74086137102756589502f16ab357396f",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-05.zip",
+   "sha256": "025790222bd90109c9d2c6ea10d0a6022c4a371e89d20c1c40d199caf5fe712e",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-06.zip",
+   "sha256": "6a9dade1c226c55b57ee4cd02d19990465186bddded1e1bdcbb357753d5a037f",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-07.zip",
+   "sha256": "ba146b80fcdd98a13bdcb08583eea6c5fc6beabe2179a87fe221960729fd6bfc",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-08.zip",
+   "sha256": "b00baa000b52aab5ae43a49e083f4eafc269e068e31d3a2326da97a587f10772",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-09.zip",
+   "sha256": "0f05459f90a79a63a5434f7014175fe2f1b09a5b0120350fff27f543d448c390",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-10.zip",
+   "sha256": "9bbd8abf936c6330b33fc5222eecb259821a9b305bba862f09adc9205487fb0b",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-11.zip",
+   "sha256": "f43122e44b1eab8c3cd1fcb03f4b073ee09f84ab987f119815d69dc450ac8a11",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2022-12.zip",
+   "sha256": "27496bd6fbdf158c88558b35bb8e37efb6d11377404e18432159be396981e48e",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-01.zip",
+   "sha256": "e099eba3c18f5098d033912624c430b7af32360445c58160c11305dd09aa428b",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-02.zip",
+   "sha256": "8d078d5f751de5dfa92f411a732c8a26036439aefc50b592b13c405987afa32b",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-03.zip",
+   "sha256": "8845a5f2cca807622d3af5c45c17ac452771fdb4c7f05f4a09397cb4ffaf14a6",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-04.zip",
+   "sha256": "6daf7259dba9ad178764480fafeccc75b4a154005b9a98a5c05ecc9e15138db4",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-05.zip",
+   "sha256": "44ac89770ea417e2f3bcdca291d1720c7268b8f1d6184d2f84fc778b796fc632",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-06.zip",
+   "sha256": "8f420eb4e194db97282cb7ac86f40dafd102bba464b37d380abd099f21ced059",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-07.zip",
+   "sha256": "c913d9eb94e2a3ae75d4df8fc19b602229a0b7dcfbcb1ab8c488c4c4b1d3285e",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-08.zip",
+   "sha256": "076f16dc619ae11bc18c201389cbd1e20542a745bdf7199b1d6a9a9a5f5bccb0",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-09.zip",
+   "sha256": "5694082d49aef7e048d722e981cff095058608f8340ebe973df778fb8c7062f2",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-10.zip",
+   "sha256": "0326e6b26bea19b803e8be3c425c690ae4e1bc7b8e06a8f5ed42c1ec24b1cb79",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-11.zip",
+   "sha256": "e865461be4fa82da1726d1d8572fdceefc0cd9a4657cf7464a8db849579a44da",
+   "checksum_ok": true
+  },
+  {
+   "file": "BUSDUSDT-1m-2023-12.zip",
+   "sha256": "27b95217d1f54a4a6480005260073106f0333d11b149585761b87bf951b545bd",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2018-12.zip",
+   "sha256": "11b16d6e4891bccef47dbcc2cc9f4af1269b620a8f6bb1dd073f5c7f3d349dfd",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-01.zip",
+   "sha256": "822f205ec1b5559c672b066893441c854f9fab5075f79eabb3db8b16ab56d65b",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-02.zip",
+   "sha256": "e8cbde124e6b55b28ae3685a2c692d4054e832fc0a19269724a4225685c40e82",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-03.zip",
+   "sha256": "b10bba23d4f900986dc40629ee69391f2f093eece10d9b9af83a6a43dca5d487",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-04.zip",
+   "sha256": "fa24504c7918f0eb47fa37e65c38d2fc21ae4de11c81f93255cd8e81ccea8e7a",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-05.zip",
+   "sha256": "e506684399579b542be8dc49ec1ed1ff636ef60d5d41d88a1d30390a32bd0505",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-06.zip",
+   "sha256": "78de40ec58adc8e272fa1c35ee1b28d894b0f99e15d903b7827f12e5ceea90ad",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-07.zip",
+   "sha256": "94f90314fce392ee34b03821a687b824b5f25da5b5d239b4e2045e41ca547749",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-08.zip",
+   "sha256": "820ecac26cc1305eceb83067d5bf654369d25b375b86378bc5b6f317390080d1",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-09.zip",
+   "sha256": "6c5a29a919ed7f9bb5e6927a457ad7658a6d8edab82e8d0df685d830e6dcfd37",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-10.zip",
+   "sha256": "821bcd87035cdc07120dd5f7847ccd0f924261a7c06d0a585817db18a3cc9330",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-11.zip",
+   "sha256": "e770af241396e4caced1d2a3b52eba417867a4889b613dbc5a34475d3737c47f",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2019-12.zip",
+   "sha256": "c7cacf09cf8720853ded47443e98c689a147fb7b8606090ddec2f835d4ca9387",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-01.zip",
+   "sha256": "dc8d297ff493989329876854e4e3d53710532531bdf7ed0f0ea9ad48dfba4768",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-02.zip",
+   "sha256": "0adadcafad0ffb1dab47c437c26c1e532569478415edb51fcd6c239ea86890d3",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-03.zip",
+   "sha256": "19f9c14dd7d982e7427f57837737ddfe232ff1fb843ab70674dc25f245e375aa",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-04.zip",
+   "sha256": "62bc48567a344d8f0ba8e3bcc7acfb0e8f7c18c34e87a7c431790abb5ca4ac02",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-05.zip",
+   "sha256": "aa2d829e8ff238ce9fa9cc8d4e7278ee409062c9a204d12a5a865858e233819e",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-06.zip",
+   "sha256": "739f4c4a7713e5462d4141973907a4b018e388c5379b1b7a1abbba6f0dcabc1f",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-07.zip",
+   "sha256": "c2d33b7839d1baa113016a0c46ace8e8454f44df1658d751acb4ac6ac626d1e9",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-08.zip",
+   "sha256": "eca5d38b6b4dcd961d65aa7e36190687c517a28639aab3d7dda43c63941e5cce",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-09.zip",
+   "sha256": "b6f25a18ff11bfcb1a5a4137e65bfd9c4ccdadb51fe22e37f91649212bd9ae2b",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-10.zip",
+   "sha256": "df2635ab99ce5aded6716d59e66a8bfc0d0dc82e35ca2e60857173a9c3290840",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-11.zip",
+   "sha256": "abbf9857a31a1025b6988b0c622bb47b3c81affe1a20693968dcda32064c4b2c",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2020-12.zip",
+   "sha256": "efdaed9a4411548f1600070dddb4d131928adf2ac447c11bcb47f1152ef88893",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-01.zip",
+   "sha256": "5e423708976fa3ba4b10fc44081d93c627be359a0204939d8364dceaabdce35a",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-02.zip",
+   "sha256": "a48b6dd3686be20379ad8df83dcb6b6ce803318a23751f121d1822c7b1fcb2ff",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-03.zip",
+   "sha256": "d315876870c6a5c678eb8d881a5d6a179e903be7d4dad31827277103f6ee5814",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-04.zip",
+   "sha256": "edd4a07eb511bbf4db8d2f3d511a10a7ee6161790547db8757f22a69dc0856e5",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-05.zip",
+   "sha256": "4ab265cf118694e3760d249b9e601a4e7a3f3e426abe76acb74b51065515d952",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-06.zip",
+   "sha256": "a8ad69247890c5afd5534ce569672f7cfef47bebdbafe1208122fea3daaf406c",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-07.zip",
+   "sha256": "e9548ce27fd6024978992507af7a79993ee0a77ec15eae4bfaa723f2738a7d39",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-08.zip",
+   "sha256": "21459f326dd0f57ef473c8ae6cca6ce845427c382ca561a1ff8cb3eb42685789",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-09.zip",
+   "sha256": "98c766280b5256a9fc1dec1f90fc46e6b49737c9a4f7a93be4eb284d6ae6287c",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-10.zip",
+   "sha256": "31ff72db3604b02a27e4114ca99007a5af070007b7e38133fe1479092ee7ac39",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-11.zip",
+   "sha256": "8c2ed3c28a4320397394d5d59441578945ca6ba4c20bcdf2aec6296d0c56024f",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2021-12.zip",
+   "sha256": "1c5263f9b944385b6727650482460a47470f4b4fa31d5016b9130fdabe59922c",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2022-01.zip",
+   "sha256": "5a90051bcbcb85bebe919d9954627e208e858950e15d553e038fff4e76f0cf0b",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2022-02.zip",
+   "sha256": "c88dcc2a22f9a62e954e6de961a28e878f7e9b6d6044749b8451f3201f2cdba5",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2022-03.zip",
+   "sha256": "5ad6206bea3b1d4634ffc692b8558f55e5294c346ec918431f4cbd782a3e6bb2",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2022-04.zip",
+   "sha256": "f8878db8ad3ef558b8f41764aefc731c90afa3c9737571c361e52a24c8e6db83",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2022-05.zip",
+   "sha256": "4c17512fd0db4578e2ce58f88dc7e426743a1baff33cf3a9f046b1cc3f18d0ea",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2022-06.zip",
+   "sha256": "b5c5006f80798b527a9270d768eb7321bc4e3bcf71ee9ada03a3969d2ae72eb7",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2022-07.zip",
+   "sha256": "5f1e95f0f807bb8f9af0ef51b1783f7d5aa984343e0d072458348fa422731fa4",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2022-08.zip",
+   "sha256": "18cc7f8c0a2cda464006c716376cfbf9e4876390686e55c2c6c532561e780902",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2022-09.zip",
+   "sha256": "a8d62599d636ce1f71e5db8207861caa124906a984016e4a0707d6449f05ad44",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-03.zip",
+   "sha256": "f7e6b067109ab65b6866959f7d2d9b581e4d0023c6a0ae4666116f7cbb80de3a",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-04.zip",
+   "sha256": "5b01a236a46b304df258105e97b2405b990540cfe8c244d68f5ad4c727e0ea0a",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-05.zip",
+   "sha256": "1c0823f40a9726ee918a9becf09be8e6dacc30c42d306aaa4268c1823330a9c8",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-06.zip",
+   "sha256": "9049ac9752965a54cbe76814479506f0835c5c6a45edf386d68459c88a4e6b15",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-07.zip",
+   "sha256": "5a8db084d66c1c0b79c303ecc069b4a4b2fe90b49aa4f2dbea7c2ea344ccced5",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-08.zip",
+   "sha256": "9aa27b039cfeaa02e0cb8a7dd766242efe29e78e9945e94097f382909087f34b",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-09.zip",
+   "sha256": "dfb8b0a79822e90cc8cec31e073e44b7a62a52fdb4bb9e36ccc716184ad8d98c",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-10.zip",
+   "sha256": "0be7611dce9dd56bb3832dddbd638ff8ba3821f5cf011c22df921278e60351fe",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-11.zip",
+   "sha256": "e013942684380d7270ecf57074192b9d8b1b83decc2fdcf0231a01bf1fb4388a",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2023-12.zip",
+   "sha256": "29a453e223de18c9adfc4f692eaeff9a71d8a37cf05dc9ee9347f777dc05df89",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-01.zip",
+   "sha256": "d12da537d0efb0c8247d401366b685ed283d5769cdfd10003e4de03f9474974e",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-02.zip",
+   "sha256": "e58abff2d7d4d2ec34c6b0100d6de2c45e52c32e0017e84707d63d2c265f3f96",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-03.zip",
+   "sha256": "633955c90910d1537412f71ea0991dd6cdf81b3d8cee0d49e7037ce9568a36b2",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-04.zip",
+   "sha256": "9b5f1914f9c55030d2b8e3e887841d71c02c9bf9ecf45e04c3024c7710ce09da",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-05.zip",
+   "sha256": "b61dec64d0bd08580946fed69c8bdb1900a665a4ea6e0ed0719b5228d780e215",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-06.zip",
+   "sha256": "99e3fefda20b46477eaff10cc6ceddd5a7df4593fe4eb84c4747d653de231fbd",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-07.zip",
+   "sha256": "4a3b347bc7916a8257f12f4eb1c6d6145d4ecbbe46fedff28e750f75d342f15c",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-08.zip",
+   "sha256": "964195bff707a9c67c93ec2f16be040eadd4e564e600b497bfe159e06a43d596",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-09.zip",
+   "sha256": "2fecdacd86e9911df253050d91a3bd733328cc1565796cc941844a8717348ec6",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-10.zip",
+   "sha256": "3750ab39f93771b7dead2e3f2dc38ceda11129a7009b0013360bad65e43e2754",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-11.zip",
+   "sha256": "3d1af5983c77e388ca8bb287397fdae5ee353979d556ca1b5f1a8e2dd90911e7",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2024-12.zip",
+   "sha256": "daa3d4d9521560a57e342546ed022a1a40d289fc559befe7b54fa04cc74e1695",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-01.zip",
+   "sha256": "96abc3dd84e4ac6adbb82687023a7dba9f6ec3aed432b8fd9bb4775da9f7312d",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-02.zip",
+   "sha256": "71b092a16703c0a33f57196a410c7a27c89add1ff3038d22abe3ccba9e96cec8",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-03.zip",
+   "sha256": "6d761a147d26fcb92b71cb09569b99bd09f639698f31b506af9eedb37829ad58",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-04.zip",
+   "sha256": "e06bcd97ec1fda7b7c9ead4b6ce71f33b2e45e3443fd04694e6729c658942e15",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-05.zip",
+   "sha256": "239491744e33d149ef6f02b5eb2bea07925ec0471d130fae7c2fa654d1a75773",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-06.zip",
+   "sha256": "cb68d37f2b8ffa90c4ddcb78d17256d7d0c86c6f88a08c110019d446abf69303",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-07.zip",
+   "sha256": "664de16c2decd75b10e1e44e8da0b585d3473e25bc9526791a655d3f7d2f7e47",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-08.zip",
+   "sha256": "5cc5793c156057f216e2fb4f68d72d48315df241237c03e1596ac4740fc61ea3",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-09.zip",
+   "sha256": "7fab9e847f5951363deb7caa73509883ca586cfc5ac7c04f4b2a906f1d77ed2a",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-10.zip",
+   "sha256": "c0b7293ed04d20a705b8df1e6cab740608d669251f6545d391cc39ae56a39ab2",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-11.zip",
+   "sha256": "4ecf5a94e6065763f664a9f327cc2fbcfcf667d27d3cc9ca563c16c7a7755d56",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2025-12.zip",
+   "sha256": "29755c5a7e088350dc9dcc14f6dc5d3ebaa42d85794ea16f5c4e301593797c5b",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-01.zip",
+   "sha256": "6b1394d65c1a56802ade1e2fd69e4af6fc7efa79462c82b2c0cf3c31ab6878c4",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-02.zip",
+   "sha256": "4d281d48da679525a08cf2c06d77b0092bb371cc0e6e3f64862ca88ca109c2a2",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-03.zip",
+   "sha256": "0f8a75f4393c6dd192c3ded04e10f9b98f572530a3d32f85fa486f0546499107",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-04.zip",
+   "sha256": "432e6d58f3358a1a1bac473c842dd80faa36aeebaaa76bd515fde3beee7b86d6",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-05.zip",
+   "sha256": "340abe05897c2e9ed534ae9f5eb7d887a27365f7f9bdb2e7f57e9c8e56eb7589",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-06.zip",
+   "sha256": "a76cbc196c0e048674be4b13feb9d06f8cf69b5c366ae646a5a5a23bbf5f101e",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-07.zip",
+   "sha256": "14ec1cce506726c0da214e9057f0639cc27c068d1949152af232e1fbce74b264",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-08.zip",
+   "sha256": "901eb137366bbc4a3299564782ae4701cd3fa2036f902e0e48a8cebf9f3bf6ab",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-09.zip",
+   "sha256": "8b2712e85ca9adbcc0730595b0444709d982c7dac1535f8f2679be24b8333286",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-10.zip",
+   "sha256": "490177968da350be1be4573c2036f1b98072ccb89aab5ea978b26021efbac3f2",
+   "checksum_ok": true
+  },
+  {
+   "file": "TUSDUSDT-1m-2026-11.zip",
+   "sha256": "d68dd1bf4a8cd9c22fa3b6a201c439c3b535949e633aa28910f8c44d7d6b4c49",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2021-09.zip",
+   "sha256": "20ed95de398df3fd441068c24a0259b80eebb5ee562c882edf6eb53f27058190",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2021-10.zip",
+   "sha256": "dce117ae5e0fc65aea0348f5af67e40a117440209676496d65c259ad2040a996",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2021-11.zip",
+   "sha256": "36d6745b422071773a7fb0bf790a877021fd45a0f5bc3ce310f0b50e65496e12",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2021-12.zip",
+   "sha256": "b6c0f97309f7525d460af102a94074e523f0ac5f85e6d1db4776c03fa829b03b",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2022-01.zip",
+   "sha256": "1e9dccd294097965a089b214e998248623eaef9e5582942bcf724b93fbc3c976",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2022-02.zip",
+   "sha256": "073cc17c11bb6b35bf44573f02acb2840ad23e47e19677f9499faeb43b3865f2",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2022-03.zip",
+   "sha256": "94f0d160d5c8e9b8494a67afbe68130b649796151e59e51b9774cc42e663cba8",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2022-04.zip",
+   "sha256": "36d80445632addf2497d6f5cb932df9fc0c6eb6ab111edd47f5399e5d3e38871",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2022-05.zip",
+   "sha256": "e275cbd13930b91f211ce026a9620ef8d3140953695d84a90134c45e2cfe3753",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2022-06.zip",
+   "sha256": "0a7db7905e865df5b7510170518d28e76389db9f53ce8b247d9b1922210f3a2d",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2022-07.zip",
+   "sha256": "91da0e025dc15ab5782b61566cccb1e08223daf44f8c5daa43da510d0ce8483c",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2022-08.zip",
+   "sha256": "55a22a109797e74e190330ee8f2fea5673b327f1aa2bfb07fbac0158ba671671",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2022-09.zip",
+   "sha256": "e928feeb30ebbd2aafe43574f9bf8be2a89cffbfb9cde51565b2499439d0bc34",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-03.zip",
+   "sha256": "ca54f118beebb793177c5b9593f1a3404b8d08aac13cab3b8ce5d0633c1c82b9",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-04.zip",
+   "sha256": "d5b7299ef444247f5461eef187ad2653e32c9c0e35e601ee2eeb43a5d7390ed0",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-05.zip",
+   "sha256": "94ededd2180385b4159e4b83026db780b39ccb558a1d9e6ce65c86e401e0f2b0",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-06.zip",
+   "sha256": "f807cb55749ba9a73a8ed5f68bbf3b9bed4de8ce17c7a6a2993a43632015de4b",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-07.zip",
+   "sha256": "d11be4a6174efee820bc0ac9ede335c2ccbbcd064fe47442b9feaa9a1e76f4df",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-08.zip",
+   "sha256": "52b89e1d42336612821555ef9843d3f0cab30646ee98188e93c8795473defe30",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-09.zip",
+   "sha256": "ae1efb77fe09e4a6478983ac6b425e9997c5f615e910b91f3c36d1f7a20b7b02",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-10.zip",
+   "sha256": "2df497348251f68334e8da03eca56880b365b9ef643e68592e60c7be5c48a7f3",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-11.zip",
+   "sha256": "8414ab9006b6d002372a2c10dc6cd60520e99836e97f228edd39d2ffaf333a0e",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2023-12.zip",
+   "sha256": "665a38f330776656a240cf2437b4efae3f205518f57767c49bf55b57304dce71",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-01.zip",
+   "sha256": "f0a08571659c39644a99c29cc8b3d2a5b2904acd1b32d3fe519da3d82394fbc7",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-02.zip",
+   "sha256": "3dff109f9b482b884bedcf9780ed59f3488db3507c17e2815384796a64870e0a",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-03.zip",
+   "sha256": "45d42e21fa8be0a80340086d14521ac0e9446132ea3fed631ed91771f16eedbd",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-04.zip",
+   "sha256": "18e706792a95936ff9bf7aeb1b4ba1c3fdc1eec832203ae7f294d0d45b7a0188",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-05.zip",
+   "sha256": "19a9a19b2428076338039133ba07b414f108f679973b34e0b70281deb6907d99",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-06.zip",
+   "sha256": "248f5f25d7663051d15318493d284649d0e1bd203ceb474afe3d3541b91807c5",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-07.zip",
+   "sha256": "3c7a76f59ee8faf2f060b2f3c8628ba1d79b7c134c98a0885030d48559e05ddd",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-08.zip",
+   "sha256": "d0bb3f22ed1e583f4f772e39ed7ea319fece5a7239a7a659667d958f05117280",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-09.zip",
+   "sha256": "07f82cf1749d8daf48ef3a6019c5baade035e738e54e92ab3f3fc03bbd07ab2c",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-10.zip",
+   "sha256": "e863f261f81ffc9e766a8ae414fe8289a33d80b5459d9fed098ac26d5b216a71",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-11.zip",
+   "sha256": "9a094b7f1175446ac74053fffbe021a6c00518ec0c12f445a04e34377fe70cd6",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2024-12.zip",
+   "sha256": "4de40518c8d8de05153ee7a3f5bd67200d5c217b49d90d89a7366a8caeea7035",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-01.zip",
+   "sha256": "e788f76a9571022ee4b9f09517a6ba4fd25e2144b602746c978d1e5f835d6bfa",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-02.zip",
+   "sha256": "853d26a3b30185d7d193e28bf31c6c9a37c9dad1ff36a7d805a031f11e788fe7",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-03.zip",
+   "sha256": "1f72e298d4c39339e5e16b8019ee078a7bd989e2460e724b334d25f4efb5ff18",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-04.zip",
+   "sha256": "9b5c8dc0ec2a9070386be71ae94fcf875e0c4a5771cf9074cc5684d32c4afb7a",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-05.zip",
+   "sha256": "da6ca962f9020a826959f6c10ecb1b43f896045e058f705a41dccf30f12f1c34",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-06.zip",
+   "sha256": "00f8e9dd38ab5d8a56e83cf5cd2469f8d1cb77c38b8d8ed8189d8561bc6a19f4",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-07.zip",
+   "sha256": "28ab5880247e8da99732dda87762371d9d1b7e139b6afa6165ab7eedcb21e63a",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-08.zip",
+   "sha256": "4c28a7903b4fa1eb08cac1fd8c12b937f80af657b35642b15e487768152587ce",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-09.zip",
+   "sha256": "d834b6b98cf7a14523b9d454219ef8f84ca67fe2b26d7e742e238962c432c0cc",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-10.zip",
+   "sha256": "c275258229ab96d87cb4609942de01e6f79917e0eab4d9357e2d4196124ae64e",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-11.zip",
+   "sha256": "cf513ceeb7f475a4283b29bb2f51e7781be3093730c3632bce46eff249c091bc",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2025-12.zip",
+   "sha256": "95ffce78dc416d81175a3e4ea062ab3acef3642a0a34896fcb5dc99d1a29a395",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2026-01.zip",
+   "sha256": "928e3de4e82ecc03c10cc191c1bceade31d56a8c5eff13e29de63fce8c99762c",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2026-02.zip",
+   "sha256": "b5944acda02f85ffbf6792f2f151ee5065f749131dbde76650429c91c7a8dd70",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2026-03.zip",
+   "sha256": "6955afea2f1163c4ae13de3f07f09e8b889079273c8a552553abf5b65bc6337a",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2026-04.zip",
+   "sha256": "c8a76079d11503857e6e75b50d790c643596e66e16d9460abe536d59c11a77b5",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2026-05.zip",
+   "sha256": "4ed34cb502be49d63e15c6c04f05580332046befb2bbd0e7e1e16c58e84b38ed",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2026-06.zip",
+   "sha256": "6a34d87f09a47bec26aae6aafb078d397637676c63f5923469754c9aab42c727",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2026-07.zip",
+   "sha256": "736ec292168dafb9aa5de1dd82c033cd484a0c14b1558e7dd63f38dfed07561e",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2026-08.zip",
+   "sha256": "9aaa6558c3910c80fdd6b38ba094c7204c027723d8689950c5a3760c17dff8fc",
+   "checksum_ok": true
+  },
+  {
+   "file": "USDPUSDT-1m-2026-09.zip",
+   "sha256": "5d0c0c8b82b2261056af685ff9dc6e1e081ff259ecbb80c5ae3056d405947fcf",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2018-12.zip",
+   "sha256": "08548e34847699ca18b99bba741de99f473213d32d5f58418258d4ec308bce00",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-01.zip",
+   "sha256": "f362343102549963b6f31cdcdf78981833cf6c4522d0cb8b42073d431b14f80c",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-02.zip",
+   "sha256": "3d7497ee21173824eb1b4d0327fcce12a94bcc5bb613b2e364b0c3f488072452",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-03.zip",
+   "sha256": "c3dbf1ffc7f836411a6b38a97913b66e7bd48ba19da03bc414ebfed631883068",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-04.zip",
+   "sha256": "f8791025733f7dec4d49e6b4e8b143b062d9d2fe4cbf35f0660de07401694c00",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-05.zip",
+   "sha256": "609c173fa9c419db52bad77ed40113adc4dbbb3813b7f001a4d4bf7e984d8f7f",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-06.zip",
+   "sha256": "ba1390a90795f2e5eb1460063f8222cf4c3ce9fcffb10eccdadb1af910b8c565",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-07.zip",
+   "sha256": "7c4f3dd49b3738eda0de01165a799a25e5f657ef2b2e69583cabbcd9d45c8836",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-08.zip",
+   "sha256": "3d79f292199c1c8025b78fd9129a8e30be56d9a9f45392b99b1a57d75976abed",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-09.zip",
+   "sha256": "2381a5637ca932c25ccbdabb85717c94b6eb86359f2d97e9ed2c54d3cb45e6ee",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-10.zip",
+   "sha256": "d172ab839fffed62bb6ecad5a2a5bf4edfebc3cdba7dfcfd3b201b8df8a40299",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-11.zip",
+   "sha256": "2eaa71f3d84de56d339d1b8f80be549857cd93a391a48e58f1e4b7f911dbbed9",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2019-12.zip",
+   "sha256": "55d01ff9c8969227e50ed991ccbf4722263e1ed9e14a5ae5bfd6d1f97c17b5d5",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-01.zip",
+   "sha256": "d299e6fa9718d95568d6cac4c00bcc3fd67b430c37c1efdfc1c4f9fdab0bc6ec",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-02.zip",
+   "sha256": "3ef82e58660e5fe0f5c23c5577fe2b64fa57c5d53b8ffccef2be00286ba7e2c6",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-03.zip",
+   "sha256": "d1575506328f7d4d39511e6ceee4ca2130598f4b8856881a2fa02ee8758ab3b3",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-04.zip",
+   "sha256": "4c2e0e50d25570798db1be04cb9d6dcff5c553e03a097567b3c62fcd3eec2995",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-05.zip",
+   "sha256": "85051dbb08c54da4d480136405677bee97c95522fdee267c17d975b292f63bb4",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-06.zip",
+   "sha256": "bb8aeb5c5a967829ed20f3d306aade5e4650ae2726640aba5e664fe9281921ca",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-07.zip",
+   "sha256": "1c87a47d9024c3bbe542885323bf71a2d3f8e714021c4f0c1bbca1ac3e636a49",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-08.zip",
+   "sha256": "d537f1c42a0a978710330cc48f22bbe21f76281007cffe519d19fa2edbc03549",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-09.zip",
+   "sha256": "31b47c030de3421fc4409238633ae9ca52a3df4d5def0dc56b9b80c8c0d1132b",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-10.zip",
+   "sha256": "7b412fc6b0963ad4b7dc8e827ee3b5b85ffdd1454c3ef26985e3602db07e9932",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-11.zip",
+   "sha256": "869e9aa1175870a61fe23b4aa73a1dc9bebe9c79de0cd66bbbec244035800ac1",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2020-12.zip",
+   "sha256": "16a28183d8bdad1d61d36eb086e896359ad7c8b5ba9613d827bb399effd88bf3",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2021-01.zip",
+   "sha256": "cf220f7569733106d8991d2ebedb9c78e665575af7551596d4b55624e23be384",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2021-02.zip",
+   "sha256": "2615ba5308880c041e2640da43e6bb142b4e1fef1180986e8508a843433968b4",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2021-03.zip",
+   "sha256": "a9590893edc431ec728d99f3fee3532763179a1b902b4402d785e6574e6b531c",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2021-04.zip",
+   "sha256": "33ea46362e951aa4124af2630845a521712d53cdb8b1083620ed81072b22c54a",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2021-05.zip",
+   "sha256": "5cb02bccc1a15560ee0f53c4ad8ea025a7271f0060526b8d8334f687696db8ba",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2021-06.zip",
+   "sha256": "f97fdf9605b67b45e57d2fe590ee48a4325eb81a0c2465027c7d6f2fe7ace84e",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2021-07.zip",
+   "sha256": "c0924b19d3022169e02d3b94bf1cc987e36011c4f75160b472eb2eea37929ab5",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2021-08.zip",
+   "sha256": "67cc3509d3611ae24fa256e721119cffe1551cf87f3cfc14286d649176dd11d3",
+   "checksum_ok": true
+  },
+  {
+   "file": "PAXUSDT-1m-2021-09.zip",
+   "sha256": "068a77c6a52887062edf60b3e41bdffbb0ab1484b734a042fe508557e3b9e843",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2023-07.zip",
+   "sha256": "023d812e2b932330bca0a0a02165c300bfe68a8eeffb056302e10f4e7bd9bfd9",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2023-08.zip",
+   "sha256": "4ffe05d101c97d57940bb2904b11db3022a1ee26bad162212609fafaa2313529",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2023-09.zip",
+   "sha256": "8e33aaa9bc54a5d548f380bb9a1ec27b0dfe3d8b46f0888d79a82132e3b501bf",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2023-10.zip",
+   "sha256": "bc06b3695f7ee76e9206357488fa5067b36c3a4c4ee96ffb438f662b307c0870",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2023-11.zip",
+   "sha256": "2e0d7289b7265488e65b4633ddc0c4816baf0e2f71f73f41efae6db760af9629",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2023-12.zip",
+   "sha256": "b56456bae38064fbacc3f1c6f77f53e299d365f40f6335d13a279e521744bbcc",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-01.zip",
+   "sha256": "7f6114031ded0b24912326cf615a43723c14f02790ebb5cc070ee458f4b2858a",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-02.zip",
+   "sha256": "b979e03eb8443ff8c5f190ea6c5b626691d012a386311d4a00bd0193e8f4a1d0",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-03.zip",
+   "sha256": "637614a47f504864df461561fca54f30be34ff7498371a40ed31c3227921e40f",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-04.zip",
+   "sha256": "79f71411c4c581ee179f8c6e2e7b606f1c2f53d304a2eb44613e4b9011e68a77",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-05.zip",
+   "sha256": "a2f69e06ccf18c396041e8e8920b3f04b724e3fc8d8093cb21a522b8250b3105",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-06.zip",
+   "sha256": "6a1cb9a210d523d529b3512f2a451af19997e6e8615af3fc54ffc95fb04da11a",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-07.zip",
+   "sha256": "82979c6d7071bca648f53a8e24e246ed0c3d0e230171bdb4906805888232bb87",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-08.zip",
+   "sha256": "aeffbad9393ceeb65f7c727bd3b69790851a90da5b334d55fba04f499ae495a0",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-09.zip",
+   "sha256": "1605419d68723191502db65053867378df004beabe97f453f0ae214af0e64771",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-10.zip",
+   "sha256": "208570edaa0973aac59aff7164a96d9fd62aadb29c0ca9708f69fa032b796fd5",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-11.zip",
+   "sha256": "89ad499717d0f843f007273408b77d8421e81f109a8a1262443c5b2717c2fdab",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2024-12.zip",
+   "sha256": "8a72e31c2cbe2e6a8f95b8e397a7e702a7399d02163ecf7a2ad5c125343066c4",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-01.zip",
+   "sha256": "4f5a5d98f15763e7b41b9c5c2ebc5d60cac935ab90acc0e0b706cb41536db1c1",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-02.zip",
+   "sha256": "4d5c87b0266737b22da31403e8a68ab88bd8c665106efa48d6cf912c9c82105a",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-03.zip",
+   "sha256": "713f216521039abe041c97376dca31898cba391cd38e9ca2d258a767bea0e2cf",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-04.zip",
+   "sha256": "846139c10ab1d58fa81d96073df68965207b456d3041d301d1a493ab69a90ecd",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-05.zip",
+   "sha256": "6f31281700889e877f527b7b33f27c6686a8b3dff7fd3470a6c2b459157bae67",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-06.zip",
+   "sha256": "df7243968fbfa30eb5e1b7a036058757d392ecb0952f49894d5e65dc55006f65",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-07.zip",
+   "sha256": "5c53571ac74f84482b6e4db716ad66b8f69566f2ae18fa95eee2d6371106a4da",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-08.zip",
+   "sha256": "cdcffcb3a3275a64f24b20e1fd84a7b68317120439153bc4d790ba682a22f845",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-09.zip",
+   "sha256": "f37af5ab7ce82efa325c8252d39ff4c0ce9c1333ec7d213694f1a4b52d414844",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-10.zip",
+   "sha256": "3803234454f34201a84322d2372796055ea647641cd1d3a426cf7974e6dbfab3",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-11.zip",
+   "sha256": "bf6951a6bec3beb6a8bd2a4f77785390677c692e9ae39d64039af1515a541bf6",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2025-12.zip",
+   "sha256": "af21bf2b3fca8d277d1aa343d36b27304131e86ce4c06bba74bdb816dc596880",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-01.zip",
+   "sha256": "2129b0e729fdaf291e66eee221b8ea8a45016afa90a0f5406471a5a5b352aa58",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-02.zip",
+   "sha256": "a1960b05941060593800a24b02048c78caed05aba7584becc018e93d811efdbd",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-03.zip",
+   "sha256": "71507ed40c78b3556837477c60c49905144e4356b6769702bed57bf2b069f634",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-04.zip",
+   "sha256": "21c88d5dfbe406c562daae0fb2f3594f3507b61edec1a27cf125b4a54fa438fa",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-05.zip",
+   "sha256": "42a2838fe4e8263286ac1c41838c2c73f9e8005d4c0743e05d8f4d3bf5afb219",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-06.zip",
+   "sha256": "316a5187caec1f687b677f14be1458459b3bc0f52d7bad7b8a4c4bef9447744d",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-07.zip",
+   "sha256": "e87f1d4dea272ef1b64e60d0dbb4739738df0f13c09848ba8098b521bcd14d76",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-08.zip",
+   "sha256": "a9881de8af84b15087fb8592e18a89c7b6de422956dc31b6aa3b2871ba73ffed",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-09.zip",
+   "sha256": "efa05088d7841baddabceca61411d93326cddb87d0d7f690796a69e44baac407",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-10.zip",
+   "sha256": "47b67ad64d7e103a8c6edd9c013c5019b5a2563580308de045b17794d7d23f54",
+   "checksum_ok": true
+  },
+  {
+   "file": "FDUSDUSDT-1m-2026-11.zip",
+   "sha256": "dab3492f7d1a1f5bc3764f822f57be55c2573c24a14f3e49ddfc4415212c940b",
+   "checksum_ok": true
+  }
+ ],
+ "btc_1d": {
+  "src": "research/usdt_mint_flow_step0/run/btc_1d.csv.gz",
+  "sha256": "b773893ed64f1da53d6c782252343725bbd51a21041992d59e9c6b9867cf8eaf"
+ },
+ "daily_pairs_sha256": "5bdfaa54fba55c6b5a27c7eba47c6cb4c6867dfed16552bc668cdecfecf82dbc"
+}

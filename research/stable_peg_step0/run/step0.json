@@ -1,0 +1,91 @@
+{
+ "coverage": 0.997229,
+ "n_rho": 2519,
+ "zero_share": 0.016276,
+ "rho_r1": 0.06421322104892313,
+ "rho_r7": 0.13316025099403686,
+ "main_p80": {
+  "days": 2526,
+  "valid": 2519,
+  "true": 447,
+  "episodes": 170,
+  "ep_dev": 120,
+  "ep_hold": 50,
+  "mean_true_run": 2.629
+ },
+ "episodes": 170,
+ "ep_dev": 120,
+ "ep_hold": 50,
+ "descriptive": {
+  "p70": {
+   "days": 2526,
+   "valid": 2519,
+   "true": 707,
+   "episodes": 234,
+   "ep_dev": 164,
+   "ep_hold": 70,
+   "mean_true_run": 3.021
+  },
+  "p90": {
+   "days": 2526,
+   "valid": 2519,
+   "true": 198,
+   "episodes": 83,
+   "ep_dev": 58,
+   "ep_hold": 25,
+   "mean_true_run": 2.386
+  },
+  "valid_days_by_pair": {
+   "USDCUSDT": 2730,
+   "BUSDUSDT": 1539,
+   "TUSDUSDT": 2745,
+   "USDPUSDT": 1672,
+   "PAXUSDT": 1000,
+   "FDUSDUSDT": 1223
+  },
+  "pairs_by_year": {
+   "2019": {
+    "days": 1,
+    "mean_pairs": 4.0,
+    "single_pair_days": 0
+   },
+   "2020": {
+    "days": 362,
+    "mean_pairs": 4.0,
+    "single_pair_days": 0
+   },
+   "2021": {
+    "days": 362,
+    "mean_pairs": 3.972,
+    "single_pair_days": 0
+   },
+   "2022": {
+    "days": 365,
+    "mean_pairs": 3.203,
+    "single_pair_days": 97
+   },
+   "2023": {
+    "days": 365,
+    "mean_pairs": 3.756,
+    "single_pair_days": 75
+   },
+   "2024": {
+    "days": 366,
+    "mean_pairs": 4.0,
+    "single_pair_days": 0
+   },
+   "2025": {
+    "days": 365,
+    "mean_pairs": 4.0,
+    "single_pair_days": 0
+   },
+   "2026": {
+    "days": 334,
+    "mean_pairs": 3.796,
+    "single_pair_days": 0
+   }
+  },
+  "s_p50_abs_bp": 1.8571428571428572
+ },
+ "verdict": "POWER_NO-GO"
+}
