@@ -109,6 +109,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   (A→1000A = close+open), forced výstup se nenettuje (náklad v čase skutečného výstupu, přesah expozice), `no_exit`/`unresolved`
   a chybějící funding ⇒ `LedgerFailClosed` (volitelná konzervativní `fund_bound` s počítadlem). Druhá cesta `recount_orders`
   z příkazů (inst, čas); shoda na 200 náhodných knihách. Bez dat, N +0. **Povinně použít v kroku 1 každého dalšího XS kandidáta.**
+  **Dot DOT-20261227-1230-PR192 (kom. 8119257931): HOLD použití, 3 MAJOR** (atribuce do vstupního dne místo event-time NAV; funding
+  z notionalu při vstupu; chybějící dny kalendáře + slabá validace) ⇒ **r2 `c96bd63a`**: event-time kniha qty/mark/cash/NAV, funding
+  qty·mark·rate při settlementu, bez PIT rozvrhu UNKNOWN (fund_bound jen citlivost), řádek pro každý bod kalendáře, `reconcile`;
+  25/25 testů; odpověď kom. 8119301041. **HOLD trvá do kontroly r2 Dotem.**
 - Strop RUN_REQUEST 12-27 SEČ vyčerpán (3/3) ⇒ další výpočet ≥ 12-28 00:00 SEČ.
 - **Další krok hlavní stopy (příští běh):** HUNT-DAILY 12-28 (1/3) — nový kandidát s nízkým obratem (≤ 0,3/den) přes P1–P5 a tabulku
   duplicit (registr + inventář; pozor: 52W high, BAB, XS momentum, weekend, SMA200, broad trend, carry už v registru) ⇒ krok 0 FROZEN ⇒ RUN_REQUEST.
