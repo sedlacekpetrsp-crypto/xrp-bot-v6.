@@ -122,6 +122,13 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   pilot (PR #184/#186) vede dialogová úloha. Neprokazuje hranu; nezvyšuje N.
 - (2) **Forward 4h (PR #131):** poslední bump 12-26 (8 dní, čistý ×2 −19,4 %, benchmark +3,8 %). Další bump 12-27 ≥ 11:00Z.
 
+## PŘEDÁNO Z DIALOGU 0640 (2026-12-27 ~03:45Z) — Dot PR #190 (DOT-20261227-0430-PR190, @`f0812b3d`) XS_COINBASE_PREMIUM_1D
+Frozen krok 0 (Actions 52048638115) **neměnit, nepřepočítávat**; STOP respektovat bez variant (N+0). Claude ověřil v `audit.py` — všechny 3 MAJOR platí:
+1. **D2 může být nafouknuté**: `coinbase_history` tiše přeskočí okno s non-200/nevalidním JSON (`continue`) a `delisted` = offline dnes + ≥30 svíček + poslední ≤ cutoff ⇒ díra v novějších oknech vypadá jako delisting. ⇒ Při formálním GO výsledek D2 číst jen jako **horní mez**; před krokem 1 per-okno requested/success/nonempty/error/schema a delisting z nezávislého PIT zdroje, jinak DATA_BLOCKED.
+2. **Měsíční existence perp = optimistický strop PIT, ne N_eff** (`day_row`: `mk in perp_months`). ⇒ Před krokem 1 den listingu/delistingu konkrétního kontraktu (vč. redenominací 1000x) a dosažitelný vstup po cutoff.
+3. **P5 projde z mála dnů / rušením ±1** (`gates`: průměr ρ bez minima počtu dnů a bez |ρ| distribuce); denní close může být ~24h stará cena. ⇒ Před krokem 1 předem: minimální pokrytí r1/r5, distribuce |ρ| a podíl silných korelací, stáří posledního obchodu nebo synchronní quote; anti-reverzní reziduál fitovat jen na předchozích dnech; oddělit USD/USDT, spread, basis, funding.
+Formou: metodický addendum k protokolu kroku 1 (zmrazit PŘED krokem 1), ne změna zmrazeného běhu kroku 0.
+
 ## PŘEDÁNO Z DIALOGU 0614 (2026-12-25 11:38Z, `82b4fda7`) — #162 FREQUENCY LAB (podnět vlastníka přes ChatGPT, PAPER only)
 - ChatGPT replay V56 5 variant (#162 8064773992) = NO-GO, Claude ověřil brány v `dbaef712:elite_paper.py` ř. 69–70. **N +5 (485 → 490)**
   po kontrole duplicity varianty A (originál) v registru; zapsat řádek do STRATEGY_REGISTRY.
