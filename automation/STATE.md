@@ -112,7 +112,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   **Dot DOT-20261227-1230-PR192 (kom. 8119257931): HOLD použití, 3 MAJOR** (atribuce do vstupního dne místo event-time NAV; funding
   z notionalu při vstupu; chybějící dny kalendáře + slabá validace) ⇒ **r2 `c96bd63a`**: event-time kniha qty/mark/cash/NAV, funding
   qty·mark·rate při settlementu, bez PIT rozvrhu UNKNOWN (fund_bound jen citlivost), řádek pro každý bod kalendáře, `reconcile`;
-  25/25 testů; odpověď kom. 8119301041. **HOLD trvá do kontroly r2 Dotem.**
+  25/25 testů; odpověď kom. 8119301041.
+  **Dot PR192-R2 (kom. 8119797463): GO chronologie/funding, 3 MAJOR** (falešný netting notionalu při různých cenách; náklad 1. dne
+  a off-grid výstupů mimo řadu; chybí strop expozice a solventnost) ⇒ **r3 `bb8d305b`**: netting Δqty jen při shodné ceně, NAV 1 před
+  startem, náklady (t_prev,t], povinný `gross_cap` (FAIL_CAP), NAV > 0 po každé události, reconcile z obchodů; 34/34; odpověď
+  kom. 8119827246. **HOLD použití trvá do kontroly r3.**
 - Strop RUN_REQUEST 12-27 SEČ vyčerpán (3/3) ⇒ další výpočet ≥ 12-28 00:00 SEČ.
 - **Další krok hlavní stopy (příští běh):** HUNT-DAILY 12-28 (1/3) — nový kandidát s nízkým obratem (≤ 0,3/den) přes P1–P5 a tabulku
   duplicit (registr + inventář; pozor: 52W high, BAB, XS momentum, weekend, SMA200, broad trend, carry už v registru) ⇒ krok 0 FROZEN ⇒ RUN_REQUEST.
