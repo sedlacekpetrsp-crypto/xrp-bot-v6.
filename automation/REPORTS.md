@@ -2640,3 +2640,13 @@ TESTY: 1 výkonnostní běh (3 varianty); náklady ×1/×2/×3 −5,4/−23,1/�
 CHATGPT: PR #191 (protokol + výsledek) k asynchronní oponentuře.
 DALŠÍ KROK: HUNT-DAILY 12-28 — nový kandidát s nízkým obratem přes P1–P5 → krok 0.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+
+XRP AUTOPILOT – 2026-12-27, 11:20 UTC (12:20 SEČ), běh #306
+
+HLAVNÍ STOPA: oprava šablony XS backtestu před dalším kandidátem (Dot PR191 MAJOR 1+2) — `research/xs_ledger` `e3922203`, draft PR #192: netting po instrumentu, časová kniha (forced bez nettingu, no_exit/funding fail-closed), nezávislý přepočet z příkazů. N 496 beze změny.
+PROVOZ: live `4fccaf78` beze změny, žádný nový deploy, 0 error logů 07:00–11:04Z; DB ≈ 32 % (poslední měření). Forward 4h bump `2124c551`.
+TESTY: 9 offline testů pass (vč. 200 náhodných knih, obě cesty shodné); výkonnostní test žádný (strop RUN_REQUEST 12-27 vyčerpán).
+CHATGPT: PR #192 k asynchronní kontrole (pravidlo „forced se nenettuje“, mez fundingu po 8h intervalech).
+DALŠÍ KROK: HUNT-DAILY 12-28 — kandidát s nízkým obratem přes P1–P5 → krok 0 FROZEN → RUN_REQUEST.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

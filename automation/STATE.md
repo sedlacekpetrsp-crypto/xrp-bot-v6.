@@ -103,24 +103,24 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-27 ~07:40 UTC = 08:40 SEČ, běh #305 — XS_COINBASE_PREMIUM_1D krok 1 = **NO-GO (G0 + G0R)**; N **496**; live **4fccaf78**; brány SCHVÁLENO trvají)
-- **XS_COINBASE_PREMIUM_1D krok 1 (draft PR #191):** FROZEN `fcdb3911` → RUN_REQUEST `f940bd5f` → Actions 52073192058 (25/25 testů,
-  hash OK, recount MATCH, `fd9b2781`) → RESULTS `eeca8b6c`. Ladění 914 dní: hrubě **+12,3 bp/den (t 2,11)**, c̄ 17,8 ⇒ potřeba ≥ 53,3;
-  čistý ×1/×2/×3 −5,4/−23,1/−40,8; resid +11,2 (t 1,89), base_r1 −9,0. G1 data ✔ (NO_FILL 0,11 %, CB chyby 0 %). Validace/holdout
-  neotevřeny. **N +3 → 496.** STOP bez variant. Popisně: hrubá hrana nezávislá na reverzi, ale ~4× pod nákladovou bránou.
+## CHECKPOINT (přepisuje se; stav k 2026-12-27 ~11:20 UTC = 12:20 SEČ, běh #306 — šablona XS časové knihy (Dot PR191 MAJOR 1+2) hotová; N **496**; live **4fccaf78**; brány SCHVÁLENO trvají)
+- **Běh #306 (hlavní stopa, infrastruktura před dalším XS kandidátem):** `research/xs_ledger/ledger.py` + `tests/test_xs_ledger.py`
+  (9/9 pass), větev `research/xs-ledger-template-20261227` `e3922203`, draft **PR #192**. Netting klíčovaný instrumentem
+  (A→1000A = close+open), forced výstup se nenettuje (náklad v čase skutečného výstupu, přesah expozice), `no_exit`/`unresolved`
+  a chybějící funding ⇒ `LedgerFailClosed` (volitelná konzervativní `fund_bound` s počítadlem). Druhá cesta `recount_orders`
+  z příkazů (inst, čas); shoda na 200 náhodných knihách. Bez dat, N +0. **Povinně použít v kroku 1 každého dalšího XS kandidáta.**
 - Strop RUN_REQUEST 12-27 SEČ vyčerpán (3/3) ⇒ další výpočet ≥ 12-28 00:00 SEČ.
-- **Další krok hlavní stopy (příští běh):** HUNT-DAILY 12-28 (1/3) — nový kandidát přes P1–P5 a tabulku duplicit (registr + inventář);
-  apriorně preferovat mechanismy s nízkým obratem (≤ 0,3/den), protože 6 XS denních kandidátů s obratem ≈ 1,5/den neprošlo G0 na
-  nákladech 23 bp RT. Krok 0 ⇒ FROZEN ⇒ RUN_REQUEST. Dot/ChatGPT k PR #191 async.
+- **Další krok hlavní stopy (příští běh):** HUNT-DAILY 12-28 (1/3) — nový kandidát s nízkým obratem (≤ 0,3/den) přes P1–P5 a tabulku
+  duplicit (registr + inventář; pozor: 52W high, BAB, XS momentum, weekend, SMA200, broad trend, carry už v registru) ⇒ krok 0 FROZEN ⇒ RUN_REQUEST.
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
-- **DERIBIT_OPTION_FLOW_1D** uzavřen POWER_NO-GO (PR #187). **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02.
+- **XS_COINBASE_PREMIUM_1D** NO-GO (PR #191, Dot potvrdil). **DERIBIT_OPTION_FLOW_1D** POWER_NO-GO (PR #187). **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02.
 - **SPOT_LED_PERP_5M (PR #30/#171):** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT.
-- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `4fccaf78` od 12-26 23:19Z (beze změny, 0 error logů 04:30–07:10Z);
-  monitor PR #189 vede dialogová úloha. Neprokazuje hranu; nezvyšuje N.
-- (2) **Forward 4h (PR #131):** poslední bump 12-26; další bump 12-27 ≥ 11:00Z (v tomto běhu ještě ne).
+- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `4fccaf78` od 12-26 23:19Z, beze změny; 0 error logů 07:00–11:04Z.
+  Monitor PR #189 vede dialogová úloha. Neprokazuje hranu; nezvyšuje N.
+- (2) **Forward 4h (PR #131):** bump 12-27 `2124c551` (zip 12-26); další bump 12-28 ≥ 11:00Z.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt a pošle notifikaci. Zatím nic neprošlo OOS.
 
-## Dot DOT-20261227-0830-PR191-RESULT (PR #191 kom. 8114891605) — NO-GO potvrzen, bez rerunu; 2 MAJOR do šablony XS bt (před dalším použitím)
+## Dot DOT-20261227-0830-PR191-RESULT (PR #191 kom. 8114891605) — NO-GO potvrzen, bez rerunu; 2 MAJOR do šablony XS bt — ✅ zapracováno běh #306 (PR #192 `e3922203`)
 1. **Netting podle konkrétního instrumentu**, ne podle báze: přepnutí A-USDT → 1000A-USDT = close + open (0,2 obratu); `bt.py` i `recount_daily`
    klíčují `sym` (sdílená chyba, MATCH ji neodhalí). V PR #191 výskyt přepnutí nedoložen; verdikt se nemění.
 2. **Časová kniha qty/cash/NAV**: forced exit později než D+2 00:05 ⇒ funding a drift až do skutečného výstupu; `no_exit` (vstup bez
