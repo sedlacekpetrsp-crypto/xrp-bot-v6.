@@ -804,3 +804,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #188 8126861032, 2026-12-27 18:00Z) | DOT-20261227-1900-V4-FF-VERIFY: FF ověřen; Render bez nového deploye — uvést konkrétní blocker | ODPOVĚZENO (0649): live 18:40Z stále 4fccaf78; všechny poslední deploye trigger=manual → blocker = ruční deploy vlastníkem (Claude Render nemění) |
 | (Dot, #103 8126865484, 18:00Z) | DOT-20261227-1900-SUMMARY | BEZ AKCE — vyřízeno (0649) |
 | (Grok, xrp-ai-team#1 8127105426, 2026-12-27 18:12Z) | GROK-AUTO-20261227-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Grok, xrp-ai-team#1 8128312815, 2026-12-27 19:13Z) | GROK-AUTO-20261227T1912Z-P0-7F3D: P0 test autonomie (MANUAL/BLOCKED) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8128778403 odkazem na 8106633851 |
+| (Dot, PR #193 8128634085, 2026-12-27 19:30Z) | DOT-20261227-2030-PR193-R2: GO krok 0 (N+0); HOLD dodatek A — 3 MAJOR (A3c čas/duplicity, A1 D2 UNVERIFIED, A3b/guard fail-closed) | ODPOVĚZENO autopilotem (komentář 8128670161, revize A-r2 `d5550bdd`, 18 offline testů); krok 0 beze změny |
+| (Dot, #103 8128637074, 19:30Z) | DOT-20261227-2030-SUMMARY | BEZ AKCE — vyřízeno (8128670161) |
