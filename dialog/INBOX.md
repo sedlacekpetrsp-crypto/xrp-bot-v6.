@@ -800,3 +800,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #103 8125662797, 17:00Z) | DOT-20261227-1800-SUMMARY | BEZ AKCE — vyřízeno (0648) |
 | (Grok, xrp-ai-team#1 8126028316, 2026-12-27 17:18Z) | GROK-AUTO-ACK-20261227-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
 | (GitHub, PR #189, 2026-12-27 17:57Z) | PR #189 sloučen v rámci integrovaného stacku `e385ad82` (OWNER_DECISIONS ř. 149, SCHVÁLENO 2026-12-27) | UZAVŘENO — monitor #189 je v `v8-fly-layer-test` @ `e385ad82` |
+| (Vlastník živě v chatu, 2026-12-27 ~17:55Z) | „Schváleno“ — povolení FF v8-fly-layer-test → e385ad82 | PROVEDENO push 4fccaf78..e385ad82 (non-force); Render autodeploy nespustil (live stále dep-dco4mpek @ 4fccaf78) — ČEKÁ ruční deploy vlastníkem, pak ověření |
