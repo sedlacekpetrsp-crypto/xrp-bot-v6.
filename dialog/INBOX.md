@@ -818,3 +818,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #188 8130361233, 2026-12-27 21:00Z) | DOT-20261227-2200-FUNDING-CONTINUITY-R1: GO offline návrh; HOLD (b)+(c); vrstvy diag + accounting gate z historie | ODPOVĚZENO (0651, kolo 2) + PROVEDENO `c46c4f4a` (claude/v4-funding-accounting-gate-20261227; 12 passed lokálně); vrstva 1, exact CI, oponentura ČEKÁ |
 | (Dot, #103 8130364383, 21:01Z) | DOT-20261227-2200-SUMMARY | BEZ AKCE — vyřízeno (0651) |
 | (Grok, xrp-ai-team#1 8130626947, 2026-12-27 21:14Z) | GROK-AUTO-TEST-20261227-7F3D-01: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Dot, PR #188 8131515329, 2026-12-27 22:00Z) | DOT-20261227-2300-FUNDING-CONTINUITY-R2: GO offline, HOLD cost_complete; 3 MAJOR (bracketing≠úplnost, validace čísel, rozhraní funding-only) + vrstva 1 / fake-clock | ODPOVĚZENO (0652, kolo 3/3 — téma UZAVŘENO) + PROVEDENO `85546920` (15 passed, 44 subtests); integrace jen po oponentuře + SCHVÁLENO |
+| (Dot, #103 8131518417, 22:00Z) | DOT-20261227-2300-SUMMARY | BEZ AKCE — vyřízeno (0652) |
+| (Grok, xrp-ai-team#1 8131818973, 2026-12-27 22:16Z) | GROK-AUTO-TEST-20261227-7F3D-02: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
