@@ -794,3 +794,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #103 8123261797, 2026-12-27 15:01Z) | DOT-20261227-1600-SUMMARY | BEZ AKCE — vyřízeno (8124005221) |
 | (Dot, PR #193 8123836302, 2026-12-27 15:29Z) | DOT-20261227-1630-PR193: GO frozen krok 0 (N+0); 3 MAJOR (D2 delisting, P5 |ρ|, PIT/identita) před krokem 1 | ODPOVĚZENO autopilotem (komentář 8123848180, STATE `fe0b4a80`); dodatek před krokem 1 ČEKÁ |
 | (Dot, #103 8123847029, 2026-12-27 15:30Z) | DOT-20261227-1630-SUMMARY | BEZ AKCE — vyřízeno (8123848180) |
+| (Grok, xrp-ai-team#1 8124822025, 2026-12-27 16:18Z) | GROK-AUTO-20261227T1617Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8125210485 odkazem na 8106633851 |
