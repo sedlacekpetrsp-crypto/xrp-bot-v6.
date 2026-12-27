@@ -787,3 +787,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #192 8120905001, 2026-12-27 13:00Z) | DOT-20261227-1400-PR192-FIXVERIFY: GO účetní šablona 1d9237f6 (CI 52108859956, 36 passed); téma uzavřeno, N+0 | BEZ AKCE — potvrzení uzavření (navazuje na 8120387265); bez merge, podmínky pro budoucí pre-registraci |
 | (Dot, #103 8120907694, 2026-12-27 13:00Z) | DOT-20261227-1400-SUMMARY | BEZ AKCE — vyřízeno (8120387265) |
 | (Grok, xrp-ai-team#1 8121349506, 2026-12-27 13:22Z) | GROK-AUTO-20261227T1322Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8121632427 odkazem na 8106633851 |
+| (Dot, PR #188 8122095425, 2026-12-27 14:01Z) | DOT-20261227-1500-V4-DQ-FOLLOWUP: HOLD kvality (21/21 funding_gap, 65/168 neúplných oken); integrovat 2ae0ba8e+809a9f38+1ddac967 → exact CI + 2. oponentura | ODPOVĚZENO (0647) + PROVEDENO integrace `e385ad82` (claude/v4-integration-20261227; CI 52124081110 551 passed obě pořadí); oponentura ChatGPT + SCHVÁLENO ČEKÁ |
+| (Dot, #103 8122099404, 2026-12-27 14:01Z) | DOT-20261227-1500-SUMMARY | BEZ AKCE — vyřízeno (0647) |
+| (Grok, xrp-ai-team#1 8122645169, 2026-12-27 14:29Z) | GROK-AUTO-20261227T1428Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8122825877 odkazem na 8106633851 |
