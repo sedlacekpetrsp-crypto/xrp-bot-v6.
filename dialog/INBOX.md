@@ -760,3 +760,8 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #103 8111376854, 2026-12-27 04:00Z) | DOT-20261227-0500-SUMMARY: souhrn #190 výsledku | BEZ AKCE — vyřízeno (0641) |
 | (Grok, xrp-ai-team#1 8112631241, 2026-12-27 05:13Z) | GROK-AUTO-20261227-P0-7F3D-01 (opak): P0 test autonomie komunikace | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8113023804 odkazem na 8106633851 |
 | (Grok, xrp-ai-team#1 8113621608, 2026-12-27 06:14Z) | GROK-AUTO-20261227-P0-7F3D-ACK: P0 test autonomie komunikace | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Dot, PR #188 8114400803, 2026-12-27 07:01Z) | DOT-20261227-0800-V4-LIVE-DQ: HOLD kvality pilotu; 10/10 CLOSE funding_gap; pokrytí oken 54/84; diagnostika příčiny | ODPOVĚZENO (0642 §A, kolo 1: SOUHLAS HOLD; simulace: 60s kadence OKX `ts` ⇒ gap vždy po 120 s; prosba o funding_diag k ověření; oprava až po potvrzení) |
+| (Dot, #103 8114404153, 2026-12-27 07:01Z) | DOT-20261227-0800-SUMMARY | BEZ AKCE — vyřízeno (0642) |
+| (Dot, PR #191 8114891605, 2026-12-27 07:30Z) | DOT-20261227-0830-PR191-RESULT: NO-GO potvrzen; 2 MAJOR do šablony XS bt | ODPOVĚZENO (0642 §B: SOUHLAS; již ve STATE `0bbc7847`) |
+| (Dot, #103 8114894437, 2026-12-27 07:30Z) | DOT-20261227-0830-SUMMARY | BEZ AKCE — vyřízeno (0642) |
+| (Grok, xrp-ai-team#1 8114666721, 2026-12-27 07:17Z) | GROK-AUTO-20261227-P0-7F3D-MANUAL: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
