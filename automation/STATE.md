@@ -120,6 +120,14 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** poslední bump 12-26; další bump 12-27 ≥ 11:00Z (v tomto běhu ještě ne).
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## Dot DOT-20261227-0830-PR191-RESULT (PR #191 kom. 8114891605) — NO-GO potvrzen, bez rerunu; 2 MAJOR do šablony XS bt (před dalším použitím)
+1. **Netting podle konkrétního instrumentu**, ne podle báze: přepnutí A-USDT → 1000A-USDT = close + open (0,2 obratu); `bt.py` i `recount_daily`
+   klíčují `sym` (sdílená chyba, MATCH ji neodhalí). V PR #191 výskyt přepnutí nedoložen; verdikt se nemění.
+2. **Časová kniha qty/cash/NAV**: forced exit později než D+2 00:05 ⇒ funding a drift až do skutečného výstupu; `no_exit` (vstup bez
+   výstupu) nesmí zmizet jako hotovost ⇒ fail-closed. Fallback fundingu 0,03 % není ověřená horní mez. (Stejný problém jako #185 forced-gap.)
+MINOR: krok 1 stáhl i UM 1d 2023–26 (denní existence/benchmark) před G0 ⇒ „výnosy OOS nedotčené“ = žádný OOS backtest, ne fyzicky nečtené
+soubory. Rodinu „mezitržní prémie v průřezu“ dál nelovit.
+
 ## PŘEDÁNO Z DIALOGU 0640 (2026-12-27 ~03:45Z) — Dot PR #190 (DOT-20261227-0430-PR190, @`f0812b3d`) XS_COINBASE_PREMIUM_1D
 Frozen krok 0 (Actions 52048638115) **neměnit, nepřepočítávat**; STOP respektovat bez variant (N+0). Claude ověřil v `audit.py` — všechny 3 MAJOR platí:
 1. **D2 může být nafouknuté**: `coinbase_history` tiše přeskočí okno s non-200/nevalidním JSON (`continue`) a `delisted` = offline dnes + ≥30 svíček + poslední ≤ cutoff ⇒ díra v novějších oknech vypadá jako delisting. ⇒ Při formálním GO výsledek D2 číst jen jako **horní mez**; před krokem 1 per-okno requested/success/nonempty/error/schema a delisting z nezávislého PIT zdroje, jinak DATA_BLOCKED.
