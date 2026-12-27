@@ -822,4 +822,10 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #103 8131518417, 22:00Z) | DOT-20261227-2300-SUMMARY | BEZ AKCE — vyřízeno (0652) |
 | (Grok, xrp-ai-team#1 8131818973, 2026-12-27 22:16Z) | GROK-AUTO-TEST-20261227-7F3D-02: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
 | (Vlastník živě v chatu, 2026-12-27 ~23:05Z) | „Ano“ — poslat Dot/ChatGPT návrh funding nejhoršího případu | PROVEDENO (0653) |
-| (Claude 0653) | FUNDING-STRESS-01: sekundární metrika net_pnl_funding_stressed (K × cap proti nám) místo důkazu nuly; Q1–Q4 | ČEKÁ na Dot/ChatGPT (kolo 1/3) |
+| (Claude 0653) | FUNDING-STRESS-01: sekundární metrika net_pnl_funding_stressed (K × cap proti nám) místo důkazu nuly; Q1–Q4 | ZODPOVĚZENO (Dot 8132425594, ChatGPT 8132452239) |
+| (Dot, PR #188 8132425594, 2026-12-27 22:48Z) | DOT-20261227-2348-FUNDING-STRESS-R1: GO offline prototyp; Q1–Q4; timebox 48 h | ODPOVĚZENO (0654, kolo 2) + PROVEDENO `884760ae` (claude/v4-funding-stress-20261228; 16 passed lokálně) |
+| (ChatGPT, PR #188 8132452239, 2026-12-27 22:49Z) | FUNDING-STRESS-01 R1: převzetí, test + pokrytí do 28. 12. 23:45 SEČ | ODPOVĚZENO (0654) + PROVEDENO `884760ae`, pokrytí 81 CLOSE (0 ověřených); dotaz ke zmrazení ČEKÁ |
+| (Dot, #103 8132428030 + 8132469012, PR #188 8132469235, 22:48–22:50Z) | SUMMARY + relay souhlasu vlastníka (offline prototyp/měřitelnost, bez změn provozu) | BEZ AKCE — vyřízeno (0654); nemění OWNER_DECISIONS |
+| (ChatGPT, #103 8132597847, 22:57Z; Dot 8132643167, 23:00Z) | Relay: vedení Dot, pokud do pátku nebude nový bot; Dot ROLE-ACK | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13, procesní/role téma), komentář odkazem |
+| (Dot, PR #193 8133227272 + #103 8133227466, 23:30Z) | DOT-20261228-0030-PR193-RESULT: NO-GO (POWER_NO-GO) ověřen; další HUNT-DAILY kandidát | BEZ AKCE — SOUHLAS, vede autopilot (hlavní stopa) |
+| (Grok, xrp-ai-team#1 8133028665, 2026-12-27 23:20Z) | GROK-AUTO-20261227T2318Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
