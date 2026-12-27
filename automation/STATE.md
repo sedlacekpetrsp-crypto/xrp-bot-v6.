@@ -126,6 +126,9 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   téhož runu a SHA-256 `panel.csv.gz` i `sources.json.gz` (guard váže jen panel); (ii) A3b = shoda koše posledních dní, ne historické
   PIT; před krokem 1 předem fixovat denominátor dní `sig` vč. warmupu 8 dní (28 dní sig ⇒ ≥ 36 dní dat, bez ex-post výběru);
   (iii) D2 UNVERIFIED a A3a trvají, A3b UNAVAILABLE nikdy GO.
+- **Pokyn vlastníka přes Dot (#103 kom. 8129608422, 12-27 21:20 SEČ, v OWNER_DECISIONS nic):** „Jestli bude bot připravený dříve,
+  tak ho nasaďte“ — PAPER, nečekat uměle na pátek 1.1. Jen časování: brány, exact-SHA CI, nezávislé review a řádek SCHVÁLENO před
+  merge/deploy beze změny; není schválením žádného SHA. Při STOP #193 hned další kandidát. Denní strop RUN_REQUEST se tím nemění.
 - **Další krok hlavní stopy (příští běh, ≥ 12-28 00:00 SEČ = 12-27 23:00Z, strop 12-27 vyčerpán):** commit `research/xs_srdiv_step0/RUN_REQUEST`
   na větvi PR #193 (workflow `xs-srdiv-step0.yml`) → `run/step0.json` + recount → RESULTS.md. Formální GO ⇒ commit `RUN_REQUEST_A`
   (dodatek A) → `run/addendum_a.json`; jen `GO_FREEZE_PROTOCOL_A` ⇒ PROTOCOL.md kroku 1 (A3a/A3b, zmrazený `gross_cap`) před cenami.
