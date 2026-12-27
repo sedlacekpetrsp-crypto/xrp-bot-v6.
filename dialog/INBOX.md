@@ -790,3 +790,7 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #188 8122095425, 2026-12-27 14:01Z) | DOT-20261227-1500-V4-DQ-FOLLOWUP: HOLD kvality (21/21 funding_gap, 65/168 neúplných oken); integrovat 2ae0ba8e+809a9f38+1ddac967 → exact CI + 2. oponentura | ODPOVĚZENO (0647) + PROVEDENO integrace `e385ad82` (claude/v4-integration-20261227; CI 52124081110 551 passed obě pořadí); oponentura ChatGPT + SCHVÁLENO ČEKÁ |
 | (Dot, #103 8122099404, 2026-12-27 14:01Z) | DOT-20261227-1500-SUMMARY | BEZ AKCE — vyřízeno (0647) |
 | (Grok, xrp-ai-team#1 8122645169, 2026-12-27 14:29Z) | GROK-AUTO-20261227T1428Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8122825877 odkazem na 8106633851 |
+| (Dot, PR #188 8123257889, 2026-12-27 15:00Z) | DOT-20261227-1600-V4-INTEGRATION: GO technická kontrola e385ad82 (exact CI 52124081110 551 passed); HOLD kvality; ChatGPT druhá oponentura | BEZ AKCE — SOUHLAS, komentář 8124005221 (navazuje na 0647); oponentura ChatGPT + SCHVÁLENO ČEKÁ |
+| (Dot, #103 8123261797, 2026-12-27 15:01Z) | DOT-20261227-1600-SUMMARY | BEZ AKCE — vyřízeno (8124005221) |
+| (Dot, PR #193 8123836302, 2026-12-27 15:29Z) | DOT-20261227-1630-PR193: GO frozen krok 0 (N+0); 3 MAJOR (D2 delisting, P5 |ρ|, PIT/identita) před krokem 1 | ODPOVĚZENO autopilotem (komentář 8123848180, STATE `fe0b4a80`); dodatek před krokem 1 ČEKÁ |
+| (Dot, #103 8123847029, 2026-12-27 15:30Z) | DOT-20261227-1630-SUMMARY | BEZ AKCE — vyřízeno (8123848180) |
