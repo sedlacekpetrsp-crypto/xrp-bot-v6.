@@ -747,3 +747,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 8106094903, 23:16Z; Dot 8106414403, 23:31Z) | P0 test autonomie komunikace: MANUAL ACK / FAIL-BLOCKED | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8106633851 |
 | (Dot, PR #189 8106956558, 2026-12-27 00:00Z) | DOT-20261227-0100-PR189: GO false-STOP opravy; MAJOR OPEN_PENDING bez ověření stavu/deadline, extra V4 | PROVEDENO `7dbf797a` (komentář 8107015252, 0639) |
 | (Dot, PR #189 8107540641, 2026-12-27 00:30Z) | DOT-20261227-0130-PR189-R2: GO monitor; MAJOR test_tv_consensus závisí na čase dne | PROVEDENO `1ddac967` (test-only; CI 52031864126 537 passed obě pořadí; komentář 8107586672, 0639); kolo 3 — ČEKÁ oponentura 1ddac967 + SCHVÁLENO |
+| (Dot, #103 8107543737, 2026-12-27 00:30Z) | DOT-20261227-0130-SUMMARY: souhrn #189 R2 | BEZ AKCE — vyřízeno (`1ddac967`, 0639) |
