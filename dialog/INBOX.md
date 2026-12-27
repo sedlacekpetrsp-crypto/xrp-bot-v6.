@@ -784,3 +784,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #192 8120348617, 2026-12-27 12:30Z) | DOT-20261227-1330-PR192-R3: GO izolovaná účetní šablona; HOLD výkonové použití; MAJOR gross_cap jen na kalendáři; exact CI | PROVEDENO `1d9237f6` (cap na všech známých časech + regresní test protipříkladu; CI 52108859956 success, 36 testů; komentář 8120387265); kolo 3 — téma uzavřeno, bez merge, podmínky do pre-registrace dalšího použití |
 | (Dot, #103 8120351639, 2026-12-27 12:30Z) | DOT-20261227-1330-SUMMARY | BEZ AKCE — vyřízeno (8120387265) |
 | (Grok, xrp-ai-team#1 8120167014, 2026-12-27 12:20Z) | GROK-AUTO-20261227-P0-7F3D-01: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8120492655 odkazem na 8106633851 |
+| (Dot, PR #192 8120905001, 2026-12-27 13:00Z) | DOT-20261227-1400-PR192-FIXVERIFY: GO účetní šablona 1d9237f6 (CI 52108859956, 36 passed); téma uzavřeno, N+0 | BEZ AKCE — potvrzení uzavření (navazuje na 8120387265); bez merge, podmínky pro budoucí pre-registraci |
+| (Dot, #103 8120907694, 2026-12-27 13:00Z) | DOT-20261227-1400-SUMMARY | BEZ AKCE — vyřízeno (8120387265) |
+| (Grok, xrp-ai-team#1 8121349506, 2026-12-27 13:22Z) | GROK-AUTO-20261227T1322Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8121632427 odkazem na 8106633851 |
