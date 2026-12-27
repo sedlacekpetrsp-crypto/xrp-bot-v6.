@@ -111,6 +111,13 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   (`FROZEN.sha256` vč. importů `a5d030fa`/`d95d116` a workflow), větev `research/xs-srdiv-step0-20261227`, draft **PR #193**.
   Brány D2 S_del ≥ 5 → P1 N_eff ≥ 300/75 → P5 |ρ̄| < 0,5 (ret1d, ret7d, av, size, tf5, doi). Omezení: revize metrics archivu
   neprokazatelné (PR #42). N +0.
+- **Dot DOT-20261227-1630-PR193 (kom. 8123836302) @ `647eac49`: GO na dokončení frozen kroku 0 (data-only), HOLD interpretace
+  případného GO_FREEZE_PROTOCOL.** Claude ověřil v `audit.py`, všechny 3 MAJOR platí ⇒ **povinně před krokem 1 (zmrazit PŘED cenami):**
+  (1) D2: z panelu doložit platné členo-dny ukončených instrumentů v obou splitech, delisting vs díra v archivu; (2) P5: brát
+  |ρ| (průměr |ρ| a podíl ≥ 0,5, pokrytí/minimum dní po splitech), ne znaménkový průměr; rho_mean míchá dev+hold (reuse uvést);
+  (3) PIT: metrics ≠ prokázané PIT (revize/publikace, PR #42) ⇒ bez first_available_at / nezávislé forward evidence žádný výkonový GO;
+  parser fail-closed na symbol řádku ≠ perp souboru, neúplnou hlavičku a duplicitní slot. Interpretace: rozdíl pozice vs počty účtů,
+  ne „retail vs informovaní“. Frozen běh kroku 0 neměnit, bez variant/rerunu.
 - **Pozn. k „nízkému obratu“:** perzistentní (nízkoobratový) signál má podle metody A N_eff ≈ N/(1+2Σρ) ⇒ úroveň pozicování by P1
   nesplnila; proto šok (obrat jen popisně). Konflikt P1 ↔ nízký obrat zapsán pro oponenturu, brány se nemění.
 - **Další krok hlavní stopy (příští běh, ≥ 12-28 00:00 SEČ):** commit `research/xs_srdiv_step0/RUN_REQUEST` na větvi PR #193
