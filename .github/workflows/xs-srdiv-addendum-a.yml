@@ -16,15 +16,15 @@ jobs:
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
-        with: {ref: research/xs-srdiv-step0-20261227}
+        with: {ref: '${{ github.sha }}'}   # A-r2: přesný SHA commitu RUN_REQUEST_A (dispatch = head větve)
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
       - name: Offline tests
         run: pip install -q pytest numpy && python -m pytest -q -p no:cacheprovider tests/test_xs_srdiv_step0.py tests/test_xs_srdiv_addendum_a.py
       - name: Verify frozen hashes (krok 0 + dodatek A)
-        run: sha256sum -c research/xs_srdiv_step0/FROZEN.sha256 && sha256sum -c research/xs_srdiv_step0/FROZEN_A.sha256
-      - name: Require step 0 result
-        run: test -f research/xs_srdiv_step0/run/step0.json && test -f research/xs_srdiv_step0/run/panel.csv.gz && test -f research/xs_srdiv_step0/run/sources.json.gz
+        run: sha256sum -c research/xs_srdiv_step0/FROZEN.sha256 && sha256sum -c research/xs_srdiv_step0/FROZEN_A2.sha256
+      - name: Guard (fail-closed před sítí; verdikt kroku 0 = GO, recount MATCH, hash panelu, vazba na run kroku 0)
+        run: echo "RUN_REQUEST_A @ ${GITHUB_SHA}" && python -I research/xs_srdiv_step0/addendum_a.py guard --outdir research/xs_srdiv_step0/run
       - name: Strict re-parse (same SHA-256) + step-0 gates on strict panel + A1/A2
         run: python -I research/xs_srdiv_step0/addendum_a.py strict --outdir research/xs_srdiv_step0/run
       - uses: actions/upload-artifact@v4

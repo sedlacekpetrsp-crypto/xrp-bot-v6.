@@ -24,9 +24,23 @@ def test_strict_parse_ok_matches_frozen_parser():
     slots, diag = X.strict_parse(txt, "XUSDT", D)
     assert diag["reason"] is None and diag["other_date"] == 1 and diag["off_grid"] == 1 and diag["bad_value"] == 0
     assert slots == T.parse_metrics(_csv(D))[D]
-    # duplicitní slot s nan: zmrazený parser ho tiše vynechá, přísný parser bod počítá jako bad_value (ne duplikát)
+    # A-r2 (Dot PR193-R2): duplicitní slot s NaN = duplikát ⇒ den neplatný (detekce slotu před validací hodnot)
     s, dg = X.strict_parse(_csv(D) + f"\n{D.isoformat()} 00:20:00,XUSDT,5,5,1,nan,1,1", "XUSDT", D)
-    assert s is not None and dg["bad_value"] == 1
+    assert s is None and dg["reason"] == "dup_slot" and dg["dup_diff"] == 1
+    # neplatný bod a poté platný řádek téhož slotu ⇒ také duplikát
+    s, dg = X.strict_parse(_csv(D, n=3) + f"\n{D.isoformat()} 01:00:00,XUSDT,5,5,1,nan,1,1\n" + _row(D, 12), "XUSDT", D)
+    assert s is None and dg["reason"] == "dup_slot"
+
+
+def test_strict_parse_r2_time_and_header():
+    # offset/zóna: fakticky jiný UTC den ⇒ soubor neplatný (ne slot 0)
+    assert X.strict_parse(HDR + f"\n{D.isoformat()} 00:00:00+02:00,XUSDT,1,1,1,1,1,1", "XUSDT", D)[1]["reason"] == "time"
+    assert X.strict_parse(HDR + f"\n{D.isoformat()} 00:00:00Z,XUSDT,1,1,1,1,1,1", "XUSDT", D)[1]["reason"] == "time"
+    assert X.strict_parse(HDR + f"\n{D.isoformat()} 00:00:00.500000,XUSDT,1,1,1,1,1,1", "XUSDT", D)[1]["reason"] == "time"
+    assert X.strict_parse(HDR + f"\n{D.isoformat()}T00:00:00,XUSDT,1,1,1,1,1,1", "XUSDT", D)[1]["reason"] == "time"
+    assert X.strict_parse(HDR + f"\n{D.isoformat()} 24:00:00,XUSDT,1,1,1,1,1,1", "XUSDT", D)[1]["reason"] == "time"
+    dup = HDR.replace("count_toptrader_long_short_ratio", "count_long_short_ratio")
+    assert X.strict_parse(_csv(D).replace(HDR, dup), "XUSDT", D)[1]["reason"] == "header_dup"
 
 
 def test_strict_parse_fail_closed_cases():
@@ -126,3 +140,31 @@ def test_final_verdict_order():
     assert X.final_verdict("GO_FREEZE_PROTOCOL", "GO_FREEZE_PROTOCOL", ok, ok) == "GO_FREEZE_PROTOCOL_A"
     assert X.final_verdict("GO_FREEZE_PROTOCOL", None, ok, ok) == "PENDING_STRICT"
     assert math.isfinite(X.A2_SHARE)
+
+
+def test_a1_d2_always_unverified_and_last_valid_day():
+    rnd = random.Random(5)
+    dead = [f"S{i:02d}" for i in range(6)]
+    r = X.a1(_xs_panel(30, rnd, dead=dead), dead + ["ZZZ"])
+    assert r["d2_status"] == "UNVERIFIED" and r["dead_never_valid"] == ["ZZZ"] and len(r["dead_last_valid_day"]) == 6
+
+
+def test_guard_fail_closed(tmp_path):
+    import gzip
+    import hashlib
+    import json
+    import pytest
+    (tmp_path / "panel.csv.gz").write_bytes(gzip.compress(b"x"))
+    (tmp_path / "sources.json.gz").write_bytes(gzip.compress(b"{}"))
+    sha = hashlib.sha256((tmp_path / "panel.csv.gz").read_bytes()).hexdigest()
+    ok = {"gate": {"verdict": "GO_FREEZE_PROTOCOL"}, "panel_sha256": sha, "run_id": "1"}
+    (tmp_path / "recount.json").write_text(json.dumps({"match": True}))
+    for bad in ({**ok, "gate": {"verdict": "POWER_NO-GO"}}, {**ok, "panel_sha256": "0" * 64}, {**ok, "run_id": None}):
+        (tmp_path / "step0.json").write_text(json.dumps(bad))
+        with pytest.raises(SystemExit):
+            X.guard(str(tmp_path))
+    (tmp_path / "step0.json").write_text(json.dumps(ok))
+    X.guard(str(tmp_path))
+    (tmp_path / "recount.json").write_text(json.dumps({"match": False}))
+    with pytest.raises(SystemExit):
+        X.guard(str(tmp_path))

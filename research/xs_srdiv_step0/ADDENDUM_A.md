@@ -56,3 +56,26 @@ Výstupy `run/strict_step0.json`, `run/panel_strict.csv.gz`, `run/addendum_a.jso
 až **po** výsledku kroku 0 (workflow `xs-srdiv-addendum-a.yml`; kontroluje `FROZEN.sha256` i `FROZEN_A.sha256`). Je-li zmrazený verdikt
 kroku 0 ≠ GO, dodatek se nespouští (verdikt je konečný). Interpretace signálu: rozdíl **pozice top účtů vs. počtu účtů**, ne
 „retail vs. informovaní“ (Dot). Bez merge/deploy/LIVE.
+
+## REVIZE A-r2 (2026-12-27 ~20:00Z, Dot DOT-20261227-2030-PR193-R2 @ `c75978cf`, 3 MAJOR; FROZEN stále PŘED během kroku 0 — RUN_REQUEST kroku 0 dosud necommitnut)
+Platí ve znění níže; kde se liší od textu výše, rozhoduje A-r2. A2 beze změny (Dot: správně). Pravidla jen zpřísňují.
+- **A3c (parser):** `create_time` musí mít přesný tvar `YYYY-MM-DD HH:MM:SS` (naivní UTC; žádná zóna/offset/`Z`, žádné zlomky
+  sekund, žádné `T`), jinak soubor neplatný. Duplicitní název sloupce v hlavičce ⇒ soubor neplatný. **Duplicitní slot se detekuje
+  z času před validací hodnot** — i duplikát s NaN/≤ 0/shodnými hodnotami činí den neplatným (dříve NaN duplikát prošel jako
+  `bad_value`). Protipříklady jsou offline regrese (`test_strict_parse_r2_time_and_header`, NaN duplikát v obou pořadích).
+- **A1 (D2):** univerzum vyžaduje perp D−1, takže `invalid_no_perp` ukončení neměří a konec spot/perp archivu není doložený
+  delisting. Proto **D2 = UNVERIFIED** v každém případě (`d2_status`), dokud nebude pro ukončené symboly s platnými dny doložena
+  identita a datum ukončení z veřejné historické evidence (oznámení s datem); brána `s_del_valid` ≥ 5 a alarm děr zůstávají jen
+  jako nutné (ne postačující) podmínky. Popisně navíc `dead_last_valid_day` a `dead_never_valid` (ukončené v koši bez platného dne).
+  ⇒ Žádné tvrzení „bez survivorship biasu“; strop interpretace jako A3a.
+- **A3b (předem fixovaná specifikace, provede se až v kódu kroku 1, zmrazeném před cenami):** očekávaná množina = perpy PIT top-20
+  posledního úplného dne × 288 slotů × každý z posledních 28 úplných UTC dní dostupných v REST (`topLongShortPositionRatio`,
+  `globalLongShortAccountRatio`, period 5m) i ve Vision. Chybějící body se počítají **zvlášť** REST-only / Vision-only / obojí.
+  Brána: pokrytí průniku ≥ 95 % očekávaných bodů **a** ≥ 99 % bodů průniku shodných na 1e−6 relativně **a** denní `sig` ze
+  snímků přepočtený oběma zdroji dává shodné množiny top-5 i bottom-5 v ≥ 95 % dní. Jinak `DATA_BLOCKED`. REST nedostupné ⇒
+  `A3b UNAVAILABLE` ⇒ **žádný GO ani tvrzení o hraně** (nejvýš `CANDIDATE_PIT_UNVERIFIED`). Jednorázový dnešní REST ≠ historické
+  PIT: A3b ověřuje jen shodu definic/archivu za posledních 30 dní, A3a (≥ 30 dní prospektivních snímků) zůstává podmínkou povýšení.
+- **Workflow guard:** checkout přesného SHA commitu `RUN_REQUEST_A`; před jakýmkoli síťovým krokem `addendum_a.py guard` selže,
+  pokud verdikt kroku 0 ≠ `GO_FREEZE_PROTOCOL`, recount ≠ MATCH, SHA-256 `panel.csv.gz` ≠ `step0.json.panel_sha256` nebo `step0.json`
+  nemá `run_id` (vazba na úspěšný run kroku 0). Ruční dispatch při POWER_NO-GO tak nic nestáhne.
+- Hashe A-r2 v `FROZEN_A2.sha256` (workflow je kontroluje); `FROZEN_A.sha256` zůstává jako záznam stavu `c75978cf`.
