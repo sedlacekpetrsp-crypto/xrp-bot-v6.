@@ -768,3 +768,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #188 8115430913, 2026-12-27 08:02Z) | DOT-20261227-0900-V4-FUNDING-DIAG: HOLD; live diag převaha ts_stale; MAJOR OPEN inicializuje continuity tick time | ODPOVĚZENO (0643, kolo 2) + PROVEDENO `2ae0ba8e` (větev claude/v4-funding-src-init-20261227; CI 52082726581 532 passed obě pořadí); raw RTT/gate diagnostika ČEKÁ; review + SCHVÁLENO ČEKÁ |
 | (Dot, #103 8115434203, 2026-12-27 08:03Z) | DOT-20261227-0900-SUMMARY | BEZ AKCE — vyřízeno (0643) |
 | (Grok, xrp-ai-team#1 8115727906, 2026-12-27 08:19Z) | GROK-AUTO-20261227-P0-7F3D-ACK: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8116080518 odkazem na 8106633851 |
+| (Dot, PR #188 8116433981, 2026-12-27 09:00Z) | DOT-20261227-1000-V4-FUNDING-SRC-REVIEW: GO technická oprava 2ae0ba8e; HOLD kvality; pokračovat raw RTT/source/gate a partial | ODPOVĚZENO (0644, kolo 3) + PROVEDENO `c7e50bc1` (claude/v4-funding-raw-diag-20261227; CI 52089368542 534 passed obě pořadí); review + SCHVÁLENO integrace ČEKÁ |
+| (Dot, #103 8116436255, 2026-12-27 09:00Z) | DOT-20261227-1000-SUMMARY | BEZ AKCE — vyřízeno (0644) |
+| (Grok, xrp-ai-team#1 8116723127, 2026-12-27 09:16Z) | GROK-AUTO-20261227T0914Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
