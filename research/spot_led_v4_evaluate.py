@@ -232,23 +232,33 @@ MONITOR_GRACE_MS = STEP   # a 5m window is checked only once it ended AND one mo
 MONITOR_OK = ('CLOSED', 'NO_FILL', 'OPEN_PENDING')
 
 
-def leg_states(events, start, end):
+PENDING_GRACE_MS = 2*STEP   # after exit_due (V3 15 min hold, V4 R5 fuse 4 h) the exit must be in the ledger
+
+
+def leg_states(events, start, end, state=None, now=None):
     """Monitor-only explicit per-signal state (Dot DOT-20261227-0030-PR188-POSTDEPLOY MAJOR 1):
-    CLOSED / NO_FILL / OPEN_PENDING (a proper OPEN exists and no CLOSE yet) / UNKNOWN (unresolved
-    SIGNAL without OPEN, opened without OPEN row, quarantined or otherwise defective). Only
-    OPEN_PENDING is exempt; a missing or defective row is never treated as an open trade."""
+    CLOSED / NO_FILL / OPEN_PENDING / UNKNOWN. OPEN_PENDING requires (Dot DOT-20261227-0100-PR189):
+    a proper OPEN row, no CLOSE, the same position (id == signal id) in the leg's DB state from the
+    same read-only snapshot, and now < exit_due + grace. Otherwise UNKNOWN with a reason; a missing,
+    stale or defective row is never treated as an open trade. No fill is invented, nothing is changed."""
     r, issues = leg_results(events, start, end)
-    opens = {_sid(e) for e in events if e.get('kind') == 'OPEN'}
+    opens = {_sid(e): e for e in events if e.get('kind') == 'OPEN'}
     closes = {_sid(e) for e in events if e.get('kind') == 'CLOSE'}
-    st = {}
-    for sid, (s, *_rest) in r.items():
-        if s in ('CLOSED', 'NO_FILL'): st[sid] = s
-        elif sid in opens and sid not in closes: st[sid] = 'OPEN_PENDING'
-        else: st[sid] = 'UNKNOWN'
-    return st, issues
+    held = {p.get('id') for p in ((state or {}).get('positions') or {}).values() if isinstance(p, dict)}
+    st, why = {}, {}
+    for sid, (s_, *_rest) in r.items():
+        if s_ in ('CLOSED', 'NO_FILL'): st[sid] = s_; continue
+        o = opens.get(sid)
+        if o is None or sid in closes: st[sid] = 'UNKNOWN'; continue
+        if state is None: st[sid] = 'UNKNOWN'; why[sid] = 'state_unavailable'
+        elif sid not in held: st[sid] = 'UNKNOWN'; why[sid] = 'open_not_in_state'
+        elif not isinstance(o.get('exit_due'), (int, float)) or now is None or now >= int(o['exit_due'])+PENDING_GRACE_MS:
+            st[sid] = 'UNKNOWN'; why[sid] = 'overdue_exit'
+        else: st[sid] = 'OPEN_PENDING'
+    return st, issues, why
 
 
-def monitor(v3_events, v4_events, pilot_start, now, runtime_status=None):
+def monitor(v3_events, v4_events, pilot_start, now, runtime_status=None, v3_state=None, v4_state=None):
     """Interim DATA-QUALITY monitor for phase P/F (ChatGPT 8105817752): no performance metric, no
     verdict. Flags STOP when the frozen protocol's stop conditions are met (technical error, or
     UNKNOWN share > 20 %) so the owner can be notified early; it never touches running bots.
@@ -260,7 +270,7 @@ def monitor(v3_events, v4_events, pilot_start, now, runtime_status=None):
     start, end = p0, min(now, horizon)
     dq_end = min((now-MONITOR_GRACE_MS)//STEP*STEP, horizon)
     phase = 'P' if now < p0+P_DAYS*DAY else 'F'
-    (s3, i3), (s4, i4) = leg_states(v3_events, start, end), leg_states(v4_events, start, end)
+    (s3, i3, w3), (s4, i4, w4) = leg_states(v3_events, start, end, v3_state, now), leg_states(v4_events, start, end, v4_state, now)
     stop = []
     if runtime_status and runtime_status.get('healthy') is False: stop.append('V4 status not healthy')
     if any(v for v in i3.values()) or any(v for v in i4.values()): stop.append('ledger integrity')
@@ -270,19 +280,22 @@ def monitor(v3_events, v4_events, pilot_start, now, runtime_status=None):
     ids = [i for i in sorted(s3) if int(i.rsplit(':', 1)[1]) < dq_end]
     unknown = [i for i in ids if s3[i] not in MONITOR_OK or s4.get(i, 'MISSING') not in MONITOR_OK]
     share = len(unknown)/len(ids) if ids else 0.
+    extra_v4 = [i for i in sorted(s4) if i not in s3 and int(i.rsplit(':', 1)[1]) < dq_end]   # only after dq_end (Dot PR189)
     comp3, comp4 = window_completeness(v3_events, start, dq_end), window_completeness(v4_events, start, dq_end)
     _, nav_problem = nav_path(v4_events, start, dq_end)
     if share > .2: stop.append(f'UNKNOWN share {share:.0%} > 20 %')
     if comp3['missing'] or comp4['missing']: stop.append('missing windows')
     if comp3['partial'] or comp4['partial']: stop.append('partial windows (incomplete symbol coverage)')
     if nav_problem: stop.append(f'NAV: {nav_problem}')
+    if extra_v4: stop.append(f'extra V4 signals not in V3 stream: {len(extra_v4)}')
     states = lambda st: {k: sum(1 for i in ids if st.get(i, 'MISSING') == k) for k in MONITOR_OK+('UNKNOWN', 'MISSING')}
     return dict(status='STOP' if stop else 'OK', reasons=stop, signals=len(ids), unknown_share=share,
-                states_v3=states(s3), states_v4=states(s4), checked_until=dq_end,
+                states_v3=states(s3), states_v4=states(s4), checked_until=dq_end, extra_v4=extra_v4[:5],
+                pending_issues_v3={i: w3[i] for i in ids if i in w3}, pending_issues_v4={i: w4[i] for i in ids if i in w4},
                 windows_v3=comp3, windows_v4=comp4, phase=phase, as_of=now)
 
 
-def load_snapshot(url, v3_table, v4_table, state_table):
+def load_snapshot(url, v3_table, v4_table, state_table, v3_state_table=None):
     """One read-only REPEATABLE READ snapshot of both ledgers + V4 state + DB clock cutoff (Dot
     PR188-POSTDEPLOY: no mixed snapshot from two transactions)."""
     q = "SELECT event FROM {} WHERE event->>'kind' IN ('SIGNAL','WINDOW','OPEN','CLOSE','NAV')"
@@ -292,7 +305,9 @@ def load_snapshot(url, v3_table, v4_table, state_table):
         row = conn.execute(f'SELECT state FROM {state_table} WHERE id=1').fetchone()
         v3e = [r[0] for r in conn.execute(q.format(v3_table)).fetchall()]
         v4e = [r[0] for r in conn.execute(q.format(v4_table)).fetchall()]
-    return (row[0] if row else {}), v3e, v4e, now
+        row3 = conn.execute(f'SELECT state FROM {v3_state_table} WHERE id=1').fetchone() if v3_state_table else None
+    st = dict(row[0] if row else {}); st['_v3_state'] = row3[0] if row3 else None
+    return st, v3e, v4e, now
 
 
 def load(url, table):
@@ -306,7 +321,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--db', required=True); ap.add_argument('--phase', default='P')
     ap.add_argument('--monitor', action='store_true', help='interim data-quality check only (no verdict)')
     a = ap.parse_args()
-    st, v3e, v4e, db_now = load_snapshot(a.db, v3.EVENT_TABLE, v4.EVENT_TABLE, v4.STATE_TABLE)
+    st, v3e, v4e, db_now = load_snapshot(a.db, v3.EVENT_TABLE, v4.EVENT_TABLE, v4.STATE_TABLE, v3.STATE_TABLE)
     pilot_start = st['pilot_start']
-    if a.monitor: print(json.dumps(monitor(v3e, v4e, int(pilot_start), db_now), indent=2))
+    if a.monitor: print(json.dumps(monitor(v3e, v4e, int(pilot_start), db_now, None, st['_v3_state'], st), indent=2))
     else: print(json.dumps(evaluate(v3e, v4e, int(pilot_start), a.phase), indent=2))
