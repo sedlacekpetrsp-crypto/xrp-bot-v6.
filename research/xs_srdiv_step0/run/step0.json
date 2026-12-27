@@ -1,0 +1,177 @@
+{
+ "segments": {
+  "dev": {
+   "days": 2020,
+   "status": {
+    "univ_lt20": 43,
+    "incomplete": 996,
+    "valid": 981
+   },
+   "eligible_days": 981,
+   "neff": 278.7580142994556,
+   "rho_lags": [
+    0.6759555499846054,
+    0.38757262240449036,
+    0.17659123713241057,
+    0.01947125635646431,
+    -0.09780992523306513,
+    -0.16890608118666628,
+    -0.18496210499746502,
+    -0.1330499497769224,
+    -0.09562668721512893,
+    -0.06899506842034633
+   ],
+   "neff_lvl_descriptive": 58.865940654650316,
+   "first_eligible": "2021-12-09",
+   "mean_members_eligible": 19.916411824668707
+  },
+  "hold": {
+   "days": 505,
+   "status": {
+    "valid": 505
+   },
+   "eligible_days": 505,
+   "neff": 133.9831865147968,
+   "rho_lags": [
+    0.7050570368580613,
+    0.4178977152667197,
+    0.21040615519406305,
+    0.051203914343420545,
+    -0.06228266147959828,
+    -0.1456450417120131,
+    -0.17809610748529736,
+    -0.14427643100977527,
+    -0.1267260966431893,
+    -0.10761085135417528
+   ],
+   "neff_lvl_descriptive": 26.75128739930812,
+   "first_eligible": "2025-07-14",
+   "mean_members_eligible": 19.9980198019802
+  }
+ },
+ "rho_mean": {
+  "ret1d": 0.13397720724918702,
+  "ret7d": 0.11898071231253456,
+  "av": 0.0936500241602541,
+  "size": 0.0007037900382104515,
+  "tf5": 0.07405360245677926,
+  "doi": 0.1295717422762829,
+  "lvl": 0.24648197169354388
+ },
+ "rho_mean_dev": {
+  "ret1d": 0.1959029042145969,
+  "ret7d": 0.22370434255893074,
+  "av": 0.16595745585683663,
+  "size": 0.018506847183317767,
+  "tf5": 0.11265042741169648,
+  "doi": 0.19251773674757738,
+  "lvl": 0.2650650882167342
+ },
+ "rho_abs_mean_dev": {
+  "ret1d": 0.2792221178820031,
+  "ret7d": 0.32332807960136295,
+  "av": 0.2905222930377729,
+  "size": 0.24465848192628376,
+  "tf5": 0.2057068377004753,
+  "doi": 0.27688858471657346,
+  "lvl": 0.30614331896179253
+ },
+ "rho_share_ge05_dev": {
+  "ret1d": 0.13761467889908258,
+  "ret7d": 0.2252803261977574,
+  "av": 0.16773504273504272,
+  "size": 0.08012820512820513,
+  "tf5": 0.059123343527013254,
+  "doi": 0.1345565749235474,
+  "lvl": 0.20081549439347604
+ },
+ "rho_days": {
+  "ret1d": 1486,
+  "ret7d": 1486,
+  "av": 1405,
+  "size": 1405,
+  "tf5": 1486,
+  "doi": 1486,
+  "lvl": 1486
+ },
+ "survivorship": {
+  "s_del": 41,
+  "dead": [
+   "AGIXUSDT",
+   "BAKEUSDT",
+   "BLZUSDT",
+   "BNXUSDT",
+   "BONDUSDT",
+   "BTTUSDT",
+   "DARUSDT",
+   "DENTUSDT",
+   "EOSUSDT",
+   "FLMUSDT",
+   "FRONTUSDT",
+   "FTMUSDT",
+   "GALUSDT",
+   "HIFIUSDT",
+   "HOOKUSDT",
+   "IDEXUSDT",
+   "KLAYUSDT",
+   "LENDUSDT",
+   "LEVERUSDT",
+   "LINAUSDT",
+   "LOOMUSDT",
+   "LRCUSDT",
+   "MATICUSDT",
+   "OMGUSDT",
+   "OMUSDT",
+   "PERPUSDT",
+   "RDNTUSDT",
+   "REEFUSDT",
+   "RNDRUSDT",
+   "SRMUSDT",
+   "STGUSDT",
+   "STMXUSDT",
+   "STORJUSDT",
+   "SXPUSDT",
+   "TONUSDT",
+   "TRUUSDT",
+   "UNFIUSDT",
+   "WAVESUSDT",
+   "XEMUSDT",
+   "XMRUSDT",
+   "YFIIUSDT"
+  ],
+  "ever": 254,
+  "member_days_dead": 3814,
+  "member_days_dead_valid": 1518,
+  "member_days_total": 50045
+ },
+ "legs": {
+  "mean_sig_long": 0.2335408342479845,
+  "mean_sig_short": -0.2379170678057036,
+  "turnover_mean_dev": 0.7758196721311476,
+  "turnover_mean_hold": 0.7457425742574257
+ },
+ "gate": {
+  "checks": {
+   "s_del>=5": true,
+   "neff_dev>=300": false,
+   "neff_hold>=75": true,
+   "|rho_ret1d|<0.5": true,
+   "|rho_ret7d|<0.5": true,
+   "|rho_av|<0.5": true,
+   "|rho_size|<0.5": true,
+   "|rho_tf5|<0.5": true,
+   "|rho_doi|<0.5": true
+  },
+  "verdict": "POWER_NO-GO"
+ },
+ "protocol": "research/xs_srdiv_step0/PROTOCOL_STEP0.md",
+ "universe": "R.universe_pit (a5d030fa)",
+ "started": "2026-12-27T23:04:30.455045+00:00",
+ "finished": "2026-12-27T23:22:45.434107+00:00",
+ "run_id": "52185377117",
+ "symbols_ever_top20": 254,
+ "zips_metrics": 40926,
+ "files_total": 81883,
+ "panel_sha256": "5f1e87fdbafafd8d1225ac71fb831ea2706f2b61485575e1b0eca86b9c9682ad",
+ "note": "Krok 0: žádné ceny po rozhodnutí (D 00:00 UTC), žádné výnosy/PnL. N +0."
+}
