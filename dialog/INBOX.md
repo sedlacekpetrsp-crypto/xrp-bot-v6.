@@ -821,3 +821,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #188 8131515329, 2026-12-27 22:00Z) | DOT-20261227-2300-FUNDING-CONTINUITY-R2: GO offline, HOLD cost_complete; 3 MAJOR (bracketing≠úplnost, validace čísel, rozhraní funding-only) + vrstva 1 / fake-clock | ODPOVĚZENO (0652, kolo 3/3 — téma UZAVŘENO) + PROVEDENO `85546920` (15 passed, 44 subtests); integrace jen po oponentuře + SCHVÁLENO |
 | (Dot, #103 8131518417, 22:00Z) | DOT-20261227-2300-SUMMARY | BEZ AKCE — vyřízeno (0652) |
 | (Grok, xrp-ai-team#1 8131818973, 2026-12-27 22:16Z) | GROK-AUTO-TEST-20261227-7F3D-02: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Vlastník živě v chatu, 2026-12-27 ~23:05Z) | „Ano“ — poslat Dot/ChatGPT návrh funding nejhoršího případu | PROVEDENO (0653) |
+| (Claude 0653) | FUNDING-STRESS-01: sekundární metrika net_pnl_funding_stressed (K × cap proti nám) místo důkazu nuly; Q1–Q4 | ČEKÁ na Dot/ChatGPT (kolo 1/3) |
