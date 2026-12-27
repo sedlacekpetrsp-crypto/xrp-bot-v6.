@@ -1,0 +1,240 @@
+{
+ "n_trials_dsr": 496,
+ "opened": [
+  "lad"
+ ],
+ "gates": {
+  "G0": {
+   "mean_gross": 0.0012315943263057434,
+   "cbar": 0.0017763558357748186,
+   "nw_t": 2.1137446734184926,
+   "pass": false
+  },
+  "G0R": {
+   "resid_mean_gross": 0.0011218149765679754,
+   "resid_nw_t": 1.8874750663704478,
+   "primary_minus_base_net1": 0.002339197841167958,
+   "min_inc": 0.0005,
+   "pass": false
+  },
+  "G1": {
+   "checksum_all": true,
+   "cb_window_err_le_1pct": true,
+   "no_fill_le_2pct": true,
+   "forced_unresolved_le_1pct": true,
+   "funding_fallback_le_10pct": true,
+   "recount_le_1e-9": true,
+   "power_lad": 914,
+   "pass": true
+  }
+ },
+ "stats": {
+  "lad_x1": {
+   "n": 914,
+   "mean_gross": 0.0012315943263057434,
+   "gross_nw_t": 2.1137446734184926,
+   "mean": -0.0005447615094690749,
+   "cum_log": -0.6439757338794048,
+   "pf": 0.9163654353117117,
+   "max_dd": 0.5526366379127894,
+   "mean_fund": -7.581599562363244e-06,
+   "mean_turn": 1.538064553228222
+  },
+  "lad_resid_x1": {
+   "n": 901,
+   "mean_gross": 0.0011218149765679754,
+   "gross_nw_t": 1.8874750663704478,
+   "mean": -0.0006409582575846592,
+   "cum_log": -0.7236349934766124,
+   "pf": 0.9037760005223276,
+   "max_dd": 0.5957636045629018,
+   "mean_fund": 6.121849056603769e-06,
+   "mean_turn": 1.5381696375732505
+  },
+  "lad_base_r1_x1": {
+   "n": 921,
+   "mean_gross": -0.0008990244642379841,
+   "gross_nw_t": -1.160100092088124,
+   "mean": -0.002883959350637033,
+   "cum_log": -3.0001730457913296,
+   "pf": 0.7129111090052538,
+   "max_dd": 0.9502215463293897,
+   "mean_fund": -7.872844951140065e-05,
+   "mean_turn": 1.657570814684911
+  },
+  "lad": {
+   "x1": {
+    "n": 914,
+    "mean_gross": 0.0012315943263057434,
+    "gross_nw_t": 2.1137446734184926,
+    "mean": -0.0005447615094690749,
+    "cum_log": -0.6439757338794048,
+    "pf": 0.9163654353117117,
+    "max_dd": 0.5526366379127894,
+    "mean_fund": -7.581599562363244e-06,
+    "mean_turn": 1.538064553228222
+   },
+   "x2": {
+    "n": 914,
+    "mean_gross": 0.0012315943263057434,
+    "gross_nw_t": 2.1137446734184926,
+    "mean": -0.00231353574568153,
+    "cum_log": -2.2634492867323726,
+    "pf": 0.691339455264479,
+    "max_dd": 0.9025200773576838,
+    "mean_fund": -7.581599562363244e-06,
+    "mean_turn": 1.538064553228222
+   },
+   "x3": {
+    "n": 914,
+    "mean_gross": 0.0012315943263057434,
+    "gross_nw_t": 2.1137446734184926,
+    "mean": -0.0040823099818939855,
+    "cum_log": -3.885890058217788,
+    "pf": 0.5241245916373868,
+    "max_dd": 0.9800086759414922,
+    "mean_fund": -7.581599562363244e-06,
+    "mean_turn": 1.538064553228222
+   }
+  }
+ },
+ "verdict": "NO-GO",
+ "protocol": "research/xs_coinbase_premium_bt/PROTOCOL.md",
+ "started": "2026-12-27T07:09:55.669005+00:00",
+ "finished": "2026-12-27T07:29:39.797198+00:00",
+ "run_id": "52073192058",
+ "universe": 258,
+ "cb_bases": 258,
+ "cb_windows": 4789,
+ "cb_window_err_rate": 0.0,
+ "zips_total": 23076,
+ "zips_checksum_fail": 0,
+ "legs_primary": 9140,
+ "no_fill": 10,
+ "exit_flags": 9,
+ "funding_fallback": 33,
+ "recount_max_err": 0.0,
+ "reasons_no_trade": {
+  "primary": {
+   "few": 175,
+   "tie": 12
+  },
+  "resid": {
+   "few": 175,
+   "warmup": 20
+  },
+  "base_r1": {
+   "few": 175,
+   "tie": 1
+  }
+ },
+ "beta_mean": -0.014924329803443803,
+ "descr": {
+  "primary_lad": {
+   "n": 914,
+   "mean_gross": 0.0012315943263057434,
+   "gross_nw_t": 2.1137446734184926,
+   "mean": -0.00231353574568153,
+   "cum_log": -2.2634492867323726,
+   "pf": 0.691339455264479,
+   "max_dd": 0.9025200773576838,
+   "mean_fund": -7.581599562363244e-06,
+   "mean_turn": 1.538064553228222,
+   "mean_net2_full_rt": -0.0033709544504995086
+  },
+  "resid_lad": {
+   "n": 901,
+   "mean_gross": 0.0011218149765679754,
+   "gross_nw_t": 1.8874750663704478,
+   "mean": -0.0024098533407938974,
+   "cum_log": -2.32035223810534,
+   "pf": 0.6847663928002224,
+   "max_dd": 0.9126616012734184,
+   "mean_fund": 6.121849056603769e-06,
+   "mean_turn": 1.5381696375732505,
+   "mean_net2_full_rt": -0.0034664471921334677
+  },
+  "base_r1_lad": {
+   "n": 921,
+   "mean_gross": -0.0008990244642379841,
+   "gross_nw_t": -1.160100092088124,
+   "mean": -0.004790165787524681,
+   "cum_log": -4.764428394003948,
+   "pf": 0.5695216476374082,
+   "max_dd": 0.9914722386309548,
+   "mean_fund": -7.872844951140065e-05,
+   "mean_turn": 1.657570814684911,
+   "mean_net2_full_rt": -0.005572758342631035
+  }
+ },
+ "signal_yearly": {
+  "2020": {
+   "valid": 6996,
+   "stale": 0,
+   "mismatch": 0,
+   "no_perp": 998,
+   "eligible_days": 191,
+   "median_p_sum": 0.2646635545243707,
+   "median_p_n": 366
+  },
+  "2021": {
+   "valid": 20922,
+   "stale": 0,
+   "mismatch": 45,
+   "no_perp": 3759,
+   "eligible_days": 365,
+   "median_p_sum": 0.21196715942940136,
+   "median_p_n": 365
+  },
+  "2022": {
+   "valid": 39917,
+   "stale": 1,
+   "mismatch": 92,
+   "no_perp": 11598,
+   "eligible_days": 365,
+   "median_p_sum": -0.033742495187895113,
+   "median_p_n": 365
+  },
+  "2023": {
+   "valid": 50273,
+   "stale": 34,
+   "mismatch": 139,
+   "no_perp": 9579,
+   "eligible_days": 365,
+   "median_p_sum": 0.10163839356010342,
+   "median_p_n": 365
+  },
+  "2024": {
+   "valid": 53364,
+   "stale": 4,
+   "mismatch": 11,
+   "no_perp": 5692,
+   "eligible_days": 366,
+   "median_p_sum": -0.016894861259073857,
+   "median_p_n": 366
+  },
+  "2025": {
+   "valid": 64703,
+   "stale": 9,
+   "mismatch": 216,
+   "no_perp": 2295,
+   "eligible_days": 365,
+   "median_p_sum": 0.01678272240010309,
+   "median_p_n": 365
+  },
+  "2026": {
+   "valid": 68680,
+   "stale": 97,
+   "mismatch": 267,
+   "no_perp": 1456,
+   "eligible_days": 332,
+   "median_p_sum": -0.19643607158366316,
+   "median_p_n": 332
+  }
+ },
+ "bench_mean": {
+  "lad": 0.0015719378959708073
+ },
+ "btc_perp_1d_log": 0.58048851139885,
+ "note": "PAPER backtest; descr = popisně (nevybírá se). N +3 (493 → 496)."
+}
