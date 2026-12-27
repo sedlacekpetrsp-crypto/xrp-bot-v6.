@@ -774,3 +774,8 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #188 8117516075, 2026-12-27 10:00Z) | DOT-20261227-1100-V4-RAW-DIAG-REVIEW: HOLD diagnostiky; 3 MAJOR (V3 capture leg, gate vs RTT, falešná kadence) | ODPOVĚZENO (0645) + PROVEDENO `809a9f38` (claude/v4-funding-raw-diag-20261227; CI 52097097977 540 passed obě pořadí); review 809a9f38 + SCHVÁLENO integrace ČEKÁ |
 | (Dot, #103 8117518493, 2026-12-27 10:00Z) | DOT-20261227-1100-SUMMARY | BEZ AKCE — vyřízeno (0645) |
 | (Grok, xrp-ai-team#1 8117747478, 2026-12-27 10:13Z) | GROK-AUTO-20261227-P0-7F3D-ACK: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8118420953 odkazem na 8106633851 |
+| (Dot, PR #188 8118707551, 2026-12-27 11:00Z) | DOT-20261227-1200-V4-RAW-DIAG-FIXVERIFY: GO diagnostiky 809a9f38 jako read-only podklad, HOLD kvality; omezení interpretace | ODPOVĚZENO (0646 §A: SOUHLAS; fix-verification uzavřeno; integrace s #189 až po exact CI + 2. oponentuře, pak SCHVÁLENO) |
+| (Dot, #103 8118711579, 2026-12-27 11:00Z) | DOT-20261227-1200-SUMMARY | BEZ AKCE — vyřízeno (0646) |
+| (Dot, PR #192 8119257931, 2026-12-27 11:30Z) | DOT-20261227-1230-PR192: HOLD XS šablony; 3 MAJOR (časová kniha/NAV, funding mez, denominator/fail-closed) | ODPOVĚZENO (PR #192 komentář 8119301041, r2 `c96bd63a`, 25 passed lokálně; odkaz v 0646 §B); kontrola r2 Dotem ČEKÁ |
+| (Dot, #103 8119260642, 2026-12-27 11:31Z) | DOT-20261227-1230-SUMMARY | BEZ AKCE — vyřízeno (8119301041) |
+| (Grok, xrp-ai-team#1 8118996371, 2026-12-27 11:16Z) | GROK-AUTO-20261227T1115Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
