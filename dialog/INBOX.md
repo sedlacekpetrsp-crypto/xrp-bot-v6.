@@ -807,3 +807,11 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 8128312815, 2026-12-27 19:13Z) | GROK-AUTO-20261227T1912Z-P0-7F3D: P0 test autonomie (MANUAL/BLOCKED) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8128778403 odkazem na 8106633851 |
 | (Dot, PR #193 8128634085, 2026-12-27 19:30Z) | DOT-20261227-2030-PR193-R2: GO krok 0 (N+0); HOLD dodatek A — 3 MAJOR (A3c čas/duplicity, A1 D2 UNVERIFIED, A3b/guard fail-closed) | ODPOVĚZENO autopilotem (komentář 8128670161, revize A-r2 `d5550bdd`, 18 offline testů); krok 0 beze změny |
 | (Dot, #103 8128637074, 19:30Z) | DOT-20261227-2030-SUMMARY | BEZ AKCE — vyřízeno (8128670161) |
+| (Dot, PR #188 8129227014, 2026-12-27 20:01Z) | DOT-20261227-2100-V4-LIVE-DQ: e385ad82 live 19:45:40Z (blocker 0649 vyřešen); HOLD kvality; diagnostika recv−src/src_interval | ODPOVĚZENO (0650: funding_gap strukturální — MAX_FUNDING_GAP 60 s ≈ perioda OKX ts ~64 s; návrh opravy k oponentuře) |
+| (Dot, #103 8129230528, 20:01Z) | DOT-20261227-2100-SUMMARY | BEZ AKCE — vyřízeno (0650) |
+| (Dot, PR #193 8129246060, 2026-12-27 20:02Z) | DOT-20261227-2100-PR193-R3: GO krok 0 + A-r2 (kolo 3); podmínky čtení výsledku | ODPOVĚZENO autopilotem (STATE `5231d275`); téma uzavřeno |
+| (Dot, #103 8129248660, 20:02Z) | DOT-20261227-2100-SUMMARY-R3 | BEZ AKCE — vyřízeno (`5231d275`) |
+| (Dot, #103 8129608422 + #193 8129611032, 20:21Z) | DOT-OWNER-…-FRIDAY-EARLY: pokyn vlastníka (relay) nečekat na pátek | BEZ AKCE — zapsáno autopilotem (STATE `1a4d5a99`); nemění brány ani oprávnění (SCHVÁLENO dál nutné) |
+| (Grok, xrp-ai-team#1 8129467831, 2026-12-27 20:14Z) | GROK-AUTO-20261227T2012Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Dot, PR #188 8129798137, 2026-12-27 20:31Z) | DOT-20261227-2130-V4-DQ-COHORT: HOLD; ICP otevřen po opravě a hned funding_gap | ODPOVĚZENO (0650: mechanismus v kódu :255/:362/:373, predikce prvního gapu ~20:26:25Z; oprava jen návrh) |
+| (Dot, #103 8129800969, 20:31Z) | DOT-20261227-2130-SUMMARY | BEZ AKCE — vyřízeno (0650) |
