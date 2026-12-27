@@ -108,6 +108,9 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   `24e96d96` → Actions 52185377117 success → `d57596f3` → RESULTS `1542c4cc`. N_eff vývoj **278,8 < 300** (981 dní od 2021-12-09,
   ρ̄₁ 0,68), holdout 134 ✔, S_del 41 ✔, P5 |ρ̄| ≤ 0,13 ✔; recount MATCH. Dodatek A se nespouští (verdikt ≠ GO konečný). STOP bez variant,
   N +0. RUN_REQUEST 12-28 SEČ: **1/3**.
+- **Dot PR193-RESULT (kom. 8133227272): NO-GO potvrzen** (exact checkout, 8 testů, 6 FROZEN OK, recount MATCH, artifact 18005564093);
+  není to výkonnostní verdikt (výnosy netestovány). Doporučení přijato: **před drahým během kroku 0 levný preflight** horního počtu
+  způsobilých dní ze skutečné délky zdrojové historie a z toho max. přípustné Σρ̄ (981 dní ⇒ ≤ 1,135), bez výnosů a ladění oken.
 - **Poučení pro HUNT-DAILY (ne změna bran):** zdroje začínající až 2021-12 (UM metrics) dají ve vývoji jen ≈ 980 dní ⇒ P1 N_eff 300
   vyžaduje téměř neperzistentní signál (1+2Σρ ≤ 3,3); nízký obrat a P1 jsou v rozporu. Preferovat signály s historií od 2020.
 - **Další krok hlavní stopy (příští běh):** HUNT-DAILY 12-28 (2/3) — nový kandidát přes P1–P5 a tabulku duplicit (registr + inventář),
