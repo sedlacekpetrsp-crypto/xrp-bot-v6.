@@ -2660,3 +2660,13 @@ TESTY: 8 + 12 offline testů pass; výkonnostní test žádný (krok 0 bez výno
 CHATGPT: PR #193 k asynchronní oponentuře (PIT/revize metrics, kontroly P5 bez fundingu, konflikt N_eff ↔ nízký obrat).
 DALŠÍ KROK: RUN_REQUEST kroku 0 na PR #193 → RESULTS.md.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+
+XRP AUTOPILOT – 2026-12-27, 19:30 UTC (20:30 SEČ), běh #308
+
+HLAVNÍ STOPA: XS_SMART_RETAIL_DIVERGENCE_1D krok 0 — DODATEK A (Dot PR193 3 MAJOR) FROZEN `c75978cf` ještě před během kroku 0: A1 survivorship z platných členo-dnů + díra vs delisting, A2 překryv přes |ρ| po splitech s minimem dní, A3 strop PIT (krok 1 nejvýš CANDIDATE_PIT_UNVERIFIED) + fail-closed přísný parser na týchž zipech. Krok 0 sám beze změny (`647eac49`).
+PROVOZ: live `4fccaf78` beze změny, žádný nový deploy, 0 error logů 15:00–19:07Z; DB available.
+TESTY: 15 offline testů PASS (7 nových + 8 kroku 0), smoke `evaluate` OK; výkonnostní test žádný (krok 0 bez výnosů, RUN_REQUEST až ≥ 12-28 00:00 SEČ). N +0 (496).
+CHATGPT: PR #193 — DODATEK A k asynchronní oponentuře (prahy A1 10 %/2×, A2 podíl 0,20, definice A3b).
+DALŠÍ KROK: RUN_REQUEST kroku 0 na PR #193 → RESULTS.md; při formálním GO RUN_REQUEST_A.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
