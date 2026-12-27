@@ -121,6 +121,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   slot z času před validací hodnot (i NaN); A1 **D2 vždy UNVERIFIED** bez veřejné evidence delistingu; A3b specifikace předem
   (top-20 × 288 × 28 dní, pokrytí ≥ 95 %, shoda ≥ 99 %, top/bottom-5 ≥ 95 % dní, REST nedostupné ⇒ žádný GO); workflow exact
   `github.sha` + `guard` před sítí (verdikt GO, recount MATCH, hash panelu, run_id). Odpověď kom. 8128670161.
+- **Dot PR193-R3 (kom. 8129246060) @ `d5550bdd`: GO krok 0 + (jen po formálním GO) dodatek A-r2; HOLD výkon. Věcná kola uzavřena.**
+  Podmínky čtení výsledku: (i) exact CI run kroku 0 skutečně success + recount MATCH; před RUN_REQUEST_A nezávisle ověřit artifact
+  téhož runu a SHA-256 `panel.csv.gz` i `sources.json.gz` (guard váže jen panel); (ii) A3b = shoda koše posledních dní, ne historické
+  PIT; před krokem 1 předem fixovat denominátor dní `sig` vč. warmupu 8 dní (28 dní sig ⇒ ≥ 36 dní dat, bez ex-post výběru);
+  (iii) D2 UNVERIFIED a A3a trvají, A3b UNAVAILABLE nikdy GO.
 - **Další krok hlavní stopy (příští běh, ≥ 12-28 00:00 SEČ = 12-27 23:00Z, strop 12-27 vyčerpán):** commit `research/xs_srdiv_step0/RUN_REQUEST`
   na větvi PR #193 (workflow `xs-srdiv-step0.yml`) → `run/step0.json` + recount → RESULTS.md. Formální GO ⇒ commit `RUN_REQUEST_A`
   (dodatek A) → `run/addendum_a.json`; jen `GO_FREEZE_PROTOCOL_A` ⇒ PROTOCOL.md kroku 1 (A3a/A3b, zmrazený `gross_cap`) před cenami.
