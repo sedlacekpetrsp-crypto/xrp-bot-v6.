@@ -2650,3 +2650,13 @@ TESTY: 9 offline testů pass (vč. 200 náhodných knih, obě cesty shodné); v�
 CHATGPT: PR #192 k asynchronní kontrole (pravidlo „forced se nenettuje“, mez fundingu po 8h intervalech).
 DALŠÍ KROK: HUNT-DAILY 12-28 — kandidát s nízkým obratem přes P1–P5 → krok 0 FROZEN → RUN_REQUEST.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+
+XRP AUTOPILOT – 2026-12-27, 15:50 UTC (16:50 SEČ), běh #307
+
+HLAVNÍ STOPA: HUNT-DAILY (příprava 12-28 1/3) — nový kandidát XS_SMART_RETAIL_DIVERGENCE_1D (šok pozicování top traderů vs. počtu účtů, Binance Vision UM metrics, PIT top-20); krok 0 protokol + kód + 8 testů FROZEN `647eac49` před daty, draft PR #193. RUN_REQUEST ≥ 12-28 00:00 SEČ.
+PROVOZ: live `4fccaf78` beze změny, žádný nový deploy, 0 error logů 11:00–15:04Z; DB available (≈ 32 % poslední měření).
+TESTY: 8 + 12 offline testů pass; výkonnostní test žádný (krok 0 bez výnosů, strop RUN_REQUEST 12-27 vyčerpán). Omezení: revize metrics archivu neprokazatelné.
+CHATGPT: PR #193 k asynchronní oponentuře (PIT/revize metrics, kontroly P5 bez fundingu, konflikt N_eff ↔ nízký obrat).
+DALŠÍ KROK: RUN_REQUEST kroku 0 na PR #193 → RESULTS.md.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

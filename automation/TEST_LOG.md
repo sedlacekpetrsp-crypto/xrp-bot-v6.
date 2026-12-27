@@ -388,3 +388,4 @@
 - 2026-12-27 11:40Z běh #306 (pokračování): Dot PR192 3 MAJOR ⇒ XS kniha r2 `c96bd63a` (event-time qty/mark/cash/NAV, funding při settlementu, kalendář vč. dnů bez obchodu, reconcile) — 25 offline testů PASS; HOLD použití do kontroly r2. N +0.
 - 2026-12-27 12:10Z běh #306 (pokračování): Dot PR192-R2 3 MAJOR ⇒ XS kniha r3 `bb8d305b` (netting Δqty při shodné ceně, náklady (t_prev,t] vč. 1. dne, gross_cap/solventnost) — 34 offline testů PASS; HOLD do kontroly r3. N +0.
 - 2026-12-27 12:40Z běh #306 (pokračování): Dot PR192-R3 GO ⇒ XS kniha r4 `1d9237f6` (strop na všech známých časech) — Actions 52108859956 success, 36 testů (exact SHA). N +0.
+- 2026-12-27 15:50Z (16:50 SEČ) běh #307: 0 výkonnostních testů, 0 Actions (strop 12-27 vyčerpán); nový kandidát XS_SMART_RETAIL_DIVERGENCE_1D krok 0 — protokol + audit.py + 8 offline testů PASS (+ 12 testů XS_REALIZED_SKEW beze změny), FROZEN `647eac49` před daty, draft PR #193. N +0 (496).
