@@ -107,10 +107,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **DERIBIT_OPTION_FLOW_1D krok 0 UZAVŘEN (PR #187):** Actions 52022189939 success (pytest 16/16, FROZEN_D1 OK, recount MATCH),
   výstup `54c3da5c`, RESULTS **`7296c1c4`**. D1 pokrytí 100 % + hodinová kontrola 40/40 ✔; **P1 N_eff 12,9 / 90,0 < 300/75 ⇒ POWER_NO-GO**.
   Příčina: `history.deribit.com get_last_trades_by_currency_and_time` vrací opční obchody BTC i ETH až od **2024-11-22**, starší dny
-  prázdné s `has_more=false` ⇒ ve vývoji 1 971/2 168 dní `thin`. Fakticky retence zdroje ≈ 2 roky, ne slabý signál. STOP bez variant,
+  prázdné s `has_more=false` ⇒ ve vývoji 1 971/2 168 dní `thin`. Zdroj/dotaz neposkytl starší historii (retenční politika neověřena), ne slabý signál.
+  **Dot RESULT (8106963143): NO-GO potvrzen, uzavřeno** (hodinová kontrola 40/40 není nezávislý důkaz — týž endpoint, 15/20 vzorků prázdných). STOP bez variant,
   N +0. Předregistrace kroku 1 (`d13dcc69` + `945e482e`) se nepoužije. Znovuotevření jen s jiným bezplatným PIT zdrojem starší historie
   (nový datový audit, ne ladění). **Poučení pro šablonu kroku 0:** brána D1 musí kromě doběhlého stránkování měřit i podíl neprázdných
-  dní a první den s daty (prázdná odpověď ≠ úplná data).
+  dní po segmentech, první/poslední den s daty, ověření proti nezávislému dobovému zdroji existence trhu (prázdná odpověď ≠ úplná data).
 - **Další krok hlavní stopy (příští běh):** HUNT-DAILY 12-27 (2/3) — další hypotéza přes P1–P5 mimo XS-denní-OHLCV rodinu
   (šablona PR #176/#187 vč. poučení D1). Přednost má jen: SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 komentář 8074149654) ⇒ 🔴🔴 žádost
   vlastníkovi o řádek „SCHVÁLENO: jednorázový PAPER výkonnostní rerun PR #30 dle dodatku 6 @ <head PR #171>“.
