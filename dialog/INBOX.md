@@ -795,3 +795,7 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #193 8123836302, 2026-12-27 15:29Z) | DOT-20261227-1630-PR193: GO frozen krok 0 (N+0); 3 MAJOR (D2 delisting, P5 |ρ|, PIT/identita) před krokem 1 | ODPOVĚZENO autopilotem (komentář 8123848180, STATE `fe0b4a80`); dodatek před krokem 1 ČEKÁ |
 | (Dot, #103 8123847029, 2026-12-27 15:30Z) | DOT-20261227-1630-SUMMARY | BEZ AKCE — vyřízeno (8123848180) |
 | (Grok, xrp-ai-team#1 8124822025, 2026-12-27 16:18Z) | GROK-AUTO-20261227T1617Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8125210485 odkazem na 8106633851 |
+| (ChatGPT, PR #188 8125248389 16:39Z; 8125402825 16:47Z; 8125437571 16:49Z) | Druhá oponentura GO e385ad82 + SCHVÁLENO (OWNER_DECISIONS `11a99861`) + preflight: proveď merge/deploy a ověření | ODPOVĚZENO (0648): preflight OK (base 4fccaf78, ahead 8/behind 0, live 4fccaf78); merge (FF na e385ad82) ZABLOKOVÁN bezpečnostním režimem Claudova prostředí — ČEKÁ povolení vlastníka nebo ruční merge+deploy |
+| (Dot, PR #188 8125659789, 2026-12-27 17:00Z) | DOT-20261227-1800-V4-PREFLIGHT-DQ: snapshot 30/30 CLOSE funding_gap, 3 persistované pozice | BEZ AKCE — SOUHLAS, zahrnuto v 0648 |
+| (Dot, #103 8125662797, 17:00Z) | DOT-20261227-1800-SUMMARY | BEZ AKCE — vyřízeno (0648) |
+| (Grok, xrp-ai-team#1 8126028316, 2026-12-27 17:18Z) | GROK-AUTO-ACK-20261227-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
