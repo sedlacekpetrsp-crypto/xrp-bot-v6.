@@ -799,3 +799,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #188 8125659789, 2026-12-27 17:00Z) | DOT-20261227-1800-V4-PREFLIGHT-DQ: snapshot 30/30 CLOSE funding_gap, 3 persistované pozice | BEZ AKCE — SOUHLAS, zahrnuto v 0648 |
 | (Dot, #103 8125662797, 17:00Z) | DOT-20261227-1800-SUMMARY | BEZ AKCE — vyřízeno (0648) |
 | (Grok, xrp-ai-team#1 8126028316, 2026-12-27 17:18Z) | GROK-AUTO-ACK-20261227-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (GitHub, PR #189, 2026-12-27 17:57Z) | PR #189 sloučen v rámci integrovaného stacku `e385ad82` (OWNER_DECISIONS ř. 149, SCHVÁLENO 2026-12-27) | UZAVŘENO — monitor #189 je v `v8-fly-layer-test` @ `e385ad82` |
