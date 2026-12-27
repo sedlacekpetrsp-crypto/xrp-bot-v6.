@@ -15,13 +15,17 @@ Historie:
     MAJOR 3  zmrazený kalendář ⇒ řádek pro KAŽDÝ bod (i den bez obchodu / jen no_fill); striktní validace
              (konečná čísla, nezáporné náklady a meze, t_in < t_out, t_in jen v bodech kalendáře, no_fill bez
              vstupních polí, kladné ceny, ret > −1, plná identita kontraktu).
-  r3 (tento soubor) — Dot DOT-20261227-1300-PR192-R2 MAJOR 1–3 (kom. 8119797463):
+  r3 `bb8d305b` — Dot DOT-20261227-1300-PR192-R2 MAJOR 1–3 (kom. 8119797463):
     MAJOR 1  netting podle Δqty a jen při shodné ceně v (inst, t); jinak bez nettingu (konzervativně).
     MAJOR 2  výchozí NAV 1 před prvním bodem (náklad vstupu v 1. řádku), řádek nese obrat/náklad všech
              událostí v (t_prev, t] včetně vynucených výstupů mimo kalendář.
     MAJOR 3  povinný zmrazený `gross_cap` (překročení ⇒ FAIL_CAP, necertifikovatelné), NAV > 0 po každé
              události (jinak fail-closed), událost bez marků všech otevřených pozic ⇒ UNKNOWN.
              `certifiable` = jen účetní úplnost; `fund_complete` je tvrzení volajícího, ne PIT důkaz.
+  r4 (tento soubor) — Dot DOT-20261227-1330-PR192-R3 (kom. 8120348617): `gross_cap` je strop na VŠECH
+             známých časech knihy (body kalendáře, settlementy, výstupy, dodané marky), ne jen při rebalanci.
+             OMEZENÍ: kniha zná jen dodané marky — z denních marků NELZE vyvozovat, že intradenní drawdown
+             nebo marže byly pod limitem. PIT úplnost fundingu a dosažitelnost cen zajišťuje volající.
 
 Identita instrumentu `inst` = venue:contract:multiplier/epoch (např. "binance-um:1000PEPEUSDT:x1000"); netting
 jen v rámci téže identity a téhož času. Nezávislá kontrola `reconcile`: konečné NAV z vlastního průchodu přes
@@ -163,7 +167,8 @@ def simulate(calendar, legs, side_cost, gross_cap: float, fund_bound: Optional[f
     if _fin(gross_cap, "gross_cap") <= 0:
         raise LedgerFailClosed("gross_cap musí být > 0")
     live = [l for l in legs if l.flag in EXIT_FLAGS]
-    times = sorted(set(calendar) | {l.t_out for l in live} | {t for l in live for t, _, _ in l.funding})
+    times = sorted(set(calendar) | {l.t_out for l in live} | {t for l in live for t, _, _ in l.funding}
+                   | {t for l in live for t, _ in l.marks})
     cal = set(calendar)
     opens, closes, fund_at = defaultdict(list), defaultdict(list), defaultdict(list)
     for l in live:
@@ -216,17 +221,19 @@ def simulate(calendar, legs, side_cost, gross_cap: float, fund_bound: Optional[f
         # solventnost po KAŽDÉ události: s marky všech otevřených pozic, jinak „neověřeno“ (UNKNOWN)
         try:
             nav_ev = cash + _unreal(pos, t)
+            gross_ev = sum(abs(q) * _mark(lg, t) for lg, q in pos.values())
         except LedgerFailClosed:
-            nav_ev = None
+            nav_ev = gross_ev = None
             unmarked.append(t)
         if nav_ev is not None and not (math.isfinite(nav_ev) and nav_ev > 0):
             raise LedgerFailClosed(f"insolvence: NAV ≤ 0 po události v čase {t}")
+        # strop na VŠECH známých časech (kalendář, settlement, výstup, mark) — Dot PR192-R3
+        if gross_ev is not None and gross_ev / nav_ev > gross_cap + 1e-12 and t not in cap_breach:
+            cap_breach.append(t)
         if t in cal:
             nav = nav_ev
             g_exp = sum(abs(q) * _mark(lg, t) for lg, q in pos.values()) / nav
             over = sum(abs(q) * _mark(lg, t) for lg, q in pos.values() if lg.t_sched <= t) / nav
-            if g_exp > gross_cap + 1e-12:
-                cap_breach.append(t)
             rows.append({"t": t, "nav": nav, "ret": nav / nav_prev - 1, "turn": acc_turn / nav_prev,
                          "turn_notional": acc_turn, "cost": acc_cost, "gross_expo": g_exp,
                          "overhang_expo": over, "n_open": len(pos)})

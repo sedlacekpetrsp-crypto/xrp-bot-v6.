@@ -214,3 +214,20 @@ def test_r2_major3_offgrid_event_without_marks_is_unknown():
 def test_gross_cap_required_positive():
     with pytest.raises(LedgerFailClosed):
         simulate(CAL, [ok(0, A, 1, 0.1, 1.0, 1.0)], 0.0, 0.0)
+
+
+# ---------------------------------------------------------------- r4: Dot PR192-R3 — strop i mimo kalendář
+def test_r3_cap_checked_offgrid():
+    """cap=1: short w=.5 @1, mezi D0/D1 settlement rate 0 s markem 1,8 (i v marks), D1 výstup @1.
+    Off-grid NAV .6, gross .9 ⇒ 1,5 > 1 ⇒ FAIL_CAP."""
+    tm = CAL[0] + 12 * H
+    l = Leg(leg_id="A0", inst=A, side=-1, w=0.5, flag="ok", t_in=CAL[0], p_in=1.0, t_sched=CAL[1], t_out=CAL[1],
+            p_out=1.0, marks=((tm, 1.8),), funding=((tm, 0.0, 1.8),), fund_complete=True)
+    s = run([l], cal=CAL[:2], cap=1.0)
+    assert s["cap_breach_t"] == [tm] and s["status"] == "FAIL_CAP" and not s["certifiable"]
+
+
+def test_r3_mark_only_offgrid_also_checked():
+    tm = CAL[0] + 6 * H
+    l = ok(0, A, -1, 0.5, 1.0, 1.0, marks=((tm, 1.8),))
+    assert run([l], cal=CAL[:2], cap=1.0)["cap_breach_t"] == [tm]

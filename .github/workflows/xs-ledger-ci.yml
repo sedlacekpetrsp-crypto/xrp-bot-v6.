@@ -1,0 +1,21 @@
+name: XS ledger CI (PAPER, offline)
+# Exact-SHA CI pro sdílenou XS časovou knihu (Dot PR192-R3: doložit CI před prvním použitím).
+# Jen offline testy jádra, bez sítě, bez secrets, bez deploye.
+on:
+  push:
+    branches: [research/xs-ledger-template-20261227]
+    paths: ['research/xs_ledger/**', 'tests/test_xs_ledger.py', '.github/workflows/xs-ledger-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install pytest
+      - name: XS ledger tests
+        run: python -m pytest -q -p no:cacheprovider tests/test_xs_ledger.py
