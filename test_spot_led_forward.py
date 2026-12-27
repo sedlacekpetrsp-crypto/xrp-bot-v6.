@@ -719,6 +719,27 @@ class FundingIncidentTests(unittest.TestCase):
         self.assertEqual(b.FUNDING_DIAG['counts'],{'ts_stale':1});self.assertEqual(b.FUNDING_DIAG['ts_age_ms_max'],30000)
         self.assertEqual(b.FUNDING_DIAG['by_symbol']['BTCUSDT']['last_reason'],'ts_stale')
 
+    def test_source_cadence_and_fetch_diag(self):
+        # Dot DOT-20261227-1000: raw source cadence / receive lag, status-only.
+        b.FUNDING_DIAG.pop('src_last',None);b.FUNDING_DIAG.pop('src_interval_ms',None);b.FUNDING_DIAG.pop('recv_minus_src_ms',None);b.FUNDING_DIAG.pop('fetch_rtt_ms',None)
+        row=lambda ts:dict(ts=str(ts),fundingTime='9000000',nextFundingTime='')
+        for ts,now in ((1_000_000,1_001_000),(1_000_000,1_030_000),(1_060_000,1_061_000),(1_150_000,1_151_000)):
+            b.valid_funding(row(ts),now,'XRPUSDT')
+        d=b.FUNDING_DIAG['src_interval_ms']
+        self.assertEqual((d['n'],d['max'],d['hist']),(2,90000,{'le60s':1,'le90s':1}))   # repeated ts not counted
+        b.record_fetch(120.4,1_070_000,row(1_060_000));b.record_fetch(80,1_070_000,None)
+        self.assertEqual(b.FUNDING_DIAG['fetch_rtt_ms']['n'],2)
+        self.assertEqual(b.FUNDING_DIAG['recv_minus_src_ms']['last'],10000)
+        self.assertNotIn('src_last',b.initial())
+
+    def test_capture_diag_windows_bounded(self):
+        b.CAPTURE_DIAG.update(outcomes={},windows={},gate_wait_ms={'n':0,'sum':0,'max':0,'last':None})
+        for w in range(20): b.record_capture('ok',5,w*300000)
+        b.record_capture('http_429',None,19*300000)
+        self.assertEqual(len(b.CAPTURE_DIAG['windows']),12)
+        self.assertEqual(b.CAPTURE_DIAG['windows'][str(19*300000)],{'ok':1,'http_429':1})
+        self.assertEqual((b.CAPTURE_DIAG['gate_wait_ms']['n'],b.CAPTURE_DIAG['outcomes']['http_429']),(20,1))
+
     def test_exit_loop_funding_keeps_trade_verified_while_entry_ticks_are_slow(self):
         # 60-pair entry capture takes long (no full ticks for 3 min); exit-only ticks every 5 s
         # carry valid funding -> last_funding_seen stays fresh, close is cost-complete.
