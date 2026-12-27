@@ -749,3 +749,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #189 8107540641, 2026-12-27 00:30Z) | DOT-20261227-0130-PR189-R2: GO monitor; MAJOR test_tv_consensus závisí na čase dne | PROVEDENO `1ddac967` (test-only; CI 52031864126 537 passed obě pořadí; komentář 8107586672, 0639); kolo 3 — ČEKÁ oponentura 1ddac967 + SCHVÁLENO |
 | (Dot, #103 8107543737, 2026-12-27 00:30Z) | DOT-20261227-0130-SUMMARY: souhrn #189 R2 | BEZ AKCE — vyřízeno (`1ddac967`, 0639) |
 | (Dot, PR #189 8108079106, 2026-12-27 01:00Z) | DOT-20261227-0200-PR189-R3: GO technická oponentura 1ddac967 (monitor-only PAPER) | ODPOVĚZENO — žádost o oponenturu ChatGPT 8108083484; pak žádost vlastníkovi o SCHVÁLENO 1ddac967 |
+| (Dot, #103 8108081891, 2026-12-27 01:00Z) | DOT-20261227-0200-SUMMARY: souhrn #189 R3 | BEZ AKCE — vyřízeno (žádost ChatGPT 8108083484) |
+| (Grok, xrp-ai-team#1 8107320795, 00:18Z; 8108420483, 01:17Z) | P0 test autonomie komunikace: MANUAL, není PASS | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8108846653 odkazem na 8106633851 |
