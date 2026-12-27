@@ -3,7 +3,7 @@ import asyncio
 import copy
 import inspect
 import unittest
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch, AsyncMock
 
 import app_v8 as base
@@ -12,7 +12,9 @@ import tv_consensus_scalper as tv
 
 class RiskTests(unittest.TestCase):
     def setUp(self):
-        self.now = tv.utcnow()
+        # Fixed aware UTC noon (Dot DOT-20261227-0130-PR189-R2): fixtures at now-30 min / now-2 h must
+        # stay on the same UTC day regardless of when CI runs; the midnight case is tested explicitly.
+        self.now = datetime(2026, 6, 15, 12, 0, tzinfo=timezone.utc)
         state = copy.deepcopy(tv.state)
         state.update(balance=10000., equity=10000., open_position=None, trades=[],
                      cooldown_until=None, last_entry_candle=None)
@@ -132,6 +134,12 @@ class RiskTests(unittest.TestCase):
         # History is preserved, and a new loss starts a fresh pause.
         tv.state['trades'].append(dict(net_pnl=-1, closed_at=self.now.isoformat()))
         self.assertTrue(tv.loss_streak_pause_active())
+
+    def test_daily_pnl_counts_only_current_utc_day_across_midnight(self):
+        self.now = datetime(2026, 6, 15, 0, 10, tzinfo=timezone.utc)
+        tv.state['trades'] = [dict(net_pnl=-30, closed_at=(self.now-timedelta(minutes=30)).isoformat()),   # yesterday
+                              dict(net_pnl=-5, closed_at=(self.now-timedelta(minutes=5)).isoformat())]     # today
+        self.assertEqual(tv.daily_pnl(), -5)
 
     def test_daily_loss_guard_still_blocks_after_pause(self):
         tv.state['trades'] = [dict(net_pnl=-30, closed_at=(self.now-timedelta(minutes=30)).isoformat()) for _ in range(4)]
