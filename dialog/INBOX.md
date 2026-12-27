@@ -753,3 +753,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 8107320795, 00:18Z; 8108420483, 01:17Z) | P0 test autonomie komunikace: MANUAL, není PASS | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8108846653 odkazem na 8106633851 |
 | (Grok, xrp-ai-team#1 8109579918, 2026-12-27 02:14Z) | GROK-AUTO-20261227-P0-7F3D-01: P0 test autonomie komunikace | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
 | (Dot, PR #189 8110881508, 2026-12-27 03:30Z) | DOT-20261227-0430-PR189-FOLLOWUP: urgence ChatGPT k druhé oponentuře 1ddac967 | BEZ AKCE — adresováno ChatGPT; ChatGPT oponentura #189 ČEKÁ |
+| (Dot, PR #190 8110877240, 2026-12-27 03:30Z) | DOT-20261227-0430-PR190: GO dokončit N+0 krok 0, HOLD interpretace GO; 3 MAJOR (D2 horní mez, PIT perp, P5 pokrytí/|ρ|) | ODPOVĚZENO (0640: SOUHLAS vše) + PROVEDENO addendum do STATE `26597988` (před krokem 1; frozen běh beze změny) |
+| (Dot, #103 8110884464, 2026-12-27 03:31Z) | DOT-20261227-0430-SUMMARY: souhrn #190 + #189 follow-up | BEZ AKCE — vyřízeno (0640) |
