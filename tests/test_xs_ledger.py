@@ -1,100 +1,145 @@
-"""Testy sdílené XS časové knihy (Dot PR191-RESULT MAJOR 1 + 2)."""
+"""Testy XS časové knihy r2 (Dot PR191-RESULT MAJOR 1+2, Dot PR192 MAJOR 1–3).
+
+Ruční protipříklady Dota jsou přepsané jako regresní testy s ručně spočtenou referencí."""
+import math
 import random
 
 import pytest
 
-from research.xs_ledger.ledger import Leg, LedgerFailClosed, recount_orders, simulate
+from research.xs_ledger.ledger import Leg, LedgerFailClosed, reconcile, simulate
 
-DAY = 86_400_000
-T0 = 20_000 * DAY + 300_000  # 00:05
-C = 0.00115
-
-
-def leg(i, inst, side, ret, w=0.1, flag="ok", fund=0.0, late=0):
-    t_in = T0 + i * DAY
-    return Leg(day=f"d{i:03d}", inst=inst, side=side, w=w, t_in=t_in, t_sched=t_in + DAY,
-               t_out=t_in + DAY + late, ret=ret, fund=fund, flag=flag)
+H = 3_600_000
+DAY = 24 * H
+T0 = 20_000 * DAY + 300_000
+CAL = [T0 + i * DAY for i in range(6)]
+A, A1000, B = "binance-um:AUSDT:x1", "binance-um:1000AUSDT:x1000", "binance-um:BUSDT:x1"
 
 
-def test_hold_same_instrument_nets_to_drift_only():
-    legs = [leg(0, "AUSDT", 1, 0.0), leg(1, "AUSDT", 1, 0.0)]
-    r = simulate(legs, C)
-    # otevření 0,1 + zavření 0,1 na konci; mezi dny nulový obrat
-    assert r["total_turn"] == pytest.approx(0.2)
-    assert r["days"]["d001"]["t_open"] == pytest.approx(0.0)
+def ok(i, inst, side, w, p_in, p_out, lid=None, **kw):
+    return Leg(leg_id=lid or f"{inst}-{i}", inst=inst, side=side, w=w, flag="ok", t_in=CAL[i], p_in=p_in,
+               t_sched=CAL[i + 1], t_out=CAL[i + 1], p_out=p_out, fund_complete=True, **kw)
 
 
-def test_major1_redenomination_switch_is_close_plus_open():
-    """A-USDT → 1000A-USDT: táž báze, jiný instrument ⇒ 0,1 zavřít + 0,1 otevřít, ne držení."""
-    legs = [leg(0, "AUSDT", 1, 0.0), leg(1, "1000AUSDT", 1, 0.0)]
-    r = simulate(legs, C)
-    assert r["days"]["d001"]["t_open"] == pytest.approx(0.2)
-    assert r["total_turn"] == pytest.approx(0.4)
-    assert recount_orders(legs)["total_turn"] == pytest.approx(0.4)
+def run(legs, c=0.0, cal=CAL, **kw):
+    s = simulate(cal, legs, c, **kw)
+    assert reconcile(s, c)["match"]
+    return s
 
 
-def test_major2_forced_late_exit_not_netted_and_extra_cost():
-    ok = [leg(0, "AUSDT", 1, 0.0), leg(1, "AUSDT", 1, 0.0)]
-    forced = [leg(0, "AUSDT", 1, 0.0, flag="forced", late=3_600_000), leg(1, "AUSDT", 1, 0.0)]
-    a, b = simulate(ok, C), simulate(forced, C)
-    assert b["total_turn"] == pytest.approx(a["total_turn"] + 0.2)
-    assert b["n_forced"] == 1
-    assert b["days"]["d000"]["overhang_expo"] == pytest.approx(0.1)
-    assert recount_orders(forced)["total_turn"] == pytest.approx(b["total_turn"])
+def test_redenomination_switch_is_close_plus_open():
+    s = run([ok(0, A, 1, 0.1, 1.0, 1.0), ok(1, A1000, 1, 0.1, 1000.0, 1000.0)], c=0.001)
+    assert s["rows"][1]["turn"] == pytest.approx(0.2, abs=1e-4)
 
 
-def test_major2_no_exit_fails_closed():
+def test_same_contract_hold_nets():
+    s = run([ok(0, A, 1, 0.1, 1.0, 1.0), ok(1, A, 1, 0.1, 1.0, 1.0)], c=0.001)
+    assert s["rows"][1]["turn"] == pytest.approx(0.0, abs=1e-4)  # jen drift NAV z nákladu
+
+
+def test_dot_major1_forced_overhang_event_time():
+    """D0 long A w=.5 @100, plán D1 nejde zavřít (mark 100), D1 otevře B .5, A zavře D2 @200."""
+    a = Leg(leg_id="A0", inst=A, side=1, w=0.5, flag="forced", t_in=CAL[0], p_in=100.0, t_sched=CAL[1],
+            t_out=CAL[2], p_out=200.0, marks=((CAL[1], 100.0),), fund_complete=True)
+    b = ok(1, B, 1, 0.5, 10.0, 10.0, lid="B1")
+    s = run([a, b], cal=CAL[:3])
+    r = s["rows"]
+    assert r[1]["ret"] == pytest.approx(0.0)          # D0→D1 nic z budoucího výstupu
+    assert r[1]["gross_expo"] == pytest.approx(1.0)   # A přesah + B
+    assert r[1]["overhang_expo"] == pytest.approx(0.5)
+    assert r[2]["ret"] == pytest.approx(0.5)          # zisk A až v intervalu D1→D2
+    assert s["nav_end"] == pytest.approx(1.5)
+
+
+def test_reopen_same_contract_during_overhang_fails_closed():
+    a = Leg(leg_id="A0", inst=A, side=1, w=0.1, flag="forced", t_in=CAL[0], p_in=1.0, t_sched=CAL[1],
+            t_out=CAL[1] + H, p_out=1.0, fund_complete=True)
     with pytest.raises(LedgerFailClosed):
-        simulate([leg(0, "AUSDT", 1, None, flag="no_exit")], C)
+        simulate(CAL, [a, ok(1, A, 1, 0.1, 1.0, 1.0)], 0.0)
+
+
+def test_missing_mark_fails_closed():
+    a = Leg(leg_id="A0", inst=A, side=1, w=0.1, flag="forced", t_in=CAL[0], p_in=1.0, t_sched=CAL[1],
+            t_out=CAL[2], p_out=1.0, fund_complete=True)
     with pytest.raises(LedgerFailClosed):
-        recount_orders([leg(0, "AUSDT", 1, 0.01, flag="unresolved")])
+        simulate(CAL, [a], 0.0)
 
 
-def test_ok_flag_with_off_schedule_exit_fails_closed():
+def test_dot_major2_funding_uses_mark_at_settlement():
+    """long w=.1 @100, settlement mark 200, sazba 1 % ⇒ −0,002 NAV (ne −0,001)."""
+    l = Leg(leg_id="A0", inst=A, side=1, w=0.1, flag="ok", t_in=CAL[0], p_in=100.0, t_sched=CAL[1],
+            t_out=CAL[1], p_out=200.0, funding=((CAL[0] + 8 * H, 0.01, 200.0),), fund_complete=True)
+    s = run([l])
+    assert s["fund_cash"] == pytest.approx(-0.002)
+
+
+def test_settlement_at_exit_timestamp_is_paid():
+    l = ok(0, A, -1, 0.1, 1.0, 1.0, funding=((CAL[1], 0.001, 1.0),))
+    assert run([l])["fund_cash"] == pytest.approx(0.0001)   # short přijímá
+
+
+def test_unknown_funding_is_not_certifiable_bound_is_sensitivity_only():
+    l = Leg(leg_id="A0", inst=A, side=1, w=0.1, flag="ok", t_in=CAL[0], p_in=1.0, t_sched=CAL[1],
+            t_out=CAL[1], p_out=1.0)
+    s = run([l], fund_bound=0.001)
+    assert s["status"] == "UNKNOWN" and not s["certifiable"]
+    assert s["sensitivity_fund_bound_cash"] == pytest.approx(-0.1 * 0.001 * 24)
+    assert s["nav_end"] == pytest.approx(1.0)   # mez se do NAV nepromítá
+
+
+def test_dot_major3_all_no_fill_day_keeps_calendar_row():
+    nf = Leg(leg_id="nf1", inst=B, side=1, w=0.1, flag="no_fill")
+    s = run([ok(0, A, 1, 0.1, 1.0, 1.1), nf, ok(2, A, 1, 0.1, 1.0, 1.0)], cal=CAL[:4])
+    assert [r["t"] for r in s["rows"]] == CAL[:4]
+    assert s["rows"][1]["n_open"] == 0 and s["rows"][2]["ret"] == pytest.approx(0.0)  # interval bez pozic zůstává v kalendáři
+
+
+@pytest.mark.parametrize("bad", [
+    dict(side_cost=-0.001), dict(fund_bound=-0.001), dict(side_cost=float("nan")),
+])
+def test_invalid_parameters(bad):
+    kw = {"side_cost": 0.0, **bad}
+    c = kw.pop("side_cost")
     with pytest.raises(LedgerFailClosed):
-        simulate([leg(0, "AUSDT", 1, 0.0, late=60_000)], C)
+        simulate(CAL, [ok(0, A, 1, 0.1, 1.0, 1.0)], c, **kw)
 
 
-def test_missing_funding_fails_closed_unless_bound():
-    l = [leg(0, "AUSDT", -1, 0.0, fund=None, flag="forced", late=DAY)]
+@pytest.mark.parametrize("change", [
+    dict(p_out=float("inf")), dict(p_out=0.0), dict(t_out=CAL[0]), dict(t_in=CAL[0] + 1),
+    dict(inst="AUSDT"), dict(flag="no_exit"), dict(flag="unresolved"), dict(flag="forced"),
+    dict(t_out=CAL[1] + H), dict(funding=((CAL[0], 0.001, 1.0),)), dict(funding=((CAL[0] + H, float("nan"), 1.0),)),
+])
+def test_invalid_legs_fail_closed(change):
+    l = ok(0, A, 1, 0.1, 1.0, 1.0)
     with pytest.raises(LedgerFailClosed):
-        simulate(l, C)
-    r = simulate(l, C, fund_bound=0.001)
-    # 48 h držení = 6 intervalů 8 h, vždy proti pozici
-    assert r["days"]["d000"]["fund"] == pytest.approx(-0.1 * 0.001 * 6)
-    assert r["n_fund_bound"] == 1
+        simulate(CAL, [Leg(**{**l.__dict__, **change})], 0.0)
 
 
-def test_no_fill_is_zero_weight():
-    legs = [leg(0, "AUSDT", 1, 0.0), leg(0, "BUSDT", -1, None, flag="no_fill")]
-    legs[1] = Leg(**{**legs[1].__dict__, "t_in": None, "t_out": None})
-    r = simulate(legs, C)
-    assert r["total_turn"] == pytest.approx(0.2)
+def test_no_fill_with_entry_fields_fails_closed():
+    with pytest.raises(LedgerFailClosed):
+        simulate(CAL, [Leg(leg_id="x", inst=A, side=1, w=0.1, flag="no_fill", t_in=CAL[0])], 0.0)
 
 
-def test_gap_day_closes_and_reopens():
-    legs = [leg(0, "AUSDT", 1, 0.0), leg(2, "AUSDT", 1, 0.0)]
-    assert simulate(legs, C)["total_turn"] == pytest.approx(0.4)
-
-
-def test_random_books_two_paths_agree():
+def test_random_books_reconcile():
     rnd = random.Random(20261227)
-    insts = ["AUSDT", "1000AUSDT", "BUSDT", "CUSDT", "DUSDT", "EUSDT"]
+    insts = [A, A1000, B, "binance-um:CUSDT:x1", "binance-um:DUSDT:x1"]
     for _ in range(200):
-        legs = []
-        for i in range(rnd.randint(1, 12)):
-            if rnd.random() < 0.15:
-                continue  # mezera
-            for s in rnd.sample(insts, 4):
-                fl = "forced" if rnd.random() < 0.1 else "ok"
-                legs.append(leg(i, s, rnd.choice((1, -1)), rnd.uniform(-0.2, 0.2), flag=fl,
-                                late=rnd.randint(1, 5) * 3_600_000 if fl == "forced" else 0,
-                                fund=rnd.uniform(-1e-3, 1e-3)))
-        if not legs:
-            continue
-        a, b = simulate(legs, C), recount_orders(legs)
-        assert a["total_turn"] == pytest.approx(b["total_turn"], rel=1e-12, abs=1e-12)
-        for d, v in a["days"].items():
-            assert v["gross"] == pytest.approx(b["gross"][d])
-            assert v["fund"] == pytest.approx(b["fund"][d])
-            assert v["net2"] == pytest.approx(v["gross"] - 2 * C * v["turn"] + v["fund"])
+        legs, busy = [], {}
+        for i in range(len(CAL) - 2):
+            for k, s in enumerate(rnd.sample(insts, 3)):
+                if busy.get(s, -1) >= CAL[i]:
+                    continue
+                p = rnd.uniform(0.5, 2.0)
+                if rnd.random() < 0.15:
+                    po = p * rnd.uniform(0.7, 1.3)
+                    l = Leg(leg_id=f"{i}-{k}", inst=s, side=rnd.choice((1, -1)), w=0.15, flag="forced",
+                            t_in=CAL[i], p_in=p, t_sched=CAL[i + 1], t_out=CAL[i + 2], p_out=po,
+                            marks=((CAL[i + 1], p * rnd.uniform(0.8, 1.2)),),
+                            funding=((CAL[i] + 8 * H, rnd.uniform(-1e-3, 1e-3), p),), fund_complete=True)
+                    busy[s] = CAL[i + 2]
+                else:
+                    l = ok(i, s, rnd.choice((1, -1)), 0.15, p, p * rnd.uniform(0.8, 1.2), lid=f"{i}-{k}",
+                           funding=((CAL[i] + 16 * H, rnd.uniform(-1e-3, 1e-3), p),))
+                    busy[s] = CAL[i + 1] - 1
+                legs.append(l)
+        s = run(legs, c=0.00115)
+        assert len(s["rows"]) == len(CAL) and all(math.isfinite(r["nav"]) for r in s["rows"])
