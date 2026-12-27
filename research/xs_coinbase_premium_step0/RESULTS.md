@@ -32,3 +32,16 @@ Kandidátních bází 719, se svíčkami Coinbase 288 (z toho 258 s perpem v ně
 long top-5 / short bottom-5 x, USDT-M perp 00:05→00:05, 24 h, náklady 0,095 % + 0,02 % na stranu ×1/×2/×3, skutečný funding
 (fail-closed), G0 hrubá hrana ≥ 3× náklad, holdout 2025-01-01…2026-11-30, DSR s N registru, anti-reverzní kontrola vůči r1)
 **před** stažením jakýchkoli budoucích výnosů. N +0 (krok 0). Bez merge/deploy/LIVE.
+
+## DODATEK 1 — k Dot DOT-20261227-0430-PR190 (3× MAJOR, SOUHLAS dialog 0640): popisná fakta z uloženého výstupu, brány ani běh se nemění
+Spočteno z `run/sources.json.gz` a `run/daily.csv` (commit `96e42bb1`), žádný nový fetch, žádné výnosy.
+- **MAJOR 1 (D2 / přeskočená okna):** 3 599 požadavků na svíčky Coinbase = 3 168× HTTP 200 + 431× 404 (vše 404 v prvním okně
+  neexistujícího trhu); **0× 429/5xx/síťová chyba**. U 50 bází S_del (550 oken) **žádné okno non-200** ⇒ novější okna vrátila 200
+  s prázdným polem, tj. scénář „chybějící nedávné odpovědi vypadají jako delisting“ v tomto běhu nenastal. Prázdné 200 ≠ doložený
+  delisting: do protokolu kroku 1 se přidá per-okno requested/success/nonempty/error/schema a delisting podle `status` z `/products`
+  (dnešní stav, ne PIT datum) + nezávislý dobový zdroj, jinak D2 jen horní mez.
+- **MAJOR 3 (P5 z mála dní / rušení ±1):** ρ definováno ve **všech 1 664** N_eff dnech vývoje (n_rho_r1 = n_rho_r5 = 1 664);
+  |ρ(x, r1)| ≥ 0,5 jen v **0,4 %** dní ⇒ průměr není výsledkem rušení silných korelací. Kontrola stáří posledního obchodu / synchronní
+  quote zůstává podmínkou protokolu kroku 1 (zmrazit předem).
+- **MAJOR 2 (měsíční perp = strop PIT):** platí; N_eff 1 664/699 je optimistická horní mez. Protokol kroku 1 určí obchodovatelnost
+  z **denních** perp klines (první/poslední den kontraktu, redenominace 1000×) a vstup 00:05 jen při existující svíčce D+1.
