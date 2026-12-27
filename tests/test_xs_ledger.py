@@ -20,8 +20,8 @@ def ok(i, inst, side, w, p_in, p_out, lid=None, **kw):
                t_sched=CAL[i + 1], t_out=CAL[i + 1], p_out=p_out, fund_complete=True, **kw)
 
 
-def run(legs, c=0.0, cal=CAL, **kw):
-    s = simulate(cal, legs, c, **kw)
+def run(legs, c=0.0, cal=CAL, cap=2.0, **kw):
+    s = simulate(cal, legs, c, cap, **kw)
     assert reconcile(s, c)["match"]
     return s
 
@@ -33,7 +33,7 @@ def test_redenomination_switch_is_close_plus_open():
 
 def test_same_contract_hold_nets():
     s = run([ok(0, A, 1, 0.1, 1.0, 1.0), ok(1, A, 1, 0.1, 1.0, 1.0)], c=0.001)
-    assert s["rows"][1]["turn"] == pytest.approx(0.0, abs=1e-4)  # jen drift NAV z nákladu
+    assert s["rows"][1]["turn"] == pytest.approx(0.0, abs=1e-4)  # jen Δqty z driftu NAV
 
 
 def test_dot_major1_forced_overhang_event_time():
@@ -43,6 +43,7 @@ def test_dot_major1_forced_overhang_event_time():
     b = ok(1, B, 1, 0.5, 10.0, 10.0, lid="B1")
     s = run([a, b], cal=CAL[:3])
     r = s["rows"]
+    assert r[0]["ret"] == pytest.approx(0.0)
     assert r[1]["ret"] == pytest.approx(0.0)          # D0→D1 nic z budoucího výstupu
     assert r[1]["gross_expo"] == pytest.approx(1.0)   # A přesah + B
     assert r[1]["overhang_expo"] == pytest.approx(0.5)
@@ -54,14 +55,14 @@ def test_reopen_same_contract_during_overhang_fails_closed():
     a = Leg(leg_id="A0", inst=A, side=1, w=0.1, flag="forced", t_in=CAL[0], p_in=1.0, t_sched=CAL[1],
             t_out=CAL[1] + H, p_out=1.0, fund_complete=True)
     with pytest.raises(LedgerFailClosed):
-        simulate(CAL, [a, ok(1, A, 1, 0.1, 1.0, 1.0)], 0.0)
+        simulate(CAL, [a, ok(1, A, 1, 0.1, 1.0, 1.0)], 0.0, 2.0)
 
 
 def test_missing_mark_fails_closed():
     a = Leg(leg_id="A0", inst=A, side=1, w=0.1, flag="forced", t_in=CAL[0], p_in=1.0, t_sched=CAL[1],
             t_out=CAL[2], p_out=1.0, fund_complete=True)
     with pytest.raises(LedgerFailClosed):
-        simulate(CAL, [a], 0.0)
+        simulate(CAL, [a], 0.0, 2.0)
 
 
 def test_dot_major2_funding_uses_mark_at_settlement():
@@ -100,7 +101,7 @@ def test_invalid_parameters(bad):
     kw = {"side_cost": 0.0, **bad}
     c = kw.pop("side_cost")
     with pytest.raises(LedgerFailClosed):
-        simulate(CAL, [ok(0, A, 1, 0.1, 1.0, 1.0)], c, **kw)
+        simulate(CAL, [ok(0, A, 1, 0.1, 1.0, 1.0)], c, 2.0, **kw)
 
 
 @pytest.mark.parametrize("change", [
@@ -111,12 +112,12 @@ def test_invalid_parameters(bad):
 def test_invalid_legs_fail_closed(change):
     l = ok(0, A, 1, 0.1, 1.0, 1.0)
     with pytest.raises(LedgerFailClosed):
-        simulate(CAL, [Leg(**{**l.__dict__, **change})], 0.0)
+        simulate(CAL, [Leg(**{**l.__dict__, **change})], 0.0, 2.0)
 
 
 def test_no_fill_with_entry_fields_fails_closed():
     with pytest.raises(LedgerFailClosed):
-        simulate(CAL, [Leg(leg_id="x", inst=A, side=1, w=0.1, flag="no_fill", t_in=CAL[0])], 0.0)
+        simulate(CAL, [Leg(leg_id="x", inst=A, side=1, w=0.1, flag="no_fill", t_in=CAL[0])], 0.0, 2.0)
 
 
 def test_random_books_reconcile():
@@ -143,3 +144,73 @@ def test_random_books_reconcile():
                 legs.append(l)
         s = run(legs, c=0.00115)
         assert len(s["rows"]) == len(CAL) and all(math.isfinite(r["nav"]) for r in s["rows"])
+
+
+# ---------------------------------------------------------------- r3: Dot PR192-R2 MAJOR 1–3
+def _exit_and_reenter(p_out, p_in2, side2=1):
+    a = ok(0, A, 1, 0.5, 1.0, p_out, lid="A0")
+    b = Leg(leg_id="A1", inst=A, side=side2, w=2 / 3, flag="ok", t_in=CAL[1], p_in=p_in2, t_sched=CAL[2],
+            t_out=CAL[2], p_out=p_in2, fund_complete=True)
+    return [a, b]
+
+
+@pytest.mark.parametrize("side2", [1, -1])
+def test_r2_major1_different_prices_same_notional_no_fake_netting(side2):
+    """D0 long A qty .5 @1, D1 výstup @2 (notional 1) a nový vstup @1 w 2/3 při NAV 1,5 (qty 1, notional 1)."""
+    s = run(_exit_and_reenter(2.0, 1.0, side2), c=0.01, cal=CAL[:3])
+    od = [o for o in s["orders"] if o["t"] == CAL[1]]
+    assert len(od) == 2                                    # bez nettingu: close i open
+    assert sum(o["notional"] for o in od) == pytest.approx(2.0, rel=1e-2)  # NAV 1,5 snížené vstupním nákladem D0
+
+
+def test_r2_major1_same_price_nets_by_qty():
+    s = run(_exit_and_reenter(1.0, 1.0), c=0.01, cal=CAL[:3])
+    od = [o for o in s["orders"] if o["t"] == CAL[1]]
+    q0 = 0.5
+    nav1 = 1 - 0.01 * 0.5
+    assert len(od) == 1 and od[0]["dqty"] == pytest.approx(2 / 3 * nav1 - q0)
+
+
+def test_r2_major2_entry_cost_in_first_row_and_chain_from_one():
+    s = run([ok(0, A, 1, 0.5, 1.0, 1.0)], c=0.01, cal=CAL[:2])
+    assert s["rows"][0]["ret"] == pytest.approx(-0.005)
+    assert s["nav_end"] == pytest.approx(0.99)
+    assert (1 + s["rows"][0]["ret"]) * (1 + s["rows"][1]["ret"]) == pytest.approx(0.99)
+
+
+def test_r2_major2_offgrid_forced_exit_cost_in_row():
+    a = Leg(leg_id="A0", inst=A, side=1, w=0.5, flag="forced", t_in=CAL[0], p_in=1.0, t_sched=CAL[1],
+            t_out=CAL[1] + H, p_out=1.0, marks=((CAL[1], 1.0),), fund_complete=True)
+    s = run([a], c=0.01, cal=CAL[:3])
+    assert s["rows"][2]["cost"] == pytest.approx(0.005)      # výstup v (D1, D2]
+    assert sum(r["cost"] for r in s["rows"]) == pytest.approx(sum(o["cost"] for o in s["orders"]))
+    assert s["nav_end"] == pytest.approx(0.99)
+
+
+def test_r2_major3_cap_breach_with_overhang_not_certifiable():
+    a = Leg(leg_id="A0", inst=A, side=1, w=0.8, flag="forced", t_in=CAL[0], p_in=1.0, t_sched=CAL[1],
+            t_out=CAL[2], p_out=1.0, marks=((CAL[1], 1.0),), fund_complete=True)
+    s = run([a, ok(1, B, 1, 0.8, 1.0, 1.0)], cal=CAL[:3], cap=1.0)
+    assert s["rows"][1]["gross_expo"] == pytest.approx(1.6)
+    assert s["status"] == "FAIL_CAP" and not s["certifiable"]
+
+
+def test_r2_major3_insolvency_after_cost_fails_closed():
+    with pytest.raises(LedgerFailClosed):
+        simulate(CAL, [ok(0, A, 1, 5.0, 1.0, 1.0)], 0.3, 10.0)
+
+
+def test_r2_major3_offgrid_event_without_marks_is_unknown():
+    a = Leg(leg_id="A0", inst=A, side=1, w=0.2, flag="forced", t_in=CAL[0], p_in=1.0, t_sched=CAL[1],
+            t_out=CAL[1] + H, p_out=1.0, marks=((CAL[1], 1.0),), fund_complete=True)
+    b = Leg(leg_id="B0", inst=B, side=1, w=0.2, flag="forced", t_in=CAL[0], p_in=1.0, t_sched=CAL[1],
+            t_out=CAL[1] + 2 * H, p_out=1.0, marks=((CAL[1], 1.0),), fund_complete=True)
+    s = run([a, b], cal=CAL[:3])
+    assert s["status"] == "UNKNOWN" and s["solvency_unmarked_t"] == [CAL[1] + H]
+    b2 = Leg(**{**b.__dict__, "marks": ((CAL[1], 1.0), (CAL[1] + H, 1.0))})
+    assert run([a, b2], cal=CAL[:3])["status"] == "OK"
+
+
+def test_gross_cap_required_positive():
+    with pytest.raises(LedgerFailClosed):
+        simulate(CAL, [ok(0, A, 1, 0.1, 1.0, 1.0)], 0.0, 0.0)
