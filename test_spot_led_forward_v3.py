@@ -140,8 +140,12 @@ class CaptureTests(unittest.IsolatedAsyncioTestCase):
                     body = [bar(T-2*v2.STEP, 1.0), bar(T-v2.STEP, 1.003)]
                 else: raise AssertionError(path)
                 return httpx.Response(200, json=body, request=req)
-        with patch('market_data.market', MarketData()), patch.object(v2.time, 'time', return_value=now/1000), patch.object(v2.OKX_GATE, 'next', 0.):
+        import asyncio
+        # own gate locks: an asyncio.Lock binds to the first loop that contends on it (test isolation only)
+        with patch('market_data.market', MarketData()), patch.object(v2.time, 'time', return_value=now/1000), patch.object(v2.OKX_GATE, 'next', 0.), \
+             patch.object(v2.OKX_GATE, 'lock', asyncio.Lock()), patch.object(v2.SPOT_GATE, 'lock', asyncio.Lock()):
             q, sig, f, t = await b.capture(Client(), ['AAAUSDT', 'BBBUSDT', 'BABYUSDT'], meta, [])
+            await asyncio.sleep(0.3)   # let the orphaned sibling candle request of the failed BBB gather finish
         self.assertEqual(set(sig), {'AAAUSDT'})
         w = v2.capture_summary('v3')['windows'][str(T)]
         self.assertEqual((w['expected'], w['ok_unique'], w['attempts']), (3, 1, 2))
