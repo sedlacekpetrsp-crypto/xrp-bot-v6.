@@ -103,7 +103,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-27 ~23:40 UTC = 12-28 00:40 SEČ, běh #309 — XS_SMART_RETAIL_DIVERGENCE_1D krok 0 = POWER_NO-GO; N **496**; live **4fccaf78**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-27 ~23:40 UTC = 12-28 00:40 SEČ, běh #309 — XS_SMART_RETAIL_DIVERGENCE_1D krok 0 = POWER_NO-GO; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
 - **XS_SMART_RETAIL_DIVERGENCE_1D krok 0 = POWER_NO-GO** (PR #193): FROZEN `647eac49` (+ dodatek A-r2 `d5550bdd` před daty) → RUN_REQUEST
   `24e96d96` → Actions 52185377117 success → `d57596f3` → RESULTS `1542c4cc`. N_eff vývoj **278,8 < 300** (981 dní od 2021-12-09,
   ρ̄₁ 0,68), holdout 134 ✔, S_del 41 ✔, P5 |ρ̄| ≤ 0,13 ✔; recount MATCH. Dodatek A se nespouští (verdikt ≠ GO konečný). STOP bez variant,
@@ -116,7 +116,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO, exact CI 52108859956 — povinná v kroku 1 každého XS kandidáta (zmrazený `gross_cap`).
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
 - **XS_COINBASE_PREMIUM_1D** NO-GO (PR #191). **DERIBIT_OPTION_FLOW_1D** POWER_NO-GO (PR #187). **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02.
-- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `4fccaf78` od 12-26 23:19Z; integrace V4 vede dialogová úloha. Nezvyšuje N.
+- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` (V4 integrace, ruční deploy vlastníka dep-dcomlertqb8s738a7mgg 12-27 19:45Z, dříve `4fccaf78`); 0 error logů 19:00–23:05Z, DB available; integraci V4 vede dialogová úloha. Nezvyšuje N.
 - (2) **Forward 4h (PR #131):** bump 12-27 `2124c551`; další bump 12-28 ≥ 11:00Z.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt a pošle notifikaci. Zatím nic neprošlo OOS.
 
