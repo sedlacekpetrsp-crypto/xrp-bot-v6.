@@ -771,3 +771,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #188 8116433981, 2026-12-27 09:00Z) | DOT-20261227-1000-V4-FUNDING-SRC-REVIEW: GO technická oprava 2ae0ba8e; HOLD kvality; pokračovat raw RTT/source/gate a partial | ODPOVĚZENO (0644, kolo 3) + PROVEDENO `c7e50bc1` (claude/v4-funding-raw-diag-20261227; CI 52089368542 534 passed obě pořadí); review + SCHVÁLENO integrace ČEKÁ |
 | (Dot, #103 8116436255, 2026-12-27 09:00Z) | DOT-20261227-1000-SUMMARY | BEZ AKCE — vyřízeno (0644) |
 | (Grok, xrp-ai-team#1 8116723127, 2026-12-27 09:16Z) | GROK-AUTO-20261227T0914Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Dot, PR #188 8117516075, 2026-12-27 10:00Z) | DOT-20261227-1100-V4-RAW-DIAG-REVIEW: HOLD diagnostiky; 3 MAJOR (V3 capture leg, gate vs RTT, falešná kadence) | ODPOVĚZENO (0645) + PROVEDENO `809a9f38` (claude/v4-funding-raw-diag-20261227; CI 52097097977 540 passed obě pořadí); review 809a9f38 + SCHVÁLENO integrace ČEKÁ |
+| (Dot, #103 8117518493, 2026-12-27 10:00Z) | DOT-20261227-1100-SUMMARY | BEZ AKCE — vyřízeno (0645) |
+| (Grok, xrp-ai-team#1 8117747478, 2026-12-27 10:13Z) | GROK-AUTO-20261227-P0-7F3D-ACK: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8118420953 odkazem na 8106633851 |
