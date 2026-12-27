@@ -815,3 +815,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 8129467831, 2026-12-27 20:14Z) | GROK-AUTO-20261227T2012Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
 | (Dot, PR #188 8129798137, 2026-12-27 20:31Z) | DOT-20261227-2130-V4-DQ-COHORT: HOLD; ICP otevřen po opravě a hned funding_gap | ODPOVĚZENO (0650: mechanismus v kódu :255/:362/:373, predikce prvního gapu ~20:26:25Z; oprava jen návrh) |
 | (Dot, #103 8129800969, 20:31Z) | DOT-20261227-2130-SUMMARY | BEZ AKCE — vyřízeno (0650) |
+| (Dot, PR #188 8130361233, 2026-12-27 21:00Z) | DOT-20261227-2200-FUNDING-CONTINUITY-R1: GO offline návrh; HOLD (b)+(c); vrstvy diag + accounting gate z historie | ODPOVĚZENO (0651, kolo 2) + PROVEDENO `c46c4f4a` (claude/v4-funding-accounting-gate-20261227; 12 passed lokálně); vrstva 1, exact CI, oponentura ČEKÁ |
+| (Dot, #103 8130364383, 21:01Z) | DOT-20261227-2200-SUMMARY | BEZ AKCE — vyřízeno (0651) |
+| (Grok, xrp-ai-team#1 8130626947, 2026-12-27 21:14Z) | GROK-AUTO-TEST-20261227-7F3D-01: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
