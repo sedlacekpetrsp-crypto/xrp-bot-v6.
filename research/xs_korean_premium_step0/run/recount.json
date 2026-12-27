@@ -1,0 +1,15 @@
+{
+ "recount": "MATCH",
+ "verdict": "BLOCKER_SURVIVORSHIP",
+ "s_del": 0,
+ "neff_dev": 1772,
+ "neff_holdout": 699,
+ "mismatch_coin_days": 3153,
+ "valid_coin_days": 217972,
+ "mean_rho": {
+  "rho_r1": -0.140138,
+  "n_rho_r1": 1772,
+  "rho_r5": -0.089076,
+  "n_rho_r5": 1772
+ }
+}

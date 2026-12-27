@@ -1,0 +1,28 @@
+{
+ "gates": {
+  "A1": true,
+  "D2": false,
+  "D3": true,
+  "P1": true,
+  "P5": true
+ },
+ "verdict": "BLOCKER_SURVIVORSHIP",
+ "n_krw_markets": 308,
+ "s_del": 0,
+ "valid_coin_days": 217972,
+ "mismatch_coin_days": 3153,
+ "mismatch_rate": 0.014465,
+ "neff_dev": 1772,
+ "neff_holdout": 699,
+ "mean_rho": {
+  "rho_r1": -0.140138,
+  "n_rho_r1": 1772,
+  "rho_r5": -0.089076,
+  "n_rho_r5": 1772
+ },
+ "candidates": 719,
+ "upbit_matched": 208,
+ "binance_archives": 7265,
+ "checksum_fail": 0,
+ "protocol": "PROTOCOL_STEP0.md (FROZEN.sha256)"
+}
