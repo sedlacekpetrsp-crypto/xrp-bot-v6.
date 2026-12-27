@@ -1,0 +1,3 @@
+AUDIT 2026-12-25 diagnostika DATA_BLOCKED run 51786139224 (PR #30)
+Jen --audit-only: data_source.json + data_audit.json, ZADNY vykon/PnL/DSR; samostatna vetev Clauda (nekrizi se s research/spot-led-20261106)
+PAPER only; zadny merge/deploy/LIVE
