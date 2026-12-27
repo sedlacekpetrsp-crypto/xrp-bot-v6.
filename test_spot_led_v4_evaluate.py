@@ -180,3 +180,87 @@ class MonitorR2Tests(unittest.TestCase):
         from research import spot_led_forward_v4 as v4
         src = inspect.getsource(v4.install)
         self.assertIn("'/spot-led-v4/monitor'", src); self.assertNotIn('commit_tick(url', src.split("'/spot-led-v4/monitor'")[1].split('@app.get')[0])
+
+
+class MonitorPostDeployTests(unittest.TestCase):
+    """Dot DOT-20261227-0030-PR188-POSTDEPLOY: asymmetric open trade, defective rows, warm-up, snapshot."""
+    def test_asymmetric_open_v4_is_pending_not_unknown(self):
+        now = P0+3*DAY; c = P0+DAY; w = windows(P0, now)
+        v3 = [sigrow('A', c, opened=True), opn('A', c), cls('A', c, 100., 100.1)]     # V3 closed after 15 min
+        v4 = [sigrow('A', c, opened=True), dict(opn('A', c), exit_due=c+4*3600_000)]     # V4 legitimately still open (<4 h)
+        now = c+3600_000; w = windows(P0, now); s4 = dict(positions={'A': dict(id=f'A:{c}')})
+        m = ev.monitor(v3+w, v4+w+nav([], P0, now), P0, now, None, dict(positions={}), s4)
+        self.assertEqual(m['status'], 'OK', m['reasons']); self.assertEqual(m['unknown_share'], 0.)
+        self.assertEqual(m['states_v4']['OPEN_PENDING'], 1)
+        # NO_FILL on one leg, OPEN_PENDING on the other is also fine
+        v3n = [sigrow('A', c)]
+        self.assertEqual(ev.monitor(v3n+w, v4+w+nav([], P0, now), P0, now, None, {}, s4)['status'], 'OK')
+
+    def test_unresolved_signals_without_open_are_not_exempt(self):
+        now = P0+3*DAY; c = P0+DAY; w = windows(P0, now)
+        bad = [sigrow('A', c, terminal=False)]                     # never resolved, no OPEN on either leg
+        m = ev.monitor(bad+w, bad+w+nav([], P0, now), P0, now)
+        self.assertEqual(m['status'], 'STOP'); self.assertEqual(m['unknown_share'], 1.)
+        self.assertEqual(m['states_v3']['UNKNOWN'], 1)
+
+    def test_missing_v4_row_still_stops(self):
+        now = P0+3*DAY; c = P0+DAY; w = windows(P0, now)
+        v3 = [sigrow('A', c, opened=True), opn('A', c)]
+        m = ev.monitor(v3+w, w+nav([], P0, now), P0, now)
+        self.assertEqual(m['status'], 'STOP'); self.assertEqual(m['states_v4']['MISSING'], 1)
+
+    def test_first_minutes_of_p_warm_up_not_stop(self):
+        for dt in (1, 60_000, 2*STEP-1):
+            now = P0+dt
+            m = ev.monitor([], nav([], P0, P0), P0, now)
+            self.assertEqual(m['status'], 'WARMING_UP', (dt, m))
+        self.assertEqual(ev.monitor([], [], P0, P0+60_000, dict(healthy=False))['status'], 'STOP')   # health still STOP
+        now = P0+2*STEP+1000                                        # first window completed + grace
+        m = ev.monitor(windows(P0, P0), windows(P0, P0)+nav([], P0, P0+STEP), P0, now)
+        self.assertEqual(m['status'], 'OK', m['reasons']); self.assertEqual(m['checked_until'], P0+STEP)
+        self.assertEqual(ev.monitor([], nav([], P0, P0+STEP), P0, now)['status'], 'STOP')   # window rows absent
+
+    def test_snapshot_single_repeatable_read_transaction(self):
+        import inspect
+        from research import spot_led_forward_v4 as v4
+        src = inspect.getsource(ev.load_snapshot)
+        self.assertIn('REPEATABLE READ READ ONLY', src); self.assertEqual(src.count('v2.connect('), 1)
+        ep = inspect.getsource(v4.install).split("'/spot-led-v4/monitor'")[1].split('@app.get')[0]
+        self.assertIn('ev.load_snapshot', ep); self.assertNotIn('ev.load,', ep); self.assertNotIn('read_state', ep)
+
+
+class MonitorPR189Tests(unittest.TestCase):
+    """Dot DOT-20261227-0100-PR189: OPEN_PENDING verified against DB state and exit deadline; extra V4."""
+    def setUp(self):
+        self.c = P0+DAY; c = self.c
+        self.v3 = [sigrow('A', c, opened=True), opn('A', c), cls('A', c, 100., 100.1)]
+        self.v4 = [sigrow('A', c, opened=True), dict(opn('A', c), exit_due=c+4*3600_000)]
+        self.held = dict(positions={'A': dict(id=f'A:{c}')})
+
+    def run_m(self, now, s4, s3={}):
+        w = windows(P0, now)
+        return ev.monitor(self.v3+w, self.v4+w+nav([], P0, now), P0, now, None, s3, s4)
+
+    def test_legit_pending_under_fuse_ok(self):
+        self.assertEqual(self.run_m(self.c+3600_000, self.held)['status'], 'OK')
+
+    def test_open_without_position_in_state_unknown(self):
+        m = self.run_m(self.c+3600_000, dict(positions={}))
+        self.assertEqual(m['status'], 'STOP'); self.assertEqual(m['pending_issues_v4'], {f'A:{self.c}': 'open_not_in_state'})
+
+    def test_overdue_open_unknown_even_if_still_held(self):
+        m = self.run_m(self.c+2*DAY, self.held)                      # 48 h after OPEN, quote unavailable
+        self.assertEqual(m['status'], 'STOP'); self.assertEqual(m['pending_issues_v4'], {f'A:{self.c}': 'overdue_exit'})
+
+    def test_state_unavailable_unknown(self):
+        m = self.run_m(self.c+3600_000, None)
+        self.assertEqual(m['states_v4']['UNKNOWN'], 1); self.assertEqual(m['status'], 'STOP')
+
+    def test_extra_v4_signal_stops_only_after_dq_end(self):
+        c = P0+DAY; now = c+3600_000; w = windows(P0, now)
+        v4 = [sigrow('B', c)]
+        m = ev.monitor(w, v4+w+nav([], P0, now), P0, now, None, {}, {})
+        self.assertIn('extra V4 signals not in V3 stream: 1', m['reasons'])
+        fresh = [sigrow('B', now//STEP*STEP)]                          # window not yet past grace
+        m2 = ev.monitor(w, fresh+w+nav([], P0, now), P0, now, None, {}, {})
+        self.assertEqual(m2['status'], 'OK', m2['reasons'])

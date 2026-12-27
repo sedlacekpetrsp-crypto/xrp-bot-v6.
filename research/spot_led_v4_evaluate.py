@@ -228,30 +228,86 @@ def evaluate(v3_events, v4_events, pilot_start, phase='F', as_of=None):
     return report
 
 
-def monitor(v3_events, v4_events, pilot_start, now, runtime_status=None):
+MONITOR_GRACE_MS = STEP   # a 5m window is checked only once it ended AND one more STEP passed (Dot PR188-POSTDEPLOY)
+MONITOR_OK = ('CLOSED', 'NO_FILL', 'OPEN_PENDING')
+
+
+PENDING_GRACE_MS = 2*STEP   # after exit_due (V3 15 min hold, V4 R5 fuse 4 h) the exit must be in the ledger
+
+
+def leg_states(events, start, end, state=None, now=None):
+    """Monitor-only explicit per-signal state (Dot DOT-20261227-0030-PR188-POSTDEPLOY MAJOR 1):
+    CLOSED / NO_FILL / OPEN_PENDING / UNKNOWN. OPEN_PENDING requires (Dot DOT-20261227-0100-PR189):
+    a proper OPEN row, no CLOSE, the same position (id == signal id) in the leg's DB state from the
+    same read-only snapshot, and now < exit_due + grace. Otherwise UNKNOWN with a reason; a missing,
+    stale or defective row is never treated as an open trade. No fill is invented, nothing is changed."""
+    r, issues = leg_results(events, start, end)
+    opens = {_sid(e): e for e in events if e.get('kind') == 'OPEN'}
+    closes = {_sid(e) for e in events if e.get('kind') == 'CLOSE'}
+    held = {p.get('id') for p in ((state or {}).get('positions') or {}).values() if isinstance(p, dict)}
+    st, why = {}, {}
+    for sid, (s_, *_rest) in r.items():
+        if s_ in ('CLOSED', 'NO_FILL'): st[sid] = s_; continue
+        o = opens.get(sid)
+        if o is None or sid in closes: st[sid] = 'UNKNOWN'; continue
+        if state is None: st[sid] = 'UNKNOWN'; why[sid] = 'state_unavailable'
+        elif sid not in held: st[sid] = 'UNKNOWN'; why[sid] = 'open_not_in_state'
+        elif not isinstance(o.get('exit_due'), (int, float)) or now is None or now >= int(o['exit_due'])+PENDING_GRACE_MS:
+            st[sid] = 'UNKNOWN'; why[sid] = 'overdue_exit'
+        else: st[sid] = 'OPEN_PENDING'
+    return st, issues, why
+
+
+def monitor(v3_events, v4_events, pilot_start, now, runtime_status=None, v3_state=None, v4_state=None):
     """Interim DATA-QUALITY monitor for phase P/F (ChatGPT 8105817752): no performance metric, no
     verdict. Flags STOP when the frozen protocol's stop conditions are met (technical error, or
-    UNKNOWN share > 20 %) so the owner can be notified early; it never touches running bots."""
-    p0 = pilot_start; start, end = p0, min(now, p0+(P_DAYS+F_DAYS)*DAY)
-    if end <= start: return dict(status='NOT_STARTED')
-    comp3, comp4 = window_completeness(v3_events, start, end-STEP), window_completeness(v4_events, start, end-STEP)
-    (r3, i3), (r4, i4) = leg_results(v3_events, start, end), leg_results(v4_events, start, end)
-    ids = sorted(r3)
-    unknown = [i for i in ids if r3[i][0] == 'UNKNOWN' or i not in r4 or r4[i][0] == 'UNKNOWN']
-    open_ok = lambda r: r[0] == 'UNKNOWN' and r[2] is None   # still open right now: not yet a problem
-    # A missing V4 row is NEVER treated as a normally open position (ChatGPT 8105897166).
-    resolved_unknown = [i for i in unknown if not (open_ok(r3[i]) and i in r4 and open_ok(r4[i]))]
-    share = len(resolved_unknown)/len(ids) if ids else 0.
-    _, nav_problem = nav_path(v4_events, start, end-STEP)
+    UNKNOWN share > 20 %) so the owner can be notified early; it never touches running bots.
+    Data-quality checks (windows, NAV, UNKNOWN share) use only completed windows ending at
+    dq_end = floor((now - grace)/STEP)*STEP; before the first such window -> WARMING_UP, while a
+    health or ledger-integrity error is still STOP (Dot PR188-POSTDEPLOY MAJOR 2)."""
+    p0 = pilot_start; horizon = p0+(P_DAYS+F_DAYS)*DAY
+    if now <= p0: return dict(status='NOT_STARTED')
+    start, end = p0, min(now, horizon)
+    dq_end = min((now-MONITOR_GRACE_MS)//STEP*STEP, horizon)
+    phase = 'P' if now < p0+P_DAYS*DAY else 'F'
+    (s3, i3, w3), (s4, i4, w4) = leg_states(v3_events, start, end, v3_state, now), leg_states(v4_events, start, end, v4_state, now)
     stop = []
+    if runtime_status and runtime_status.get('healthy') is False: stop.append('V4 status not healthy')
+    if any(v for v in i3.values()) or any(v for v in i4.values()): stop.append('ledger integrity')
+    if dq_end <= start:
+        return dict(status='STOP' if stop else 'WARMING_UP', reasons=stop, ready_at=start+STEP+MONITOR_GRACE_MS,
+                    phase=phase, as_of=now)
+    ids = [i for i in sorted(s3) if int(i.rsplit(':', 1)[1]) < dq_end]
+    unknown = [i for i in ids if s3[i] not in MONITOR_OK or s4.get(i, 'MISSING') not in MONITOR_OK]
+    share = len(unknown)/len(ids) if ids else 0.
+    extra_v4 = [i for i in sorted(s4) if i not in s3 and int(i.rsplit(':', 1)[1]) < dq_end]   # only after dq_end (Dot PR189)
+    comp3, comp4 = window_completeness(v3_events, start, dq_end), window_completeness(v4_events, start, dq_end)
+    _, nav_problem = nav_path(v4_events, start, dq_end)
     if share > .2: stop.append(f'UNKNOWN share {share:.0%} > 20 %')
     if comp3['missing'] or comp4['missing']: stop.append('missing windows')
     if comp3['partial'] or comp4['partial']: stop.append('partial windows (incomplete symbol coverage)')
-    if any(v for v in i3.values()) or any(v for v in i4.values()): stop.append('ledger integrity')
     if nav_problem: stop.append(f'NAV: {nav_problem}')
-    if runtime_status and runtime_status.get('healthy') is False: stop.append('V4 status not healthy')
+    if extra_v4: stop.append(f'extra V4 signals not in V3 stream: {len(extra_v4)}')
+    states = lambda st: {k: sum(1 for i in ids if st.get(i, 'MISSING') == k) for k in MONITOR_OK+('UNKNOWN', 'MISSING')}
     return dict(status='STOP' if stop else 'OK', reasons=stop, signals=len(ids), unknown_share=share,
-                windows_v3=comp3, windows_v4=comp4, phase='P' if now < p0+P_DAYS*DAY else 'F', as_of=now)
+                states_v3=states(s3), states_v4=states(s4), checked_until=dq_end, extra_v4=extra_v4[:5],
+                pending_issues_v3={i: w3[i] for i in ids if i in w3}, pending_issues_v4={i: w4[i] for i in ids if i in w4},
+                windows_v3=comp3, windows_v4=comp4, phase=phase, as_of=now)
+
+
+def load_snapshot(url, v3_table, v4_table, state_table, v3_state_table=None):
+    """One read-only REPEATABLE READ snapshot of both ledgers + V4 state + DB clock cutoff (Dot
+    PR188-POSTDEPLOY: no mixed snapshot from two transactions)."""
+    q = "SELECT event FROM {} WHERE event->>'kind' IN ('SIGNAL','WINDOW','OPEN','CLOSE','NAV')"
+    with v2.connect(url) as conn:
+        conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+        now = int(conn.execute('SELECT (extract(epoch from now())*1000)::bigint').fetchone()[0])
+        row = conn.execute(f'SELECT state FROM {state_table} WHERE id=1').fetchone()
+        v3e = [r[0] for r in conn.execute(q.format(v3_table)).fetchall()]
+        v4e = [r[0] for r in conn.execute(q.format(v4_table)).fetchall()]
+        row3 = conn.execute(f'SELECT state FROM {v3_state_table} WHERE id=1').fetchone() if v3_state_table else None
+    st = dict(row[0] if row else {}); st['_v3_state'] = row3[0] if row3 else None
+    return st, v3e, v4e, now
 
 
 def load(url, table):
@@ -265,9 +321,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--db', required=True); ap.add_argument('--phase', default='P')
     ap.add_argument('--monitor', action='store_true', help='interim data-quality check only (no verdict)')
     a = ap.parse_args()
-    with v2.connect(a.db) as conn:
-        conn.execute('SET TRANSACTION READ ONLY')
-        pilot_start = conn.execute(f'SELECT state FROM {v4.STATE_TABLE} WHERE id=1').fetchone()[0]['pilot_start']
-    v3e, v4e = load(a.db, v3.EVENT_TABLE), load(a.db, v4.EVENT_TABLE)
-    if a.monitor: print(json.dumps(monitor(v3e, v4e, int(pilot_start), int(time.time()*1000)), indent=2))
+    st, v3e, v4e, db_now = load_snapshot(a.db, v3.EVENT_TABLE, v4.EVENT_TABLE, v4.STATE_TABLE, v3.STATE_TABLE)
+    pilot_start = st['pilot_start']
+    if a.monitor: print(json.dumps(monitor(v3e, v4e, int(pilot_start), db_now, None, st['_v3_state'], st), indent=2))
     else: print(json.dumps(evaluate(v3e, v4e, int(pilot_start), a.phase), indent=2))
