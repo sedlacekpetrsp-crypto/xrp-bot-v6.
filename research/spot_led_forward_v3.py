@@ -225,7 +225,7 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
         for k in keys:
             if k not in meta: continue
             try:
-                rows = await v2.okx_get(client, '/api/v5/public/funding-rate', {'instId': meta[k]['inst']})
+                rows = await v2.fetch_funding(client, meta[k]['inst'])
                 if rows and isinstance(rows[0], dict) and rows[0].get('instId') == meta[k]['inst']:
                     out[k] = rows[0]; v2.cache_funding(meta[k]['inst'], rows[0])
             except ValueError: v2.record_funding('http_or_reject', k); continue
@@ -239,18 +239,31 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
     rawf = await funding_for(sorted(open_symbols))
     now = int(time.time()*1000); signals = {}
     initial_funding = {k: v for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None}
-    if 2000 <= now % v2.STEP <= v2.ENTRY_WINDOW and market.blocked['binance'] <= time.time():
+    # Capture diagnostics for the 60-pair leg V3/V4 actually trade on (Dot DOT-20261227-1100 MAJOR 1).
+    in_window = 2000 <= now % v2.STEP <= v2.ENTRY_WINDOW; win = now//v2.STEP*v2.STEP
+    present = [k for k in universe if k in meta]; absent = [k for k in universe if k not in meta]
+    if in_window and market.blocked['binance'] > time.time():
+        v2.capture_window('v3', win, present, absent, skipped='binance_blocked')
+    if in_window and market.blocked['binance'] <= time.time():
+        v2.capture_window('v3', win, present, absent)
         gate = asyncio.Semaphore(8)
 
         async def pair(k):
+            t0 = time.monotonic()
             try:
                 async with gate:
-                    if market.blocked['binance'] > time.time(): return k, None
+                    waited = (time.monotonic()-t0)*1000
+                    if market.blocked['binance'] > time.time(): v2.record_capture('v3', 'binance_blocked', k, win, waited); return k, None
                     a, c = await asyncio.gather(
                         spot_checked(k),
                         v2.okx_get(client, '/api/v5/market/candles', {'instId': meta[k]['inst'], 'bar': '5m', 'limit': 4}))
-                    return k, v2.closed_pair(a, v2.okx_rows(c), int(time.time()*1000))
-            except (ValueError, KeyError, TypeError, OverflowError): return k, None
+                    v = v2.closed_pair(a, v2.okx_rows(c), int(time.time()*1000))
+                    v2.record_capture('v3', 'ok' if v is not None else 'not_closed_or_late', k, win, waited, v['close'] if v else None)
+                    return k, v
+            except (ValueError, KeyError, TypeError, OverflowError): v2.record_capture('v3', 'bad_bars', k, win); return k, None
+            except BaseException as exc:
+                st = getattr(getattr(exc, 'response', None), 'status_code', None)
+                v2.record_capture('v3', f'http_{st}' if st else type(exc).__name__, k, win); raise
         for result in await asyncio.gather(*(pair(k) for k in universe if k in meta), return_exceptions=True):
             if isinstance(result, BaseException):
                 if getattr(getattr(result, 'response', None), 'status_code', 0) in (418, 429): raise result
@@ -262,6 +275,7 @@ async def capture(client, universe, meta, open_symbols, on_ban=None):
     now = int(time.time()*1000)
     funding = v2.Funding({k: min(v, initial_funding.get(k, v)) for k, r in rawf.items() if (v := v2.valid_funding(r, now, k)) is not None})
     funding.src = {k: v2.funding_src(rawf[k]) for k in funding}
+    if in_window: v2.capture_finalize('v3', win, quotes, signals, funding)
     return quotes, signals, funding, now
 
 
@@ -385,7 +399,7 @@ def install(app, core):
                                  last_error=runtime['last_error'], verified_at=runtime['verified_at'], account=s,
                                  exit_monitor={k:runtime.get(k) for k in ('exit_verified_at','exit_error','exit_cycle_ms','exit_funding_missing','exit_quote_missing')},
                                  accounting_provisional=v2.account_provisional(s), unresolved_quarantine_pnl=v2.quarantine_pnl(s),
-                                 funding_diag=v2.FUNDING_DIAG, exit_verified_at=runtime.get('exit_verified_at'), exit_error=runtime.get('exit_error'),
+                                 funding_diag=v2.FUNDING_DIAG, capture_diag=v2.capture_summary('v3'), exit_verified_at=runtime.get('exit_verified_at'), exit_error=runtime.get('exit_error'),
                                  quarantine=v2.quarantine_stats(s),
                                  spot_requests=SPOT_GATE.requests, okx_requests=v2.OKX_GATE.requests,
                                  limitations='Same rule/costs/risk as V2_OKX on a frozen 60-pair universe (rule in account.universe_rule). '

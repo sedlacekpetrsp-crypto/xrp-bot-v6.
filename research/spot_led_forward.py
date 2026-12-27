@@ -11,6 +11,7 @@ the affected trade only (excluded from net P/L); entries halt only on drawdown.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import copy
 import json
 import math
@@ -98,52 +99,136 @@ def record_funding(reason,symbol=None,age=None,now=None):
         if reason=='ok': d['last_ok_at']=now
 
 
-# Raw source/receive diagnostics (Dot DOT-20261227-1000 / 0643 bod 3). Status JSON only, never PAPER state.
+# Raw source/receive diagnostics (Dot DOT-20261227-1000/-1100). Status JSON only, never PAPER state.
+# Every recorder is fail-safe: a diagnostics bug increments diag_errors and never breaks a tick.
 SRC_BUCKETS=((25_000,'le25s'),(60_000,'le60s'),(90_000,'le90s'),(None,'gt90s'))
 
 
+def _safe(fn):
+    def wrapped(*a,**k):
+        try: return fn(*a,**k)
+        except Exception: FUNDING_DIAG['diag_errors']=FUNDING_DIAG.get('diag_errors',0)+1
+    wrapped.__name__=fn.__name__; wrapped.__doc__=fn.__doc__
+    return wrapped
+
+
 def _bucket(ms):
+    if ms<0: return 'neg'     # never clipped: a negative lag is a clock anomaly and stays visible
     for lim,name in SRC_BUCKETS:
         if lim is None or ms<=lim: return name
 
 
-def _stat(key,ms):
-    d=FUNDING_DIAG.setdefault(key,{'n':0,'sum':0,'max':0,'last':None,'hist':{}})
-    d['n']+=1;d['sum']+=ms;d['max']=max(d['max'],ms);d['last']=ms
-    h=d['hist'];b=_bucket(ms);h[b]=h.get(b,0)+1
+def _stat(key,ms,root=None):
+    root=FUNDING_DIAG if root is None else root
+    d=root.get(key)
+    if d is None: d=root[key]={'n':0,'sum':0,'min':None,'max':None,'last':None,'hist':{}}
+    ms=int(round(ms))
+    d['n']+=1;d['sum']+=ms;d['last']=ms
+    d['min']=ms if d['min'] is None else min(d['min'],ms);d['max']=ms if d['max'] is None else max(d['max'],ms)
+    h=d['hist'];k=_bucket(ms);h[k]=h.get(k,0)+1
 
 
+@_safe
 def record_source(symbol,src):
     """Cadence of the provider SOURCE ts per symbol: interval between DISTINCT source timestamps.
-    Answers whether OKX refreshes funding `ts` ~every 60 s (=> ts_stale share ~1-25/60)."""
-    if not symbol or not isinstance(src,int): return
+    Only rows valid in boundary with ts <= receive time (reason ok or ts_stale) are passed here;
+    rejected rows (ts_in_future, bad boundary, unparseable) never enter the cadence."""
+    if not symbol or not isinstance(src,int) or src<=0: return
     last=FUNDING_DIAG.setdefault('src_last',{})
     prev=last.get(symbol)
     if prev is not None and src>prev: _stat('src_interval_ms',src-prev)
     if prev is None or src>prev: last[symbol]=src
 
 
-def record_fetch(rtt_ms,recv_wall_ms,row):
-    """One real funding HTTP fetch: round-trip and receive-minus-source lag (provider staleness
-    at arrival, independent of our cache/gate)."""
-    _stat('fetch_rtt_ms',max(0,int(rtt_ms)))
-    src=funding_src(row) if isinstance(row,dict) else None
-    if src is not None: _stat('recv_minus_src_ms',max(0,recv_wall_ms-src))
+@_safe
+def record_fetch(timing,row,inst_id,error=None):
+    """One real funding HTTP GET. timing from okx_get: gate_ms = call -> dispatch (lock + spacing),
+    rtt_ms = dispatch -> response, recv_wall_ms = wall clock at response. Receive-minus-source only for
+    a row of the requested instrument with a positive source ts; negative values are kept."""
+    timing=timing or {}
+    if timing.get('gate_ms') is not None: _stat('funding_gate_wait_ms',timing['gate_ms'])
+    if timing.get('rtt_ms') is not None: _stat('fetch_rtt_ms',timing['rtt_ms'])
+    c=FUNDING_DIAG.setdefault('fetch_outcomes',{})
+    if error: key='error_'+error
+    elif not isinstance(row,dict): key='empty'
+    elif row.get('instId')!=inst_id: key='identity_mismatch'
+    else:
+        src=funding_src(row)
+        if src is None or src<=0: key='bad_src'
+        else:
+            key='ok'
+            if timing.get('recv_wall_ms') is not None: _stat('recv_minus_src_ms',timing['recv_wall_ms']-src)
+    c[key]=c.get(key,0)+1
 
 
-CAPTURE_DIAG={'outcomes':{},'gate_wait_ms':{'n':0,'sum':0,'max':0,'last':None},'windows':{}}
+@_safe
+def record_cache_age(age_ms):
+    _stat('cache_age_ms',age_ms)
 
 
-def record_capture(outcome,gate_wait_ms=None,window=None):
-    """Why a symbol:bar of an entry window was (not) observed (partial WINDOW diagnosis)."""
-    o=CAPTURE_DIAG['outcomes'];o[outcome]=o.get(outcome,0)+1
-    if window is not None:
-        w=CAPTURE_DIAG['windows'].setdefault(str(window),{})
-        w[outcome]=w.get(outcome,0)+1
-        for old in sorted(CAPTURE_DIAG['windows'],key=int)[:-12]: CAPTURE_DIAG['windows'].pop(old,None)
-    if gate_wait_ms is not None:
-        g=CAPTURE_DIAG['gate_wait_ms'];ms=max(0,int(gate_wait_ms))
-        g['n']+=1;g['sum']+=ms;g['max']=max(g['max'],ms);g['last']=ms
+CAPTURE_WINDOWS=12
+
+
+def _capture_leg():
+    return {'attempts':{},'gate_wait_ms':None,'windows':{}}
+
+
+CAPTURE_DIAG={'v2':_capture_leg(),'v3':_capture_leg()}
+
+
+def _window(leg,window):
+    ws=CAPTURE_DIAG.setdefault(leg,_capture_leg())['windows']
+    w=ws.setdefault(str(window),{'symbols':{},'attempts':0,'bars':{}})
+    for old in sorted(ws,key=int)[:-CAPTURE_WINDOWS]: ws.pop(old,None)
+    return w
+
+
+@_safe
+def capture_window(leg,window,expected,absent=(),skipped=None):
+    """Declare the expected symbols of one entry window BEFORE requests (absent instrument meta and
+    a skipped window included), so coverage = unique symbols with outcome ok / expected."""
+    w=_window(leg,window)
+    for k in expected: w['symbols'].setdefault(k,skipped or 'pending')
+    for k in absent: w['symbols'][k]='absent_meta'
+    if skipped: w['skipped']=skipped
+
+
+@_safe
+def record_capture(leg,outcome,symbol,window,gate_wait_ms=None,bar=None):
+    """Outcome of one symbol:bar attempt. Attempts are counted separately; a retry in the same window
+    never inflates coverage and never downgrades an already ok symbol."""
+    d=CAPTURE_DIAG.setdefault(leg,_capture_leg())
+    d['attempts'][outcome]=d['attempts'].get(outcome,0)+1
+    if gate_wait_ms is not None: _stat('gate_wait_ms',gate_wait_ms,root=d)
+    w=_window(leg,window); w['attempts']+=1
+    if w['symbols'].get(symbol)!='ok': w['symbols'][symbol]=outcome
+    if bar is not None: w['bars'][symbol]=bar
+
+
+@_safe
+def capture_finalize(leg,window,quotes,signals,funding):
+    """State at WINDOW finalisation (after the post-candle re-snapshot): signal symbols lacking a quote
+    or a valid funding observation, and symbols never attempted."""
+    w=_window(leg,window)
+    for k,v in w['symbols'].items():
+        if v=='pending': w['symbols'][k]='not_attempted'
+    side=[k for k,v in signals.items() if v and v.get('side')]
+    w['final']={'signals':len(signals),'side_signals':len(side),
+                'missing_quote':sorted(k for k in signals if k not in quotes),
+                'side_missing_funding':sorted(k for k in side if k not in funding)}
+
+
+def capture_summary(leg):
+    """Status view: per window expected, unique ok coverage, attempts and outcome counts."""
+    try:
+        d=CAPTURE_DIAG.get(leg) or _capture_leg(); out={}
+        for win,w in d['windows'].items():
+            by={}
+            for v in w['symbols'].values(): by[v]=by.get(v,0)+1
+            out[win]=dict(expected=len(w['symbols']),ok_unique=by.get('ok',0),attempts=w['attempts'],by_outcome=by,
+                          not_ok={k:v for k,v in w['symbols'].items() if v!='ok'},skipped=w.get('skipped'),final=w.get('final'))
+        return {'attempts':d['attempts'],'gate_wait_ms':d.get('gate_wait_ms'),'windows':out}
+    except Exception: return {'error':'diag'}
 
 
 class Funding(dict):
@@ -155,7 +240,7 @@ class Funding(dict):
 
 def funding_src(raw):
     try: return int(raw['ts'])
-    except (KeyError,TypeError,ValueError): return None
+    except (KeyError,TypeError,ValueError,OverflowError): return None
 
 
 def funding_reason(raw,now):
@@ -177,7 +262,7 @@ def valid_funding(raw,now,symbol=None):
     nextFundingTime the one after it. Use fundingTime (earliest), source ts must be fresh."""
     boundary,reason,age=funding_reason(raw,now)
     record_funding(reason,symbol,age,now)
-    record_source(symbol,funding_src(raw) if isinstance(raw,dict) else None)
+    if reason in ('ok','ts_stale'): record_source(symbol,funding_src(raw))
     return boundary
 
 
@@ -645,15 +730,26 @@ OKX_GATE=OkxGate()
 _instruments={'at':0.,'map':{}}
 
 
+OKX_TIMING=contextvars.ContextVar('okx_timing',default=None)
+
+
 async def okx_get(client,path,params):
+    # OKX_TIMING (diagnostics only, set by fetch_funding): gate_ms = call -> dispatch (lock + spacing),
+    # rtt_ms = dispatch -> response; signature and request behaviour unchanged.
+    timing=OKX_TIMING.get()
     # Reserve a send slot under the lock (<= 1 request / 0.12 s across V2+V3), then
     # send outside the lock so one slow response does not serialize everything.
+    t_call=time.monotonic()
     async with OKX_GATE.lock:
         if OKX_GATE.blocked>time.time(): raise RuntimeError('OKX cooldown')
         await asyncio.sleep(max(0.,OKX_GATE.next-time.monotonic()))
         OKX_GATE.next=time.monotonic()+.12; OKX_GATE.requests+=1
     if OKX_GATE.blocked>time.time(): raise RuntimeError('OKX cooldown')
-    r=await client.get(OKX+path,params=params,timeout=8.)
+    t_send=time.monotonic()
+    if timing is not None: timing['gate_ms']=(t_send-t_call)*1000
+    try: r=await client.get(OKX+path,params=params,timeout=8.)
+    finally:
+        if timing is not None: timing.update(rtt_ms=(time.monotonic()-t_send)*1000,recv_wall_ms=int(time.time()*1000))
     if r.status_code==429: OKX_GATE.blocked=time.time()+60
     r.raise_for_status()
     body=r.json()
@@ -710,20 +806,30 @@ def cache_funding(inst_id,row):
         FUNDING_CACHE[inst_id]=(row,time.monotonic())
 
 
+async def fetch_funding(client,inst_id):
+    """The single funding GET used by V2 snapshot, V3 funding_for and the shared exit fetch;
+    records gate/RTT/receive-lag diagnostics without changing requests, timeouts or errors."""
+    tm={}; tok=OKX_TIMING.set(tm)
+    try: rows=await okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id})
+    except BaseException as exc:
+        record_fetch(tm,None,inst_id,error=type(exc).__name__); raise
+    finally: OKX_TIMING.reset(tok)
+    record_fetch(tm,rows[0] if rows else None,inst_id)
+    return rows
+
+
 async def funding_row(client,inst_id):
     """Shared funding observation (Dot V4-CAPACITY): reuse a cached row younger than FUNDING_TTL,
     otherwise join/issue ONE request per instrument. A failure never renews freshness; the row's own
     source ts is still checked by valid_funding against the tick's now."""
     c=FUNDING_CACHE.get(inst_id)
     if c and time.monotonic()-c[1]<=FUNDING_TTL:
-        record_funding('cache_hit'); return c[0]
+        record_funding('cache_hit'); record_cache_age((time.monotonic()-c[1])*1000); return c[0]
     task=FUNDING_INFLIGHT.get(inst_id)
     if task is None or task.done():
         # Bounded lifetime: the shared fetch ends within FUNDING_TASK_MAX even with no waiters left.
         async def fetch():
-            t0=time.monotonic()
-            rows=await asyncio.wait_for(okx_get(client,'/api/v5/public/funding-rate',{'instId':inst_id}),FUNDING_TASK_MAX)
-            record_fetch((time.monotonic()-t0)*1000,int(time.time()*1000),rows[0] if rows else None)
+            rows=await asyncio.wait_for(fetch_funding(client,inst_id),FUNDING_TASK_MAX)
             # Cache write INSIDE the bounded task (Dot V4-CAPACITY-R3): a late answer after every
             # waiter timed out still refreshes the cache; only a valid matching row is stored.
             if rows and isinstance(rows[0],dict) and rows[0].get('instId')==inst_id and funding_src(rows[0]) is not None:
@@ -862,9 +968,7 @@ async def capture(client):
         rawf={}
         for k in insts:
             try:
-                t0=time.monotonic()
-                rows=await okx_get(client,'/api/v5/public/funding-rate',{'instId':INST[k]})
-                record_fetch((time.monotonic()-t0)*1000,int(time.time()*1000),rows[0] if rows else None)
+                rows=await fetch_funding(client,INST[k])
                 if rows and isinstance(rows[0],dict) and rows[0].get('instId')==INST[k]: rawf[k]=rows[0]; cache_funding(INST[k],rows[0])
             except ValueError: continue
             except httpx.HTTPStatusError as exc:
@@ -877,25 +981,29 @@ async def capture(client):
     now=int(time.time()*1000); signals={}
     initial_funding={k:v for k,r in rawf.items() if (v:=valid_funding(r,now,k)) is not None}
     # Under a Binance spot ban skip candles entirely (no orphaned OKX candle requests).
-    if 2000<=now%STEP<=ENTRY_WINDOW and market.blocked['binance']<=time.time():
+    in_window=2000<=now%STEP<=ENTRY_WINDOW; win=now//STEP*STEP
+    absent=[k for k in SYMBOLS if k not in insts]
+    if in_window and market.blocked['binance']>time.time():
+        capture_window('v2',win,list(insts),absent,skipped='binance_blocked')
+    if in_window and market.blocked['binance']<=time.time():
+        capture_window('v2',win,list(insts),absent)
         gate=asyncio.Semaphore(4)
-        win=now//STEP*STEP
         async def pair(k):
             t0=time.monotonic()
             try:
                 async with gate:
                     waited=(time.monotonic()-t0)*1000
-                    if market.blocked['binance']>time.time(): record_capture('binance_blocked',waited,win); return k,None
+                    if market.blocked['binance']>time.time(): record_capture('v2','binance_blocked',k,win,waited); return k,None
                     a,c=await asyncio.gather(
                         spot_get(client,'/api/v3/klines',{'symbol':k,'interval':'5m','limit':3}),
                         okx_get(client,'/api/v5/market/candles',{'instId':INST[k],'bar':'5m','limit':4}))
                     v=closed_pair(a,okx_rows(c),int(time.time()*1000))
-                    record_capture('ok' if v is not None else 'not_closed_or_late',waited,win)
+                    record_capture('v2','ok' if v is not None else 'not_closed_or_late',k,win,waited,v['close'] if v else None)
                     return k,v
-            except (ValueError,KeyError,TypeError,OverflowError): record_capture('bad_bars',None,win); return k,None
+            except (ValueError,KeyError,TypeError,OverflowError): record_capture('v2','bad_bars',k,win); return k,None
             except BaseException as exc:
                 st=getattr(getattr(exc,'response',None),'status_code',None)
-                record_capture(f'http_{st}' if st else type(exc).__name__,None,win); raise
+                record_capture('v2',f'http_{st}' if st else type(exc).__name__,k,win); raise
         pairs=await asyncio.gather(*(pair(k) for k in insts),return_exceptions=True)
         for result in pairs:
             if isinstance(result,BaseException):
@@ -907,6 +1015,7 @@ async def capture(client):
     now=int(time.time()*1000)
     funding=Funding({k:min(v,initial_funding.get(k,v)) for k,r in rawf.items() if (v:=valid_funding(r,now,k)) is not None})
     funding.src={k:funding_src(rawf[k]) for k in funding}
+    if in_window: capture_finalize('v2',win,quotes,signals,funding)
     return quotes,signals,funding,now
 
 
@@ -1010,7 +1119,7 @@ def install(app,core):
             net_cost_verifiable=bool(s and not provisional),
             accounting_provisional=provisional,
             unresolved_quarantine_pnl=quarantine_pnl(s),
-            funding_diag=FUNDING_DIAG,capture_diag=CAPTURE_DIAG,exit_verified_at=runtime.get('exit_verified_at'),exit_error=runtime.get('exit_error'),
+            funding_diag=FUNDING_DIAG,capture_diag=capture_summary('v2'),exit_verified_at=runtime.get('exit_verified_at'),exit_error=runtime.get('exit_error'),
             quarantine=quarantine_stats(s),
             okx_requests=OKX_GATE.requests,okx_cooldown_seconds=max(0,math.ceil(OKX_GATE.blocked-time.time())),
             limitations='Binance spot signal + OKX USDT swap execution leg (cross-venue, V2). Observed bid/ask + adverse fill and fees; OKX lot sizes; funding-window avoidance; no fills during stale data; funding-uncertain trades quarantined and excluded from net P/L; no real orders; execution depth approximated by top-of-book. Not validated.',

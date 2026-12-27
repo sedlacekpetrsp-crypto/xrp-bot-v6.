@@ -237,6 +237,7 @@ def install(app, core):
                                  status=runtime['status'], last_error=runtime['last_error'], verified_at=runtime['verified_at'], account=s,
                                  exit_monitor={k: runtime.get(k) for k in ('exit_verified_at', 'exit_error', 'exit_cycle_ms', 'exit_funding_missing', 'exit_quote_missing')},
                                  accounting_provisional=v2.account_provisional(s), unresolved_quarantine_pnl=v2.quarantine_pnl(s),
+                                 funding_diag=v2.FUNDING_DIAG, capture_diag_v3_shared=v2.capture_summary('v3'),
                                  quarantine=v2.quarantine_stats(s), hook_dropped=runtime.get('hook_dropped', 0), commit_failed=runtime.get('commit_failed', 0),
                                  limitations='Entries identical to V3 (same signals, own slots/cash); exits R1-R5 per frozen protocol. Paper only, not validated.'),
                             headers={'Cache-Control': 'no-store'})

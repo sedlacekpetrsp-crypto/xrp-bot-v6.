@@ -116,6 +116,40 @@ class CaptureTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([x for x in calls if x[0] == '/api/v5/public/funding-rate'], [('/api/v5/public/funding-rate', 'AAA-USDT-SWAP')])
         self.assertFalse(any('order' in p or 'account' in p or 'trade' in p for p, _ in calls))
 
+    async def test_capture_diag_v3_leg_absent_meta_and_http_error(self):
+        # Dot DOT-20261227-1100 MAJOR 1: the 60-pair V3/V4 leg records its own per-symbol window outcome.
+        import httpx
+        from unittest.mock import patch
+        from market_data import MarketData
+        now = T+5000
+        v2.CAPTURE_DIAG.clear(); v2.CAPTURE_DIAG.update(v2=v2._capture_leg(), v3=v2._capture_leg())
+        v2.FUNDING_DIAG.pop('fetch_outcomes', None)
+        meta = {'AAAUSDT': dict(inst='AAA-USDT-SWAP', ct=1., lot=1., min=1.), 'BBBUSDT': dict(inst='BBB-USDT-SWAP', ct=1., lot=1., min=1.)}
+        def okx(d): return {'code': '0', 'msg': '', 'data': d}
+        def c(t, px, conf='1'): return [str(t), px, px, px, px, '10', '1', '10', conf]
+        def tick(i): return dict(instId=i, ts=str(now), bidPx='1.0000', askPx='1.0001', bidSz='500', askSz='500')
+        class Client:
+            async def get(self, url, params=None, timeout=None):
+                path = '/'+url.split('/', 3)[3]; req = httpx.Request('GET', url)
+                if path == '/api/v5/market/tickers': body = okx([tick('AAA-USDT-SWAP'), tick('BBB-USDT-SWAP')])
+                elif path == '/api/v5/public/funding-rate':
+                    body = okx([dict(instId=params['instId'], ts=str(now), fundingTime=str(now+8*3600000), nextFundingTime='')])
+                elif path == '/api/v5/market/candles': body = okx([c(T, '1', '0'), c(T-v2.STEP, '1.0005'), c(T-2*v2.STEP, '1.0000')])
+                elif path == '/api/v3/klines':
+                    if params['symbol'] == 'BBBUSDT': return httpx.Response(400, json={'code': -1121}, request=req)
+                    body = [bar(T-2*v2.STEP, 1.0), bar(T-v2.STEP, 1.003)]
+                else: raise AssertionError(path)
+                return httpx.Response(200, json=body, request=req)
+        with patch('market_data.market', MarketData()), patch.object(v2.time, 'time', return_value=now/1000), patch.object(v2.OKX_GATE, 'next', 0.):
+            q, sig, f, t = await b.capture(Client(), ['AAAUSDT', 'BBBUSDT', 'BABYUSDT'], meta, [])
+        self.assertEqual(set(sig), {'AAAUSDT'})
+        w = v2.capture_summary('v3')['windows'][str(T)]
+        self.assertEqual((w['expected'], w['ok_unique'], w['attempts']), (3, 1, 2))
+        self.assertEqual(w['not_ok'], {'BBBUSDT': 'http_400', 'BABYUSDT': 'absent_meta'})
+        self.assertEqual(w['final']['side_missing_funding'], [])
+        self.assertEqual(v2.capture_summary('v2')['windows'], {})
+        self.assertEqual(v2.FUNDING_DIAG['fetch_outcomes'].get('ok'), 1)
+
     async def test_spot_ban_is_shared_and_skips_candles(self):
         import time, httpx
         from unittest.mock import patch

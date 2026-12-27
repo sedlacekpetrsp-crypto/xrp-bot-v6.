@@ -719,26 +719,113 @@ class FundingIncidentTests(unittest.TestCase):
         self.assertEqual(b.FUNDING_DIAG['counts'],{'ts_stale':1});self.assertEqual(b.FUNDING_DIAG['ts_age_ms_max'],30000)
         self.assertEqual(b.FUNDING_DIAG['by_symbol']['BTCUSDT']['last_reason'],'ts_stale')
 
+    def reset_diag(self):
+        for k in ('src_last','src_interval_ms','recv_minus_src_ms','fetch_rtt_ms','funding_gate_wait_ms','fetch_outcomes','cache_age_ms','diag_errors'):
+            b.FUNDING_DIAG.pop(k,None)
+        b.CAPTURE_DIAG.clear();b.CAPTURE_DIAG.update(v2=b._capture_leg(),v3=b._capture_leg())
+
     def test_source_cadence_and_fetch_diag(self):
-        # Dot DOT-20261227-1000: raw source cadence / receive lag, status-only.
-        b.FUNDING_DIAG.pop('src_last',None);b.FUNDING_DIAG.pop('src_interval_ms',None);b.FUNDING_DIAG.pop('recv_minus_src_ms',None);b.FUNDING_DIAG.pop('fetch_rtt_ms',None)
-        row=lambda ts:dict(ts=str(ts),fundingTime='9000000',nextFundingTime='')
+        # Dot DOT-20261227-1000/-1100: raw source cadence / receive lag, status-only.
+        self.reset_diag()
+        row=lambda ts:dict(instId='XRP-USDT-SWAP',ts=str(ts),fundingTime='9000000',nextFundingTime='')
         for ts,now in ((1_000_000,1_001_000),(1_000_000,1_030_000),(1_060_000,1_061_000),(1_150_000,1_151_000)):
             b.valid_funding(row(ts),now,'XRPUSDT')
         d=b.FUNDING_DIAG['src_interval_ms']
         self.assertEqual((d['n'],d['max'],d['hist']),(2,90000,{'le60s':1,'le90s':1}))   # repeated ts not counted
-        b.record_fetch(120.4,1_070_000,row(1_060_000));b.record_fetch(80,1_070_000,None)
-        self.assertEqual(b.FUNDING_DIAG['fetch_rtt_ms']['n'],2)
+        b.record_fetch(dict(gate_ms=5,rtt_ms=120.4,recv_wall_ms=1_070_000),row(1_060_000),'XRP-USDT-SWAP')
+        b.record_fetch(dict(gate_ms=0,rtt_ms=80),None,'XRP-USDT-SWAP')
+        b.record_fetch(dict(rtt_ms=10,recv_wall_ms=1_000_000),row(1_060_000),'BTC-USDT-SWAP')      # foreign identity
+        b.record_fetch({},None,'XRP-USDT-SWAP',error='ReadTimeout')
+        self.assertEqual(b.FUNDING_DIAG['fetch_rtt_ms']['n'],3)
+        self.assertEqual(b.FUNDING_DIAG['recv_minus_src_ms']['n'],1)
         self.assertEqual(b.FUNDING_DIAG['recv_minus_src_ms']['last'],10000)
+        self.assertEqual(b.FUNDING_DIAG['fetch_outcomes'],{'ok':1,'empty':1,'identity_mismatch':1,'error_ReadTimeout':1})
         self.assertNotIn('src_last',b.initial())
 
-    def test_capture_diag_windows_bounded(self):
-        b.CAPTURE_DIAG.update(outcomes={},windows={},gate_wait_ms={'n':0,'sum':0,'max':0,'last':None})
-        for w in range(20): b.record_capture('ok',5,w*300000)
-        b.record_capture('http_429',None,19*300000)
-        self.assertEqual(len(b.CAPTURE_DIAG['windows']),12)
-        self.assertEqual(b.CAPTURE_DIAG['windows'][str(19*300000)],{'ok':1,'http_429':1})
-        self.assertEqual((b.CAPTURE_DIAG['gate_wait_ms']['n'],b.CAPTURE_DIAG['outcomes']['http_429']),(20,1))
+    def test_negative_receive_lag_is_not_masked(self):
+        self.reset_diag()
+        b.record_fetch(dict(rtt_ms=1,recv_wall_ms=1_000_000),dict(instId='X',ts='1_000_500'.replace('_',''),fundingTime='9'),'X')
+        d=b.FUNDING_DIAG['recv_minus_src_ms']
+        self.assertEqual((d['last'],d['min'],d['hist']),(-500,-500,{'neg':1}))
+
+    def test_rejected_rows_do_not_enter_cadence(self):
+        # Dot -1100 MAJOR 3: a future/garbage ts must not poison src_last; next valid sample is clean.
+        self.reset_diag()
+        row=lambda ts:dict(ts=str(ts),fundingTime='9000000',nextFundingTime='')
+        now=1_000_000
+        self.assertIsNone(b.valid_funding(row(now+86_400_000),now,'XRPUSDT'))          # ts_in_future
+        self.assertIsNone(b.valid_funding(dict(ts='1e400',fundingTime='9000000'),now,'XRPUSDT'))   # unparseable
+        self.assertIsNone(b.valid_funding(dict(ts=str(now),fundingTime='0'),now,'XRPUSDT'))        # bad_boundary
+        self.assertNotIn('XRPUSDT',b.FUNDING_DIAG.get('src_last',{}))
+        b.valid_funding(row(now-1000),now,'XRPUSDT');b.valid_funding(row(now+59_000),now+60_000,'XRPUSDT')
+        self.assertEqual(b.FUNDING_DIAG['src_interval_ms']['hist'],{'le60s':1})
+        self.assertIsNone(b.funding_src({'ts':float('inf')}))                        # OverflowError covered
+        self.assertNotIn('diag_errors',b.FUNDING_DIAG)
+
+    def test_diag_failure_never_breaks_tick(self):
+        self.reset_diag()
+        b.FUNDING_DIAG['src_interval_ms']='corrupt'
+        b.FUNDING_DIAG['src_last']={'XRPUSDT':1}
+        row=dict(ts='1000',fundingTime='9000000',nextFundingTime='')
+        self.assertEqual(b.valid_funding(row,1500,'XRPUSDT'),9000000)
+        self.assertEqual(b.FUNDING_DIAG['diag_errors'],1)
+        self.reset_diag()
+
+    def test_capture_diag_windows_bounded_unique_coverage(self):
+        self.reset_diag()
+        for w in range(20):
+            b.capture_window('v2',w*300000,['XRPUSDT','BTCUSDT'])
+            b.record_capture('v2','ok','XRPUSDT',w*300000,5,w*300000)
+        win=19*300000
+        b.record_capture('v2','http_429','BTCUSDT',win)
+        b.record_capture('v2','ok','BTCUSDT',win,1)
+        b.record_capture('v2','ok','BTCUSDT',win,1)      # retry in the same window: attempts grow, coverage not
+        b.record_capture('v2','http_500','XRPUSDT',win)  # never downgrades an ok symbol
+        sm=b.capture_summary('v2')['windows']
+        self.assertEqual(len(sm),12)
+        self.assertEqual((sm[str(win)]['expected'],sm[str(win)]['ok_unique'],sm[str(win)]['attempts']),(2,2,5))
+        self.assertEqual(b.CAPTURE_DIAG['v2']['attempts']['http_429'],1)
+        self.assertEqual(b.CAPTURE_DIAG['v2']['gate_wait_ms']['n'],22)
+
+    def test_capture_window_absent_skipped_and_finalize(self):
+        self.reset_diag()
+        b.capture_window('v3',0,['AAAUSDT','BBBUSDT','CCCUSDT'],['BABYUSDT'])
+        b.record_capture('v3','ok','AAAUSDT',0,0,0);b.record_capture('v3','http_400','BBBUSDT',0)
+        b.capture_finalize('v3',0,{},{'AAAUSDT':{'side':1}},{})
+        w=b.capture_summary('v3')['windows']['0']
+        self.assertEqual(w['not_ok'],{'BBBUSDT':'http_400','CCCUSDT':'not_attempted','BABYUSDT':'absent_meta'})
+        self.assertEqual((w['expected'],w['ok_unique']),(4,1))
+        self.assertEqual(w['final'],{'signals':1,'side_signals':1,'missing_quote':['AAAUSDT'],'side_missing_funding':['AAAUSDT']})
+        b.capture_window('v3',300000,['AAAUSDT'],skipped='binance_blocked')
+        w=b.capture_summary('v3')['windows']['300000']
+        self.assertEqual((w['skipped'],w['by_outcome']),('binance_blocked',{'binance_blocked':1}))
+        self.assertEqual(b.capture_summary('v2')['windows'],{})   # legs are separate
+
+
+class OkxTimingTests(unittest.IsolatedAsyncioTestCase):
+    """Dot -1100 MAJOR 2: gate wait (lock+spacing) and HTTP RTT are measured separately (fake clock)."""
+    async def run_case(self,gate_s,http_s):
+        import asyncio
+        from unittest.mock import patch
+        clock=[1000.]
+        async def fake_sleep(d): clock[0]+=max(0.,d)
+        class Resp:
+            status_code=200
+            def raise_for_status(self): pass
+            def json(self): return {'code':'0','data':[dict(instId='XRP-USDT-SWAP',ts='1000',fundingTime='9000000')]}
+        class Client:
+            async def get(self,url,params=None,timeout=None):
+                clock[0]+=http_s; return Resp()
+        for k in ('fetch_rtt_ms','funding_gate_wait_ms','fetch_outcomes','recv_minus_src_ms'): b.FUNDING_DIAG.pop(k,None)
+        with patch.object(b.time,'monotonic',lambda:clock[0]),patch.object(b.asyncio,'sleep',fake_sleep),\
+             patch.object(b.OKX_GATE,'next',clock[0]+gate_s),patch.object(b.OKX_GATE,'requests',0):
+            await b.fetch_funding(Client(),'XRP-USDT-SWAP')
+        return b.FUNDING_DIAG['funding_gate_wait_ms']['last'],b.FUNDING_DIAG['fetch_rtt_ms']['last']
+
+    async def test_gate_and_rtt_are_distinguished(self):
+        self.assertEqual(await self.run_case(1.5,0.05),(1500,50))
+        self.assertEqual(await self.run_case(0.,1.55),(0,1550))
+        self.assertEqual(b.FUNDING_DIAG['fetch_outcomes'],{'ok':1})
 
     def test_exit_loop_funding_keeps_trade_verified_while_entry_ticks_are_slow(self):
         # 60-pair entry capture takes long (no full ticks for 3 min); exit-only ticks every 5 s
