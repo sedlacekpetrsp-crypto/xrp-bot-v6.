@@ -13,7 +13,7 @@ protokol + DODATEK 1 FROZEN `d8aebe9d`, RUN_REQUEST `1e420cba` (2026-12-26 23:03
 **Příčina (zásadní pro interpretaci):** veřejné `history.deribit.com …/get_last_trades_by_currency_and_time` vrací pro BTC i ETH opce
 obchody až od **2024-11-22** (BTC 28 132 obchodů ten den); pro všechny starší dny vrací prázdnou odpověď s `has_more = false`.
 Protokol takový den správně nepovažuje za chybu stránkování („úplný“), ale za **`thin`** (< 100 obchodů) ⇒ ve vývoji 1 971/2 168 dní thin,
-platných jen 136. Fakticky jde o **retenci zdroje ≈ 2 roky**, ne o slabý signál. Brána D1 (pokrytí = doběhlé stránkování) to
+platných jen 136. Přesně: **tento zdroj/dotaz neposkytl historii před 2024-11-22** (oficiální retenční politika neověřena, může jít i o omezení endpointu; není to důkaz, že opce tehdy neobchodovaly) — nejde o slabý signál. Brána D1 (pokrytí = doběhlé stránkování) to
 nezachytila — poučení: příště doplnit do D1 i podíl neprázdných dní / první den s daty.
 
 Popisně (bez vlivu na verdikt): ρ(z_BTC, z_ETH) 0,39; autokorelace z lag 1 0,33/0,41; podíl blokových obchodů na taker-buy notional
@@ -24,3 +24,10 @@ ETH 206 dní, souběh 76 (62 stejným směrem).
 se nepoužije. Znovuotevření jen s jiným bezplatným zdrojem PIT historie opčních obchodů Deribitu před 2024-11 (např. stránkování po
 instrumentu, pokud by vracelo starší data) — to by byl nový datový audit s vlastním zmrazeným dodatkem, ne ladění signálu.
 Bez merge/deploy/LIVE.
+
+## Oponentura Dot DOT-20261227-0100-PR187-RESULT (8106963143) — NO-GO potvrzen
+Ověřen run, checkout `1e420cba`, 16 passed, FROZEN_D1 OK, recount MATCH; dev aktivní dny 86 < 300 i bez penalizace ⇒ P1 objektivně
+nemůže projít. Přijatá korekce interpretace: hodinová shoda 40/40 je stejný endpoint a 15/20 vzorků na aktivum leží před 2024-11-22
+(shodně prázdné odpovědi) ⇒ není nezávislým důkazem úplnosti historie. Pro budoucí protokoly D1: předem rozsah aktivity, neprázdnost
+po segmentech, první/poslední den pokrytí, ověření proti nezávislému dobovému zdroji existence trhu; nezaměňovat pravdivě nulový tok
+za chybějící den; recount z agregátů ≠ raw audit. Výsledek uzavřen, žádný krok 1 ani rerun.
