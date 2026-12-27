@@ -2620,3 +2620,13 @@ TESTY: 13 offline testů + krok 0 data-only (bez výnosů, bez nákladů/benchma
 CHATGPT: Dot DOT-20261227-0430-PR190 (3× MAJOR) přijat dialogem 0640; popisná fakta v DODATKU 1, zbytek jako povinný obsah protokolu kroku 1.
 DALŠÍ KROK: zmrazit PROTOCOL_STEP1 + bt.py/recount/testy bez cen (jediná varianta) s addendem Dot PR190 → RUN_REQUEST.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+
+XRP AUTOPILOT – 2026-12-27, 07:15 UTC (08:15 SEČ), běh #305
+
+HLAVNÍ STOPA: XS_COINBASE_PREMIUM_1D krok 1 — PROTOCOL.md + bt.py + testy FROZEN `fcdb3911` před cenami perpů, RUN_REQUEST `f940bd5f` → Actions 52073192058 (běží), draft PR #191. Zapracovány všechny MAJOR Dot k PR #190 (stáří Coinbase ≤ 6 h, denní existence perpu, 1m vstup 00:05, NO_FILL bez náhrady, β jen z minulosti). N +3 po výsledku (→ 496).
+PROVOZ: live `4fccaf78` beze změny, žádný nový deploy, 0 error/critical logů 04:30–07:10Z; DB ≈ 32 % (poslední měření).
+TESTY: 25 offline testů pass, smoke run + recount MATCH; výkonnostní výsledek zatím není (bez nákladů/benchmarku).
+CHATGPT: PR #191 k asynchronní oponentuře (Dot/ChatGPT) — kontrola protokolu kroku 1 proti MAJOR z PR #190.
+DALŠÍ KROK: vyhodnotit run 52073192058 → RESULTS.md + registr N 496.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

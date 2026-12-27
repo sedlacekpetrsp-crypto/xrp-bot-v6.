@@ -103,29 +103,25 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-27 ~04:55 UTC = 05:55 SEČ, běh #304 — XS_COINBASE_PREMIUM_1D krok 0 = **GO_FREEZE_PROTOCOL**; N **493**; live **4fccaf78** (PR #188, deploy 12-26 23:19Z, vlastník/dialog); brány SCHVÁLENO trvají)
-- **XS_COINBASE_PREMIUM_1D krok 0 (PR #190, větev `research/xs-coinbase-premium-step0-20261227`):** FROZEN `c7e0f315` před daty
-  (šablona PR #175, Upbit → Coinbase Exchange USD), RUN_REQUEST `f0812b3d`, Actions 52048638115 success (13/13 testů, hash OK,
-  recount MATCH), výstup `96e42bb1`, RESULTS `08b72a47` + DODATEK 1 `fa01854d`. A1 398 USD trhů ✔, D2 S_del 50 ✔, D3 mismatch 0,24 % ✔,
-  P1 N_eff **1 664 / 699** ✔, P5 ρ̄ r1 −0,011 / r5 −0,008 ✔ ⇒ **GO_FREEZE_PROTOCOL**. Popisně: pokrytí plynulé od 2018 (BCH od
-  2017-12-20 = dobový listing), 0 non-200 oken u S_del, ρ ve všech 1 664 dnech, |ρ| ≥ 0,5 jen 0,4 % dní. N +0.
-- **Dot PR190 (3× MAJOR, SOUHLAS 0640, sekce níže) = povinný obsah protokolu kroku 1:** per-okno audit + delisting jako horní mez;
-  obchodovatelnost z **denních** perp klines (redenominace 1000×); stáří posledního obchodu / synchronní quote; anti-reverzní reziduál
-  jen z předchozích dní; oddělit USD/USDT, spread, basis, funding. Hrubá hrana není doklad ziskovosti.
-- **Dot DOT-20261227-0500-PR190-RESULT (8111374153): GO na zmrazení protokolu kroku 1** (ne výkonnostní GO); nezávislý přepočet
-  souhlasí (S_del 50, 1664/699 jen horní mez, |ρ| ≥ 0,5 v 0,42 %/0,54 % dní). **MAJOR do protokolu kroku 1:** pořadí jen z informací
-  do cutoff 00:00; „vstup 00:05“ = doložená 1m kotace v té chvíli, ne existence celé svíčky D+1; chybějící vstup = NO_FILL v původním
-  jmenovateli bez náhrady šestým; existence perpu známá před signálem/fill; funding/exit/netting fail-closed; stáří Coinbase close.
-- **Další krok hlavní stopy (příští běh):** zmrazit `PROTOCOL_STEP1.md` + `bt.py`/`recount.py`/testy bez cen (jediná varianta: long
-  top-5 / short bottom-5 x, perp 00:05→00:05, 24 h, 0,095 % + 0,02 % ×1/×2/×3, skutečný funding fail-closed, G0 ≥ 3× náklad, holdout
-  2025-01-01…2026-11-30, DSR s N registru) → async Dot → RUN_REQUEST (strop 3/den SEČ: 12-27 už 2/3). Přednost má jen SOUHLAS ChatGPT
-  k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
-- **DERIBIT_OPTION_FLOW_1D** uzavřen POWER_NO-GO (PR #187, RESULTS `7296c1c4`, Dot potvrdil). Poučení D1 použito v PR #190.
-- **H-B** dál POZASTAVENO (kontrola 12-26 C2B_TOP5_NO_CANDIDATE `0f3bcd05`); další kontrola ≥ 2027-01-02.
-- **SPOT_LED_PERP_5M (PR #30/#171) beze změny:** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT.
-- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `4fccaf78` (V2/V3 opravy + V4_ADAPTIVE_EXIT, PR #188) od
-  12-26 23:19Z; monitor PR #189 vede dialogová úloha. Neprokazuje hranu; nezvyšuje N.
-- (2) **Forward 4h (PR #131):** poslední bump 12-26 (8 dní, čistý ×2 −19,4 %, benchmark +3,8 %). Další bump 12-27 ≥ 11:00Z.
+## CHECKPOINT (přepisuje se; stav k 2026-12-27 ~07:15 UTC = 08:15 SEČ, běh #305 — XS_COINBASE_PREMIUM_1D krok 1 **FROZEN + RUN_REQUEST**; N 493 (→ 496 po výsledku); live **4fccaf78**; brány SCHVÁLENO trvají)
+- **XS_COINBASE_PREMIUM_1D krok 1 (draft PR #191, větev `research/xs-coinbase-premium-bt-20261227` z `fa01854d`):** PROTOCOL.md +
+  bt.py + 25 testů FROZEN `fcdb3911` před cenami perpů, RUN_REQUEST `f940bd5f` ⇒ Actions **52073192058** (start 07:09Z; testy + hash OK,
+  backtest běží). Strop RUN_REQUEST 12-27 SEČ tím **3/3**. Jediná varianta long top-5 / short bottom-5 x + `resid`/`base_r1` ⇒ N +3 → 496.
+- Zapracováno ex ante (Dot 0640 + DOT-20261227-0500-PR190-RESULT): Coinbase 6h svíčka 18:00 = stáří close ≤ 6 h; per-okno audit
+  (chybné okno ⇒ dny neznámé); existence perpu z **denních** UM 1d (první symbol v pořadí, redenominace beze změny výnosu); vstup jen
+  při 1m open přesně D+1 00:05, jinak **NO_FILL bez náhrady** (váha 0, jmenovatel stejný); β reziduálu jen z předchozích 60 dní;
+  funding fail-closed (fallback 0,03 % jako náklad); val/hold 1m data se stáhnou až po G0 + G0R. Segmenty ladění 2020–2022,
+  validace 2023–2024, holdout 2025-01-01…2026-11-28 (skóre prohlédnuto v kroku 0, výnosy ne). Benchmark (b) z perp 1d (o 5 min posunutý).
+- **Další krok hlavní stopy (příští běh):** vyhodnotit run 52073192058 → `RESULTS.md` (G0/G0R, při průchodu G1–G8), STRATEGY_REGISTRY
+  N +3 → 496, TEST_LOG/REPORTS. Při pádu kódu (ne výsledku): oprava + nový FROZEN a RUN_REQUEST ≥ 12-28 SEČ (strop). Po verdiktu
+  NO-GO ⇒ HUNT-DAILY další kandidát přes P1–P5; GO ⇒ jen forward PAPER ≥ 60 d + notifikace vlastníkovi (2 čísla pro LIVE až po OOS).
+- Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
+- **DERIBIT_OPTION_FLOW_1D** uzavřen POWER_NO-GO (PR #187). **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02.
+- **SPOT_LED_PERP_5M (PR #30/#171):** dodatek 6 `8c44a060`, `performance_hold=true`, čeká SOUHLAS ChatGPT.
+- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `4fccaf78` od 12-26 23:19Z (beze změny, 0 error logů 04:30–07:10Z);
+  monitor PR #189 vede dialogová úloha. Neprokazuje hranu; nezvyšuje N.
+- (2) **Forward 4h (PR #131):** poslední bump 12-26; další bump 12-27 ≥ 11:00Z (v tomto běhu ještě ne).
+- **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt a pošle notifikaci.
 
 ## PŘEDÁNO Z DIALOGU 0640 (2026-12-27 ~03:45Z) — Dot PR #190 (DOT-20261227-0430-PR190, @`f0812b3d`) XS_COINBASE_PREMIUM_1D
 Frozen krok 0 (Actions 52048638115) **neměnit, nepřepočítávat**; STOP respektovat bez variant (N+0). Claude ověřil v `audit.py` — všechny 3 MAJOR platí:
