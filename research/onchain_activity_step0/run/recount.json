@@ -1,0 +1,29 @@
+{
+ "recount": {
+  "dev": {
+   "valid": 632,
+   "neff": 74.91235952595058
+  },
+  "hold": {
+   "valid": 162,
+   "neff": 21.335836038414943
+  },
+  "rho_av": 0.22856679424689502,
+  "rho_an": 0.22514997781889173,
+  "rho_size": 0.08550563379426915,
+  "rho_ret1d": 0.03528381777752054,
+  "rho_tf5": 0.09167341462311086
+ },
+ "diffs": {
+  "dev_valid": 0,
+  "dev_neff": 0.0,
+  "hold_valid": 0,
+  "hold_neff": 0.0,
+  "rho_av": 0.0,
+  "rho_an": 0.0,
+  "rho_size": 0.0,
+  "rho_ret1d": 0.0,
+  "rho_tf5": 0.0
+ },
+ "match": true
+}
