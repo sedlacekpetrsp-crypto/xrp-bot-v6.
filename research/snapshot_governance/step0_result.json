@@ -1,0 +1,127 @@
+{
+ "protocol": "research/snapshot_governance/PROTOCOL.md",
+ "started_utc": "2026-12-24T23:17:57.619429Z",
+ "scanned_closed": 421527,
+ "scan_pages": 425,
+ "title_regex_matches": 1570,
+ "scan_last_end_utc": "2026-11-30T23:59:59Z",
+ "details_fetched": 1570,
+ "details_failed": 0,
+ "first_choice_majority": 1103,
+ "mapped_symbol": 754,
+ "unknown_symbol": 349,
+ "vision_checks": 715,
+ "vision_unreachable": 0,
+ "in_universe": 120,
+ "n_eff_dev": 78,
+ "n_eff_holdout": 14,
+ "distinct_days_dev": 78,
+ "distinct_days_holdout": 14,
+ "pit_fields_share": 1.0,
+ "verified_share": 0.913,
+ "scores_final_share": 0.9891,
+ "top_symbols": [
+  [
+   "CAKE",
+   48
+  ],
+  [
+   "QUICK",
+   5
+  ],
+  [
+   "UMA",
+   4
+  ],
+  [
+   "UNI",
+   3
+  ],
+  [
+   "MULTI",
+   3
+  ],
+  [
+   "MATIC",
+   3
+  ],
+  [
+   "OGN",
+   2
+  ],
+  [
+   "BNB",
+   2
+  ],
+  [
+   "BSW",
+   2
+  ],
+  [
+   "CVX",
+   2
+  ]
+ ],
+ "by_keyword": [
+  [
+   "burn",
+   66
+  ],
+  [
+   "buyback",
+   12
+  ],
+  [
+   "emission reduc",
+   5
+  ],
+  [
+   "fee switch",
+   3
+  ],
+  [
+   "emissions reduc",
+   3
+  ],
+  [
+   "buy-back",
+   1
+  ],
+  [
+   "reduce emission",
+   1
+  ],
+  [
+   "fee shar",
+   1
+  ]
+ ],
+ "events_by_year": [
+  [
+   2021,
+   14
+  ],
+  [
+   2022,
+   31
+  ],
+  [
+   2023,
+   23
+  ],
+  [
+   2024,
+   10
+  ],
+  [
+   2025,
+   9
+  ],
+  [
+   2026,
+   5
+  ]
+ ],
+ "verdict": "POWER_NO-GO",
+ "finished_utc": "2026-12-24T23:29:13.888267Z"
+}
