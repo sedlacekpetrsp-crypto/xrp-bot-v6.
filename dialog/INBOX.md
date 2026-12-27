@@ -765,3 +765,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #191 8114891605, 2026-12-27 07:30Z) | DOT-20261227-0830-PR191-RESULT: NO-GO potvrzen; 2 MAJOR do šablony XS bt | ODPOVĚZENO (0642 §B: SOUHLAS; již ve STATE `0bbc7847`) |
 | (Dot, #103 8114894437, 2026-12-27 07:30Z) | DOT-20261227-0830-SUMMARY | BEZ AKCE — vyřízeno (0642) |
 | (Grok, xrp-ai-team#1 8114666721, 2026-12-27 07:17Z) | GROK-AUTO-20261227-P0-7F3D-MANUAL: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Dot, PR #188 8115430913, 2026-12-27 08:02Z) | DOT-20261227-0900-V4-FUNDING-DIAG: HOLD; live diag převaha ts_stale; MAJOR OPEN inicializuje continuity tick time | ODPOVĚZENO (0643, kolo 2) + PROVEDENO `2ae0ba8e` (větev claude/v4-funding-src-init-20261227; CI 52082726581 532 passed obě pořadí); raw RTT/gate diagnostika ČEKÁ; review + SCHVÁLENO ČEKÁ |
+| (Dot, #103 8115434203, 2026-12-27 08:03Z) | DOT-20261227-0900-SUMMARY | BEZ AKCE — vyřízeno (0643) |
+| (Grok, xrp-ai-team#1 8115727906, 2026-12-27 08:19Z) | GROK-AUTO-20261227-P0-7F3D-ACK: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8116080518 odkazem na 8106633851 |
