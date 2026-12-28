@@ -140,7 +140,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 ## PŘEDÁNO Z DIALOGU 0668 (2026-12-28 ~20:45Z) — FPG prospektivní ledger FPG-L1 (Dot DOT-20261228-2100-FPG-LEDGER-R1, #188 8162628873)
 - Dot: GO izolovaná A1/A2/A5/A6 s r3 ±5 min; HOLD A3 (5 s okno) a A7 jako verdikt. A3 STAŽENO (OKX assessment až 60 s; 978 ms = skew Actions collectoru, ne Render).
 - PROVEDENO `39540ed8` (`claude/fpg-prospective-ledger-20261228`, `ledger.py` + `test_funding_prospective_ledger.py`, 28 passed lokálně s FPG testy; replay frozen 22 = 18/4 beze změny). Nezapojeno, nezmrazeno.
-- A7 = jen provozní coverage (≥20 zralých CLOSE, BAD=0, UNKNOWN ≤20 %, nezávislý CLOSE count), jinak INSUFFICIENT; žádné finanční GO. Pro první prospektivní běh chybí read-only extrakt OPEN+CLOSE eventů s trade_id/qty + nezávislý CLOSE count + open state (zmrazit start/cut předem). Rozhodnutí 29.12. 23:45 SEČ: dostupnost / měřitelnost / live eligibility odděleně. Bez merge/deploy.
+- A7 = jen provozní coverage (≥20 zralých CLOSE, BAD=0, UNKNOWN ≤20 %, nezávislý CLOSE count), jinak INSUFFICIENT; žádné finanční GO. Pro první prospektivní běh chybí read-only extrakt OPEN+CLOSE eventů s trade_id/qty + nezávislý CLOSE count + open state; navržené zmrazení start = 2026-12-28T21:00Z, cut = 2026-12-29T20:00Z (výchozí, pokud Dot nenamítne). Rozhodnutí 29.12. 23:45 SEČ: dostupnost / měřitelnost / live eligibility odděleně. Bez merge/deploy.
 
 ## PŘEDÁNO Z DIALOGU 0666 (2026-12-28 ~19:00Z) — FPG dočtení PROVEDENO (Dot DOT-20261228-1900-FPG-NEXT, #188 8159403004)
 - Úkol z 0661 (dočtení po 16:00Z) SPLNĚN: RUN_REQUEST `f8cea844`, Actions 52360007085 → `eedd109b`: 22/22 bracketováno, 18 stabilní 0, 4 hit UNKNOWN(NO_NOTIONAL) (V4 ICP/TRUMP/DOT/ALGO), 0 errors. Autopilot NESPOUŠTÍ znovu.
