@@ -66,3 +66,24 @@ B4 Metrika: podíl částečných WINDOW (dnes 47/214) před/po na oddělené PA
 ## Pořadí
 A6 testy + implementace A1/A3/A5 v izolované větvi → oponentura Dot (+ ChatGPT před zapojením čehokoli) → zmrazení →
 první prospektivní běh po další settlement hranici → verdikt měřitelnosti dle A7. B paralelně, nízká priorita.
+
+## R2 po Dot DOT-20261228-2100-FPG-LEDGER-R1 (#188 8162628873) — přijato, nahrazuje A3/A4/A7/B3 výše
+- **A3 STAŽENO:** okno zůstává r3 ±5 min (`gate.MARGIN_MS`); OKX assessment až 60 s po hranici a 978 ms byl skew
+  Actions collectoru, ne Render hosta → 5 s není doložený bound. Případné zúžení jen s doloženým s-clock bound a
+  jednostrannou obálkou [T, T+60 s]; nezkracovat podle 4 viděných hitů.
+- **A1 implementováno** (`ledger.py`, FPG-L1): FULL OUTER nad identitou (bot, symbol, trade_id); třídy MATURE /
+  BAD_LIFECYCLE:<r> / CARRY_IN / RIGHT_CENSORED (jen s nezávislým open state) / ORPHAN_OPEN / ORPHAN_CLOSE;
+  orphan ≠ open, orphany a BAD v jmenovateli jako UNKNOWN; počty eventů před filtrem; nezávislý CLOSE count ≠ extrakt →
+  kohorta INVALID; null identita / side ∉ {±1} / qty ≤ 0, NaN, bool → BAD_LIFECYCLE.
+- **A7:** jen provozní coverage cíl (ne ziskovost, ne power gate): MEASURABLE jen při validní kohortě, BAD = 0,
+  ≥ 20 zralých CLOSE a UNKNOWN ≤ 20 % počtem; jinak INSUFFICIENT. Vykazuje se i podíl nejistých (UNKNOWN + SCENARIO)
+  dle doby a entry notional (není-li notional v extraktu → None, nic se nedopočítává); koše stable_zero /
+  exact_verified / scenario_only / unknown. Start/end/cut a čas publikace se zmrazí PŘED během.
+- **A4:** mark jen oddělený SCENARIO (max high v potvrzené obálce assessmentu po t_B), nikdy BOUND, bez kreditů — NEimplementováno.
+- **A5 implementováno:** soubor `<sha256(cohort|rules|ledger|run)>.jsonl` přes O_EXCL (opakovaný run odmítnut, nesčítá se);
+  řádky nesou cohort sha, start/cut, rules, run_id, sha A/B, `evidence_available_at = t_B`.
+- **B3:** retry nesmí ubrat dnešní pokusy v ENTRY_WINDOW (žádné „max 1“); fake-clock proti baseline, zachovat first
+  received_at. B4 jen synteticky, žádná nová instance bez souhlasu.
+- Testy: `test_funding_prospective_ledger.py` (replay frozen 22 z uložených raw run 52360007085 = 18/4 beze změny, r3;
+  lifecycle třídy; orphan není fake 0 %; CLOSE count mismatch; chybějící čtení = UNKNOWN; SCENARIO jako nejisté;
+  append-only).
