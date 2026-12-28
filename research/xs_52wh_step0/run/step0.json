@@ -1,0 +1,120 @@
+{
+ "segments": {
+  "dev": {
+   "days": 2020,
+   "status": {
+    "univ_lt20": 43,
+    "incomplete": 839,
+    "valid": 1138
+   },
+   "eligible_days": 1138,
+   "event_days": 40,
+   "events": 41,
+   "neff": 35,
+   "mean_members_eligible": 17.07029876977153
+  },
+  "hold": {
+   "days": 505,
+   "status": {
+    "valid": 431,
+    "incomplete": 74
+   },
+   "eligible_days": 431,
+   "event_days": 9,
+   "events": 9,
+   "neff": 9,
+   "mean_members_eligible": 17.68909512761021
+  }
+ },
+ "overlap_share": {
+  "ret56": 0.58,
+  "ret1d": 0.86,
+  "av": 0.86
+ },
+ "overlap_share_dev": {
+  "ret56": 0.5609756097560976,
+  "ret1d": 0.8536585365853658,
+  "av": 0.8536585365853658
+ },
+ "overlap_n": {
+  "ret56": 50,
+  "ret1d": 50,
+  "av": 50
+ },
+ "pct_mean": {
+  "ret56": 0.7098976608187135,
+  "ret1d": 0.8728611111111111,
+  "av": 0.8904159786721706
+ },
+ "survivorship": {
+  "s_del": 41,
+  "dead": [
+   "AGIXUSDT",
+   "BAKEUSDT",
+   "BLZUSDT",
+   "BNXUSDT",
+   "BONDUSDT",
+   "BTTUSDT",
+   "DARUSDT",
+   "DENTUSDT",
+   "EOSUSDT",
+   "FLMUSDT",
+   "FRONTUSDT",
+   "FTMUSDT",
+   "GALUSDT",
+   "HIFIUSDT",
+   "HOOKUSDT",
+   "IDEXUSDT",
+   "KLAYUSDT",
+   "LENDUSDT",
+   "LEVERUSDT",
+   "LINAUSDT",
+   "LOOMUSDT",
+   "LRCUSDT",
+   "MATICUSDT",
+   "OMGUSDT",
+   "OMUSDT",
+   "PERPUSDT",
+   "RDNTUSDT",
+   "REEFUSDT",
+   "RNDRUSDT",
+   "SRMUSDT",
+   "STGUSDT",
+   "STMXUSDT",
+   "STORJUSDT",
+   "SXPUSDT",
+   "TONUSDT",
+   "TRUUSDT",
+   "UNFIUSDT",
+   "WAVESUSDT",
+   "XEMUSDT",
+   "XMRUSDT",
+   "YFIIUSDT"
+  ],
+  "ever": 254,
+  "member_days_dead": 3814,
+  "member_days_dead_valid": 3212,
+  "events_dead": 5,
+  "member_days_total": 50045
+ },
+ "gate": {
+  "checks": {
+   "s_del>=5": true,
+   "neff_dev>=300": false,
+   "neff_hold>=75": false,
+   "share_top5_ret56<0.5": false,
+   "share_top5_ret1d<0.5": false,
+   "share_top5_av<0.5": false
+  },
+  "verdict": "POWER_NO-GO"
+ },
+ "protocol": "research/xs_52wh_step0/PROTOCOL_STEP0.md",
+ "universe": "R.universe_pit (perp D−1 před pořadím)",
+ "started": "2026-12-28T03:10:21.393622+00:00",
+ "finished": "2026-12-28T03:20:57.346073+00:00",
+ "run_id": "52214780851",
+ "symbols_ever_top20": 254,
+ "files_total": 41385,
+ "panel_sha256": "a3cc4128e7882a68313dfb9b7da3dff84c61285762ac56e93b50651b6d725e53",
+ "note": "Krok 0: žádné ceny po rozhodnutí (D 00:00 UTC), žádné výnosy/PnL. N +0."
+}

@@ -1,0 +1,66 @@
+{
+ "compare": {
+  "dev_eligible_days": [
+   1138,
+   1138
+  ],
+  "dev_event_days": [
+   40,
+   40
+  ],
+  "dev_events": [
+   41,
+   41
+  ],
+  "dev_neff": [
+   35,
+   35
+  ],
+  "hold_eligible_days": [
+   431,
+   431
+  ],
+  "hold_event_days": [
+   9,
+   9
+  ],
+  "hold_events": [
+   9,
+   9
+  ],
+  "hold_neff": [
+   9,
+   9
+  ],
+  "share_ret56": [
+   0.58,
+   0.58
+  ],
+  "share_ret1d": [
+   0.86,
+   0.86
+  ],
+  "share_av": [
+   0.86,
+   0.86
+  ]
+ },
+ "match": true,
+ "recount": {
+  "dev": {
+   "eligible_days": 1138,
+   "event_days": 40,
+   "events": 41,
+   "neff": 35
+  },
+  "hold": {
+   "eligible_days": 431,
+   "event_days": 9,
+   "events": 9,
+   "neff": 9
+  },
+  "share_ret56": 0.58,
+  "share_ret1d": 0.86,
+  "share_av": 0.86
+ }
+}
