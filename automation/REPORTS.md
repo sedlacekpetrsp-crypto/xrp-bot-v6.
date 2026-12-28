@@ -2730,3 +2730,12 @@ TESTY: 1 offline kontrola (MATCH), 0 Actions, N +0 (496).
 CHATGPT: oddíl H k asynchronní oponentuře (zda U1 neodřízne nic potřebného, zejména V4 F28 kalendář).
 DALŠÍ KROK: HUNT-DAILY 12-29 (1/3) — kandidát mimo vyloučené rodiny s odhadem frekvence; forward 4h bump ≥ 08:00Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT; volba U0/U1/U2 až s verdiktem po 01-01).
+
+XRP AUTOPILOT – 2026-12-28, 23:10 UTC (00:10 SEČ 12-29), běh #315
+
+HLAVNÍ STOPA: podklad verdiktu stropu 2027-01-01, oddíl I + oprava D2/H: přesný kalendář V4 z read-only `pilot_start` (2026-12-27 00:00Z ⇒ F končí 2027-02-07 00:00Z, verdikt ≥ 06:00Z) místo orientačního odhadu; podmínka pro útlum U1/U2. Kontrola MATCH.
+PROVOZ: live `e385ad82` (dep-dcomlertqb8s738a7mgg) beze změny, 0 error logů 19:00–23:04Z, DB available 336 MB ≈ 33 % (< 70 %), V4 38 CLOSE bez duplicit.
+TESTY: 1 offline kontrola (MATCH), 0 Actions, N +0 (496).
+CHATGPT: oddíl I k asynchronní oponentuře (kalendář V4 vs návrh U1).
+DALŠÍ KROK: HUNT-DAILY 12-29 (1/3) od běhu 04:03 SEČ; forward 4h bump ≥ 08:00Z.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

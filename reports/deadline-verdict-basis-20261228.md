@@ -42,6 +42,8 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
    SCHVÁLENO vlastníka. Jediný rozpracovaný kandidát s krátkým horizontem; stihne se jen při schválení ≤ 12-31.
 2. **Forward PAPER na Renderu (SPOT-LED V2/V3/V4, vlastník živě, live `e385ad82`):** forward, ne historický OOS test; kalendář V4
    pilot P14 + potvrzení F28 končí po termínu ⇒ do 01-01 nemůže formálně projít kritériem A.
+   **Přesný kalendář (běh #315, read-only DB, oddíl I):** `pilot_start` = 2026-12-27 00:00Z ⇒ P → 2027-01-10 00:00Z,
+   F → **2027-02-07 00:00Z**, verdikt F nejdřív ≈ 2027-02-07 06:00Z.
 3. **Forward 4h prototyp XS_SEASONALITY (PR #131):** sběr dat, ne kandidát (G0 NO-GO); k 12-26 9 dní, čistý ×1 −14,8 %, hrubě −11,8 bp/blok.
 4. Nové HUNT-DAILY kandidáty 12-29…12-31 (max 3/den) — realisticky jen krok 0, výkon před termínem nepravděpodobný.
 
@@ -90,7 +92,7 @@ Projektové běhy celkem ≈ **30/den**.
 
 Co U1 zachová (bez ztráty kontextu): provozní read-only kontrolu Renderu, týdenní kontrolu H-B (bezplatná PIT data odemčení),
 denní bump forward 4h, vyhodnocení V4 SPOT-LED podle zmrazeného kalendáře (pilot P14 + potvrzení F28 od `pilot_start` ve stavu V4;
-deploy V4 2026-12-27 19:45Z ⇒ konec F orientačně ≈ 2027-02-07, přesné datum jen z `pilot_start`, zde nečteno), registr a N pro DSR.
+`pilot_start` = 2026-12-27 00:00Z ověřen read-only v běhu #315 ⇒ konec F **2027-02-07 00:00Z**, verdikt ≥ 02-07 06:00Z; U1 musí běžet aspoň do té doby), registr a N pro DSR.
 Co U1 ukončí: denní lov (desk 12-28: prostor bezplatných dat při P1 300/75 + 23 bp nákladu prakticky vyčerpán, oddíl E),
 procesní kola v dialogu.
 
@@ -102,3 +104,11 @@ Návrh textu otázky pro verdikt (bez dvojitých červených značek — jde o v
 „Strop 2027-01-01: NEPROŠLO (0/12 výkonnostních vyhodnocení od 12-04, N 496). Navrhuji útlum U1 (≈ 30 → 5 běhů/den, bez denního
 lovu, forward PAPER beze změny). Vyber: U0 pokračovat / U1 levný monitoring / U2 minimum.“ Číslo N a počty před odesláním
 přepočítat `tools/autopilot/check_deadline_basis.py`.
+
+## I. Doplnění kalendáře V4 (běh #315, 2026-12-28 ~23:10Z, jen čtení)
+Read-only dotaz na `spot_led_multi_forward_v4_adaptive_state` (id 1): `pilot_start` = 1798329600000 ms = **2026-12-27 00:00Z**,
+protocol „rev 3a @ 5371d8c5“. Podle `phase_bounds` (P_DAYS 14, F_DAYS 28, `spot_led_v4_evaluate.py` @ live `e385ad82`):
+P 2026-12-27 → 2027-01-10 00:00Z, F 2027-01-10 → 2027-02-07 00:00Z; `AS_OF_GRACE_MS` +6 h. V4 má k 12-28 23:05Z 38 CLOSE
+(38 unikátních `id` i `symbol|entry_at`, bez duplicit) — jen provozní počet, žádné P/L ani mezivýsledek (protokol průběžný verdikt
+nepřipouští). ⇒ Verdikt stropu beze změny (V4 do 01-01 nemůže projít kritériem A); pro U1/U2 plyne podmínka: vyhodnocení F28 V4
+naplánovat ≥ 2027-02-07 06:00Z a do té doby nevypínat read-only kontrolu, která ho spustí.

@@ -397,3 +397,4 @@
 - 2026-12-28 11:20Z (12:20 SEČ) běh #312: 0 testů, 0 Actions; podklad verdiktu stropu 2027-01-01 `reports/deadline-verdict-basis-20261228.md` (11 výkonnostních pokusů od 12-04 = 0 prošlo, ~25 uzavřeno bez běhu), N +0 (496). Forward 4h bump `656591c4`.
 - 2026-12-28 15:20Z (16:20 SEČ) běh #313: 1 offline kontrola `tools/autopilot/check_deadline_basis.py` ⇒ MATCH (16/16 commitů, N 466→496 přepočet = podklad); 1 rozpor zařazení (ELITE V56 N +5 z C do B) opraven. 0 Actions, N +0 (496).
 - 2026-12-28 20:15Z (21:15 SEČ) běh #314: 1 offline kontrola `check_deadline_basis.py` ⇒ MATCH; podklad verdiktu oddíl H (varianty útlumu U0/U1/U2, jen návrh). 0 Actions, N +0 (496).
+- 2026-12-28 23:10Z (00:10 SEČ 12-29) běh #315: 1 offline kontrola `check_deadline_basis.py` ⇒ MATCH; 3 read-only SQL (V4 pilot_start 2026-12-27 00:00Z ⇒ F konec 2027-02-07; V4 38 CLOSE bez duplicit; DB 336 MB). 0 Actions, N +0 (496).

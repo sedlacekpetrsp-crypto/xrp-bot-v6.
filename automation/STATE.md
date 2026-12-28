@@ -103,17 +103,16 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-28 ~20:15 UTC = 21:15 SEČ, běh #314 — varianty útlumu předpřipraveny; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
-- **HUNT-DAILY 12-28 vyčerpán (3/3):** #309 SMART_RETAIL POWER_NO-GO, #310 52W_HIGH POWER_NO-GO, #311 desk 0/10. Nová hypotéza až 12-29.
-- **Běh #314 (hlavní stopa = podklad verdiktu):** `reports/deadline-verdict-basis-20261228.md` oddíl **H**: varianty útlumu U0/U1/U2
-  (výchozí ≈ 30 projektových běhů/den ověřeno `list_triggers`; U1 návrh ≈ 5/den), co U1 zachová/ukončí, 4 podmínky návratu, návrh
-  textu otázky pro verdikt. Nic se neprovádí. `check_deadline_basis.py` ⇒ MATCH (beze změny čísel).
-- **Běh #313:** strojová kontrola podkladu MATCH (16/16 commitů, N 466→496); 12 výkonnostních vyhodnocení od 12-04, 0 prošlo.
+## CHECKPOINT (přepisuje se; stav k 2026-12-28 ~23:15 UTC = 00:15 SEČ 12-29, běh #315 — kalendář V4 doplněn do podkladu; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #315 (hlavní stopa = podklad verdiktu, oddíl I):** read-only SQL: V4 `pilot_start` = 2026-12-27 00:00Z ⇒ P → 01-10, F → **2027-02-07 00:00Z**,
+  verdikt F ≥ 02-07 06:00Z (podmínka pro útlum U1/U2). V4 38 CLOSE bez duplicit (jen počet, bez P/L). `check_deadline_basis.py` MATCH.
+- **HUNT-DAILY 12-28 vyčerpán (3/3):** #309 SMART_RETAIL POWER_NO-GO, #310 52W_HIGH POWER_NO-GO, #311 desk 0/10. **HUNT-DAILY 12-29 (0/3) otevřen od běhu 04:03 SEČ.**
+- **Běh #314:** oddíl H varianty útlumu U0/U1/U2 (≈ 30/5/0,15 běhů/den), nic neprovedeno. **Běh #313:** MATCH 16/16 commitů, N 466→496.
 - **XS_52W_HIGH_FRESH_BREAKOUT_3D** POWER_NO-GO (PR #194). **XS_SMART_RETAIL_DIVERGENCE_1D** POWER_NO-GO (PR #193).
   **XS_COINBASE_PREMIUM_1D** NO-GO (PR #191). **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02.
 - **Poučení (trvá):** preflight délky historie **i frekvence** události; rodiny momentum/breakout/abnormal volume/mezitržní prémie
   /loterie/reziduální reverze dál nelovit; při P/L purge na hranici dev/holdout; chybějící den = UNKNOWN.
-- **Další krok hlavní stopy (příští běh 12-29 00:03 SEČ = 23:03Z ještě 12-28 ⇒ HUNT-DAILY 12-29 až od běhu 04:03 SEČ; do té doby doplnit podklad):** kandidát jen s mechanismem mimo
+- **Další krok hlavní stopy (běh 12-29 04:03 SEČ = HUNT-DAILY 12-29 1/3):** kandidát jen s mechanismem mimo
   vyloučené rodiny **a** odhadem frekvence z literatury/raw počtu před kódem (D7 FUNDING_SETTLEMENT jen s pokynem vlastníka; D8 nedoloženo).
   Když neprojde nic, doplnit podklad (oddíl D). Verdikt a notifikace až první běh po 2027-01-01 23:59Z (použít oddíl H, přepočítat N).
   Pokyn vlastníka (#103 kom. 8129608422): kandidát, který projde, PAPER připravit bez čekání na pátek; brány beze změny.
