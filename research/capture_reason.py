@@ -39,3 +39,31 @@ def reason(spot, perp, now):
     if vol <= 0: return 'spot_zero_volume'
     if not 0 <= buy <= vol: return 'spot_bad_taker_share'
     return 'ok'
+
+
+def okx_presence(data, timestamps):
+    """Raw OKX response (before okx_rows drops confirm!=1) -> {ts: confirmed|unconfirmed|absent|malformed}.
+
+    Dot DOT-20261228-1600-CAPTURE-REASON-R1 MINOR: okx_rows maps both a missing bar and a confirm=0 bar
+    to 'absent'; this keeps them apart. Pure function over an already-fetched payload, no new GET.
+    """
+    out = {int(t): 'absent' for t in timestamps}
+    for r in data if isinstance(data, list) else ():
+        try:
+            t = int(r[0]); conf = str(r[8])
+        except (ValueError, KeyError, TypeError, OverflowError, IndexError):
+            continue
+        if t in out:
+            out[t] = 'malformed' if out[t] != 'absent' else ('confirmed' if conf == '1' else 'unconfirmed')
+    return out
+
+
+def refine(cause, spot_presence=None, perp_presence=None, close=None):
+    """Split '<leg>_missing_<prev|last>' by raw presence; anything else (or no raw evidence) unchanged."""
+    if close is None or not cause.endswith(('_missing_prev', '_missing_last')): return cause
+    leg, _, which = cause.split('_')
+    pres = spot_presence if leg == 'spot' else perp_presence
+    if pres is None: return cause
+    t = close - (2 if which == 'prev' else 1)*STEP
+    state = pres.get(t, 'absent')
+    return cause if state == 'confirmed' else f'{cause}:{state}'
