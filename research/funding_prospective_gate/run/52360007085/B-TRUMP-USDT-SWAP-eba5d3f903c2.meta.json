@@ -1,0 +1,1 @@
+{"fetch_id": "B-TRUMP-USDT-SWAP-eba5d3f903c2", "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=TRUMP-USDT-SWAP&limit=100", "retrieved_at_ms": 1798483773065, "server_date": "Mon, 28 Dec 2026 18:49:33 GMT", "server_date_ms": 1798483773000, "http_status": 200, "sha256": "7576f92a7cd565bc470cbe90f91d0c1e8dbf891d7d496890c68dadc7df06586a", "bytes": 20100}

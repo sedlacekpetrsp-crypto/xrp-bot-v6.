@@ -1,0 +1,1 @@
+{"fetch_id": "A-DOT-USDT-SWAP-e520a1f8aff6", "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=DOT-USDT-SWAP&limit=100", "retrieved_at_ms": 1798483121142, "server_date": "Mon, 28 Dec 2026 18:38:41 GMT", "server_date_ms": 1798483121000, "http_status": 200, "sha256": "f93b27c23da684e209f43de95b151b7eb0276dc70a34f1c1fa9c5112179c785b", "bytes": 19826}

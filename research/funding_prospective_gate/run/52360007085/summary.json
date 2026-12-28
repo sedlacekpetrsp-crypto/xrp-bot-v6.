@@ -1,0 +1,76 @@
+{
+ "rules": "FPG-1r3",
+ "cohort": "research/funding_prospective_gate/cohort_filled_since_20261227T2005Z.csv",
+ "n_inst": 9,
+ "all": {
+  "n": 22,
+  "counts": {
+   "FUNDING_COMPLETE_ZERO": 18,
+   "UNKNOWN(NO_NOTIONAL)": 4
+  },
+  "stable_zero": 18,
+  "hit_unknown": 4
+ },
+ "new_since_20261227T2005Z": {
+  "n": 22,
+  "counts": {
+   "FUNDING_COMPLETE_ZERO": 18,
+   "UNKNOWN(NO_NOTIONAL)": 4
+  },
+  "stable_zero": 18,
+  "hit_unknown": 4
+ },
+ "source_errors": {
+  "A": {},
+  "B": {}
+ },
+ "separation": {
+  "ALGO-USDT-SWAP": {
+   "local_ms": 649260,
+   "server_ms": 649000,
+   "same_hash": true
+  },
+  "DOT-USDT-SWAP": {
+   "local_ms": 649265,
+   "server_ms": 649000,
+   "same_hash": true
+  },
+  "ETHFI-USDT-SWAP": {
+   "local_ms": 649079,
+   "server_ms": 649000,
+   "same_hash": true
+  },
+  "ICP-USDT-SWAP": {
+   "local_ms": 649076,
+   "server_ms": 649000,
+   "same_hash": true
+  },
+  "JTO-USDT-SWAP": {
+   "local_ms": 649070,
+   "server_ms": 649000,
+   "same_hash": true
+  },
+  "PEPE-USDT-SWAP": {
+   "local_ms": 649068,
+   "server_ms": 649000,
+   "same_hash": true
+  },
+  "SKY-USDT-SWAP": {
+   "local_ms": 649070,
+   "server_ms": 649000,
+   "same_hash": true
+  },
+  "TRUMP-USDT-SWAP": {
+   "local_ms": 649087,
+   "server_ms": 650000,
+   "same_hash": true
+  },
+  "WLFI-USDT-SWAP": {
+   "local_ms": 649070,
+   "server_ms": 649000,
+   "same_hash": true
+  }
+ },
+ "mark_qty_available": false,
+ "note": "data-only metadata; no prices/P&L/reserve; UNKNOWN != zero funding"
+}

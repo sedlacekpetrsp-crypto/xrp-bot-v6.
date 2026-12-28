@@ -1,0 +1,1 @@
+{"fetch_id": "B-ETHFI-USDT-SWAP-7925bca87c57", "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=ETHFI-USDT-SWAP&limit=100", "retrieved_at_ms": 1798483770851, "server_date": "Mon, 28 Dec 2026 18:49:30 GMT", "server_date_ms": 1798483770000, "http_status": 200, "sha256": "271496aa4be056853cc2908db6e26367198eb88c7285eaaef1cae22b543626cd", "bytes": 18522}
