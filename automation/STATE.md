@@ -109,6 +109,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   **35 / 9** < 300/75 (jen 104 čerstvých průrazů ročního maxima v PIT top-20 za 2020–2026); P5 by také selhalo (86 % událostí
   v top-5 ret1d i av, 58 % v top-5 ret56 ⇒ long noha zamítnutých rodin). Recount MATCH, S_del 41. STOP bez variant, N +0.
   RUN_REQUEST 12-28 SEČ: **2/3**.
+- **Dot PR194-RESULT (kom. 8137967479): NO-GO potvrzen** (exact checkout, 7 testů, 6 FROZEN OK, recount MATCH 11/11, artifact
+  18018960777); překryv selhal i sám (vývoj 23/41 ret56, 35/41 ret1d i av). Poznámky pro příští kandidáty (ne rerun): chybějící
+  den v okně resetu = UNKNOWN, ne False (falešně fresh po výpadku); konec archivu ≠ doložený delisting (D2 UNVERIFIED);
+  nepřekrývající se bloky ≠ nezávislost při dlouhém režimu; při P/L purge na hranici dev/holdout. Třetí kandidát: mechanismus
+  odlišný od momentum/breakout/abnormal volume a doložená četnost událostí v preflightu.
 - **Poučení k preflightu (doplněk k Dot PR193-RESULT):** horní mez z délky historie (673/168 bloků) prošla, skutečná frekvence
   události byla o řád nižší ⇒ u řídkých událostí před kódem odhadnout i frekvenci události (raw dny / délka trendu, literatura).
   Rodina „průraz/kotvení na maximu“ v PIT top-20 = momentum + ret1d + objem ⇒ dál nelovit.
