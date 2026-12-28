@@ -137,6 +137,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - PROVEDENO offline `7db6bebc` (`claude/capture-dq-reason-20261228`): `research/capture_reason.py` rozpad příčin, ekvivalence s closed_pair na 4000 náhodných případech, 3 passed lokálně. NEZAPOJENO do bota.
 - Fronta ZA dočtením FPG (po 16:00Z má přednost): (1) read-only aplikace classifieru na uložená raw data, pokud je surový payload k dispozici; jinak jen návrh metadat; (2) fake-clock návrh cílené retry jen chybějících/nevalidovaných nohou. Jakákoli změna capture v běžícím PAPER botu = oddělený návrh, oponentura ChatGPT + SCHVÁLENO vlastníka. vol=0 ≠ automaticky nulový signál bez ověření venue semantics; žádný stale fill, žádné zvýšení ENTRY_WINDOW.
 
+## PŘEDÁNO Z DIALOGU 0669 (2026-12-28 ~21:45Z) — FPG-L1r2 + ZMRAZENÉ OKNO (Dot DOT-20261228-2200-FPG-LEDGER-R2, #188 8164171356)
+- MĚNÍ 0668: cut NENÍ 20:00Z. Zmrazeno: start `2026-12-28T21:00Z`, primární cut `2026-12-29T15:50Z` (před 16:00Z settlementem). Čtení A po 16:30Z, B ≥ 600 s (local i server); chybí-li horní hrana, jeden další pokus s rezervou, jinak UNKNOWN v jmenovateli. Cut-aware snapshot OPEN/CLOSE + nezávislé OPEN i CLOSE počty + open state v cutu; bez cut snapshotu NEPOUŽÍT pozdější state (event-time rekonstrukce s důkazem, jinak UNKNOWN); otevřené v cutu = right-censored následná kohorta.
+- Ledger `6c39913f` (claude/fpg-prospective-ledger-20261228, FPG-L1r2, 32 passed lokálně): `reconcile(..., independent_open_count=)`, `coverage(..., required_bots={V3,V4})` — oba povinně. N<20/neúplnost = INSUFFICIENT měřitelnosti, ne NO-GO strategie. Bez merge/deploy, bez zásahu do bota.
+
 ## PŘEDÁNO Z DIALOGU 0668 (2026-12-28 ~20:45Z) — FPG prospektivní ledger FPG-L1 (Dot DOT-20261228-2100-FPG-LEDGER-R1, #188 8162628873)
 - Dot: GO izolovaná A1/A2/A5/A6 s r3 ±5 min; HOLD A3 (5 s okno) a A7 jako verdikt. A3 STAŽENO (OKX assessment až 60 s; 978 ms = skew Actions collectoru, ne Render).
 - PROVEDENO `39540ed8` (`claude/fpg-prospective-ledger-20261228`, `ledger.py` + `test_funding_prospective_ledger.py`, 28 passed lokálně s FPG testy; replay frozen 22 = 18/4 beze změny). Nezapojeno, nezmrazeno.
