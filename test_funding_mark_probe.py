@@ -40,8 +40,9 @@ def _opener(candles, missing=()):
     def op(req, timeout=30):
         u = req.full_url
         if 'instruments' in u:
-            return Resp(json.dumps(dict(code='0', data=[dict(ctVal='1', ctMult='1', ctValCcy='ICP',
-                                                             ctType='linear', state='live')])).encode())
+            return Resp(json.dumps(dict(code='0', data=[dict(instId='ICP-USDT-SWAP', instType='SWAP', ctVal='1',
+                                                             ctMult='1', ctValCcy='ICP', ctType='linear',
+                                                             settleCcy='USDT', state='live')])).encode())
         return Resp(json.dumps(dict(code='0', data=candles)).encode())
     return op
 
@@ -85,3 +86,29 @@ def test_network_error_is_incomplete(tmp_path):
         raise OSError('down')
     s, res = mp.probe(coh, run, tmp_path / 'o', opener=bad)
     assert res[0]['status'] == 'MARK_WINDOW_INCOMPLETE' and res[0]['error'].startswith('OSError')
+
+
+def test_r2_code_dup_ohlc_fail_closed():
+    lo, hi = FT - mp.WIN_MS, FT + mp.WIN_MS
+    b = _bars()
+    assert mp.completeness(b, lo, hi)['complete']
+    assert not mp.completeness(b, lo, hi, okx_code='50011')['complete']
+    d = mp.completeness(b + [b[3]], lo, hi)
+    assert not d['complete'] and d['duplicates'] == [int(b[3][0])]
+    for badrow in (['1', '0.5', '1', '1'], ['1', '1', '1', '-1'], ['1', 'nan', '1', '1'], ['2', '1', '1', '1']):
+        bb = [list(x) for x in b]
+        bb[5][1:5] = badrow
+        r = mp.completeness(bb, lo, hi)
+        assert not r['complete'] and r['bad_ohlc'] == [int(b[5][0])], badrow
+
+
+def test_r2_instrument_identity():
+    ok = dict(instId='ICP-USDT-SWAP', instType='SWAP', ctVal='0.01', ctMult='1', ctValCcy='ICP',
+              ctType='linear', settleCcy='USDT', state='live')
+    other = dict(ok, instId='DOT-USDT-SWAP', ctValCcy='DOT')
+    m = mp.instrument_meta(json.dumps(dict(code='0', data=[other, ok])).encode(), 'ICP-USDT-SWAP')
+    assert m['identity_ok'] and m['ctVal'] == '0.01' and m['matched_rows'] == 1
+    m = mp.instrument_meta(json.dumps(dict(code='0', data=[other])).encode(), 'ICP-USDT-SWAP')
+    assert m['error'] == 'INST_NOT_UNIQUE' and 'identity_ok' not in m
+    m = mp.instrument_meta(json.dumps(dict(code='0', data=[dict(ok, ctType='inverse')])).encode(), 'ICP-USDT-SWAP')
+    assert m['identity_ok'] is False
