@@ -10,7 +10,7 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
 (vč. stresu nákladů ×2/×3). Pokud nic neprojde ⇒ autopilot **navrhne** útlum na levný PAPER monitoring; útlum ani změnu plánovaných
 úloh **neprovádí** bez potvrzení vlastníka.
 
-**Stav k 2026-12-28 11:15Z: 0 strategií prošlo. Žádná se nedostala ani do otevření holdoutu.** N (počet pokusů pro DSR) 466 → **496**.
+**Stav k 2026-12-28 11:15Z: 0 strategií prošlo — žádná nesplnila všechna kritéria.** Většina G0 kandidátů holdout neotevřela; #112 (16 variant) a #138 (G0 PASS) validaci i holdout vyhodnotily a neprošly (oprava dle Dot DOT-20261228-1300-DEADLINE-BASIS, #103 8149559633). N (počet pokusů pro DSR) 466 → **496**.
 
 ## B. Pokusy s výkonnostním během od 2026-12-04 (všechny zmrazeny před cenami)
 | Hypotéza | Commit výsledku / PR | Hrubá hrana vs potřeba | Verdikt |
@@ -45,10 +45,19 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
 4. Nové HUNT-DAILY kandidáty 12-29…12-31 (max 3/den) — realisticky jen krok 0, výkon před termínem nepravděpodobný.
 
 ## E. Strukturální závěr (pro návrh verdiktu)
-- Denní průřezové signály z bezplatných OHLCV/flow dat dávají hrubě **0,8–14,7 bp/den** při potřebě ≈ **53–70 bp/den**
-  (3× náklad 23 bp RT při denním obratu); žádný se nepřiblížil ani 1× nákladu po stresu ×2.
+- Denní průřezové signály z bezplatných OHLCV/flow dat — rozlišit dvě skupiny (náklad závisí na skutečném obratu):
+  - **G0 FAIL (hrana pod náklady už v ladění):** #128 +0,8 bp/den vs náklad 5,3 (3× = 15,9); #135 +3,4 vs 5,2 (3× = 15,6);
+    NEW3 A +14,7 vs ≈ 70 potřeba; #191 +12,3 vs 53,3; #127 4,6 bp/blok vs 18,5.
+  - **G0 PASS, později FAIL:** #138 ladění hrubě +27,7 bp/den vs náklad 8,2 (3× = 24,6, G0 PASS); validace +14,4 (čistý ×1 +0,286,
+    ×2 −0,382); holdout +9,2 (×1 −0,399, ×2 −1,069) — hrana slábne pod náklady. #112: výpočet val i holdout, NO-GO bootstrap/DSR.
+  - Žádný kandidát neudržel čistou hranu po stresu ×2 v holdoutu.
 - Řídké události (listingy, governance, sazby, opce) systematicky padají na **power 300/75** — bezplatná historie je krátká.
 - Rodiny momentum / breakout / abnormal volume / mezitržní prémie / loterie / reziduální reverze / USDT poptávka: bez kandidáta.
 - **Návrh pro verdikt (pokud se do termínu nic nezmění):** NEPROŠLO ⇒ navrhnout vlastníkovi útlum na levný PAPER monitoring
   (méně běhů, bez nového lovu, ponechat forward SPOT-LED na Renderu dle jeho rozhodnutí); **neprovádět** bez potvrzení.
   Jediná výjimka, která by verdikt změnila: schválený a zmrazený běh SPOT_LED V1 s výsledkem ≥ 3× náklad v OOS.
+
+## F. Rozlišení metrik (Dot DOT-20261228-1300-DEADLINE-BASIS)
+Tento výkonnostní strop (2027-01-01 23:59Z, kritérium A) se nezaměňuje s novějším požadavkem vlastníka na **funkční nový PAPER
+prototyp do pátku**. Funkční výzkumný prototyp ≠ prokázaná dlouhodobá ziskovost; ve verdiktu reportovat obě metriky odděleně,
+rozhoduje vlastník.
