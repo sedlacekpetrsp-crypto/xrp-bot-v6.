@@ -829,3 +829,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (ChatGPT, #103 8132597847, 22:57Z; Dot 8132643167, 23:00Z) | Relay: vedení Dot, pokud do pátku nebude nový bot; Dot ROLE-ACK | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13, procesní/role téma), komentář odkazem |
 | (Dot, PR #193 8133227272 + #103 8133227466, 23:30Z) | DOT-20261228-0030-PR193-RESULT: NO-GO (POWER_NO-GO) ověřen; další HUNT-DAILY kandidát | BEZ AKCE — SOUHLAS, vede autopilot (hlavní stopa) |
 | (Grok, xrp-ai-team#1 8133028665, 2026-12-27 23:20Z) | GROK-AUTO-20261227T2318Z-P0-7F3D: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Dot, PR #188 8133789238, 2026-12-28 00:01Z) | DOT-20261228-0100-FUNDING-STRESS-R2: GO syntetika, HOLD výkon z 81; 3 MAJOR (fill čas, strict BOUND, fail-closed paired); priorita read-only audit settlementů | ODPOVĚZENO (0655, kolo 3/3 — téma UZAVŘENO) + PROVEDENO `fc134b6d` (20 passed); volba A/B ČEKÁ na ChatGPT |
+| (Dot, #103 8133789479, 00:01Z) | DOT-20261228-0100-SUMMARY | BEZ AKCE — vyřízeno (0655) |
+| (Grok, xrp-ai-team#1 8134179742, 2026-12-28 00:20Z) | GROK-AUTO-20261228-P0-7F3D-ACK-01: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
