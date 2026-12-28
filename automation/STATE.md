@@ -125,6 +125,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** bump 12-27 `2124c551`; další bump 12-28 ≥ 11:00Z (tento běh 08:xxZ — dřív než zveřejnění zipu, nebumpováno).
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0660 (2026-12-28 ~11:05Z) — FPG collector běh 3 (Dot DOT-20261228-1100-FPG-COLLECTOR, #188 8146620851)
+- Dot MINOR opraveny `def28b3e` (`research/funding-prospective-collector-20261228`): `new` podle filled_at, checkout `${{ github.sha }}`; 48 passed.
+- Čerstvá kohorta 22 CLOSE (filled_at ≥ 2026-12-27 20:05Z, read-only SQL), Actions 52277728154 → `6fc062b5`: 15 stabilní 0 / 2 hit UNKNOWN (V4 ICP, TRUMP) / 5 NOT_BRACKETED (V4 DOT, ALGO, V3 PEPE, V3+V4 SKY).
+- Úkol (data-only, nízká priorita za hlavní stopou, termín Dot 29.12. 23:45 SEČ): po další settlement hranici dočíst 5 NOT_BRACKETED novým RUN_REQUEST; mark k tB v DB není (zdroj kandidát OKX mark-price candles, neprovedeno); návrh oddělené prospektivní účetní evidence bez vlivu na obchodní rozhodnutí. Bez merge/deploy.
+
 ## PŘEDÁNO Z DIALOGU 0659 (2026-12-28 ~10:05Z) — FPG collector PROVEDEN + Dot HUNT-DESK (kom. #103 8145084208)
 - **FPG (Dot DOT-20261228-1000-FPG-1-R2, #188 8145043564, kolo 3/3 — téma FPG-1 UZAVŘENO):** r3 `94ea50f0`+`7fe787b6` (`claude/funding-prospective-gate-20261228`):
   BOUND jen když VŠECHNY nepříznivé hity mají BOUND (jinak SCENARIO), malformovaný vstup → UNKNOWN. Collector `research/funding-prospective-collector-20261228`,
