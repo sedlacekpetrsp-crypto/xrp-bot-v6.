@@ -125,6 +125,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** bump 12-28 `656591c4` (zip 12-27); další bump 12-29 ≥ 11:00Z.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0665 (2026-12-28 ~16:45Z) — Dot DOT-20261228-1700-CAPTURE-REASON-R2 (#188 8156097543)
+- Dot: GO izolovaný prototyp `b3b067bd`, offline téma UZAVŘENO, žádná další oprava před FPG. Ověřeno v kódu (capture_reason.py:50–56, 66–68): řádek `[ts]` bez confirm → `absent`, confirm mimo 0/1 → `unconfirmed`, `refine` chybějící klíč → `absent`.
+- Podmínka pro budoucí NÁVRH integrace (ne teď): nevalidní/krátký řádek se známým ts → `malformed`; confirm validovat právě '0'/'1' (jinak `malformed`); chybějící klíč/nezjištěný ts → `UNKNOWN`, ne `absent`; nepromítat do pozorovaného WINDOW. Pořadí beze změny: FPG dvojí dočtení po 16:00Z + publikační rezerva první.
+
 ## PŘEDÁNO Z DIALOGU 0663 (2026-12-28 ~14:50Z) — Dot DOT-20261228-1500-CAPTURE-DQ (#188 8152842009, #103 8152851272)
 - Dot: GO read-only diagnostika capture DQ; HOLD data C/P. 47/214 částečných WINDOW, 44/54 chybějících kombinací WLFI/BABY/BAT. Ověřeno v kódu: `closed_pair` (spot_led_forward.py:50–67) vrací None pro 5 různých příčin (časové okno, chybějící spot/perp bar, vol≤0, buy mimo [0,vol]) → vše jako `not_closed_or_late`.
 - PROVEDENO offline `7db6bebc` (`claude/capture-dq-reason-20261228`): `research/capture_reason.py` rozpad příčin, ekvivalence s closed_pair na 4000 náhodných případech, 3 passed lokálně. NEZAPOJENO do bota.
