@@ -1,0 +1,21 @@
+{
+ "n_intervals": 47,
+ "counts": {
+  "COVERED_NO_SETTLEMENT": 38,
+  "SETTLEMENT_IN_WINDOW": 9
+ },
+ "source_errors": {},
+ "inst_settlements": {
+  "BABY-USDT-SWAP": 100,
+  "BAT-USDT-SWAP": 100,
+  "DASH-USDT-SWAP": 100,
+  "ICP-USDT-SWAP": 100,
+  "JTO-USDT-SWAP": 100,
+  "MMT-USDT-SWAP": 100,
+  "PEPE-USDT-SWAP": 100,
+  "SKY-USDT-SWAP": 100,
+  "TRUMP-USDT-SWAP": 100,
+  "WLFI-USDT-SWAP": 100
+ },
+ "note": "data-only; no prices/P&L; NOT_COVERED/SOURCE_ERROR != zero funding"
+}

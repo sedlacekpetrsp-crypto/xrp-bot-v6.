@@ -1,0 +1,470 @@
+[
+ {
+  "bot": "v3",
+  "instId": "MMT-USDT-SWAP",
+  "side": -1,
+  "lo": 1798327529109,
+  "hi": 1798329059250,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "PEPE-USDT-SWAP",
+  "side": -1,
+  "lo": 1798331714356,
+  "hi": 1798333218895,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "PEPE-USDT-SWAP",
+  "side": -1,
+  "lo": 1798336529929,
+  "hi": 1798338032876,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "JTO-USDT-SWAP",
+  "side": 1,
+  "lo": 1798341933164,
+  "hi": 1798343460425,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "PEPE-USDT-SWAP",
+  "side": -1,
+  "lo": 1798342516204,
+  "hi": 1798344021096,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "PEPE-USDT-SWAP",
+  "side": 1,
+  "lo": 1798345828335,
+  "hi": 1798347330501,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "PEPE-USDT-SWAP",
+  "side": 1,
+  "lo": 1798353632264,
+  "hi": 1798355133255,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "BABY-USDT-SWAP",
+  "side": 1,
+  "lo": 1798358115961,
+  "hi": 1798359650410,
+  "status": "SETTLEMENT_IN_WINDOW",
+  "settlements": [
+   {
+    "fundingTime": 1798358400000,
+    "realizedRate": "-0.0000275351575949"
+   }
+  ]
+ },
+ {
+  "bot": "v3",
+  "instId": "BABY-USDT-SWAP",
+  "side": 1,
+  "lo": 1798363518029,
+  "hi": 1798365362911,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "MMT-USDT-SWAP",
+  "side": 1,
+  "lo": 1798365314353,
+  "hi": 1798366816573,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "JTO-USDT-SWAP",
+  "side": -1,
+  "lo": 1798367117934,
+  "hi": 1798368635049,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "BABY-USDT-SWAP",
+  "side": -1,
+  "lo": 1798369229626,
+  "hi": 1798370819987,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "PEPE-USDT-SWAP",
+  "side": -1,
+  "lo": 1798379418320,
+  "hi": 1798380924995,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "WLFI-USDT-SWAP",
+  "side": -1,
+  "lo": 1798380326915,
+  "hi": 1798381846009,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "MMT-USDT-SWAP",
+  "side": 1,
+  "lo": 1798383316336,
+  "hi": 1798384820335,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "MMT-USDT-SWAP",
+  "side": 1,
+  "lo": 1798386931927,
+  "hi": 1798388432933,
+  "status": "SETTLEMENT_IN_WINDOW",
+  "settlements": [
+   {
+    "fundingTime": 1798387200000,
+    "realizedRate": "0.00005"
+   }
+  ]
+ },
+ {
+  "bot": "v3",
+  "instId": "DASH-USDT-SWAP",
+  "side": -1,
+  "lo": 1798389027172,
+  "hi": 1798390530399,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "PEPE-USDT-SWAP",
+  "side": 1,
+  "lo": 1798389915282,
+  "hi": 1798391418368,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "BAT-USDT-SWAP",
+  "side": -1,
+  "lo": 1798391416306,
+  "hi": 1798393037785,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "MMT-USDT-SWAP",
+  "side": -1,
+  "lo": 1798393532220,
+  "hi": 1798395034479,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "SKY-USDT-SWAP",
+  "side": -1,
+  "lo": 1798395612960,
+  "hi": 1798397170727,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "MMT-USDT-SWAP",
+  "side": 1,
+  "lo": 1798399531245,
+  "hi": 1798401036927,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "BABY-USDT-SWAP",
+  "side": 1,
+  "lo": 1798399531245,
+  "hi": 1798401036927,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "ICP-USDT-SWAP",
+  "side": 1,
+  "lo": 1798399531245,
+  "hi": 1798401036927,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "ICP-USDT-SWAP",
+  "side": -1,
+  "lo": 1798402828130,
+  "hi": 1798404333102,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "JTO-USDT-SWAP",
+  "side": 1,
+  "lo": 1798405819593,
+  "hi": 1798407051494,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v3",
+  "instId": "TRUMP-USDT-SWAP",
+  "side": -1,
+  "lo": 1798407319635,
+  "hi": 1798408820698,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "MMT-USDT-SWAP",
+  "side": -1,
+  "lo": 1798327529137,
+  "hi": 1798329787473,
+  "status": "SETTLEMENT_IN_WINDOW",
+  "settlements": [
+   {
+    "fundingTime": 1798329600000,
+    "realizedRate": "0.00005"
+   }
+  ]
+ },
+ {
+  "bot": "v4",
+  "instId": "PEPE-USDT-SWAP",
+  "side": -1,
+  "lo": 1798331714538,
+  "hi": 1798334427933,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "PEPE-USDT-SWAP",
+  "side": -1,
+  "lo": 1798336530140,
+  "hi": 1798341935001,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "JTO-USDT-SWAP",
+  "side": 1,
+  "lo": 1798341933336,
+  "hi": 1798344184096,
+  "status": "SETTLEMENT_IN_WINDOW",
+  "settlements": [
+   {
+    "fundingTime": 1798344000000,
+    "realizedRate": "0.00005"
+   }
+  ]
+ },
+ {
+  "bot": "v4",
+  "instId": "PEPE-USDT-SWAP",
+  "side": -1,
+  "lo": 1798342516241,
+  "hi": 1798346428322,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "PEPE-USDT-SWAP",
+  "side": 1,
+  "lo": 1798345828436,
+  "hi": 1798348519890,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "PEPE-USDT-SWAP",
+  "side": 1,
+  "lo": 1798353632429,
+  "hi": 1798356924050,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "BABY-USDT-SWAP",
+  "side": 1,
+  "lo": 1798358116035,
+  "hi": 1798359939775,
+  "status": "SETTLEMENT_IN_WINDOW",
+  "settlements": [
+   {
+    "fundingTime": 1798358400000,
+    "realizedRate": "-0.0000275351575949"
+   }
+  ]
+ },
+ {
+  "bot": "v4",
+  "instId": "BABY-USDT-SWAP",
+  "side": 1,
+  "lo": 1798363518230,
+  "hi": 1798364761883,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "MMT-USDT-SWAP",
+  "side": 1,
+  "lo": 1798365314528,
+  "hi": 1798370737517,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "JTO-USDT-SWAP",
+  "side": -1,
+  "lo": 1798367118036,
+  "hi": 1798372981089,
+  "status": "SETTLEMENT_IN_WINDOW",
+  "settlements": [
+   {
+    "fundingTime": 1798372800000,
+    "realizedRate": "0.00005"
+   }
+  ]
+ },
+ {
+  "bot": "v4",
+  "instId": "WLFI-USDT-SWAP",
+  "side": -1,
+  "lo": 1798380327076,
+  "hi": 1798381818123,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "PEPE-USDT-SWAP",
+  "side": -1,
+  "lo": 1798379418437,
+  "hi": 1798382718402,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "MMT-USDT-SWAP",
+  "side": 1,
+  "lo": 1798383316534,
+  "hi": 1798386059295,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "MMT-USDT-SWAP",
+  "side": 1,
+  "lo": 1798386932037,
+  "hi": 1798388719657,
+  "status": "SETTLEMENT_IN_WINDOW",
+  "settlements": [
+   {
+    "fundingTime": 1798387200000,
+    "realizedRate": "0.00005"
+   }
+  ]
+ },
+ {
+  "bot": "v4",
+  "instId": "PEPE-USDT-SWAP",
+  "side": 1,
+  "lo": 1798389915429,
+  "hi": 1798398018629,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "MMT-USDT-SWAP",
+  "side": -1,
+  "lo": 1798393532329,
+  "hi": 1798399518218,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ },
+ {
+  "bot": "v4",
+  "instId": "DASH-USDT-SWAP",
+  "side": -1,
+  "lo": 1798389027235,
+  "hi": 1798401781102,
+  "status": "SETTLEMENT_IN_WINDOW",
+  "settlements": [
+   {
+    "fundingTime": 1798401600000,
+    "realizedRate": "0.0000275319411769"
+   }
+  ]
+ },
+ {
+  "bot": "v4",
+  "instId": "SKY-USDT-SWAP",
+  "side": -1,
+  "lo": 1798395613130,
+  "hi": 1798401794785,
+  "status": "SETTLEMENT_IN_WINDOW",
+  "settlements": [
+   {
+    "fundingTime": 1798401600000,
+    "realizedRate": "0.00005"
+   }
+  ]
+ },
+ {
+  "bot": "v4",
+  "instId": "JTO-USDT-SWAP",
+  "side": 1,
+  "lo": 1798405819635,
+  "hi": 1798407052474,
+  "status": "COVERED_NO_SETTLEMENT",
+  "settlements": []
+ }
+]
