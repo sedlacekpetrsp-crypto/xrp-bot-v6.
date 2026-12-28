@@ -215,11 +215,13 @@ def test_collector_offline_two_reads(tmp_path, monkeypatch):
         import email.utils as eu
         return R(body, eu.formatdate(clock['t'], usegmt=True))
     csvp = tmp_path / 'c.csv'
-    csvp.write_text('bot,symbol,side,filled_at_ms,closed_at_ms\nv4,ICPUSDT,1,1798401950000,1798402950000\n')
+    csvp.write_text('bot,symbol,side,filled_at_ms,closed_at_ms\nv4,ICPUSDT,1,1798401950000,1798402950000\n'
+                    'v3,ICPUSDT,1,1798401000000,1798402960000\n')   # carry-in: filled before 20:05Z, closed after
 
     def adv(s):
         clock['t'] += s
     s = collector.run(csvp, tmp_path / 'run', opener=opener, sleep=adv)
-    assert s['new_since_20261227T2005Z']['counts'] == {'FUNDING_COMPLETE_ZERO': 1}
+    assert s['new_since_20261227T2005Z']['counts'] == {'FUNDING_COMPLETE_ZERO': 1}   # carry-in excluded (Dot MINOR)
+    assert s['all']['n'] == 2
     assert s['separation']['ICP-USDT-SWAP']['same_hash'] and s['mark_qty_available'] is False
     assert len(list((tmp_path / 'run' / 'local').glob('*.raw'))) == 2

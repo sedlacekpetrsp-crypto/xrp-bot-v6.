@@ -1,8 +1,8 @@
 """FPG data-only collector: two real, time-separated reads of OKX funding-rate-history (PAPER, not imported by any bot).
 
 Dot DOT-20261228-1000-FPG-1-R2 (#188 8145043564): "2 skutečné fetch >= 10 min, čistě metadatový výsledek".
-Cohort: research/funding_settlement_audit/intervals.csv (47 V3/V4 CLOSE, frozen read-only extraction, sha in
-FROZEN.sha256 of the audit). Subset "new" = closed_at >= 2026-12-27T20:05Z is reported separately. No new DB read.
+Cohort = CSV argument, hash-pinned in FROZEN.sha256: intervals.csv (47 CLOSE, run 1) or
+cohort_filled_since_20261227T2005Z.csv (22 CLOSE with filled_at >= 20:05Z, read-only SQL 2026-12-28 ~10:45Z, run 2). Subset "new" = filled_at >= 2026-12-27T20:05Z (Dot MINOR 8146620851; was closed_at) is reported separately. The collector itself reads no DB.
 Per instrument: read A, wait SEPARATION, read B (one page limit=100: covers >= 4 days even at 1h funding).
 Each read stores the exact raw bytes, sha256, HTTP Date, http status, local receive time and a unique fetch_id
 (append-only under run/<GITHUB_RUN_ID>/). Evaluation = gate.evaluate (FPG-1r3) WITHOUT notional (mark/qty not in
@@ -91,7 +91,7 @@ def run(cohort_csv, outroot, opener=urllib.request.urlopen, sleep=time.sleep):
                             reads['A'].get(r['instId']), reads['B'].get(r['instId']))
         a, b = reads['A'].get(r['instId']), reads['B'].get(r['instId'])
         results.append(dict(bot=r['bot'], instId=r['instId'], closed_at=r['closed_at'],
-                            new=r['closed_at'] >= NEW_FROM_MS, status=res['status'],
+                            new=r['filled_at'] >= NEW_FROM_MS, status=res['status'],
                             bracket_complete=res['bracket_complete'], hit_count=res['hit_count'],
                             usable_from=res['usable_from'],
                             fetch_a=a and a['fetch_id'], sha_a=a and a['sha256'],
