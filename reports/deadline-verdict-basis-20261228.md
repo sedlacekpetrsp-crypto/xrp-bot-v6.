@@ -72,3 +72,33 @@ rozhoduje vlastník.
   **Nalezen 1 rozpor zařazení (opraveno):** ELITE V56 FREQUENCY LAB (ř. 256, N +5, replay historických dat) byl v oddílu C
   „bez výkonnostního běhu“, ale jde o vyhodnocení výkonu ⇒ přesunut do B. Výkonnostních vyhodnocení od 12-04 je tedy **12**
   (11 autopilot + 1 replay ChatGPT), z toho prošlo 0. Závěr „žádný plný OOS PASS“ beze změny.
+
+## H. Předpřipravené varianty útlumu k rozhodnutí vlastníka (běh #314, 2026-12-28 ~20:10Z) — NÁVRH, neprovádí se
+Účel: aby první běh po 2027-01-01 23:59Z nemusel návrh útlumu sestavovat pod tlakem. Platí jen při verdiktu NEPROŠLO;
+**žádnou plánovanou úlohu, Render ani bota autopilot nemění** — změnu provede vlastník (nebo Claude v chatu na jeho výslovný pokyn).
+
+Výchozí stav k 2026-12-28 (ověřeno `list_triggers`, jen čtení): autopilot „XRP BOT – Automatický vývoj a kontrola“
+`CRON_TZ=Europe/Prague 3 */4 * * *` = **6 běhů/den**; „Dialog Claude ↔ ChatGPT (XRP PAPER)“ `37 * * * *` = **24 běhů/den**;
+mimo projekt výzkumu (vlastní alarm vlastníka, návrh se ho netýká): „Alarm: výrazný nárůst XRP longů (Bitfinex)“ 24/den.
+Projektové běhy celkem ≈ **30/den**.
+
+| Varianta | Autopilot | Dialog | Lov nových hypotéz | Forward PAPER | Běhů/den |
+|---|---|---|---|---|---|
+| U0 beze změny | 6/den | 24/den | HUNT-DAILY ≤ 3/den | beze změny | ≈ 30 |
+| **U1 levný monitoring (návrh)** | 1/den (~09:03 SEČ, po zveřejnění zipu Binance Vision) | 4/den (á 6 h, jen odpovědi na došlé zprávy) | jen na podnět vlastníka nebo při novém bezplatném PIT zdroji (přes P1–P5) | SPOT-LED V2/V3/V4 na Renderu dle vlastníka; 4h prototyp (PR #131) bump 1×/den | ≈ 5 |
+| U2 minimum | 1/týden (provoz + H-B kontrola PIT dat) | vypnut | žádný | Render dle vlastníka; 4h prototyp ukončit | ≈ 0,15 |
+
+Co U1 zachová (bez ztráty kontextu): provozní read-only kontrolu Renderu, týdenní kontrolu H-B (bezplatná PIT data odemčení),
+denní bump forward 4h, vyhodnocení V4 SPOT-LED podle zmrazeného kalendáře (pilot P14 + potvrzení F28 od `pilot_start` ve stavu V4;
+deploy V4 2026-12-27 19:45Z ⇒ konec F orientačně ≈ 2027-02-07, přesné datum jen z `pilot_start`, zde nečteno), registr a N pro DSR.
+Co U1 ukončí: denní lov (desk 12-28: prostor bezplatných dat při P1 300/75 + 23 bp nákladu prakticky vyčerpán, oddíl E),
+procesní kola v dialogu.
+
+Návrat z útlumu (jakákoli z podmínek, bez nového schválení útlumu): (1) řádek SCHVÁLENO k SPOT_LED V1 (PR #30) ⇒ jeden zmrazený
+výkonnostní běh; (2) V4 F28 verdikt GO dle zmrazeného protokolu rev 3a; (3) nový bezplatný PIT zdroj nebo podnět vlastníka
+s mechanismem mimo vyloučené rodiny; (4) výslovný pokyn vlastníka.
+
+Návrh textu otázky pro verdikt (bez dvojitých červených značek — jde o volbu režimu, ne o SCHVÁLENO merge/deploy):
+„Strop 2027-01-01: NEPROŠLO (0/12 výkonnostních vyhodnocení od 12-04, N 496). Navrhuji útlum U1 (≈ 30 → 5 běhů/den, bez denního
+lovu, forward PAPER beze změny). Vyber: U0 pokračovat / U1 levný monitoring / U2 minimum.“ Číslo N a počty před odesláním
+přepočítat `tools/autopilot/check_deadline_basis.py`.
