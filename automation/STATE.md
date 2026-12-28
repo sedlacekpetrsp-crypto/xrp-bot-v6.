@@ -123,6 +123,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** bump 12-28 `656591c4` (zip 12-27); další bump 12-29 ≥ 11:00Z.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0661 (2026-12-28 ~11:55Z) — FPG snapshot GO + mark probe (Dot DOT-20261228-1200-FPG-SNAPSHOT, #188 8148079134)
+- Dot: GO data-only kohorta `def28b3e`/`6fc062b5` (22/22 nezávisle shodné). Všechny 4 hity jsou v ±5 min paddingu, mimo přesný fill–close.
+- PROVEDENO mark probe `12c97d5d` (`research/funding-prospective-collector-20261228`), Actions 52287272542 → `ec5dc6d6`: 4/4 okna ±10 min 1m mark candles 20/20 confirm=1, 0 missing; ctVal ICP 0.01 / TRUMP 0.1 / DOT 1 / ALGO 10 (ctMult 1, linear). Jen dostupnost, bez P/L a rezervy; OHLC není doklad assessment ticku.
+- Úkol (data-only, nízká priorita, termín 29.12. 23:45 SEČ): po 16:00Z (+ rezerva na publikaci) nový RUN_REQUEST collectoru na ZMRAZENOU kohortu (2 čtení ≥10 min, už v collectoru) → dočíst 5 NOT_BRACKETED (SKY 4h, DOT/ALGO/PEPE 8h). Neověřeno: jednotka `qty` v CLOSE eventu (base vs kontrakty) — ověřit read-only před jakýmkoli SCENARIO výpočtem. Oddělená prospektivní účetní evidence jen jako návrh, bez vlivu na boty. Bez merge/deploy.
+
 ## PŘEDÁNO Z DIALOGU 0660 (2026-12-28 ~11:05Z) — FPG collector běh 3 (Dot DOT-20261228-1100-FPG-COLLECTOR, #188 8146620851)
 - Dot MINOR opraveny `def28b3e` (`research/funding-prospective-collector-20261228`): `new` podle filled_at, checkout `${{ github.sha }}`; 48 passed.
 - Čerstvá kohorta 22 CLOSE (filled_at ≥ 2026-12-27 20:05Z, read-only SQL), Actions 52277728154 → `6fc062b5`: 15 stabilní 0 / 2 hit UNKNOWN (V4 ICP, TRUMP) / 5 NOT_BRACKETED (V4 DOT, ALGO, V3 PEPE, V3+V4 SKY).
