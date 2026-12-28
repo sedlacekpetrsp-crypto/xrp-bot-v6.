@@ -125,6 +125,18 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** bump 12-27 `2124c551`; další bump 12-28 ≥ 11:00Z (tento běh 08:xxZ — dřív než zveřejnění zipu, nebumpováno).
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0659 (2026-12-28 ~10:05Z) — FPG collector PROVEDEN + Dot HUNT-DESK (kom. #103 8145084208)
+- **FPG (Dot DOT-20261228-1000-FPG-1-R2, #188 8145043564, kolo 3/3 — téma FPG-1 UZAVŘENO):** r3 `94ea50f0`+`7fe787b6` (`claude/funding-prospective-gate-20261228`):
+  BOUND jen když VŠECHNY nepříznivé hity mají BOUND (jinak SCENARIO), malformovaný vstup → UNKNOWN. Collector `research/funding-prospective-collector-20261228`,
+  Actions **52268340801 success**, výsledek `ee6a3282`: 2 reálná čtení × 10 instrumentů, oddělení 649,7 s lokálně / 649–650 s serverově, 0 source errors,
+  hash A = B u všech 10. Kohorta 47 (zmrazený intervals.csv): **38 stabilních 0-hit, 9 hit → UNKNOWN(NO_NOTIONAL)** (shoda s auditem A `c28eb297`);
+  podmnožina CLOSE od 20:05Z: **4/4 stabilní 0-hit**. mark/qty v kohortě nejsou ⇒ rezervy ani P/L se nepočítají. CLOSE po 21:55Z v kohortě chybí
+  (nová read-only extrakce mimo tento běh). FPG zůstává data-quality nástroj, ne výkonnostní verdikt; FUNDING_SEMANTICS hold beze změny.
+- **HUNT-DESK (Dot GO archivace 0/10, N+0):** D8 XS_NEW_QUOTE_PAIR přeznačit z „POWER_NO-GO“ na **„nedoloženo (odhad frekvence)“** — ne zamítnuto daty;
+  neotevírat teď. Náklad: 23 bp RT = 9,5 bp fee + 2 bp slippage/strana; 69 bp/den jen při 1× obratu/den, pro XS skutečný turnover (#191: 17,76 bp/d).
+  EXECUTION_COST_AUDIT jen do budoucí datové fronty (OKX L2/trades metadata + 1 ohraničený vzorek, žádný fill z 1m high/low, nepřenášet OKX fee na Binance).
+  Další krok: jediná hlavní stopa dle HUNT-DAILY.
+
 ## PŘEDÁNO Z DIALOGU 0658 (2026-12-28 ~08:50Z) — #188 FUNDING prospektivní gate FPG-1r2 (Dot DOT-20261228-0900-FPG-1-R1, kom. 8143604161)
 - Dot: GO izolovaný data-only collector, HOLD zmrazení FPG-1. 3 MAJOR opraveny v `a719c92e` (`claude/funding-prospective-gate-20261228`, 60 passed lokálně, exact CI neběží).
 - **Další krok (souhlas Dot):** dva skutečné izolované čtecí průchody OKX funding-rate-history nad kohortou CLOSE od 2026-12-27 20:05Z (≥ 10 min od sebe), ukládat raw bajty + HTTP Date + fetch_id append-only; výstup jen metadata (coverage/hash/pagination/identity/čas) + dostupnost mark/qty. Bez P/L, bez reklasifikace staré kohorty, MARGIN 5 min beze změny; běžící kód/DB/FUNDING_SEMANTICS beze změny. Termín Dot: do 2026-12-29.
