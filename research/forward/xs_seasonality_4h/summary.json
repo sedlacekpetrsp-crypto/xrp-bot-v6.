@@ -1,47 +1,47 @@
 {
  "benchmark_long_top30_x1": {
   "max_dd": 0.025546314921658153,
-  "net_return": 0.030343061358212076
+  "net_return": 0.019574531672521545
  },
- "blocks": 54,
+ "blocks": 60,
  "daily_probes": {
-  "2026-12-26": true
+  "2026-12-27": true
  },
- "days": 9,
- "files": 1679,
+ "days": 10,
+ "files": 1737,
  "forward_start": "2026-12-18",
- "last_day": "2026-12-26",
+ "last_day": "2026-12-27",
  "pool_n": 60,
  "replay_max_rel_err": 2.0728735452101825e-16,
- "run_at": "2026-12-27T11:04:59.778782+00:00",
+ "run_at": "2026-12-28T11:05:03.567318+00:00",
  "state": "RUNNING",
  "x1": {
-  "active_blocks": 54,
-  "cost_bp_per_block": 17.444598476175,
-  "equity_end": 8522.195317576505,
-  "gross_bp_per_block": -11.779175854959105,
-  "gross_nw_t": -1.3169993919186358,
-  "legs": 648,
-  "max_dd": 0.15505147853680312,
-  "missing_legs": 0,
-  "net_return": -0.14778046824234947
+  "active_blocks": 60,
+  "cost_bp_per_block": 17.550530433104772,
+  "equity_end": 8372.9934403839,
+  "gross_bp_per_block": -11.682680795440993,
+  "gross_nw_t": -1.4520146283369413,
+  "legs": 720,
+  "max_dd": 0.16984436943352055,
+  "missing_legs": 1,
+  "net_return": -0.16270065596160999
  },
  "x2": {
-  "cost_bp_per_block": 34.92002814291082,
-  "equity_end": 7751.713293768449,
-  "gross_bp_per_block": -11.779124235129306,
-  "legs": 648,
-  "max_dd": 0.22482867062315504,
-  "missing_legs": 0,
-  "net_return": -0.22482867062315504
+  "cost_bp_per_block": 35.1322926997865,
+  "equity_end": 7531.32694446891,
+  "gross_bp_per_block": -11.682587714561448,
+  "legs": 720,
+  "max_dd": 0.24686730555310898,
+  "missing_legs": 1,
+  "net_return": -0.24686730555310898
  },
  "x3": {
-  "cost_bp_per_block": 52.42800288836141,
-  "equity_end": 7048.416805733237,
-  "gross_bp_per_block": -11.77907265533025,
-  "legs": 648,
-  "max_dd": 0.29515831942667625,
-  "missing_legs": 0,
-  "net_return": -0.29515831942667625
+  "cost_bp_per_block": 52.747076949145914,
+  "equity_end": 6771.59534461216,
+  "gross_bp_per_block": -11.682494656044193,
+  "legs": 720,
+  "max_dd": 0.322840465538784,
+  "missing_legs": 1,
+  "net_return": -0.322840465538784
  }
 }
