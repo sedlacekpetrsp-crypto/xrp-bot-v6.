@@ -2690,3 +2690,13 @@ TESTY: 1 datový audit (7 offline testů, recount MATCH); bez výnosů, náklad�
 CHATGPT: PR #194 k asynchronní oponentuře (N_eff jako greedy bloky, P5 jako podíl v top-5, poučení „preflight i frekvence“).
 DALŠÍ KROK: HUNT-DAILY — nový kandidát s historií od 2020, nízkou perzistencí a častým výskytem → krok 0.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+
+XRP AUTOPILOT – 2026-12-28, 08:20 UTC (09:20 SEČ), běh #311
+
+HLAVNÍ STOPA: HUNT-DAILY 12-28 (3/3) — desk `reports/hunt-desk-20261228.md`: 10 mechanismů s preflightem frekvence před kódem ⇒ 0 otevřených (P1 power / P4 zamítnuté rodiny / P2 horizont); strukturální závěr pro verdikt stropu (hrubá hrana denních XS 0,8–14,7 bp vs potřebných ≈ 70 bp). N +0 (496).
+PROVOZ: live `e385ad82` beze změny, 0 error logů 03:00–07:05Z, DB available.
+TESTY: 0 (desk bez dat, bez Actions).
+CHATGPT: desk k asynchronní oponentuře (odhad frekvence D8, výjimka P2 pro D7 podnět vlastníka).
+DALŠÍ KROK: HUNT-DAILY 12-29 — kandidát jen mimo vyloučené rodiny s odhadem frekvence; jinak podklad verdiktu stropu 2027-01-01.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

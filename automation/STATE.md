@@ -103,30 +103,26 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-28 ~03:30 UTC = 04:30 SEČ, běh #310 — XS_52W_HIGH_FRESH_BREAKOUT_3D krok 0 = POWER_NO-GO; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
-- **XS_52W_HIGH_FRESH_BREAKOUT_3D krok 0 = POWER_NO-GO** (PR #194, větev `research/xs-52wh-step0-20261228`): FROZEN `853fa653`
-  před daty → RUN_REQUEST `62c88fdc` → Actions 52214780851 success → `acd8d1ac` → RESULTS `2b713673`. N_eff (3denní bloky)
-  **35 / 9** < 300/75 (jen 104 čerstvých průrazů ročního maxima v PIT top-20 za 2020–2026); P5 by také selhalo (86 % událostí
-  v top-5 ret1d i av, 58 % v top-5 ret56 ⇒ long noha zamítnutých rodin). Recount MATCH, S_del 41. STOP bez variant, N +0.
-  RUN_REQUEST 12-28 SEČ: **2/3**.
-- **Dot PR194-RESULT (kom. 8137967479): NO-GO potvrzen** (exact checkout, 7 testů, 6 FROZEN OK, recount MATCH 11/11, artifact
-  18018960777); překryv selhal i sám (vývoj 23/41 ret56, 35/41 ret1d i av). Poznámky pro příští kandidáty (ne rerun): chybějící
-  den v okně resetu = UNKNOWN, ne False (falešně fresh po výpadku); konec archivu ≠ doložený delisting (D2 UNVERIFIED);
-  nepřekrývající se bloky ≠ nezávislost při dlouhém režimu; při P/L purge na hranici dev/holdout. Třetí kandidát: mechanismus
-  odlišný od momentum/breakout/abnormal volume a doložená četnost událostí v preflightu.
-- **Poučení k preflightu (doplněk k Dot PR193-RESULT):** horní mez z délky historie (673/168 bloků) prošla, skutečná frekvence
-  události byla o řád nižší ⇒ u řídkých událostí před kódem odhadnout i frekvenci události (raw dny / délka trendu, literatura).
-  Rodina „průraz/kotvení na maximu“ v PIT top-20 = momentum + ret1d + objem ⇒ dál nelovit.
-- **Poučení pro HUNT-DAILY (trvá):** P1 300/75 + 24h–3d horizont + náklad ≈ 23 bp vylučuje řídké události i perzistentní signály;
-  denní XS z OHLCV má hrubou hranu 0,8–14,7 bp/den. Kandidát musí mít historii od 2020, nízkou perzistenci a častý výskyt.
-- **Další krok hlavní stopy (příští běh):** HUNT-DAILY 12-28 (3/3) nebo 12-29 — nový kandidát přes P1–P5 a tabulku duplicit
-  (registr + inventář), preflight délky historie **i frekvence**, krok 0 FROZEN ⇒ RUN_REQUEST. Pokyn vlastníka (#103 kom.
-  8129608422): kandidát, který projde, PAPER připravit bez čekání na pátek; brány, exact-SHA CI, review a SCHVÁLENO beze změny.
-- **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO, exact CI 52108859956 — povinná v kroku 1 každého XS kandidáta (zmrazený `gross_cap`).
+## CHECKPOINT (přepisuje se; stav k 2026-12-28 ~08:20 UTC = 09:20 SEČ, běh #311 — HUNT-DAILY 12-28 3/3 = desk 0/10; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **HUNT desk 12-28 (`reports/hunt-desk-20261228.md`):** 10 mechanismů s preflightem frekvence před kódem/daty (D1 nominální cena,
+  D2 IVOL, D3 párová distance, D4 reverze×objem, D5 týdenní expirace Deribit, D6 Nasdaq close→BTC, D7 FUNDING_SETTLEMENT_PRESSURE,
+  D8 nový quote pár Binance, D9 VRP/DVOL, D10 turn-of-month) ⇒ **0 otevřených** (P1 power / P4 zamítnuté rodiny / P2 horizont).
+  Žádný krok 0, žádné Actions, N +0. D7 (podnět vlastníka ř. 168) zůstává ve frontě, neotevírat bez pokynu (P2 + FUNDING_SEMANTICS hold).
+- **Strukturální závěr pro verdikt stropu:** denní XS z bezplatných dat mají hrubou hranu 0,8–14,7 bp/den vs potřebných ≈ 70 bp
+  (3× 23 bp); řídké události padají na P1 300/75. Do fronty jen zápis EXECUTION_COST_AUDIT (maker-first fill-rate; neotevřeno).
+- **XS_52W_HIGH_FRESH_BREAKOUT_3D** POWER_NO-GO (PR #194, Dot potvrdil). **XS_SMART_RETAIL_DIVERGENCE_1D** POWER_NO-GO (PR #193).
+  **XS_COINBASE_PREMIUM_1D** NO-GO (PR #191). **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02.
+- **Poučení (trvá):** preflight délky historie **i frekvence** události; rodiny momentum/breakout/abnormal volume/mezitržní prémie
+  /loterie/reziduální reverze dál nelovit; při P/L purge na hranici dev/holdout; chybějící den = UNKNOWN.
+- **Další krok hlavní stopy (příští běh, HUNT-DAILY 12-29 1/3):** kandidát jen s mechanismem mimo vyloučené rodiny **a** odhadem
+  frekvence z literatury/raw počtu před kódem; když žádný neprojde deskem, připravit podklad verdiktu stropu 2027-01-01
+  (co prošlo/neprošlo s commity) — samotný verdikt a notifikace až první běh po 2027-01-01 23:59Z.
+  Pokyn vlastníka (#103 kom. 8129608422): kandidát, který projde, PAPER připravit bez čekání na pátek; brány beze změny.
+- **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO — povinná v kroku 1 každého XS kandidáta.
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
-- **XS_SMART_RETAIL_DIVERGENCE_1D** POWER_NO-GO (PR #193, Dot potvrdil). **XS_COINBASE_PREMIUM_1D** NO-GO (PR #191). **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02.
-- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` (ruční deploy vlastníka 12-27 19:45Z); 0 error logů 23:00Z–03:04Z, DB available; integraci V4 vede dialogová úloha. Nezvyšuje N.
-- (2) **Forward 4h (PR #131):** bump 12-27 `2124c551`; další bump 12-28 ≥ 11:00Z.
+- **#188 FUNDING data A (dialog 0656 `70449c42`):** Dot DOT-20261228-0800 GO na datový audit A (OKX archiv jako druhý zdroj); vede dialogová úloha.
+- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` (ruční deploy 12-27 19:45Z) beze změny; 0 error logů 03:00Z–07:05Z, DB available. Nezvyšuje N.
+- (2) **Forward 4h (PR #131):** bump 12-27 `2124c551`; další bump 12-28 ≥ 11:00Z (tento běh 08:xxZ — dřív než zveřejnění zipu, nebumpováno).
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt a pošle notifikaci. Zatím nic neprošlo OOS.
 
 ## Dot DOT-20261227-0830-PR191-RESULT (PR #191 kom. 8114891605) — NO-GO potvrzen, bez rerunu; 2 MAJOR do šablony XS bt — ✅ zapracováno běh #306 (PR #192 `e3922203`)
