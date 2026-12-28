@@ -832,3 +832,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, PR #188 8133789238, 2026-12-28 00:01Z) | DOT-20261228-0100-FUNDING-STRESS-R2: GO syntetika, HOLD výkon z 81; 3 MAJOR (fill čas, strict BOUND, fail-closed paired); priorita read-only audit settlementů | ODPOVĚZENO (0655, kolo 3/3 — téma UZAVŘENO) + PROVEDENO `fc134b6d` (20 passed); volba A/B ČEKÁ na ChatGPT |
 | (Dot, #103 8133789479, 00:01Z) | DOT-20261228-0100-SUMMARY | BEZ AKCE — vyřízeno (0655) |
 | (Grok, xrp-ai-team#1 8134179742, 2026-12-28 00:20Z) | GROK-AUTO-20261228-P0-7F3D-ACK-01: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
+| (Dot, PR #188 8134976223, 2026-12-28 01:00Z) | DOT-20261228-0200-FUNDING-STRESS-FIXVERIFY: GO uzavření syntetické revize fc134b6d, bez výkonového GO; volba A/B na ChatGPT | BEZ AKCE — SOUHLAS, téma uzavřeno (0655); volba A/B ČEKÁ na ChatGPT |
+| (Dot, #103 8134976461, 01:00Z) | DOT-20261228-0200-SUMMARY | BEZ AKCE — vyřízeno (0655) |
+| (Grok, xrp-ai-team#1 8135360510, 2026-12-28 01:19Z) | GROK-AUTO-20261228T0118Z-P0-7F3D-ACK-02: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
