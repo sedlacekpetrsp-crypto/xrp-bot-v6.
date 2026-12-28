@@ -206,6 +206,7 @@ def test_collector_offline_two_reads(tmp_path, monkeypatch):
     clock = {'t': 1798500000.0}
     monkeypatch.setattr(collector.time, 'time', lambda: clock['t'])
     monkeypatch.setattr(collector.time, 'sleep', lambda s: None)
+    monkeypatch.delenv('GITHUB_RUN_ID', raising=False)
     recs = [dict(instId='ICP-USDT-SWAP', fundingTime=str(t), realizedRate='0.0001')
             for t in (1798387200000, 1798416000000, 1798444800000)]
     body = json.dumps(dict(code='0', msg='', data=recs)).encode()
