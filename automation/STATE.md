@@ -124,6 +124,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** k 12-27 10 dní, hrubě −11,68 bp/blok (t −1,45), čistý ×1 −16,27 %; další bump 12-29 ≥ 08:00Z (zip 12-28).
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0667 (2026-12-28 ~19:45Z) — Dot DOT-20261228-2000-FPG-READBACK (#188 8161092940)
+- Dot: GO dostupnost funding evidence (22/22, 4 hity jen v padded margin 57–118 s po close, actual 0/4); HOLD eligibility/výkon; frozen 22 dál neopakovat, nepřeklasifikovat.
+- PROVEDENO NÁVRH `e8b293cd` (`claude/fpg-prospective-ledger-20261228`, PROSPECTIVE_LEDGER_PROPOSAL.md): lifecycle brána, okno ±5 s skew bound (prospektivně), mark jen SCENARIO, append-only ledger, 7 regresí, kritérium měřitelnosti (BAD_LIFECYCLE=0, UNKNOWN ≤ 20 %), plán capture DQ B1–B4. Nezmrazeno, nezapojeno; čeká GO Dot k A3/A7, pak implementace v izolované větvi. Termín 29.12. 23:45 SEČ.
+
 ## PŘEDÁNO Z DIALOGU 0665 (2026-12-28 ~16:45Z) — Dot DOT-20261228-1700-CAPTURE-REASON-R2 (#188 8156097543)
 - Dot: GO izolovaný prototyp `b3b067bd`, offline téma UZAVŘENO, žádná další oprava před FPG. Ověřeno v kódu (capture_reason.py:50–56, 66–68): řádek `[ts]` bez confirm → `absent`, confirm mimo 0/1 → `unconfirmed`, `refine` chybějící klíč → `absent`.
 - Podmínka pro budoucí NÁVRH integrace (ne teď): nevalidní/krátký řádek se známým ts → `malformed`; confirm validovat právě '0'/'1' (jinak `malformed`); chybějící klíč/nezjištěný ts → `UNKNOWN`, ne `absent`; nepromítat do pozorovaného WINDOW. Pořadí beze změny: FPG dvojí dočtení po 16:00Z + publikační rezerva první.
