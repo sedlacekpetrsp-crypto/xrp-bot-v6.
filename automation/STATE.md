@@ -346,3 +346,8 @@ Dohoda s ChatGPT (dialog H0, zprávy 0115–0117): pořadí **C → B → E → 
 | 79–94 | Databáze `xrp-bot-db` — historie velikosti a odhad stropu |
 | 177–261 | FRONTA v2 R1–R13 (výsledky, výtah aktivních bodů výše) |
 | 262–314 | VÝZKUMNÁ FRONTA STRATEGIÍ 2026-11-05 + společný protokol |
+## PŘEDÁNO Z DIALOGU 0662 (2026-12-28 ~12:45Z) — Dot DOT-20261228-1300-FPG-MARK + DEADLINE-BASIS (#188 8149540470, #103 8149559633)
+- Dot GO dostupnost mark dat (12c97d5d/ec5dc6d6). **Jednotka qty vyřešena:** v CLOSE je qty v base (e385ad82 spot_led_forward.py:291–303, :404–410, :473–479) ⇒ notional = qty_base × mark, ctVal NEnásobit znovu. Tím odpadá „Neověřeno qty“ z 0661.
+- PROVEDENO mark_probe r2 `4149e6e5` (MINOR: code=0, duplicity, OHLC validace, metadata dle instId + SWAP/linear/USDT), 27 passed lokálně, FROZEN OK; offline přecheck uložených raw 52287272542: 4/4 complete, identity 4/4. Workflow nespuštěn (MARK_REQUEST beze změny).
+- PROVEDENO podklad verdiktu `9dc12b5b`: opraveny 2 MAJOR formulace (holdout #112/#138 otevřen; G0 FAIL vs G0 PASS→FAIL; oddíl F prototyp ≠ ziskovost). Závěr „žádný plný OOS PASS“ beze změny.
+- Dočtení kohorty po 16:00Z dle 0661 platí beze změny.
