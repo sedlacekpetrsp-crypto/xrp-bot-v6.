@@ -1,0 +1,49 @@
+{
+ "source_run": "research/funding_prospective_gate/run/52277728154",
+ "hits": 4,
+ "complete": 4,
+ "inside_exact_fill_close": 0,
+ "instruments": {
+  "ICP-USDT-SWAP": {
+   "http_status": 200,
+   "error": null,
+   "sha256": "f5969c443a7037bcc21d420dd58b0f3eb488900a1f46dbd1288e07f3c329e967",
+   "ctVal": "0.01",
+   "ctMult": "1",
+   "ctValCcy": "ICP",
+   "ctType": "linear",
+   "state": "live"
+  },
+  "TRUMP-USDT-SWAP": {
+   "http_status": 200,
+   "error": null,
+   "sha256": "e4cc767560503b44cf03c462b14a8cb6c1d7bc787340f763a721350a54066add",
+   "ctVal": "0.1",
+   "ctMult": "1",
+   "ctValCcy": "TRUMP",
+   "ctType": "linear",
+   "state": "live"
+  },
+  "DOT-USDT-SWAP": {
+   "http_status": 200,
+   "error": null,
+   "sha256": "0c6bb65653766b8ba91dd422bc2706e980380c676b635e8645609eb5c75f8c41",
+   "ctVal": "1",
+   "ctMult": "1",
+   "ctValCcy": "DOT",
+   "ctType": "linear",
+   "state": "live"
+  },
+  "ALGO-USDT-SWAP": {
+   "http_status": 200,
+   "error": null,
+   "sha256": "1d946fc9523eae7c8ad3aef852c3f9118fb31cee8ca30f626e5df789a56498ec",
+   "ctVal": "10",
+   "ctMult": "1",
+   "ctValCcy": "ALGO",
+   "ctType": "linear",
+   "state": "live"
+  }
+ },
+ "note": "availability only; OHLC is not proof of the single assessment tick; no P/L, no reserve"
+}

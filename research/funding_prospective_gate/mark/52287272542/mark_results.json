@@ -1,0 +1,102 @@
+[
+ {
+  "bot": "v4",
+  "instId": "ICP-USDT-SWAP",
+  "side": -1,
+  "filled_at": 1798403128231,
+  "closed_at": 1798415881995,
+  "fundingTime": 1798416000000,
+  "inside_exact_fill_close": false,
+  "window": [
+   1798415400000,
+   1798416600000
+  ],
+  "http_status": 200,
+  "error": null,
+  "retrieved_at_ms": 1798458016320,
+  "sha256": "b35085ce1a0a8dc1e8146d29a6532021e0749eaae53365935be7e351e3d1efac",
+  "okx_code": "0",
+  "expected": 20,
+  "present": 20,
+  "missing": [],
+  "confirmed": 20,
+  "unconfirmed": [],
+  "complete": true,
+  "status": "MARK_WINDOW_COMPLETE"
+ },
+ {
+  "bot": "v4",
+  "instId": "TRUMP-USDT-SWAP",
+  "side": -1,
+  "filled_at": 1798407619834,
+  "closed_at": 1798415887789,
+  "fundingTime": 1798416000000,
+  "inside_exact_fill_close": false,
+  "window": [
+   1798415400000,
+   1798416600000
+  ],
+  "http_status": 200,
+  "error": null,
+  "retrieved_at_ms": 1798458016585,
+  "sha256": "bcad1237ccfd610ba7a74f0df4c4be73f531fa996a4213c4e8ea44f6c7de6a5e",
+  "okx_code": "0",
+  "expected": 20,
+  "present": 20,
+  "missing": [],
+  "confirmed": 20,
+  "unconfirmed": [],
+  "complete": true,
+  "status": "MARK_WINDOW_COMPLETE"
+ },
+ {
+  "bot": "v4",
+  "instId": "DOT-USDT-SWAP",
+  "side": -1,
+  "filled_at": 1798435219235,
+  "closed_at": 1798444691798,
+  "fundingTime": 1798444800000,
+  "inside_exact_fill_close": false,
+  "window": [
+   1798444200000,
+   1798445400000
+  ],
+  "http_status": 200,
+  "error": null,
+  "retrieved_at_ms": 1798458016852,
+  "sha256": "eee01d67c2db33535350e7f8a199113db8cf339220605700b292caa8fb2518d5",
+  "okx_code": "0",
+  "expected": 20,
+  "present": 20,
+  "missing": [],
+  "confirmed": 20,
+  "unconfirmed": [],
+  "complete": true,
+  "status": "MARK_WINDOW_COMPLETE"
+ },
+ {
+  "bot": "v4",
+  "instId": "ALGO-USDT-SWAP",
+  "side": -1,
+  "filled_at": 1798439421532,
+  "closed_at": 1798444742729,
+  "fundingTime": 1798444800000,
+  "inside_exact_fill_close": false,
+  "window": [
+   1798444200000,
+   1798445400000
+  ],
+  "http_status": 200,
+  "error": null,
+  "retrieved_at_ms": 1798458017121,
+  "sha256": "398b7394b226527cd2183de5e497a9d31bbd242dfc7561376c56bd53b31438fe",
+  "okx_code": "0",
+  "expected": 20,
+  "present": 20,
+  "missing": [],
+  "confirmed": 20,
+  "unconfirmed": [],
+  "complete": true,
+  "status": "MARK_WINDOW_COMPLETE"
+ }
+]
