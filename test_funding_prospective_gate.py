@@ -1,3 +1,6 @@
+import hashlib
+import itertools
+import json
 import sys
 from pathlib import Path
 
@@ -9,8 +12,19 @@ M = gate.MARGIN_MS
 I = 'MMT-USDT-SWAP'
 
 
-def rd(t, recs, sha='x'):
-    return dict(retrieved_at_ms=t, sha256=sha, records=[dict(instId=I, fundingTime=ft, realizedRate=r) for ft, r in recs])
+_ids = itertools.count()
+
+
+def rd(t, recs, sha=None, fid=None, sd=None, raw=None):
+    if raw is None:
+        raw = json.dumps(dict(code='0', msg='', data=[dict(instId=I, fundingTime=str(ft), realizedRate=r)
+                                                    for ft, r in recs])).encode()
+    return dict(fetch_id=fid or f'f{next(_ids)}', retrieved_at_ms=t, server_date_ms=t if sd is None else sd,
+                http_status=200, raw=raw, sha256=hashlib.sha256(raw).hexdigest() if sha is None else sha)
+
+
+def ev(usd, basis='MARK_PIT', mark_ts=0):
+    return dict(usd=usd, basis=basis, instId=I, mark_ts=mark_ts)
 
 
 BASE = [(0, '0.0001'), (8 * H, '0.0002'), (16 * H, '-0.0003'), (24 * H, '0.0001')]
@@ -23,7 +37,7 @@ def pos(a, b, side=1, notional=None):
 
 def test_zero_when_bracketed_no_hit():
     r = gate.evaluate(pos(H, 2 * H), rd(TA, BASE), rd(TB, BASE))
-    assert r['status'] == 'COMPLETE_ZERO' and r['reserve_usd'] == 0.0 and r['bracket_complete']
+    assert r['status'] == 'FUNDING_COMPLETE_ZERO' and r['reserve_usd'] == 0.0 and r['bracket_complete']
 
 
 def test_hit_without_bracket_is_unknown_not_complete():   # Dot MINOR audit.py:53-61
@@ -38,10 +52,10 @@ def test_invalid_rate_none_nan_rejected():                 # Dot MINOR audit.py:
 
 
 def test_adverse_only_reserve_long_short():
-    n = {8 * H: 1000.0, 16 * H: 1000.0}
+    n = {8 * H: ev(1000.0, mark_ts=8 * H), 16 * H: ev(1000.0, mark_ts=16 * H)}
     long_ = gate.evaluate(pos(7 * H, 17 * H, 1, n), rd(TA, BASE), rd(TB, BASE))
     short = gate.evaluate(pos(7 * H, 17 * H, -1, n), rd(TA, BASE), rd(TB, BASE))
-    assert long_['status'] == short['status'] == 'COMPLETE_RESERVED'
+    assert long_['status'] == short['status'] == 'FUNDING_RESERVE_SCENARIO'
     assert abs(long_['reserve_usd'] - 0.2) < 1e-12      # pays +0.0002, credit -0.0003 ignored
     assert abs(short['reserve_usd'] - 0.3) < 1e-12
 
@@ -52,19 +66,19 @@ def test_missing_notional_unknown():
 
 
 def test_margin_edges_inclusive():
-    assert gate.evaluate(pos(8 * H + M, 9 * H, 1, {8 * H: 1.0}), rd(TA, BASE), rd(TB, BASE))['hit_count'] == 1
+    assert gate.evaluate(pos(8 * H + M, 9 * H, 1, {8 * H: ev(1.0)}), rd(TA, BASE), rd(TB, BASE))['hit_count'] == 1
     assert gate.evaluate(pos(8 * H + M + 1, 9 * H), rd(TA, BASE), rd(TB, BASE))['hit_count'] == 0
 
 
 def test_source_mismatch_and_disappearance():
     changed = [(0, '0.0001'), (8 * H, '0.0009')] + BASE[2:]
-    assert gate.evaluate(pos(H, 2 * H), rd(TA, BASE), rd(TB, changed))['status'] == 'UNKNOWN(SOURCE_MISMATCH)'
-    assert gate.evaluate(pos(H, 2 * H), rd(TA, BASE), rd(TB, BASE[1:]))['status'] == 'UNKNOWN(SOURCE_MISMATCH)'
+    assert gate.evaluate(pos(H, 2 * H), rd(TA, BASE), rd(TB, changed))['status'] == 'UNKNOWN(UNSTABLE_IN_RANGE)'
+    assert gate.evaluate(pos(H, 2 * H), rd(TA, BASE), rd(TB, BASE[1:]))['status'] == 'UNKNOWN(NOT_BRACKETED)'
 
 
 def test_reads_must_be_separated_and_hashed():
     assert gate.evaluate(pos(H, 2 * H), rd(TA, BASE), rd(TA + 1, BASE))['status'] == 'UNKNOWN(READS_NOT_SEPARATED)'
-    assert gate.evaluate(pos(H, 2 * H), rd(TA, BASE, sha=''), rd(TB, BASE))['status'] == 'UNKNOWN(READ_MISSING)'
+    assert gate.evaluate(pos(H, 2 * H), rd(TA, BASE, sha='x'), rd(TB, BASE))['status'] == 'UNKNOWN(HASH_MISMATCH)'
 
 
 def test_window_not_yet_published():
@@ -74,8 +88,8 @@ def test_window_not_yet_published():
 
 def test_duplicate_and_wrong_inst():
     assert gate.evaluate(pos(H, 2 * H), rd(TA, BASE + [(0, '0.0001')]), rd(TB, BASE))['status'] == 'UNKNOWN(DUPLICATE_IDENTITY)'
-    bad = rd(TA, BASE)
-    bad['records'][0]['instId'] = 'BABY-USDT-SWAP'
+    raw = json.dumps(dict(code='0', data=[dict(instId='BABY-USDT-SWAP', fundingTime='0', realizedRate='0.1')])).encode()
+    bad = rd(TA, [], raw=raw)
     assert gate.evaluate(pos(H, 2 * H), bad, rd(TB, BASE))['status'] == 'UNKNOWN(INVALID_RECORD)'
 
 
@@ -90,4 +104,61 @@ def test_summary_unknown_share():
     rs = [gate.evaluate(pos(H, 2 * H), rd(TA, BASE), rd(TB, BASE)),
           gate.evaluate(pos(23 * H, 25 * H), rd(TA, BASE), rd(TB, BASE))]
     s = gate.summarize(rs)
-    assert s['counts'] == {'COMPLETE_ZERO': 1, 'UNKNOWN': 1} and s['unknown_share'] == 0.5
+    assert s['counts'] == {'FUNDING_COMPLETE_ZERO': 1, 'UNKNOWN': 1} and s['unknown_share'] == 0.5
+
+
+# --- r2: Dot DOT-20261228-0900-FPG-1-R1 (#188 8143604161) synthetic cases ---
+
+def test_major1_future_bracket_rejected():               # pos [1h,2h], A 3h, B 3h10m, records 0h and 8h
+    recs = [(0, '0.0001'), (8 * H, '0.0002')]
+    r = gate.evaluate(pos(H, 2 * H), rd(3 * H, recs), rd(3 * H + gate.MIN_SEPARATION_MS, recs))
+    assert r['status'] == 'UNKNOWN(INVALID_RECORD)' and not gate.usable(r, 10 * H)
+
+
+def test_major1_evidence_object_required():
+    a, b = rd(TA, BASE), rd(TB, BASE)
+    assert a['sha256'] == b['sha256']                       # identical bytes allowed
+    assert gate.evaluate(pos(H, 2 * H), a, b)['status'] == 'FUNDING_COMPLETE_ZERO'
+    assert gate.evaluate(pos(H, 2 * H), a, rd(TB, BASE, fid=a['fetch_id']))['status'] == 'UNKNOWN(SAME_FETCH)'
+    assert gate.evaluate(pos(H, 2 * H), a, rd(TB, BASE, sd=TA + 1))['status'] == 'UNKNOWN(BAD_RESPONSE_META)'
+    assert gate.evaluate(pos(H, 2 * H), a, rd(TB, BASE, sd=TB - 60_000))['status'] == 'UNKNOWN(READS_NOT_SEPARATED)'
+    no_raw = dict(a, raw=None)
+    assert gate.evaluate(pos(H, 2 * H), no_raw, b)['status'] == 'UNKNOWN(READ_MISSING)'
+    for body in (b'{"code":"51000","data":[]}', b'not json'):
+        assert gate.evaluate(pos(H, 2 * H), rd(TA, [], raw=body), b)['status'] == 'UNKNOWN(BAD_PAYLOAD)'
+    assert gate.evaluate(pos(H, 2 * H), dict(a, http_status=500), b)['status'] == 'UNKNOWN(BAD_RESPONSE_META)'
+
+
+def test_major2_novel_publication_in_range():           # A [0,16], B [0,8,16], pos [7h,9h]
+    a = rd(TA, [(0, '0.0001'), (16 * H, '0.0001'), (24 * H, '0.0001')])
+    b = rd(TB, [(0, '0.0001'), (8 * H, '0.0002'), (16 * H, '0.0001'), (24 * H, '0.0001')])
+    r = gate.evaluate(pos(7 * H, 9 * H, 1, {8 * H: ev(1000.0)}), a, b)
+    assert r['status'] == 'UNKNOWN(UNSTABLE_IN_RANGE)' and not gate.usable(r, TB + H)
+
+
+def test_major2_rolling_history_outside_range_ignored():
+    old = [(-8 * H, '0.0005')] + BASE                       # A still has an old row, B rolled it out
+    r = gate.evaluate(pos(H, 2 * H), rd(TA, old), rd(TB, BASE))
+    assert r['status'] == 'FUNDING_COMPLETE_ZERO'
+    changed_out = BASE[:3] + [(24 * H, '0.0099')]           # change beyond upper bracket 8h -> irrelevant
+    assert gate.evaluate(pos(H, 2 * H), rd(TA, BASE), rd(TB, changed_out))['status'] == 'FUNDING_COMPLETE_ZERO'
+
+
+def test_major3_notional_validation():
+    p = lambda n: gate.evaluate(pos(7 * H, 9 * H, 1, {8 * H: n}), rd(TA, BASE), rd(TB, BASE))['status']
+    for bad in (ev(0), ev(-1), ev('abc'), ev(True), ev(float('nan')), ev(float('inf')),  
+                1000.0, dict(ev(1.0), basis='FILL'), dict(ev(1.0), instId='X')):
+        assert p(bad) == 'UNKNOWN(NO_NOTIONAL)', bad
+    assert p(ev(1.0, mark_ts=8 * H + 1)) == 'UNKNOWN(NOTIONAL_NOT_PIT)'
+    big = [(0, '1e308')] + [(8 * H, '1e308')] + BASE[2:]
+    r = gate.evaluate(pos(7 * H, 9 * H, 1, {8 * H: ev(1e308)}), rd(TA, big), rd(TB, big))
+    assert r['status'] == 'UNKNOWN(NON_FINITE_RESERVE)' and not gate.usable(r, TB)
+    assert p(ev(1000.0, basis='BOUND')) == 'FUNDING_RESERVE_BOUND'
+
+
+def test_usable_explicit_set_and_bad_position():
+    assert not gate.usable(dict(status='WHATEVER', usable_from=0), 1)
+    assert gate.evaluate(dict(instId=I, side=True, filled_at=H, closed_at=2 * H), rd(TA, BASE), rd(TB, BASE))['status'] \
+        == 'UNKNOWN(BAD_POSITION)'
+    assert gate.evaluate(dict(instId=I, side=1, filled_at='x', closed_at=2 * H), rd(TA, BASE), rd(TB, BASE))['status'] \
+        == 'UNKNOWN(BAD_POSITION)'
