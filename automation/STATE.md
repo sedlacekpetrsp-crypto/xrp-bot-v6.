@@ -103,8 +103,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-28 ~11:20 UTC = 12:20 SEČ, běh #312 — podklad verdiktu stropu; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-28 ~15:20 UTC = 16:20 SEČ, běh #313 — strojová kontrola podkladu verdiktu; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
 - **HUNT-DAILY 12-28 vyčerpán (3/3):** #309 SMART_RETAIL POWER_NO-GO, #310 52W_HIGH POWER_NO-GO, #311 desk 0/10. Nová hypotéza až 12-29.
+- **Běh #313:** `tools/autopilot/check_deadline_basis.py` ⇒ MATCH (16/16 commitů, řetěz N 466→496 z registru); opraveno zařazení
+  ELITE V56 (N +5 replay) z C do B ⇒ 12 výkonnostních vyhodnocení od 12-04, 0 prošlo. Před verdiktem znovu spustit kontrolu.
 - **Běh #312 (hlavní stopa):** `reports/deadline-verdict-basis-20261228.md` = PODKLAD (ne verdikt) stropu 2027-01-01: 11 výkonnostních
   pokusů od 12-04 (všechny NO-GO/INCONCLUSIVE, s commity), ~25 uzavřených bez běhu, co může do termínu změnit odpověď (jen SPOT_LED V1
   PR #30 po SOUHLASU ChatGPT + SCHVÁLENO), návrh: NEPROŠLO ⇒ navrhnout útlum (neprovádět bez vlastníka). Doplňovat oddíl D novými řádky.
@@ -119,7 +121,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO — povinná v kroku 1 každého XS kandidáta.
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
 - **#188 FUNDING / FPG collector:** vede dialogová úloha (viz PŘEDÁNO 0660; 5 NOT_BRACKETED dočíst do 12-29 23:45 SEČ).
-- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` beze změny; 0 error logů 07:00Z–11:04Z, DB available. Nezvyšuje N.
+- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` beze změny; 0 error logů 11:00Z–15:04Z, DB available. Nezvyšuje N.
 - (2) **Forward 4h (PR #131):** bump 12-28 `656591c4` (zip 12-27); další bump 12-29 ≥ 11:00Z.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 

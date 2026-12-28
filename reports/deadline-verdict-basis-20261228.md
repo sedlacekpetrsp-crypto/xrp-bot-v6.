@@ -26,6 +26,7 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
 | USDT_TRON_FLOW_1D | `8815aea`, PR #154 | pod 3·c̄ = 54 bp; placebo p 0,81 | NO-GO G0 |
 | XS_REALIZED_SKEW_1D | `b661921a` | −7,7 bp/den (t −1,31) | NO-GO G0+G0R |
 | XS_COINBASE_PREMIUM_1D | `eeca8b6c`, PR #191 | +12,3 bp/den (t 2,11) vs 53,3 bp | NO-GO G0+G0R |
+| ELITE V56 FREQUENCY LAB (5 variant, replay ChatGPT #162; doplněno běh #313) | dialog 0614 `82b4fda7` | duplicity zamítnutých rodin | ZAMÍTNUTO (N +5) |
 
 ## C. Uzavřeno bez výkonnostního běhu (krok 0 / desk; N +0)
 - **POWER_NO-GO (N_eff < 300/75):** ETH_FEE_RELIEF_V1 (17), WIKI_ATTENTION_SHOCK_1D, AAVE_STABLE_BORROW_PRESSURE (57/7),
@@ -34,7 +35,7 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
 - **DATA/BLOCKER:** F3 BNB_LAUNCHPOOL (55 < 60), H-D DELISTING (= K11), MEME_HUNTER_V1 (0a–0c, 3/3 kola), USDT_MINT_FLOW_1D (0b ETH),
   XS_KOREAN_PREMIUM_1D (survivorship S_del 0), NEW3 C BASKET (holdout 37,6, ρ 0,54), XS_CLOSE_LOCATION_1D, UPBIT_KRW_LISTING_SHOCK, CORPORATE_BTC_TREASURY.
 - **Mechanismus zanikl / pozastaveno:** H-A CME_WEEKEND_GAP_FILL (CME 24/7), H-B TOKEN_UNLOCK (POZASTAVENO vlastníkem, placená data), PM-UPDOWN-PAIR okno E INVALID_RUN.
-- **Desky bez otevření:** triáž fronty 12-14 (0/16), HUNT desk 12-28 (0/10), ELITE V56 frequency lab (5 variant, duplicity).
+- **Desky bez otevření:** triáž fronty 12-14 (0/16), HUNT desk 12-28 (0/10). (ELITE V56 přesunut do B — replay s N +5, viz G.)
 
 ## D. Co ještě může do termínu změnit odpověď (k doplnění)
 1. **SPOT_LED_PERP_5M V1 (PR #30, protokol `883cf7d` + dodatky):** výkonnostní běh čeká na SOUHLAS ChatGPT k dodatku 6 a řádek
@@ -61,3 +62,13 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
 Tento výkonnostní strop (2027-01-01 23:59Z, kritérium A) se nezaměňuje s novějším požadavkem vlastníka na **funkční nový PAPER
 prototyp do pátku**. Funkční výzkumný prototyp ≠ prokázaná dlouhodobá ziskovost; ve verdiktu reportovat obě metriky odděleně,
 rozhoduje vlastník.
+
+## G. Nezávislá strojová kontrola (běh #313, 2026-12-28 ~15:20Z)
+`python3 tools/autopilot/check_deadline_basis.py` (jen čte registr a git) ⇒ **MATCH**:
+- 16/16 citovaných commitů (vč. `82b4fda7` doplněného níže) existuje v repozitáři (`git cat-file -t` = commit).
+- Řetěz N z registru chronologicky od kotvy #112 (N 466): +3 +3 +3 +3 +4 +3 +5 +3 +3 = **496** = hodnota v oddílu A; žádný
+  řádek registru nedeklaruje jiný stav, než dává přepočet.
+- Řádků registru od 12-04 s přírůstkem N > 0: 11 (RSI2_NO_SMA200 +1 před kotvou; G1 je pravděpodobnostní screen bez N).
+  **Nalezen 1 rozpor zařazení (opraveno):** ELITE V56 FREQUENCY LAB (ř. 256, N +5, replay historických dat) byl v oddílu C
+  „bez výkonnostního běhu“, ale jde o vyhodnocení výkonu ⇒ přesunut do B. Výkonnostních vyhodnocení od 12-04 je tedy **12**
+  (11 autopilot + 1 replay ChatGPT), z toho prošlo 0. Závěr „žádný plný OOS PASS“ beze změny.

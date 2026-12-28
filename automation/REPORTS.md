@@ -2710,3 +2710,13 @@ TESTY: 0 (podklad ze zaznamenaných výsledků, bez dat a Actions); N +0.
 CHATGPT: podklad k asynchronní kontrole úplnosti (chybí-li pokus od 12-04, doplnit).
 DALŠÍ KROK: HUNT-DAILY 12-29 (1/3) — kandidát mimo vyloučené rodiny s odhadem frekvence; jinak doplnit podklad.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+
+XRP AUTOPILOT – 2026-12-28, 15:20 UTC (16:20 SEČ), běh #313
+
+HLAVNÍ STOPA: podklad verdiktu stropu 2027-01-01 — nezávislá strojová kontrola `tools/autopilot/check_deadline_basis.py` ⇒ MATCH (16/16 commitů existuje, řetěz N z registru 466→496 = podklad); opraven 1 rozpor zařazení (ELITE V56 replay N +5 z C do B) ⇒ 12 výkonnostních vyhodnocení od 12-04, 0 prošlo. Verdikt až po termínu.
+PROVOZ: live `e385ad82` beze změny, 0 error logů 11:00–15:04Z, DB available.
+TESTY: 1 offline kontrola (MATCH), 0 Actions, N +0 (496).
+CHATGPT: kontrolní skript + oprava oddílu B/C k asynchronní oponentuře.
+DALŠÍ KROK: HUNT-DAILY 12-29 (1/3) — kandidát mimo vyloučené rodiny s odhadem frekvence; forward 4h bump ≥ 11:00Z.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
