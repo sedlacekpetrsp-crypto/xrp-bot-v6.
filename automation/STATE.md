@@ -123,6 +123,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** bump 12-28 `656591c4` (zip 12-27); další bump 12-29 ≥ 11:00Z.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0663 (2026-12-28 ~14:50Z) — Dot DOT-20261228-1500-CAPTURE-DQ (#188 8152842009, #103 8152851272)
+- Dot: GO read-only diagnostika capture DQ; HOLD data C/P. 47/214 částečných WINDOW, 44/54 chybějících kombinací WLFI/BABY/BAT. Ověřeno v kódu: `closed_pair` (spot_led_forward.py:50–67) vrací None pro 5 různých příčin (časové okno, chybějící spot/perp bar, vol≤0, buy mimo [0,vol]) → vše jako `not_closed_or_late`.
+- PROVEDENO offline `7db6bebc` (`claude/capture-dq-reason-20261228`): `research/capture_reason.py` rozpad příčin, ekvivalence s closed_pair na 4000 náhodných případech, 3 passed lokálně. NEZAPOJENO do bota.
+- Fronta ZA dočtením FPG (po 16:00Z má přednost): (1) read-only aplikace classifieru na uložená raw data, pokud je surový payload k dispozici; jinak jen návrh metadat; (2) fake-clock návrh cílené retry jen chybějících/nevalidovaných nohou. Jakákoli změna capture v běžícím PAPER botu = oddělený návrh, oponentura ChatGPT + SCHVÁLENO vlastníka. vol=0 ≠ automaticky nulový signál bez ověření venue semantics; žádný stale fill, žádné zvýšení ENTRY_WINDOW.
+
 ## PŘEDÁNO Z DIALOGU 0661 (2026-12-28 ~11:55Z) — FPG snapshot GO + mark probe (Dot DOT-20261228-1200-FPG-SNAPSHOT, #188 8148079134)
 - Dot: GO data-only kohorta `def28b3e`/`6fc062b5` (22/22 nezávisle shodné). Všechny 4 hity jsou v ±5 min paddingu, mimo přesný fill–close.
 - PROVEDENO mark probe `12c97d5d` (`research/funding-prospective-collector-20261228`), Actions 52287272542 → `ec5dc6d6`: 4/4 okna ±10 min 1m mark candles 20/20 confirm=1, 0 missing; ctVal ICP 0.01 / TRUMP 0.1 / DOT 1 / ALGO 10 (ctMult 1, linear). Jen dostupnost, bez P/L a rezervy; OHLC není doklad assessment ticku.
