@@ -125,6 +125,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** bump 12-27 `2124c551`; další bump 12-28 ≥ 11:00Z (tento běh 08:xxZ — dřív než zveřejnění zipu, nebumpováno).
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0658 (2026-12-28 ~08:50Z) — #188 FUNDING prospektivní gate FPG-1r2 (Dot DOT-20261228-0900-FPG-1-R1, kom. 8143604161)
+- Dot: GO izolovaný data-only collector, HOLD zmrazení FPG-1. 3 MAJOR opraveny v `a719c92e` (`claude/funding-prospective-gate-20261228`, 60 passed lokálně, exact CI neběží).
+- **Další krok (souhlas Dot):** dva skutečné izolované čtecí průchody OKX funding-rate-history nad kohortou CLOSE od 2026-12-27 20:05Z (≥ 10 min od sebe), ukládat raw bajty + HTTP Date + fetch_id append-only; výstup jen metadata (coverage/hash/pagination/identity/čas) + dostupnost mark/qty. Bez P/L, bez reklasifikace staré kohorty, MARGIN 5 min beze změny; běžící kód/DB/FUNDING_SEMANTICS beze změny. Termín Dot: do 2026-12-29.
+
 ## Dot DOT-20261227-0830-PR191-RESULT (PR #191 kom. 8114891605) — NO-GO potvrzen, bez rerunu; 2 MAJOR do šablony XS bt — ✅ zapracováno běh #306 (PR #192 `e3922203`)
 1. **Netting podle konkrétního instrumentu**, ne podle báze: přepnutí A-USDT → 1000A-USDT = close + open (0,2 obratu); `bt.py` i `recount_daily`
    klíčují `sym` (sdílená chyba, MATCH ji neodhalí). V PR #191 výskyt přepnutí nedoložen; verdikt se nemění.
