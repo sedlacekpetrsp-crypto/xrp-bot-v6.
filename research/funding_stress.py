@@ -1,24 +1,27 @@
-"""Offline funding STRESS / interval metric — prototyp (0653 FUNDING-STRESS-01, Dot 8132425594, ChatGPT 8132452239).
+"""Offline funding STRESS / interval metric — prototyp r2 (0653 FUNDING-STRESS-01; Dot R1 8132425594,
+Dot R2 8133789238; ChatGPT 8132452239).
 
 PAPER only, read-only. NOT imported by the running bot; never changes the trading ledger, funding_gap,
-quarantine, R2/R3/P/F or the primary metric. It adds a SECONDARY sensitivity next to it.
+quarantine, R2/R3/P/F or the primary metric. SECONDARY sensitivity only — no performance verdict.
 
-Per closed position with unproven funding it brackets the unknown funding cash flow:
-  K        = number of settlements that can hit the holding window. Frozen assumption: shortest period
-             1 h, settlement time may move / be assessed up to ASSESSMENT_MARGIN_MS late or early, so
-             K = floor((hold + 2*margin) / 1 h) + 1  (59m40s hold -> K = 2, Dot Q3 example).
-  notional = qty * mark at settlement. Mark is not stored -> scenario upper bound
-             qty * max(entry, exit, max_mark?) * (1 + MARK_BUFFER).
-  cap      = |funding rate| bound per instrument. Documented (instId, as_of, source, value) -> 'documented';
-             otherwise the frozen STRESS_CAP fallback -> 'scenario'.
-  debit    = K * cap * notional (always against us)  -> lower end L = net_ex_funding - debit
-  credit   = K * cap * notional (always for us)      -> upper end U = net_ex_funding + credit
-A result is labelled BOUND only if every trade has a documented cap AND a documented max mark AND a
-validated K; otherwise STRESS_SCENARIO (sensitivity, not a mathematical bound). Paired A/B is
-conservative: L_A - U_B (not the same stress subtracted from both).
+r2 changes (Dot R2 MAJORs):
+  1. Fill time = explicit actual `filled_at` (CLOSE.filled_at, cross-checked with OPEN.filled_at), never
+     OPEN.at. Missing explicit fill time -> 'legacy_no_fill_time' (separate, fail-closed); conflicting or
+     out-of-order times -> 'fill_conflict' / 'fill_order'. Existence of a time is not evidence of fill price/depth.
+  2. Strict BOUND only if the cap record AND the mark evidence cover the WHOLE assessed interval
+     [filled_at - margin, closed_at + margin] with a source; otherwise SCENARIO. Labels are
+     BOUND_POSITIVE/BOUND_NEGATIVE/BOUND_AMBIGUOUS or SCENARIO_POSITIVE/SCENARIO_NEGATIVE/SCENARIO_AMBIGUOUS —
+     none of them is a performance verdict. Cost multipliers x2/x3 are an approximate extra-slippage
+     SENSITIVITY on entry notional, not a repricing from real bid/ask.
+  3. Fail-closed integrity: any duplicate CLOSE/OPEN, CLOSE without OPEN, identity mismatch, invalid
+     numbers/times -> error -> INCOMPLETE. paired() returns INCOMPLETE unless both legs are complete,
+     labelled alike and cover the identical set of position ids. cost_complete trades use an explicit
+     paid funding (`funding_paid`) if present (no-cross -> 0); an invalid value is an error, not ignored.
 
-Classification (Dot Q4): L > 0 -> POSITIVE_UNDER_STRESS (candidate for next safe PAPER step, never proof);
-U < 0 -> NEGATIVE_EVEN_BEST_CASE; otherwise AMBIGUOUS (no further loop on it).
+  K     = floor((hold + 2*margin) / 1 h) + 1   (59m40s -> K = 2).
+  stress= K * cap * qty * mark  (cap documented over the interval, else frozen STRESS_CAP scenario;
+          mark = documented max over the interval, else max(entry, exit)*(1+MARK_BUFFER) scenario).
+  L = ex - stress, U = ex + stress. Paired A-B conservative: [L_A - U_B, U_A - L_B].
 """
 from __future__ import annotations
 
@@ -26,13 +29,13 @@ import math
 from collections import Counter, defaultdict
 
 HOUR_MS = 3_600_000
-ASSESSMENT_MARGIN_MS = 5*60_000   # frozen: settlement time drift / minute-level assessment, both edges
-STRESS_CAP = 0.0075               # frozen scenario fallback |rate| per settlement (0.75 %), NOT a bound
-MARK_BUFFER = 0.10                # frozen: mark at settlement may exceed max(entry, exit) by 10 % (scenario)
-FEE = 0.00095                     # = spot_led_forward.FEE (per side, on notional)
-ADVERSE = 0.0002                  # = spot_led_forward.ADVERSE (2 bp per fill)
+ASSESSMENT_MARGIN_MS = 5*60_000   # frozen
+STRESS_CAP = 0.0075               # frozen scenario fallback |rate| per settlement, NOT a bound
+MARK_BUFFER = 0.10                # frozen scenario mark buffer
+FEE = 0.00095                     # = spot_led_forward.FEE
+ADVERSE = 0.0002                  # = spot_led_forward.ADVERSE
 FROZEN = dict(HOUR_MS=HOUR_MS, ASSESSMENT_MARGIN_MS=ASSESSMENT_MARGIN_MS, STRESS_CAP=STRESS_CAP,
-              MARK_BUFFER=MARK_BUFFER, FEE=FEE, ADVERSE=ADVERSE)
+              MARK_BUFFER=MARK_BUFFER, FEE=FEE, ADVERSE=ADVERSE, REVISION='r2')
 
 
 def _num(v):
@@ -42,126 +45,175 @@ def _num(v):
     return x if math.isfinite(x) else None
 
 
+def _ms(v):
+    """Strict positive int timestamp (bool rejected)."""
+    return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else None
+
+
+def _src(d): return isinstance(d.get('source'), str) and bool(d['source'].strip())
+
+
 def k_settlements(filled_at, closed_at, margin=ASSESSMENT_MARGIN_MS, period=HOUR_MS):
-    """Max number of settlements that can hit [filled_at, closed_at] under the frozen assumption."""
-    a, b = int(filled_at), int(closed_at)
+    a, b = _ms(filled_at), _ms(closed_at)
+    if a is None or b is None or isinstance(margin, bool) or not isinstance(margin, int) or margin < 0:
+        raise ValueError('invalid time')
     if b < a: raise ValueError('closed_at < filled_at')
     return (b-a+2*margin)//period+1
 
 
-def cap_for(inst_id, caps, at):
-    """caps: {instId: {'cap': abs rate, 'as_of': ms, 'valid_to': ms|None, 'source': str}}.
-    Documented only if the record is for this instrument, positive, finite and valid at `at`."""
+def _covers(rec, lo, hi):
+    # Explicit closed validity window required (open-ended valid_to=None is NOT proof the cap held).
+    a, b = _ms(rec.get('as_of')), _ms(rec.get('valid_to'))
+    return a is not None and b is not None and a <= lo and b >= hi
+
+
+def cap_for(inst_id, caps, lo, hi):
+    """Documented only if the record is for this instrument, has a source, a positive finite cap and is
+    valid over the whole [lo, hi]; otherwise the frozen scenario."""
     c = (caps or {}).get(inst_id)
     if isinstance(c, dict):
         v = _num(c.get('cap'))
-        as_of, to = c.get('as_of'), c.get('valid_to')
-        if (v is not None and v > 0 and isinstance(c.get('source'), str) and c['source']
-                and isinstance(as_of, int) and as_of <= at and (to is None or (isinstance(to, int) and at <= to))):
-            return v, 'documented'
+        if v is not None and v > 0 and _src(c) and _covers(c, lo, hi): return v, 'documented'
     return STRESS_CAP, 'scenario'
 
 
+def mark_for(sid, marks, lo, hi):
+    """marks: {sid: {'max_mark', 'from', 'to', 'source'}} -> (max_mark, 'documented') or (None, 'scenario')."""
+    m = (marks or {}).get(sid)
+    if isinstance(m, dict):
+        v = _num(m.get('max_mark'))
+        if v is not None and v > 0 and _src(m) and _ms(m.get('from')) is not None and m['from'] <= lo \
+                and _ms(m.get('to')) is not None and m['to'] >= hi: return v, 'documented'
+    return None, 'scenario'
+
+
 def net_ex_funding(close, mult=1.):
-    """Net USDT ex funding at cost multiplier `mult`. Prices already include 1x adverse slippage."""
+    """Net USDT ex funding. mult>1 = approximate extra fee/slippage SENSITIVITY on entry notional."""
     e, x, q, side = (_num(close.get(k)) for k in ('entry', 'exit', 'qty', 'side'))
-    if None in (e, x, q, side) or e <= 0 or x <= 0 or q <= 0 or side not in (1., -1.): return None
+    m = _num(mult)
+    if None in (e, x, q, side, m) or e <= 0 or x <= 0 or q <= 0 or side not in (1., -1.) or m < 1: return None
     n = e*q
-    return n*(side*(x-e)/e-mult*FEE*(1+x/e)-(mult-1.)*2*ADVERSE)
+    return n*(side*(x-e)/e-m*FEE*(1+x/e)-(m-1.)*2*ADVERSE)
 
 
-def trade_interval(close, open_at, caps=None, mult=1., max_mark=None):
-    """-> dict(L, U, ex, K, cap, cap_basis, mark_basis, bound) or dict(error=...)."""
+def fill_time(close, open_ev):
+    """-> (filled_at, None) or (None, error). Uses explicit actual fill time only."""
+    if open_ev is None: return None, 'missing_open'
+    for k in ('symbol', 'signal_close'):
+        if open_ev.get(k) != close.get(k): return None, 'identity_mismatch'
+    fc, fo = close.get('filled_at'), open_ev.get('filled_at')
+    if fc is None and fo is None: return None, 'legacy_no_fill_time'
+    if (fc is not None and _ms(fc) is None) or (fo is not None and _ms(fo) is None): return None, 'invalid_fill_time'
+    if fc is not None and fo is not None and fc != fo: return None, 'fill_conflict'
+    f = fc if fc is not None else fo
+    ca, oa = _ms(close.get('at')), _ms(open_ev.get('at'))
+    if ca is None or oa is None or f > ca or oa > ca: return None, 'fill_order'
+    return f, None
+
+
+def trade_interval(close, filled_at, caps=None, mult=1., marks=None, sid=None):
     ex = net_ex_funding(close, mult)
     if ex is None: return dict(error='invalid_close')
-    if not isinstance(open_at, int) or not isinstance(close.get('at'), int) or close['at'] < open_at:
-        return dict(error='missing_fill_time')
-    K = k_settlements(open_at, close['at'])
-    cap, cap_basis = cap_for(close.get('symbol'), caps, open_at)
-    mm = _num(max_mark)
-    if mm is not None and mm > 0:
-        mark, mark_basis = max(mm, float(close['entry']), float(close['exit'])), 'documented'
-    else:
-        mark, mark_basis = max(float(close['entry']), float(close['exit']))*(1+MARK_BUFFER), 'scenario'
+    f, c = _ms(filled_at), _ms(close.get('at'))
+    if f is None or c is None or c < f: return dict(error='missing_fill_time')
+    K = k_settlements(f, c)
+    lo, hi = f-ASSESSMENT_MARGIN_MS, c+ASSESSMENT_MARGIN_MS
+    cap, cap_basis = cap_for(close.get('symbol'), caps, lo, hi)
+    mm, mark_basis = mark_for(sid, marks, lo, hi)
+    hi_px = max(float(close['entry']), float(close['exit']))
+    mark = max(mm, hi_px) if mark_basis == 'documented' else hi_px*(1+MARK_BUFFER)
     s = K*cap*mark*float(close['qty'])
     return dict(L=ex-s, U=ex+s, ex=ex, K=K, cap=cap, cap_basis=cap_basis, mark_basis=mark_basis, stress=s,
                 bound=cap_basis == 'documented' and mark_basis == 'documented')
 
 
-def classify(L, U):
-    if L > 0: return 'POSITIVE_UNDER_STRESS'
-    if U < 0: return 'NEGATIVE_EVEN_BEST_CASE'
-    return 'AMBIGUOUS'
+def classify(L, U, bound=False):
+    p = 'BOUND_' if bound else 'SCENARIO_'
+    if L > 0: return p+'POSITIVE'
+    if U < 0: return p+'NEGATIVE'
+    return p+'AMBIGUOUS'
 
 
 def _sid(e): return f"{e.get('symbol')}:{e.get('signal_close')}"
 
 
-def coverage(events):
-    """Coverage of closed PAPER positions WITHOUT P/L: total, verified funding, unknown funding by reason,
-    missing fill (CLOSE without OPEN / OPEN fill time), overlaps (same symbol concurrent), duplicates."""
+def _index(events):
     opens, closes = defaultdict(list), defaultdict(list)
     for e in events:
         if not isinstance(e, dict): continue
         if e.get('kind') == 'OPEN': opens[_sid(e)].append(e)
         elif e.get('kind') == 'CLOSE': closes[_sid(e)].append(e)
+    return opens, closes
+
+
+def coverage(events):
+    """Coverage WITHOUT P/L: closes, verified/unknown funding, explicit fill time, legacy, integrity."""
+    opens, closes = _index(events)
     out = Counter(); reasons = Counter(); spans = defaultdict(list)
     for sid, cs in closes.items():
         out['closes'] += len(cs)
         if len(cs) > 1: out['duplicate_close'] += len(cs)-1
+        if len(opens.get(sid, ())) > 1: out['duplicate_open'] += len(opens[sid])-1
         c = cs[0]
         if c.get('cost_complete') is True: out['funding_verified'] += 1
-        else:
-            out['funding_unknown'] += 1; reasons[c.get('quarantine_reason') or 'unspecified'] += 1
-        o = opens.get(sid)
-        if not o or not isinstance(o[0].get('at'), int) or not isinstance(c.get('at'), int):
-            out['missing_fill'] += 1; continue
-        if len(o) > 1: out['duplicate_open'] += len(o)-1
-        spans[c.get('symbol')].append((o[0]['at'], c['at']))
-        if (c['at']-o[0]['at']+2*ASSESSMENT_MARGIN_MS)//HOUR_MS+1 >= 2: out['k_ge_2'] += 1
-    for sym, sp in spans.items():
+        else: out['funding_unknown'] += 1; reasons[c.get('quarantine_reason') or 'unspecified'] += 1
+        o = opens.get(sid, [None])[0]
+        f, err = fill_time(c, o)
+        if err: out[err] += 1; continue
+        out['explicit_fill_time'] += 1
+        spans[c.get('symbol')].append((f, c['at']))
+        if k_settlements(f, c['at']) >= 2: out['k_ge_2'] += 1
+    for sp in spans.values():
         sp.sort()
-        for (a0, b0), (a1, b1) in zip(sp, sp[1:]):
-            if a1 < b0: out['overlap'] += 1
+        out['overlap'] += sum(1 for (a0, b0), (a1, b1) in zip(sp, sp[1:]) if a1 < b0)
     out['open_without_close'] = sum(1 for s in opens if s not in closes)
-    return dict(counts=dict(out), unknown_reasons=dict(reasons))
+    return dict(counts={k: v for k, v in out.items() if v or k in ('closes', 'explicit_fill_time')},
+                unknown_reasons=dict(reasons))
 
 
-def evaluate(events, caps=None, mults=(1., 2., 3.), only_unknown=False):
-    """Aggregate interval per cost multiplier over closed positions. Sums of per-trade ends are valid
-    ends of the sum (each trade bracketed independently). Returns label BOUND/STRESS_SCENARIO."""
-    opens = {}
-    for e in events:
-        if isinstance(e, dict) and e.get('kind') == 'OPEN': opens.setdefault(_sid(e), e)
-    seen, res = set(), {}
+def evaluate(events, caps=None, marks=None, mults=(1., 2., 3.), only_unknown=False):
+    """Aggregate interval per cost multiplier. Any integrity error -> verdict INCOMPLETE (fail-closed)."""
+    opens, closes = _index(events)
+    res = {}
     for m in mults:
-        L = U = ex = 0.; n = 0; errors = Counter(); bound = True; cls = Counter()
-        for c in events:
-            if not isinstance(c, dict) or c.get('kind') != 'CLOSE': continue
-            sid = _sid(c)
-            if (m, sid) in seen: continue
-            seen.add((m, sid))
+        L = U = 0.; n = 0; errors = Counter(); bound = True; cls = Counter(); ids = []
+        for sid, cs in sorted(closes.items()):
+            c = cs[0]
             if only_unknown and c.get('cost_complete') is True: continue
-            o = opens.get(sid)
+            if len(cs) > 1: errors['duplicate_close'] += 1; continue
+            if len(opens.get(sid, ())) > 1: errors['duplicate_open'] += 1; continue
+            f, err = fill_time(c, opens.get(sid, [None])[0])
+            if err: errors[err] += 1; continue
             if c.get('cost_complete') is True:
                 v = net_ex_funding(c, m)
-                if v is None: errors['invalid_close'] += 1; continue
-                r = dict(L=v, U=v, bound=True)
+                paid = 0. if c.get('funding_paid') is None else _num(c.get('funding_paid'))
+                if v is None or paid is None: errors['invalid_close'] += 1; continue
+                r = dict(L=v+paid, U=v+paid, bound=True)
             else:
-                r = trade_interval(c, o.get('at') if o else None, caps, m)
+                r = trade_interval(c, f, caps, m, marks, sid)
                 if 'error' in r: errors[r['error']] += 1; continue
-            L += r['L']; U += r['U']; n += 1; bound &= r['bound']; cls[classify(r['L'], r['U'])] += 1
-        res[f'x{m:g}'] = dict(n=n, L=L, U=U, verdict=classify(L, U) if n and not errors else 'INCOMPLETE',
-                              per_trade=dict(cls), errors=dict(errors))
-        res[f'x{m:g}']['label'] = 'BOUND' if bound and n else 'STRESS_SCENARIO'
+            L += r['L']; U += r['U']; n += 1; bound &= r['bound']; ids.append(sid)
+            cls[classify(r['L'], r['U'], r['bound'])] += 1
+        bound = bound and n > 0
+        ok = n > 0 and not errors
+        res[f'x{m:g}'] = dict(n=n, L=L, U=U, label='BOUND' if bound else 'SCENARIO',
+                              verdict=classify(L, U, bound) if ok else 'INCOMPLETE',
+                              per_trade=dict(cls), errors=dict(errors), ids=tuple(ids),
+                              sensitivity=m != 1.)
     return dict(frozen=FROZEN, by_mult=res)
 
 
 def paired(a, b):
-    """Conservative paired difference A - B from evaluate() outputs: [L_A - U_B, U_A - L_B]."""
+    """Conservative A - B. INCOMPLETE unless both legs complete, same label and identical id set."""
     out = {}
     for k in a['by_mult']:
-        ra, rb = a['by_mult'][k], b['by_mult'][k]
-        lo, hi = ra['L']-rb['U'], ra['U']-rb['L']
-        out[k] = dict(L=lo, U=hi, verdict=classify(lo, hi))
+        ra, rb = a['by_mult'][k], (b['by_mult'].get(k) or {})
+        lo, hi = ra['L']-rb.get('U', 0.), ra['U']-rb.get('L', 0.)
+        why = [w for w, bad in (('incomplete_A', ra['verdict'] == 'INCOMPLETE'),
+                                ('incomplete_B', rb.get('verdict', 'INCOMPLETE') == 'INCOMPLETE'),
+                                ('label_mismatch', ra['label'] != rb.get('label')),
+                                ('incomparable_set', ra['ids'] != rb.get('ids'))) if bad]
+        bound = ra['label'] == rb.get('label') == 'BOUND'
+        out[k] = dict(L=lo, U=hi, label_A=ra['label'], label_B=rb.get('label'), integrity=why or 'OK',
+                      verdict='INCOMPLETE' if why else classify(lo, hi, bound))
     return out
