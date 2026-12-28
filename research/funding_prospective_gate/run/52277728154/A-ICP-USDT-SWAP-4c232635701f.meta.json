@@ -1,0 +1,1 @@
+{"fetch_id": "A-ICP-USDT-SWAP-4c232635701f", "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=ICP-USDT-SWAP&limit=100", "retrieved_at_ms": 1798454413652, "server_date": "Mon, 28 Dec 2026 10:40:13 GMT", "server_date_ms": 1798454413000, "http_status": 200, "sha256": "34e6430af54eb9083053215caac8bd1f160d08c2fec83515ec2a7e57bdeb7e31", "bytes": 18792}
