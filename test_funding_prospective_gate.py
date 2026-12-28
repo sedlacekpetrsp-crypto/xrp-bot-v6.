@@ -162,3 +162,63 @@ def test_usable_explicit_set_and_bad_position():
         == 'UNKNOWN(BAD_POSITION)'
     assert gate.evaluate(dict(instId=I, side=1, filled_at='x', closed_at=2 * H), rd(TA, BASE), rd(TB, BASE))['status'] \
         == 'UNKNOWN(BAD_POSITION)'
+
+
+def test_r3_bound_requires_all_adverse_hits_bound():      # Dot R2 MAJOR: ev(1000,BOUND) + ev(100,MARK_PIT, stale)
+    recs = [(0, '0.0001'), (8 * H, '0.0002'), (16 * H, '0.0003'), (24 * H, '0.0001')]
+    p = lambda n: gate.evaluate(pos(7 * H, 17 * H, 1, n), rd(TA, recs), rd(TB, recs))
+    mixed = p({8 * H: ev(1000.0, basis='BOUND'), 16 * H: ev(100.0, mark_ts=16 * H - 24 * H)})
+    assert mixed['status'] == 'FUNDING_RESERVE_SCENARIO'
+    assert p({8 * H: ev(1000.0, basis='BOUND'), 16 * H: ev(100.0, basis='BOUND')})['status'] == 'FUNDING_RESERVE_BOUND'
+    # non-adverse (credit) hit with MARK_PIT does not block BOUND of the adverse ones
+    recs2 = [(0, '0.0001'), (8 * H, '0.0002'), (16 * H, '-0.0003'), (24 * H, '0.0001')]
+    r = gate.evaluate(pos(7 * H, 17 * H, 1, {8 * H: ev(1000.0, basis='BOUND'), 16 * H: ev(100.0)}),
+                      rd(TA, recs2), rd(TB, recs2))
+    assert r['status'] == 'FUNDING_RESERVE_BOUND'
+    # only credits -> no adverse hit -> SCENARIO (never BOUND by vacuous truth)
+    r = gate.evaluate(pos(15 * H, 17 * H, 1, {16 * H: ev(100.0, basis='BOUND')}), rd(TA, recs2), rd(TB, recs2))
+    assert r['status'] == 'FUNDING_RESERVE_SCENARIO' and r['reserve_usd'] == 0.0
+
+
+def test_r3_malformed_input_is_unknown_not_exception():   # Dot R2 MINOR :119-137,165-168
+    assert gate.evaluate(None, rd(TA, BASE), rd(TB, BASE))['status'] == 'UNKNOWN(BAD_POSITION)'
+    assert gate.evaluate([1, 2], rd(TA, BASE), rd(TB, BASE))['status'] == 'UNKNOWN(BAD_POSITION)'
+    assert gate.evaluate(dict(side=1, filled_at=7 * H, closed_at=9 * H), rd(TA, BASE), rd(TB, BASE))['status'] \
+        == 'UNKNOWN(BAD_POSITION)'
+    for n in ([1], 'x', 5):
+        assert gate.evaluate(pos(7 * H, 9 * H, 1, n), rd(TA, BASE), rd(TB, BASE))['status'] == 'UNKNOWN(NO_NOTIONAL)'
+    assert gate.evaluate(pos(7 * H, 9 * H), None, rd(TB, BASE))['status'] == 'UNKNOWN(READ_MISSING)'
+
+
+def test_collector_offline_two_reads(tmp_path, monkeypatch):
+    import collector
+    import io
+
+    class R(io.BytesIO):
+        status = 200
+        def __init__(self, body, date):
+            super().__init__(body)
+            self.headers = {'Date': date}
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+    clock = {'t': 1798500000.0}
+    monkeypatch.setattr(collector.time, 'time', lambda: clock['t'])
+    monkeypatch.setattr(collector.time, 'sleep', lambda s: None)
+    recs = [dict(instId='ICP-USDT-SWAP', fundingTime=str(t), realizedRate='0.0001')
+            for t in (1798387200000, 1798416000000, 1798444800000)]
+    body = json.dumps(dict(code='0', msg='', data=recs)).encode()
+
+    def opener(req, timeout):
+        import email.utils as eu
+        return R(body, eu.formatdate(clock['t'], usegmt=True))
+    csvp = tmp_path / 'c.csv'
+    csvp.write_text('bot,symbol,side,filled_at_ms,closed_at_ms\nv4,ICPUSDT,1,1798401950000,1798402950000\n')
+
+    def adv(s):
+        clock['t'] += s
+    s = collector.run(csvp, tmp_path / 'run', opener=opener, sleep=adv)
+    assert s['new_since_20261227T2005Z']['counts'] == {'FUNDING_COMPLETE_ZERO': 1}
+    assert s['separation']['ICP-USDT-SWAP']['same_hash'] and s['mark_qty_available'] is False
+    assert len(list((tmp_path / 'run' / 'local').glob('*.raw'))) == 2

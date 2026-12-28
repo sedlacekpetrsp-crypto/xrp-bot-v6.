@@ -1,7 +1,8 @@
 """Prospective funding-accounting gate (PAPER, offline, NOT imported by any bot).
 
 Dot DOT-20261228-0800-FUNDING-DATA-A (#188 8142270296); Claude 0657; r2 after Dot DOT-20261228-0900-FPG-1-R1
-(#188 8143604161, 3 MAJOR). Candidate rules (RULES_VERSION, NOT frozen - Dot HOLD):
+(#188 8143604161, 3 MAJOR); r3 after Dot DOT-20261228-1000-FPG-1-R2 (#188 8145043564: BOUND only if ALL adverse
+hits are bound; malformed input -> UNKNOWN). Candidate rules (RULES_VERSION, NOT frozen - Dot HOLD):
 R1 Window per position: [filled_at - MARGIN, closed_at + MARGIN], MARGIN = 5 min (= funding_stress / audit A).
 R2 Evidence object per read (immutable): fetch_id, retrieved_at_ms (local receive time), server_date_ms (HTTP Date
    header of THAT response), http_status, raw (exact response bytes), sha256. Gate recomputes sha256(raw) and
@@ -17,8 +18,11 @@ R4 Stability (local, not global): in each read take the nearest settlement < lo 
 R5 bracket_complete (separate from hits): in BOTH reads a settlement < lo AND one > hi; hit_count separate.
    Upper bracket must already be published before read A (hi < t_a); a late settlement waits for the next pair.
 R6 Status (funding only, never the whole trade): FUNDING_COMPLETE_ZERO (bracket, 0 hits) |
-   FUNDING_RESERVE_SCENARIO (hits, every notional = PIT mark*qty) | FUNDING_RESERVE_BOUND (hits, at least one
-   notional is a proven conservative upper bound) | UNKNOWN(<reason>). Missing evidence is UNKNOWN, never zero.
+   FUNDING_RESERVE_SCENARIO (hits, at least one ADVERSE hit valued by PIT mark*qty) | FUNDING_RESERVE_BOUND (hits,
+   EVERY adverse hit carries basis BOUND; a single non-bound adverse hit downgrades to SCENARIO) |
+   UNKNOWN(<reason>). Missing evidence is UNKNOWN, never zero. BOUND here is only a candidate label: a real upper
+   bound additionally needs verified position/fill/qty/settlement identity and validity range in the assessment
+   window - not available in data-only collection (hits stay UNKNOWN(NO_NOTIONAL)); never used for net P/L.
 R7 Reserve = sum of ADVERSE payments only (long pays rate>0, short pays rate<0) = |rate| * notional_usd. Credits are
    ignored as a pre-chosen conservative lower bound of net. Notional evidence per hit: dict(usd, basis, instId,
    mark_ts) with usd finite > 0 (bool rejected), basis in {MARK_PIT, BOUND}, instId == position, and for MARK_PIT
@@ -32,7 +36,7 @@ import hashlib
 import json
 import math
 
-RULES_VERSION = 'FPG-1r2'
+RULES_VERSION = 'FPG-1r3'
 MARGIN_MS = 5 * 60_000
 MIN_SEPARATION_MS = 10 * 60_000
 MAX_CLOCK_SKEW_MS = 120_000
@@ -118,6 +122,9 @@ def _brackets(x, lo, hi):
 
 def evaluate(pos, read_a, read_b):
     """pos: dict(instId, side(+1 long/-1 short), filled_at, closed_at, notional={fundingTime: evidence} optional)."""
+    if not isinstance(pos, dict):
+        return dict(instId=None, rules=RULES_VERSION, bracket_complete=False, hit_count=0, hits=[],
+                    reserve_usd=None, usable_from=None, status='UNKNOWN(BAD_POSITION)')
     res = dict(instId=pos.get('instId'), rules=RULES_VERSION, bracket_complete=False, hit_count=0, hits=[],
                reserve_usd=None, usable_from=None)
 
@@ -128,6 +135,8 @@ def evaluate(pos, read_a, read_b):
     try:
         fa, ca = _int(pos['filled_at']), _int(pos['closed_at'])
     except (KeyError, ValueError):
+        return unknown('BAD_POSITION')
+    if not isinstance(pos.get('instId'), str) or not pos['instId']:
         return unknown('BAD_POSITION')
     if ca < fa or pos.get('side') not in (1, -1) or isinstance(pos.get('side'), bool):
         return unknown('BAD_POSITION')
@@ -162,8 +171,12 @@ def evaluate(pos, read_a, read_b):
         res['reserve_usd'] = 0.0
         res['status'] = 'FUNDING_COMPLETE_ZERO'
         return res
-    notional = pos.get('notional') or {}
-    total, bound = 0.0, False
+    notional = pos.get('notional')
+    if notional is None:
+        notional = {}
+    if not isinstance(notional, dict):
+        return unknown('NO_NOTIONAL')
+    total, adverse, all_bound = 0.0, 0, True
     for ft, r in hits:
         ev = notional.get(ft)
         if not isinstance(ev, dict) or ev.get('instId') != pos['instId'] or ev.get('basis') not in NOTIONAL_BASES:
@@ -177,14 +190,14 @@ def evaluate(pos, read_a, read_b):
                     return unknown('NOTIONAL_NOT_PIT')
             except ValueError:
                 return unknown('NO_NOTIONAL')
-        else:
-            bound = True
         if pos['side'] * r > 0:
+            adverse += 1
+            all_bound = all_bound and ev['basis'] == 'BOUND'
             total += abs(r) * usd
     if not math.isfinite(total):
         return unknown('NON_FINITE_RESERVE')
     res['reserve_usd'] = total
-    res['status'] = 'FUNDING_RESERVE_BOUND' if bound else 'FUNDING_RESERVE_SCENARIO'
+    res['status'] = 'FUNDING_RESERVE_BOUND' if adverse and all_bound else 'FUNDING_RESERVE_SCENARIO'
     return res
 
 

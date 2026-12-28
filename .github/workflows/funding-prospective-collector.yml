@@ -1,0 +1,43 @@
+name: FPG collector (2 reálná čtení OKX funding-rate-history, data-only, PAPER, bez cen/P&L)
+# research/funding_prospective_gate/collector.py. Veřejné OKX API, žádné secrets, Render, DB ani objednávky.
+on:
+  push:
+    branches: [research/funding-prospective-collector-20261228]
+    paths: ['research/funding_prospective_gate/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: funding-prospective-collector
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: research/funding-prospective-collector-20261228}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q -p no:cacheprovider test_funding_prospective_gate.py test_funding_settlement_audit.py test_funding_stress.py
+      - name: Verify code + cohort hashes
+        run: sha256sum -c research/funding_prospective_gate/FROZEN.sha256
+      - name: Collect (two reads >= 10 min apart)
+        run: python -I research/funding_prospective_gate/collector.py research/funding_settlement_audit/intervals.csv research/funding_prospective_gate/run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fpg-collector, path: research/funding_prospective_gate/run/}
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/funding_prospective_gate/run/ || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "FPG collector: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/funding-prospective-collector-20261228 && git push origin HEAD:research/funding-prospective-collector-20261228 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
