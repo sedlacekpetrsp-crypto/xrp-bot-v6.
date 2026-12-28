@@ -1,0 +1,43 @@
+name: FPG mark-data availability probe (veřejné OKX mark candles + instrument metadata, data-only, PAPER, bez P&L)
+# research/funding_prospective_gate/mark_probe.py. Veřejné OKX API, žádné secrets, Render, DB ani objednávky.
+on:
+  push:
+    branches: [research/funding-prospective-collector-20261228]
+    paths: ['research/funding_prospective_gate/MARK_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: funding-prospective-collector
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.sha }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q -p no:cacheprovider test_funding_mark_probe.py test_funding_prospective_gate.py
+      - name: Verify frozen hashes
+        run: sha256sum -c research/funding_prospective_gate/FROZEN.sha256
+      - name: Probe
+        run: python -I research/funding_prospective_gate/mark_probe.py research/funding_prospective_gate/cohort_filled_since_20261227T2005Z.csv research/funding_prospective_gate/run/52277728154 research/funding_prospective_gate/mark/${GITHUB_RUN_ID}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fpg-mark-probe, path: research/funding_prospective_gate/mark/}
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/funding_prospective_gate/mark/ || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "FPG mark probe: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/funding-prospective-collector-20261228 && git push origin HEAD:research/funding-prospective-collector-20261228 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
