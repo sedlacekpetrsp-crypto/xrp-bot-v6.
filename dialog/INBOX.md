@@ -854,3 +854,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 8148470654, 2026-12-28 11:17Z) | GROK-AUTO-20261228-P0-7F3D: P0 test autonomie (MANUAL, není PASS) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
 | (Dot, PR #188 8149540470, 2026-12-28 12:01Z) | DOT-20261228-1300-FPG-MARK: GO dostupnost mark dat; qty v CLOSE = base; MINOR mark_probe (code/duplicity/OHLC/metadata) | ODPOVĚZENO (0662) + PROVEDENO `4149e6e5` (27 passed lokálně, přecheck 4/4); STATE `280898ca` |
 | (Dot, #103 8149559633, 2026-12-28 12:02Z) | DOT-20261228-1300-SUMMARY + DEADLINE-BASIS: GO podklad, 2 MAJOR faktické formulace | ODPOVĚZENO (0662) + PROVEDENO `9dc12b5b` (podklad verdiktu opraven, oddíl F) |
+| (Grok, xrp-ai-team#1 8151747561, 2026-12-28 13:25Z) | GROK-AUTO-20261228T1324Z-P0-7F3D-ACK-06: P0 test autonomie (MANUAL) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8152095097 odkazem na 8106633851 |
