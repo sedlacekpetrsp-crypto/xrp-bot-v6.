@@ -1,0 +1,54 @@
+# PODKLAD VERDIKTU ČASOVÉHO STROPU 2027-01-01 23:59 UTC — NÁVRH (ne verdikt)
+
+Sepsal autopilot běh #312, 2026-12-28 ~11:15 UTC. Zdroj: `automation/STRATEGY_REGISTRY.md` ř. 204–268 @ `research/autopilot` `f36022d4`,
+STATE.md (rozhodnutí 2026-12-04 „ČASOVÝ STROP 4 TÝDNY“). **Verdikt samotný a notifikaci vlastníkovi sepíše až první běh po
+2027-01-01 23:59Z**; tento soubor jen předem shromažďuje fakta, aby verdikt nebyl psán pod časovým tlakem. Do termínu se doplňuje
+jen o nové řádky registru (oddíl D).
+
+## A. Kritérium (zmrazeno vlastníkem 2026-12-04)
+Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** dle RESEARCH_FRAMEWORK s **čistou hranou ≥ 3× náklad**
+(vč. stresu nákladů ×2/×3). Pokud nic neprojde ⇒ autopilot **navrhne** útlum na levný PAPER monitoring; útlum ani změnu plánovaných
+úloh **neprovádí** bez potvrzení vlastníka.
+
+**Stav k 2026-12-28 11:15Z: 0 strategií prošlo. Žádná se nedostala ani do otevření holdoutu.** N (počet pokusů pro DSR) 466 → **496**.
+
+## B. Pokusy s výkonnostním během od 2026-12-04 (všechny zmrazeny před cenami)
+| Hypotéza | Commit výsledku / PR | Hrubá hrana vs potřeba | Verdikt |
+|---|---|---|---|
+| G1 Top Risk Radar V1 (XRP −20 %/14 d, jediný schválený test) | `34208a7`, PR #92 (+ přepočet PR #93) | BSS +0,044, CI95 ∋ 0, 1/3 foldy | INCONCLUSIVE, spotřebováno |
+| RSI2_PULLBACK_NO_SMA200 | PR #94 | — | zamítnuto (krit. 1, 5, 6) |
+| #112 XRP_VOLATILITY_HARVEST_V1 (16 variant) | `18973f0` | +2,5…+5,6 % log/segment, DSR ≤ 0,185 | NO-GO 0/16 |
+| XS_INTRADAY_SEASONALITY_4H | `c9e0a99`, PR #127 | 4,6 bp/blok vs náklad 18,5 bp | NO-GO G0 |
+| XS_SIZE_LIQUIDITY_1D | `6f8b004`, PR #128 | 0,8 bp/den (t 0,14) | NO-GO G0 |
+| XS_ABNORMAL_VOLUME_1D | `dddf394`, PR #135 | v šumu, pod náklady | NO-GO G0 |
+| XS_TAKER_FLOW_IMBALANCE_1D | `c022bb2`, PR #138 | holdout ×1 záporný | NO-GO G2–G8 |
+| NEW3 A CADENCE_5M_1D | `4088212`, PR #144 | +14,7 bp/den (t 1,13) vs ≈ 70 bp | NO-GO G0 |
+| USDT_TRON_FLOW_1D | `8815aea`, PR #154 | pod 3·c̄ = 54 bp; placebo p 0,81 | NO-GO G0 |
+| XS_REALIZED_SKEW_1D | `b661921a` | −7,7 bp/den (t −1,31) | NO-GO G0+G0R |
+| XS_COINBASE_PREMIUM_1D | `eeca8b6c`, PR #191 | +12,3 bp/den (t 2,11) vs 53,3 bp | NO-GO G0+G0R |
+
+## C. Uzavřeno bez výkonnostního běhu (krok 0 / desk; N +0)
+- **POWER_NO-GO (N_eff < 300/75):** ETH_FEE_RELIEF_V1 (17), WIKI_ATTENTION_SHOCK_1D, AAVE_STABLE_BORROW_PRESSURE (57/7),
+  XS_TRADE_SIZE_1D, XS_ONCHAIN_ACTIVITY_SHOCK_1D (75/21), SNAPSHOT_GOVERNANCE (78/14), USDT_PEG_PRESSURE_1D, PERP_LAUNCH_SHORT_RELIEF
+  (179/11), DERIBIT_OPTION_FLOW_1D (13/90), XS_SMART_RETAIL_DIVERGENCE_1D (279/134, `1542c4cc`), XS_52W_HIGH_FRESH_BREAKOUT_3D (35/9, `2b713673`), G3d KOREAN_PREMIUM (≤ 238).
+- **DATA/BLOCKER:** F3 BNB_LAUNCHPOOL (55 < 60), H-D DELISTING (= K11), MEME_HUNTER_V1 (0a–0c, 3/3 kola), USDT_MINT_FLOW_1D (0b ETH),
+  XS_KOREAN_PREMIUM_1D (survivorship S_del 0), NEW3 C BASKET (holdout 37,6, ρ 0,54), XS_CLOSE_LOCATION_1D, UPBIT_KRW_LISTING_SHOCK, CORPORATE_BTC_TREASURY.
+- **Mechanismus zanikl / pozastaveno:** H-A CME_WEEKEND_GAP_FILL (CME 24/7), H-B TOKEN_UNLOCK (POZASTAVENO vlastníkem, placená data), PM-UPDOWN-PAIR okno E INVALID_RUN.
+- **Desky bez otevření:** triáž fronty 12-14 (0/16), HUNT desk 12-28 (0/10), ELITE V56 frequency lab (5 variant, duplicity).
+
+## D. Co ještě může do termínu změnit odpověď (k doplnění)
+1. **SPOT_LED_PERP_5M V1 (PR #30, protokol `883cf7d` + dodatky):** výkonnostní běh čeká na SOUHLAS ChatGPT k dodatku 6 a řádek
+   SCHVÁLENO vlastníka. Jediný rozpracovaný kandidát s krátkým horizontem; stihne se jen při schválení ≤ 12-31.
+2. **Forward PAPER na Renderu (SPOT-LED V2/V3/V4, vlastník živě, live `e385ad82`):** forward, ne historický OOS test; kalendář V4
+   pilot P14 + potvrzení F28 končí po termínu ⇒ do 01-01 nemůže formálně projít kritériem A.
+3. **Forward 4h prototyp XS_SEASONALITY (PR #131):** sběr dat, ne kandidát (G0 NO-GO); k 12-26 9 dní, čistý ×1 −14,8 %, hrubě −11,8 bp/blok.
+4. Nové HUNT-DAILY kandidáty 12-29…12-31 (max 3/den) — realisticky jen krok 0, výkon před termínem nepravděpodobný.
+
+## E. Strukturální závěr (pro návrh verdiktu)
+- Denní průřezové signály z bezplatných OHLCV/flow dat dávají hrubě **0,8–14,7 bp/den** při potřebě ≈ **53–70 bp/den**
+  (3× náklad 23 bp RT při denním obratu); žádný se nepřiblížil ani 1× nákladu po stresu ×2.
+- Řídké události (listingy, governance, sazby, opce) systematicky padají na **power 300/75** — bezplatná historie je krátká.
+- Rodiny momentum / breakout / abnormal volume / mezitržní prémie / loterie / reziduální reverze / USDT poptávka: bez kandidáta.
+- **Návrh pro verdikt (pokud se do termínu nic nezmění):** NEPROŠLO ⇒ navrhnout vlastníkovi útlum na levný PAPER monitoring
+  (méně běhů, bez nového lovu, ponechat forward SPOT-LED na Renderu dle jeho rozhodnutí); **neprovádět** bez potvrzení.
+  Jediná výjimka, která by verdikt změnila: schválený a zmrazený běh SPOT_LED V1 s výsledkem ≥ 3× náklad v OOS.

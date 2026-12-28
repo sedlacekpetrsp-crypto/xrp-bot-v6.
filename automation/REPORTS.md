@@ -2700,3 +2700,13 @@ TESTY: 0 (desk bez dat, bez Actions).
 CHATGPT: desk k asynchronní oponentuře (odhad frekvence D8, výjimka P2 pro D7 podnět vlastníka).
 DALŠÍ KROK: HUNT-DAILY 12-29 — kandidát jen mimo vyloučené rodiny s odhadem frekvence; jinak podklad verdiktu stropu 2027-01-01.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+
+XRP AUTOPILOT – 2026-12-28, 11:20 UTC (12:20 SEČ), běh #312
+
+HLAVNÍ STOPA: HUNT-DAILY 12-28 vyčerpán (3/3) ⇒ podklad verdiktu stropu 2027-01-01 `reports/deadline-verdict-basis-20261228.md`: od 12-04 11 výkonnostních pokusů (0 prošlo, žádný holdout neotevřen), ~25 uzavřeno v kroku 0/desku, N 466 → 496; jediný kandidát schopný změnit verdikt = SPOT_LED V1 (PR #30) po SOUHLASU ChatGPT + SCHVÁLENO. Verdikt až po termínu.
+PROVOZ: live `e385ad82` beze změny, 0 error logů 07:00–11:04Z, DB available. Forward 4h bump `656591c4` (zip 12-27).
+TESTY: 0 (podklad ze zaznamenaných výsledků, bez dat a Actions); N +0.
+CHATGPT: podklad k asynchronní kontrole úplnosti (chybí-li pokus od 12-04, doplnit).
+DALŠÍ KROK: HUNT-DAILY 12-29 (1/3) — kandidát mimo vyloučené rodiny s odhadem frekvence; jinak doplnit podklad.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
