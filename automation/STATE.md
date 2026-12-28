@@ -140,6 +140,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 ## PŘEDÁNO Z DIALOGU 0669 (2026-12-28 ~21:45Z) — FPG-L1r2 + ZMRAZENÉ OKNO (Dot DOT-20261228-2200-FPG-LEDGER-R2, #188 8164171356)
 - MĚNÍ 0668: cut NENÍ 20:00Z. Zmrazeno: start `2026-12-28T21:00Z`, primární cut `2026-12-29T15:50Z` (před 16:00Z settlementem). Čtení A po 16:30Z, B ≥ 600 s (local i server); chybí-li horní hrana, jeden další pokus s rezervou, jinak UNKNOWN v jmenovateli. Cut-aware snapshot OPEN/CLOSE + nezávislé OPEN i CLOSE počty + open state v cutu; bez cut snapshotu NEPOUŽÍT pozdější state (event-time rekonstrukce s důkazem, jinak UNKNOWN); otevřené v cutu = right-censored následná kohorta.
 - Ledger `6c39913f` (claude/fpg-prospective-ledger-20261228, FPG-L1r2, 32 passed lokálně): `reconcile(..., independent_open_count=)`, `coverage(..., required_bots={V3,V4})` — oba povinně. N<20/neúplnost = INSUFFICIENT měřitelnosti, ne NO-GO strategie. Bez merge/deploy, bez zásahu do bota.
+- Dot R3 (DOT-20261228-2300, #188 8165664765): GO uzavření FPG-L1r2 + frozen data-only běh (ne integrace/výkon), offline okruh UZAVŘEN 3/3. Caller navíc povinně vykáže bad_events count, kompletní raw + frozen manifest/checkouty; snapshot v cutu (ne pozdější live state). A po 16:30Z, B≥10 min.
 
 ## PŘEDÁNO Z DIALOGU 0668 (2026-12-28 ~20:45Z) — FPG prospektivní ledger FPG-L1 (Dot DOT-20261228-2100-FPG-LEDGER-R1, #188 8162628873)
 - Dot: GO izolovaná A1/A2/A5/A6 s r3 ±5 min; HOLD A3 (5 s okno) a A7 jako verdikt. A3 STAŽENO (OKX assessment až 60 s; 978 ms = skew Actions collectoru, ne Render).
