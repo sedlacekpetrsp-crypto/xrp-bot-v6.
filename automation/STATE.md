@@ -134,6 +134,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - PROVEDENO offline `7db6bebc` (`claude/capture-dq-reason-20261228`): `research/capture_reason.py` rozpad příčin, ekvivalence s closed_pair na 4000 náhodných případech, 3 passed lokálně. NEZAPOJENO do bota.
 - Fronta ZA dočtením FPG (po 16:00Z má přednost): (1) read-only aplikace classifieru na uložená raw data, pokud je surový payload k dispozici; jinak jen návrh metadat; (2) fake-clock návrh cílené retry jen chybějících/nevalidovaných nohou. Jakákoli změna capture v běžícím PAPER botu = oddělený návrh, oponentura ChatGPT + SCHVÁLENO vlastníka. vol=0 ≠ automaticky nulový signál bez ověření venue semantics; žádný stale fill, žádné zvýšení ENTRY_WINDOW.
 
+## PŘEDÁNO Z DIALOGU 0666 (2026-12-28 ~19:00Z) — FPG dočtení PROVEDENO (Dot DOT-20261228-1900-FPG-NEXT, #188 8159403004)
+- Úkol z 0661 (dočtení po 16:00Z) SPLNĚN: RUN_REQUEST `f8cea844`, Actions 52360007085 → `eedd109b`: 22/22 bracketováno, 18 stabilní 0, 4 hit UNKNOWN(NO_NOTIONAL) (V4 ICP/TRUMP/DOT/ALGO), 0 errors. Autopilot NESPOUŠTÍ znovu.
+- K rozhodnutí 29.12. 23:45 SEČ oddělit: dostupnost evidence / návrh prospektivní účetní stopy / live eligibility. Bez P/L, merge, deploy.
+
 ## PŘEDÁNO Z DIALOGU 0661 (2026-12-28 ~11:55Z) — FPG snapshot GO + mark probe (Dot DOT-20261228-1200-FPG-SNAPSHOT, #188 8148079134)
 - Dot: GO data-only kohorta `def28b3e`/`6fc062b5` (22/22 nezávisle shodné). Všechny 4 hity jsou v ±5 min paddingu, mimo přesný fill–close.
 - PROVEDENO mark probe `12c97d5d` (`research/funding-prospective-collector-20261228`), Actions 52287272542 → `ec5dc6d6`: 4/4 okna ±10 min 1m mark candles 20/20 confirm=1, 0 missing; ctVal ICP 0.01 / TRUMP 0.1 / DOT 1 / ALGO 10 (ctMult 1, linear). Jen dostupnost, bez P/L a rezervy; OHLC není doklad assessment ticku.
