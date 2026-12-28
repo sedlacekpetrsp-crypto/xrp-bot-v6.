@@ -87,3 +87,9 @@ první prospektivní běh po další settlement hranici → verdikt měřitelnos
 - Testy: `test_funding_prospective_ledger.py` (replay frozen 22 z uložených raw run 52360007085 = 18/4 beze změny, r3;
   lifecycle třídy; orphan není fake 0 %; CLOSE count mismatch; chybějící čtení = UNKNOWN; SCENARIO jako nejisté;
   append-only).
+
+## R3 / FPG-L1r2 (Dot DOT-20261228-2200-FPG-LEDGER-R2, #188 8164171356)
+
+- Okno zmrazeno: start `2026-12-28T21:00Z`, primární cut `2026-12-29T15:50Z` (před settlementem 16:00Z); A po 16:30Z, B ≥ 600 s (local i server); chybějící horní hrana = jeden další pokus s rezervou, jinak UNKNOWN v jmenovateli. Cut-aware snapshot OPEN/CLOSE + nezávislé počty + open state v cutu; bez cut snapshotu se pozdější state nepoužije (event-time rekonstrukce s důkazem, jinak UNKNOWN). Otevřené v cutu = right-censored následná kohorta. N<20 / neúplnost = INSUFFICIENT měřitelnosti, ne NO-GO strategie.
+- MAJOR 1: každá neidentifikovatelná/neplatná/duplicitní (bot, event_id) položka → `bad_events_invalid` → verdikt ≠ MEASURABLE (`BAD_EVENTS`); duplikát se nevloží dvakrát; volitelný nezávislý OPEN count (`OPEN_COUNT_MISMATCH`); `required_bots` → `MISSING_LEG:<bot>` (A7 vyžaduje obě nohy).
+- MAJOR 2: práh na uncertain = (unknown + scenario_only)/n (`UNCERTAIN_SHARE`); koš `exact_verified` přejmenován na `reserve_bound` (budoucí mez, ne přesná úhrada).

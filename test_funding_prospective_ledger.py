@@ -47,7 +47,7 @@ def test_replay_frozen_22_r3_unchanged():
     assert c == {'FUNDING_COMPLETE_ZERO': 18, 'UNKNOWN(NO_NOTIONAL)': 4}
     s = ledger.coverage(rec, rows)
     assert s['rules'] == 'FPG-1r3' and gate.MARGIN_MS == 5 * 60_000      # A3 not applied
-    assert s['buckets'] == dict(stable_zero=18, exact_verified=0, scenario_only=0, unknown=4)
+    assert s['buckets'] == dict(stable_zero=18, reserve_bound=0, scenario_only=0, unknown=4)
     assert s['uncertain_share_notional'] is None                         # notional not in extract -> not imputed
 
 
@@ -106,7 +106,7 @@ def test_missing_reads_are_unknown_not_zero():
 
 
 def test_scenario_counts_as_uncertain():
-    rec = dict(cohort_valid=True, raw_counts={}, independent_close_count=0)
+    rec = dict(cohort_valid=True, raw_counts={}, independent_close_count=0, bad_events_invalid=False)
     rows = [dict(lifecycle='MATURE', in_denominator=True, status='FUNDING_COMPLETE_ZERO', filled_at=0,
                  closed_at=10, entry_notional_usd=1.0) for _ in range(8)]
     rows += [dict(lifecycle='MATURE', in_denominator=True, status='FUNDING_RESERVE_SCENARIO', filled_at=0,
@@ -126,3 +126,53 @@ def test_ledger_append_only(tmp_path):
     with pytest.raises(FileExistsError):
         ledger.write_ledger(tmp_path, 'abc', 'run1', rec, rows, s)
     assert ledger.write_ledger(tmp_path, 'abc', 'run2', rec, rows, s) != p
+
+
+# --- FPG-L1r2 regressions (Dot DOT-20261228-2200-FPG-LEDGER-R2) ---
+def _mature_rows(n, status, bot='V3'):
+    return [dict(bot=bot, lifecycle='MATURE', in_denominator=True, status=status, filled_at=0, closed_at=10,
+                 entry_notional_usd=1.0) for _ in range(n)]
+
+
+def test_r2_major1_null_trade_id_open_blocks_measurable():
+    rec = dict(cohort_valid=True, raw_counts={}, independent_close_count=20, bad_events_invalid=False)
+    good = ledger.coverage(rec, _mature_rows(20, 'FUNDING_COMPLETE_ZERO'))
+    assert good['verdict'] == 'MEASURABLE'
+    e = []
+    for i in range(20):
+        e += [ev('OPEN', f'm{i}', 2 * H), ev('CLOSE', f'm{i}', 3 * H)]
+    bad = ev('OPEN', 'x', 2 * H)
+    bad['trade_id'] = None
+    rec = ledger.reconcile(e + [bad], H, 10 * H, 20, [])
+    assert rec['cohort_valid'] and rec['bad_events_invalid']
+    s = ledger.coverage(rec, [dict(r, status='FUNDING_COMPLETE_ZERO', in_denominator=True)
+                              for r in ledger.evaluate(rec, collector.inst_id, {}, {})])
+    assert s['verdict'] != 'MEASURABLE' and 'BAD_EVENTS' in s['reasons']
+
+
+def test_r2_major1_dup_event_id_scoped_per_bot_and_blocks():
+    a, b = ev('OPEN', 'a', 2 * H), ev('CLOSE', 'a', 3 * H)
+    dup = dict(a)
+    rec = ledger.reconcile([a, b, dup], H, 10 * H, 1, [])
+    assert rec['bad_events_invalid'] and rec['rows'][0]['lifecycle'].startswith('BAD_LIFECYCLE')
+    other = dict(a, bot='V4', trade_id='a4')                          # same event_id, other bot table -> OK
+    other_c = dict(b, bot='V4', trade_id='a4')
+    rec2 = ledger.reconcile([a, b, other, other_c], H, 10 * H, 2, [])
+    assert not rec2['bad_events_invalid']
+
+
+def test_r2_major1_open_count_and_both_legs():
+    rec = ledger.reconcile([ev('OPEN', 'a', 2 * H), ev('CLOSE', 'a', 3 * H)], H, 10 * H, 1, [], independent_open_count=2)
+    assert not rec['open_count_valid']
+    rec_ok = dict(cohort_valid=True, raw_counts={}, independent_close_count=20, bad_events_invalid=False)
+    s = ledger.coverage(rec_ok, _mature_rows(20, 'FUNDING_COMPLETE_ZERO', 'V3'), required_bots={'V3', 'V4'})
+    assert s['verdict'] == 'INSUFFICIENT' and 'MISSING_LEG:V4' in s['reasons']
+
+
+def test_r2_major2_scenario_only_not_measurable():
+    rec = dict(cohort_valid=True, raw_counts={}, independent_close_count=20, bad_events_invalid=False)
+    s = ledger.coverage(rec, _mature_rows(20, 'FUNDING_RESERVE_SCENARIO'))
+    assert s['unknown_share_count'] == 0 and s['uncertain_share_count'] == 1.0
+    assert s['verdict'] == 'INSUFFICIENT' and 'UNCERTAIN_SHARE' in s['reasons']
+    s2 = ledger.coverage(rec, _mature_rows(20, 'FUNDING_RESERVE_BOUND'))
+    assert s2['buckets']['reserve_bound'] == 20 and 'exact_verified' not in s2['buckets']
