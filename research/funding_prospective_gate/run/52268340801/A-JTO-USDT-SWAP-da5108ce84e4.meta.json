@@ -1,0 +1,1 @@
+{"fetch_id": "A-JTO-USDT-SWAP-da5108ce84e4", "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=JTO-USDT-SWAP&limit=100", "retrieved_at_ms": 1798450887137, "server_date": "Mon, 28 Dec 2026 09:41:27 GMT", "server_date_ms": 1798450887000, "http_status": 200, "sha256": "c96a390c69fc5a171b0f3d651f78b1e3c6a2176c6263ee6757c8190d97d7eb03", "bytes": 18392}

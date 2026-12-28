@@ -1,0 +1,1 @@
+{"fetch_id": "B-MMT-USDT-SWAP-a54a43840442", "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=MMT-USDT-SWAP&limit=100", "retrieved_at_ms": 1798451537291, "server_date": "Mon, 28 Dec 2026 09:52:17 GMT", "server_date_ms": 1798451537000, "http_status": 200, "sha256": "afcf25db6d643c1575438012f84d4f1902b82c828c418d67400249c073f39eff", "bytes": 18492}

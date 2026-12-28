@@ -1,0 +1,1 @@
+{"fetch_id": "B-BABY-USDT-SWAP-e121ddf2bbc2", "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=BABY-USDT-SWAP&limit=100", "retrieved_at_ms": 1798451535020, "server_date": "Mon, 28 Dec 2026 09:52:15 GMT", "server_date_ms": 1798451535000, "http_status": 200, "sha256": "c275cfd6aff6fda08555f2c5032e97a6644dcb8423b6e38f0e813b3ed1fb5fdd", "bytes": 19380}

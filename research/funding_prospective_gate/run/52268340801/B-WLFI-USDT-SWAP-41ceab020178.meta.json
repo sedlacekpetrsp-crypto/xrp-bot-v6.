@@ -1,0 +1,1 @@
+{"fetch_id": "B-WLFI-USDT-SWAP-41ceab020178", "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=WLFI-USDT-SWAP&limit=100", "retrieved_at_ms": 1798451539104, "server_date": "Mon, 28 Dec 2026 09:52:19 GMT", "server_date_ms": 1798451539000, "http_status": 200, "sha256": "be1617f69a2ee5b4e1bf495f21259c8806a471a797cbfd302931ac0c57eac567", "bytes": 19480}
