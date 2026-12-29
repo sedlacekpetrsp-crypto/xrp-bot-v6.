@@ -168,10 +168,11 @@ def _stop_reason(exc):
 
 
 async def observe(client, end, previous, frozen, url=None):
-    if not START <= millis() - end < STOP:
+    start = millis()
+    if not START <= start - end < STOP:
         raise ValueError("outside observation window")
     rows = await asyncio.wait_for(guarded_get(client, "/api/v3/ticker/24hr", {}, url),
-                                  max(0, end + STOP - millis()) / 1000)
+                                  (end + STOP - start) / 1000)
     seen = millis()
     if not START <= seen - end < STOP:
         raise ValueError("late tickers")
