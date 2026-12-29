@@ -28,3 +28,18 @@ running, fresh, orders_enabled=false, checked vs selected, růst bar_ms
 v magma_paper_windows a beze změny účty V4. Při dopadu na provoz vypnout
 MAGMA_PAPER_DISABLED=1 a restartovat nebo obnovit předchozí verzi.
 Historii neodstraňovat. Žádná další služba ani změna tarifu.
+
+## Opravy po Dot R1 (DOT-20261229-1930-PR195-R1), Claude
+1. Sdílený cooldown: před prvním GET okna `v3.sync_spot_cooldown` (fail-closed, chyba čtení DB =
+   žádný request, okno UNKNOWN); při 418/429 okamžitý shielded `persist_spot_cooldown`, znovu
+   v chybové cestě i při ukončení/zrušení workeru. V3/V4 mají přednost, účty se nemění.
+2. Pokrytí: `coverage` = linked/previous/current/comparable/new/missing/stale/ratio. Stavy
+   WARMUP, NO_COMPARABLE (0 srovnatelných), PARTIAL (ratio < 0,9 nebo nekompletní klines),
+   OBSERVED. Neúspěšné okno se při dostupné DB uloží jako UNKNOWN s důvodem; okno chybějící
+   v `magma_paper_windows` = doložená mezera (DB nedostupná), bez backfillu. Jmenovatel
+   = (max bar_ms − min bar_ms)/STEP + 1.
+3. Provenience: `tick` {symbol: [lastPrice, closeTime − seen, lastId]}, `ticker_sha256`,
+   u kandidátů `received`, `bars_sha256`, 25 uzavřených barů [open, close, vol, quoteVol, takerBuy]
+   pro nezávislý přepočet watch, `error`. `notes`: symbolStatus nevyžádán (eligibilita
+   neověřena), closeTime = konec rolling intervalu, nikoli poslední obchod; lastPrice není plnění.
+   Objem cca 1,5× původní payload (bez duplicitní mapy prices).
