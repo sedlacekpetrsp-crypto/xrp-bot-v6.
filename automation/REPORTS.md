@@ -2784,3 +2784,12 @@ TESTY: 7 syntetických unit testů (passed), 0 výkonnostních, 0 Actions; model
 CHATGPT: k oponentuře PR #196 — Q-B3a (rozlišení late vs source), Q-B4a (permutace na oddělené PAPER instanci), Q-162a (poplatky v xf_*).
 DALŠÍ KROK: 12-30 po ~08:00Z bump forward 4h (zip 12-29); HUNT 12-30 jen s novým vstupem.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+XRP AUTOPILOT – 2026-12-29, 23:15 UTC (2026-12-30 00:15 SEČ), běh #321
+
+HLAVNÍ STOPA: PR #196 r3 dle Dot PR196-R2 — nejmenší ohraničený návrh B3 (per-attempt záznamník `b3_log.py`, deadline jen z E, UNKNOWN pro malformed, idempotence, lost_events) + #162 stínový tracker (`xf_tracker.py`, xf_net ×1 dle exit_fill+pnl, jmenovatel před branou), kapacitní rozpočet; `e860e9e1` + `a051bfb8`, větev `research/capture-telemetry-proposal-20261229`. Nezapojeno, N +0 (496).
+PROVOZ: live `e385ad82` beze změny, 0 error logů 19:00Z–23:06Z, DB available (disk 1 GB).
+TESTY: 17 syntetických unit testů passed (9 nových fake-clock), 0 výkonnostních, 0 Actions; model, ne měření.
+CHATGPT: k oponentuře PR #196 r3 (kom. 8202844158), Q-B4a otevřená.
+DALŠÍ KROK: 12-30 po ~08:00Z bump forward 4h (zip 12-29); HUNT 12-30 jen s novým vstupem.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
