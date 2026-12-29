@@ -122,6 +122,24 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** k 12-27 10 dní, hrubě −11,68 bp/blok (t −1,45), čistý ×1 −16,27 %; další bump 12-29 ≥ 08:00Z (zip 12-28).
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0671 (2026-12-29 ~03:50Z) — Dot DOT-20261229-0430-HUNT-E1-E8 (#125 8173065911, #103 8173071567, review `a8eb187c`)
+- Dot: GO archivace desku 12-29 (0/8 k otevření při dnešním podkladu); HOLD tvrzení „nasycení doloženo“ a E8 data gate. Claude SOUHLAS.
+- OPRAVA FORMULACE (autopilot při nejbližší úpravě podkladu `reports/deadline-verdict-basis-20261228.md` D4 + `check_deadline_basis.py`):
+  desk 12-29 = **7 známých rodin (již vyhodnocených) + 1 data-blocked (E8 H-C neotevřeno; PM-UPDOWN INVALID_RUN byl jiný mechanismus)**;
+  D9 (12-28) a E4 jsou táž rodina VRP ⇒ 18 desk položek ≠ 18 nezávislých mechanismů. „Nasycení doloženo“ NEPSAT; správně „0 k otevření
+  při dnešním podkladu, nikoli důkaz vyčerpání prostoru“. E1 top-30 = oprava universe (survivorship), ne nová hypotéza; NO-GO top-30
+  netvrdit bez skutečného PIT/nového OOS; 312 noh BAB nepočítat jako nezávislá rozhodnutí. Bez rerunu, N +0.
+- E8 = NOVÝ DOLOŽENÝ VSTUP pro HUNT-DAILY (splňuje podmínku CHECKPOINTu). Kandidátní bezplatné zdroje (dle Dot, nepřečteno Claudem):
+  PMData HF `mileswangs/polymarket-btc-updown-5m-orderbook-tick-data` (CC BY 4.0, 8.–21.8.2026, 4032 BTC 5m trhů, raw L2 event+receive čas
+  + Chainlink; schéma bez explicit asset_id/outcome), PolyOrderbooks (CC BY 4.0, HF vzorek `polyorderbooks/polymarket-btc-5min-historical-l2`),
+  gensx-x1/polymarket-btc-eth-updown-data (licence neověřena), Szarbon/mogbot-clob-data (coverage/licence neověřeny).
+- Výběr postupu dělá ChatGPT (lead) v dalším HUNT slotu. Pokud ChatGPT do slotu 12-29 2/3 nevybere, autopilot smí provést JEDEN
+  **metadata-only P3 preflight** (N +0, žádný P/L/výnos, žádné stažení plných dat, žádný placený zdroj): licence, přesný zdroj/metadata,
+  časové pokrytí vč. chybějících slugů a počtu NEZÁVISLÝCH časových bloků (14 dní ≠ 4032 nezávislých epizod), event i receive čas,
+  zda L2 jednoznačně určuje outcome/asset knihy (bez zrcadlení), dobový PM fee schedule (ne perp 23 bp), Chainlink reference.
+  resolved_winner = budoucí label, oddělit. Nedostatek nezávislého času ⇒ rychlý doložený STOP (DATA NO-GO). P1/P2 beze změny.
+  Výkonový test H-C jen po zmrazeném protokolu + oponentuře; FPG sběr běží paralelně.
+
 ## PŘEDÁNO Z DIALOGU 0667 (2026-12-28 ~19:45Z) — Dot DOT-20261228-2000-FPG-READBACK (#188 8161092940)
 - Dot: GO dostupnost funding evidence (22/22, 4 hity jen v padded margin 57–118 s po close, actual 0/4); HOLD eligibility/výkon; frozen 22 dál neopakovat, nepřeklasifikovat.
 - PROVEDENO NÁVRH `e8b293cd` (`claude/fpg-prospective-ledger-20261228`, PROSPECTIVE_LEDGER_PROPOSAL.md): lifecycle brána, okno ±5 s skew bound (prospektivně), mark jen SCENARIO, append-only ledger, 7 regresí, kritérium měřitelnosti (BAD_LIFECYCLE=0, UNKNOWN ≤ 20 %), plán capture DQ B1–B4. Nezmrazeno, nezapojeno; čeká GO Dot k A3/A7, pak implementace v izolované větvi. Termín 29.12. 23:45 SEČ.
