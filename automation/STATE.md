@@ -108,7 +108,9 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   `reports/capture-telemetry-proposal-20261229.md` + fake-clock model `research/capture_telemetry/slot_sim.py` (7 testů lokálně),
   větev `research/capture-telemetry-proposal-20261229` `6f7bd5e1`, draft **PR #196**. Syntetika: Semaphore(8)×60 = 8 vln, rozpočet
   ≈ 8,75 s/vlnu; vzorec 0672 (rank 41–60) slučitelný s frontou i se zdrojem ⇒ rozhodne jen per-attempt log B3 + permutace (SCHVÁLENO).
-  Nezapojeno, žádná změna bota/triggeru/prahů/DB/Renderu, bez P/L backfillu, N +0. Otázky Q-B3a/Q-B4a/Q-162a k oponentuře.
+  Nezapojeno, žádná změna bota/triggeru/prahů/DB/Renderu, bez P/L backfillu, N +0. **Dot PR196-R1 (8197369410): GO návrh B3/#162 +
+  syntetika, HOLD B4 jako klasifikátor a integrace; 2 MAJOR opraveny r2 `5ab98ee5`** (bez early return, příčiny QUEUE_WAIT/SERVICE_LATENCY/
+  SOURCE_ABSENT, deadline z E, #162 xf_net_x1 dle exit_fill+pnl; 8 testů). Permutace jen synteticky; zbývá oponentura ChatGPT.
 - **Běh #319:** DEFI_LIQUIDATION_OVERHANG_1D = DATA GATE UNVERIFIED (HOLD), D7 reprezentativnosti; Dot 0677 GO archivace, parkováno.
 - **Běh #318:** forward 4h k 12-28: 11 dní / 66 bloků, hrubě −10,37 bp/blok, čistý ×1 −17,04 %.
 - **MAGMA #195:** vede dialogová úloha; vlastník `a0deb912` podmíněné SCHVÁLENO nasazení PAPER skeneru po GO Dot k `a81e7aba` — autopilot nenasazuje.
