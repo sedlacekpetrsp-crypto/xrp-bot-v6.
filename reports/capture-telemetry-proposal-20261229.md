@@ -107,7 +107,7 @@ testy a kapacitním rozpočtem bez změny pořadí, pokusů, exit policy“. Pro
 
 **Kapacitní rozpočet** (`capacity_budget()`, odhad 900 B/řádek JSON): 0 HTTP požadavků navíc, 0 Binance weight navíc (zapisuje jen už
 přijaté odpovědi). 60 symbolů × 288 oken: 1 noha 17 280 řádků ≈ 15,6 MB/den; V3+V4 zvlášť 34 560 ≈ 31 MB/den (≈ 0,93 GB/30 d);
-s retry ×2 ≈ 62 MB/den. ⇒ **NE do produkční Postgres** (hranice varování DB 70 %): sdílený capture V3/V4 logovat jednou, retence ≤ 7 dní
+s retry ×2 ≈ 62 MB/den. ⇒ **NE do produkční Postgres** (`xrp-bot-db` má disk 1 GB, ověřeno Render 12-29 23:06Z; hranice varování 70 %): sdílený capture V3/V4 logovat jednou, retence ≤ 7 dní
 nebo souhrn per okno; úložiště a retence = součást případného SCHVÁLENO. #162: ≈ 12 polí `diag.*` na CLOSE, zanedbatelné.
 
 **Stav:** návrh + testy, NEZAPOJENO. Zapojení do V3/V4 = oponentura ChatGPT + řádek SCHVÁLENO vlastníka (s volbou úložiště/retence).
