@@ -56,3 +56,32 @@ V4 vůbec měřitelný — ne zda je ziskový.
 - Q-B3a Dot: stačí `check_ms − source_close_ms > ENTRY_WINDOW` jako rozlišení late vs source, nebo požadovat i HTTP Date?
 - Q-B4a ChatGPT: je permutace na oddělené PAPER instanci přijatelná, nebo jen read-only (a)?
 - Q-162a: má `xf_*` počítat poplatky ×1, nebo čistě cenový pohyb (méně předpokladů)?
+
+## R2 po Dot DOT-20261229-2030-PR196-R1 (#196 kom. 8197369410) — přijato, NAHRAZUJE B3 (deadline), B4 (klasifikace) a #162 (náklady) výše
+Dot: GO izolovaný návrh B3/#162 + syntetická demonstrace; HOLD B4 jako klasifikátor příčiny a jakákoli integrace. Oba MAJOR platí
+(ověřeno: protipříklad S00 70 s přepočten, `okx_rows` `spot_led_forward.py:269–277` zahazuje confirm≠'1', `pnl`/`exit_fill` :306–315).
+
+**B4 model (opraveno, `slot_sim.py` r2, 8 testů lokálně):** žádný early return při čisté baseline — report vykazuje všechna okna
+vč. nul (`missing_base`, min/max přes permutace, `share_perm_changed`). Příčiny oddělené, kombinace jako vlastní štítek:
+`QUEUE_WAIT` (pozdě jen kvůli čekání na permit), `SERVICE_LATENCY` (pozdě i s nulovým čekáním), `SOURCE_ABSENT` (bar chybí / není
+final), např. `QUEUE_WAIT+SOURCE_ABSENT`; < 10 událostí ⇒ `INCONCLUSIVE`, > 1 štítek ⇒ `MIXED`. Protipříklad Dot: baseline 0/60,
+S00 na posledním slotu request 26 s / příjem 96 s ⇒ `QUEUE_WAIT` (dřív NONE). Symbol s RTT 80 s a přítomným barem ⇒
+`SERVICE_LATENCY` se shodou se symbolem 1,0 (dřív chybně SOURCE). Příčiny zná jen model, protože je sám konstruuje — **model je
+názorný, ne klasifikátor reálných dat ani důkaz kapacity; korelace 0672 zůstává nevysvětlená.**
+
+**B3 měření (opraveno, Q-B3a):** deadline jen z **expected window E** (`E + ENTRY_WINDOW`) vůči first-receive/check času, nikdy
+`check − source_close` (chybí-li právě bar E, poslední dostupný E−300 s dá falešné LATE). Pro každou nohu a OBA požadované bary
+(E−600, E−300) zvlášť: přítomnost ve zdroji, finalita (OKX raw `confirm`, ne `end < now`), source/actual receive obou nohou.
+Dále: skutečný dispatch za globálním gate, monotonic wait, explicitní E vs close vypočtený `closed_pair` (pozdní signál nepřipsat
+do starého window), V3/V4 sdílený capture počítat jednou, idempotentní klíč pokusu s run/instance identitou a restartem,
+oddělený čítač ztracených/chybějících log eventů (nikdy neblokuje obchod). HTTP Date jen kontrola hodin, ne první dostupnost baru.
+
+**#162 (opraveno, Q-162a):** dvě oddělené hodnoty — `gross_move_bps` a `xf_net_x1_bps` = ex-funding po poplatcích a skluzu ×1
+přesně jako existující `exit_fill` + `pnl` (dosažitelný bid/ask s ADVERSE, oba poplatky, `10000*pnl/(entry*qty)`); arm diagnostika
+jen z `xf_net_x1_bps`. Žádný mid, žádný dvojí spread/fee; quote s `q.at > filled_at`, kontrolou hloubky/stáří a nezávislou identitou
+quote (ne znovu tentýž tick). `ticks_total`/`missing_time_ms` počítat PŘED gate na chybějící cenu/hloubku (pozice bez validní ceny
+nemizí ze jmenovatele); coverage od startu diagnostiky; sticky `funding_ok` oddělit od aktuálního pozorování. `xf_r2_would_arm`
+≠ provedený counterfactual exit, `xf_r3_fade_seen` ≠ nový potvrzený signál. Srovnání po skutečných nákladech HOLD.
+
+**Další krok (beze změny rozsahu):** permutace jen synteticky; oddělená PAPER evidence až po výslovném SCHVÁLENO s kapacitním
+rozpočtem, jinak žádný běh. Současné pořadí, pokusy, exit policy, DB/Render a polling beze změny. N +0, žádný P/L.
