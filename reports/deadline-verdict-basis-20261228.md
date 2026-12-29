@@ -47,8 +47,12 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
 3. **Forward 4h prototyp XS_SEASONALITY (PR #131):** sběr dat, ne kandidát (G0 NO-GO); k 12-26 9 dní, čistý ×1 −14,8 %, hrubě −11,8 bp/blok.
 4. Nové HUNT-DAILY kandidáty 12-29…12-31 (max 3/den) — realisticky jen krok 0, výkon před termínem nepravděpodobný.
    **Běh #316 (12-29, desk `reports/hunt-desk-20261229.md`):** 8 standardních literárních mechanismů (BAB, pozornost, sentiment,
-   VRP, emise stablecoinů, ETF toky, hashrate, binární opce PM) — všech 8 už v registru vyhodnoceno ⇒ 0/8; s deskem 12-28 (0/10)
-   **18 mechanismů, 0 otevřených**. Další HUNT-DAILY do termínu jen s novým doloženým vstupem.
+   VRP, emise stablecoinů, ETF toky, hashrate, binární opce PM) = **7 známých rodin (již vyhodnocených) + 1 data-blocked** (E8 H-C
+   neotevřeno; dřívější PM-UPDOWN INVALID_RUN byl jiný mechanismus). S deskem 12-28 (0/10) 18 desk položek, ale D9 a E4 jsou táž
+   rodina VRP ⇒ ne 18 nezávislých mechanismů. **0 k otevření při dnešním podkladu, nikoli důkaz vyčerpání prostoru** (Dot 0671).
+   E1 top-30 = oprava universe, ne nová hypotéza. Další HUNT-DAILY do termínu jen s novým doloženým vstupem.
+   **Běh #317 (12-29 2/3, `reports/e8-pm-preflight-20261229.md`):** E8 metadata-only P3 preflight — PMData (14 dní 8.–21.8.2026)
+   **DATA NO-GO** (C3 nezávislé bloky 14 dní / 336 h ≪ 300/75; C5 bez identity knihy Up/Down); ostatní 3 zdroje UNKNOWN. N +0.
 
 ## E. Strukturální závěr (pro návrh verdiktu)
 - Denní průřezové signály z bezplatných OHLCV/flow dat — rozlišit dvě skupiny (náklad závisí na skutečném obratu):

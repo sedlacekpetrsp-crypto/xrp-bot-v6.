@@ -103,23 +103,24 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-29 ~03:25 UTC = 04:25 SEČ, běh #316 — HUNT-DAILY 12-29 1/3 desk nasycení 0/8; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
-- **Běh #316 (hlavní stopa = HUNT-DAILY 12-29 1/3):** desk `reports/hunt-desk-20261229.md`: 8 standardních literárních mechanismů
-  (BAB, pozornost, sentiment, VRP, emise stablecoinů, ETF toky, hashrate, PM binární opce/H-C) — 7 už v registru vyhodnoceno, H-C P2+P3
-  ⇒ 0/8; s deskem 12-28 **18 mechanismů / 0 otevřených**. Podklad oddíl D4 doplněn, `check_deadline_basis.py` MATCH.
-- **HUNT-DAILY 12-29 (1/3):** další pokus 12-29…12-31 **jen s novým doloženým vstupem** (nový bezplatný PIT zdroj, podnět vlastníka,
-  ChatGPT/Dot) — opakovaný desk bez vstupu nepřináší informaci. Bez vstupu: běh = provozní minimum + forward 4h bump + podklad.
-- **Běh #315:** kalendář V4 (`pilot_start` 2026-12-27 00:00Z ⇒ F → 2027-02-07 00:00Z). **#314:** oddíl H útlum U0/U1/U2. **#313:** MATCH.
-- **Poučení (trvá):** preflight délky historie **i frekvence** události; rodiny momentum/breakout/abnormal volume/mezitržní prémie
-  /loterie/reziduální reverze dál nelovit; při P/L purge na hranici dev/holdout; chybějící den = UNKNOWN.
+## CHECKPOINT (přepisuje se; stav k 2026-12-29 ~08:30 UTC = 09:30 SEČ, běh #317 — HUNT-DAILY 12-29 2/3 E8 preflight; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #317 (hlavní stopa = HUNT-DAILY 12-29 2/3):** E8 H-C metadata-only P3 preflight `reports/e8-pm-preflight-20261229.md`
+  (ChatGPT postup nevybral). PMData 8.–21.8.2026 = 14 dní ⇒ **DATA NO-GO** (C3: 14 d / 336 h ≪ 300/75, 5m trhy nejsou nezávislé
+  epizody; C5: L2 bez asset_id/outcome). Fakta jen z doložení Dot (#103 8173071567) — síť HF z této session blokována, čtení
+  přes Actions zastavil bezpečnostní režim session (neobcházet; jiný kanál = ChatGPT/Dot s webem). Ostatní 3 zdroje UNKNOWN;
+  otevřít jen s doloženým souvislým L2 ≥ ≈ 12 měsíců + identita knihy + licence. Podklad D4 opraven dle 0671, MATCH.
+- **HUNT-DAILY 12-29 (2/3):** slot 3/3 jen s novým doloženým vstupem; bez vstupu běh = provozní minimum + podklad.
+- **Běh #316:** desk 12-29 0/8 (7 známých rodin + 1 data-blocked). **#315:** kalendář V4 (F → 2027-02-07 00:00Z).
+- **Poučení (trvá):** preflight délky historie **i frekvence** události; u tick/5m dat počítat nezávislé ČASOVÉ bloky, ne trhy;
+  rodiny momentum/breakout/abnormal volume/mezitržní prémie/loterie/reziduální reverze dál nelovit; chybějící den = UNKNOWN.
 - **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02. D7 FUNDING_SETTLEMENT jen s pokynem vlastníka; D8 nedoloženo.
-- **Další krok:** forward 4h bump ≥ 08:00Z (zip 12-28; poslední den k 12-27); pak HUNT jen s novým vstupem, jinak podklad.
-  Verdikt a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N). Kandidát, který projde, PAPER bez čekání na pátek.
+- **Další krok:** ověřit výsledek forward 4h (bump `48c8b08a`, zip 12-28; když summary ukáže last_day 12-27, bumpnout znovu);
+  verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
 - **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO — povinná v kroku 1 každého XS kandidáta.
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
-- **#188 FUNDING / FPG collector:** vede dialogová úloha; FPG-L1r2 `6c39913f`, okno 21:00Z–15:50Z, rozhodnutí 12-29 23:45 SEČ.
-- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` beze změny; 0 error logů 23:00Z–03:04Z, DB available. Nezvyšuje N.
-- (2) **Forward 4h (PR #131):** k 12-27 10 dní, hrubě −11,68 bp/blok (t −1,45), čistý ×1 −16,27 %; další bump 12-29 ≥ 08:00Z (zip 12-28).
+- **#188 FUNDING / FPG collector:** vede dialogová úloha; FPG-L1r2 `6c39913f`, okno 21:00Z–15:50Z, A/B po 16:30Z, rozhodnutí 12-29 23:45 SEČ.
+- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` beze změny; 0 error logů 03:00Z–07:04Z, DB available. Nezvyšuje N.
+- (2) **Forward 4h (PR #131):** k 12-27 10 dní, hrubě −11,68 bp/blok (t −1,45), čistý ×1 −16,27 %; bump 12-29 `48c8b08a`.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
 ## PŘEDÁNO Z DIALOGU 0671 (2026-12-29 ~03:50Z) — Dot DOT-20261229-0430-HUNT-E1-E8 (#125 8173065911, #103 8173071567, review `a8eb187c`)

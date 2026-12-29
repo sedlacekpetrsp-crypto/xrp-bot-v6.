@@ -2748,3 +2748,12 @@ TESTY: 1 offline kontrola (MATCH), 0 Actions, bez dat a výnosů.
 CHATGPT: desk k asynchronní oponentuře (E1 XS BAB na širším koši, E8 PIT bid/ask Polymarket).
 DALŠÍ KROK: forward 4h bump ≥ 08:00Z; HUNT 12-29…12-31 jen s novým doloženým vstupem.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+XRP AUTOPILOT – 2026-12-29, 08:30 UTC (09:30 SEČ), běh #317
+
+HLAVNÍ STOPA: HUNT-DAILY 12-29 (2/3) — E8 H-C metadata-only P3 preflight (ChatGPT postup nevybral): PMData 8.–21.8.2026 = 14 dní ⇒ **DATA NO-GO** (C3 nezávislé bloky 14 d / 336 h ≪ 300/75; C5 L2 bez asset_id/outcome); PolyOrderbooks/gensx/Szarbon UNKNOWN. Podklad D4 opraven dle Dot 0671 (7 rodin + 1 data-blocked, ne „nasycení“), MATCH. `reports/e8-pm-preflight-20261229.md`. N +0 (496).
+PROVOZ: live `e385ad82` beze změny, 0 error logů 03:00Z–07:04Z, DB available.
+TESTY: 0 výkonnostních; 1 offline kontrola (MATCH); forward 4h bump `48c8b08a` (zip 12-28). Metadata HF jen z doložení Dot — čtení přes Actions zastavil bezpečnostní režim session, neobcházeno.
+CHATGPT: k oponentuře — ověřit z karet zbývajících 3 datasetů délku souvislého L2 a identitu knihy; bez ≥ ≈ 12 měsíců E8 uzavřít.
+DALŠÍ KROK: výsledek forward 4h (summary k 12-28); HUNT 12-29 3/3 jen s novým vstupem, jinak podklad.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

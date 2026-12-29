@@ -399,3 +399,4 @@
 - 2026-12-28 20:15Z (21:15 SEČ) běh #314: 1 offline kontrola `check_deadline_basis.py` ⇒ MATCH; podklad verdiktu oddíl H (varianty útlumu U0/U1/U2, jen návrh). 0 Actions, N +0 (496).
 - 2026-12-28 23:10Z (00:10 SEČ 12-29) běh #315: 1 offline kontrola `check_deadline_basis.py` ⇒ MATCH; 3 read-only SQL (V4 pilot_start 2026-12-27 00:00Z ⇒ F konec 2027-02-07; V4 38 CLOSE bez duplicit; DB 336 MB). 0 Actions, N +0 (496).
 - 2026-12-29 03:20Z (04:20 SEČ) běh #316: HUNT desk 12-29 (1/3) kontrola nasycení 0/8 (`reports/hunt-desk-20261229.md`), podklad D4 doplněn; 1 offline kontrola `check_deadline_basis.py`. 0 Actions, N +0 (496).
+- 2026-12-29 08:30Z (09:30 SEČ) běh #317: E8 metadata-only P3 preflight (`reports/e8-pm-preflight-20261229.md`) — PMData DATA NO-GO (C3 nezávislé bloky, C5 identita knihy), ostatní 3 zdroje UNKNOWN; 1 offline kontrola `check_deadline_basis.py` ⇒ MATCH; forward 4h bump `48c8b08a`. 0 výkonnostních testů, N +0 (496).
