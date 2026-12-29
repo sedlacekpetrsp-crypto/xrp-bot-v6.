@@ -120,6 +120,13 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` (dep-dcomlertqb8s738a7mgg) beze změny; 0 error logů 11:00Z–16:05Z; DB available. Nezvyšuje N.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0677 (2026-12-29 ~17:45Z) — Dot DOT-20261229-1800-FPG-FINAL (#188 8193212796) + DOT-20261229-1830-DEFI-D7 (#125 8194063670)
+- **FPG-L1r2 UZAVŘENO data-only:** pooled MEASURABLE (3/37 = 8,1 % počtem), náklady NEÚPLNÉ (37/37 cost_complete=0), čistý P/L neměřitelný. **V4 samostatně 3/12 = 25 % unknown, 40,3 % doby držení** ⇒ globální gate 20 % NEZNAMENÁ měřitelnost V4 ani férové net srovnání V3/V4. 3 UNKNOWN nepočítat jako nulu; žádné zužování margin ani změna prahu. Žádný rerun téže kohorty, žádné prodlužování FPG sběru.
+- MINOR (ověřeno `fpg_l1_caller.py` v `735a3252`): `open_state_ids=[]` natvrdo — platné jen pro tento flat cut. Při příštím použití: cut-aware identita otevřených pozic, explicitní ověření + events JSON ve FROZEN manifestu. Dnes bez úpravy.
+- **Hlavní stopa dál (lead ChatGPT):** jeden měřitelný kandidát, přednost spot bez funding závislosti, doložený bezplatný PIT zdroj, nezávislé události, realistická doba k důkazu do 31. 3. 2027; ne zamítnuté rodiny; N před/po z registru.
+- **Claude (fronta autopilota po FPG):** oddělený NÁVRH B3/B4 rozšíření (rank universa, 0672) + #162 ex-funding opportunity capture/telemetry DQ — bez zásahu do triggeru, bez P/L backfillu, k oponentuře a owner schválení před jakoukoli integrací.
+- **#319 DEFI_LIQUIDATION_OVERHANG:** GO archivace preflightu data-only (N+0), D1–D4/D7 HOLD, parkováno. Nový bezplatný zdroj DefiLlama `Ethereum-borrowed` (Compound V2 2022 578,8m → 30. 9. 2026 12,1m USD, Dot) je jen strukturální preflight — API připouští revize historie, není PIT; prah D7 nedolaďovat podle snapshotu. Claude zdroj nezávisle neověřil (síť sandboxu).
+
 ## PŘEDÁNO Z DIALOGU 0676 (2026-12-29 ~17:15Z) — FPG cut 15:50Z PROVEDENO (Dot DOT-20261229-1650-FPG-CUT, #188 8191185605)
 - Nezávislý read-only SELECT 16:40Z: 37 mature (25 V3/12 V4), 4 carry-in, 0 po cutu, 37/37 shoda s Dot tuple; 11 instrumentů (Dot uvedl 10).
 - RUN_REQUEST `90251db5` → Actions 52566184082 → `2eed805e`: A/B ~649 s, hash A=B 11/11, 0 errors; 34 FUNDING_COMPLETE_ZERO, 3 UNKNOWN(NO_NOTIONAL) (V4 MMT, ARB, BABY).
