@@ -23,6 +23,14 @@ Dot #195 R2 fixes (Claude, PAPER):
    the window is PARTIAL with stop_reason. Each kline GET is bounded by the window deadline.
 6. Digests are sha256 of canonical PARSED JSON (raw bytes are not kept by spot_get); tick and
    compact bars carry the inputs needed to recompute filters (closeTime, quoteVolume).
+
+Dot #195 R3 capacity gate (Claude, PAPER):
+7. Fail-closed request-weight admission before every window: one /api/v3/ping (weight 1) through
+   the shared SPOT_GATE/cooldown reads X-MBX-USED-WEIGHT-1M of this IP. The window runs only if
+   used + WINDOW_WEIGHT (80 all-ticker + 2 per kline GET) <= USED_CAP, a fixed conservative cap
+   far below the exchange limit, so V3/V4 keep the rest. Missing/invalid header, transport error
+   or 418/429 -> the window is skipped (persisted as SKIPPED_CAPACITY with reason), never waited
+   for. Active V3 capture is NOT detected directly; the cap is the only reservation.
 """
 import asyncio
 import hashlib
@@ -44,6 +52,9 @@ MIN_COVERAGE = 0.9          # comparable / previous universe; below -> PARTIAL (
 BAN_PERSIST_TIMEOUT = 3.
 SHUTDOWN_PERSIST_TIMEOUT = 8.
 SAFETY_MS = 5_000           # outer bound beyond STOP; per-request deadlines end at STOP
+WINDOW_WEIGHT = 80 + 2 * LIMIT   # ticker/24hr without symbol + klines(limit<=100) per candidate
+USED_CAP = int(os.getenv("MAGMA_USED_WEIGHT_CAP", "1000"))  # conservative; spot limit is higher
+PROBE_TIMEOUT = 5.
 NOTES = dict(eligibility="symbolStatus_not_requested",
              recency="closeTime_is_rolling_interval_end_not_last_trade",
              execution="lastPrice_is_not_a_fill",
@@ -150,6 +161,45 @@ async def guarded_get(client, path, params, url):
             except Exception:
                 pass  # ban stays in memory; worker error/shutdown path persists again
         raise
+
+
+async def capacity(client, url=None):
+    """(admitted, used_or_None, reason). Fail-closed: anything unverifiable -> not admitted."""
+    from market_data import market, retry_seconds
+    try:
+        async with feed.SPOT_GATE.lock:
+            if market.blocked["binance"] > time.time():
+                return False, None, "cooldown"
+            await asyncio.sleep(max(0., feed.SPOT_GATE.next - time.monotonic()))
+            feed.SPOT_GATE.next = time.monotonic() + feed.SPOT_SPACING
+            feed.SPOT_GATE.requests += 1
+        r = await client.get(feed.SPOT + "/api/v3/ping", timeout=PROBE_TIMEOUT)
+        if r.status_code in (418, 429):
+            market.blocked["binance"] = max(market.blocked["binance"], time.time() + retry_seconds(
+                r, 3600 if r.status_code == 418 else 60))
+            if url:
+                try:
+                    await asyncio.wait_for(asyncio.shield(v3.persist_spot_cooldown(url)), BAN_PERSIST_TIMEOUT)
+                except Exception:
+                    pass
+            return False, None, f"http_{r.status_code}"
+        if r.status_code != 200:
+            return False, None, f"http_{r.status_code}"
+        used = int(r.headers.get("x-mbx-used-weight-1m", ""))
+    except (ValueError, TypeError):
+        return False, None, "weight_header_missing"
+    except (httpx.HTTPError, OSError) as exc:
+        return False, None, type(exc).__name__
+    if used < 0:
+        return False, None, "weight_header_invalid"
+    if used + WINDOW_WEIGHT > USED_CAP:
+        return False, used, "capacity_low"
+    return True, used, None
+
+
+def save_skipped(url, end, used, reason):
+    _insert(url, end, dict(end=end, status="SKIPPED_CAPACITY", reason=reason, used_weight_1m=used,
+                           cap=USED_CAP, window_weight=WINDOW_WEIGHT, recorded=millis(), candidates={}))
 
 
 def _compact_bars(bars, end):
@@ -266,7 +316,7 @@ async def persist_ban(url, timeout=SHUTDOWN_PERSIST_TIMEOUT):
 
 async def worker(url, state):
     previous = {}
-    counts = dict(windows=0, saved=0, unknown_saved=0, unsaved=0)
+    counts = dict(windows=0, saved=0, skipped=0, unknown_saved=0, unsaved=0)
     state.update(counts=counts)
     try:
         while True:
@@ -284,6 +334,16 @@ async def worker(url, state):
                 if not frozen:
                     raise ValueError("no baseline")
                 async with httpx.AsyncClient() as client:
+                    admitted, used, why = await capacity(client, url)
+                    if not admitted:
+                        await asyncio.to_thread(save_skipped, url, end, used, why)
+                        counts["skipped"] += 1
+                        previous = {}   # chronology chain broken; next window is WARMUP
+                        state.clear()
+                        state.update(status="SKIPPED_CAPACITY", end=end, error=why,
+                                     used_weight_1m=used, counts=counts)
+                        await asyncio.sleep(max(0, end + STEP - millis()) / 1000)
+                        continue
                     # Per-request deadlines live inside observe(); this outer bound is only a
                     # safety net and is deliberately later, so partial evidence is not dropped.
                     result = await asyncio.wait_for(observe(client, end, previous, frozen, url),

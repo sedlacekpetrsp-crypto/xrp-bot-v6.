@@ -297,3 +297,67 @@ class R2Fixes(unittest.IsolatedAsyncioTestCase):
         unknown.assert_not_called()
         self.assertEqual(state["status"], "PARTIAL")
         self.assertGreaterEqual(ban.await_count, 1)
+
+
+class R3Capacity(unittest.IsolatedAsyncioTestCase):
+    """Dot DOT-20261229-2100-PR195-R3: fail-closed request-weight admission before a window."""
+    def setUp(self):
+        from market_data import market
+        self.market = market
+        self.saved_block = market.blocked["binance"]
+        market.blocked["binance"] = 0
+
+    def tearDown(self):
+        self.market.blocked["binance"] = self.saved_block
+
+    def client(self, status=200, headers=None, exc=None):
+        import httpx
+        async def get(url, timeout):
+            self.assertTrue(url.endswith("/api/v3/ping"))
+            if exc:
+                raise exc
+            return httpx.Response(status, headers=headers or {}, request=httpx.Request("GET", url))
+        return SimpleNamespace(get=AsyncMock(side_effect=get))
+
+    async def test_admits_only_below_cap(self):
+        ok = await m.capacity(self.client(headers={"x-mbx-used-weight-1m": str(m.USED_CAP - m.WINDOW_WEIGHT)}))
+        self.assertEqual(ok, (True, m.USED_CAP - m.WINDOW_WEIGHT, None))
+        low = await m.capacity(self.client(headers={"x-mbx-used-weight-1m": str(m.USED_CAP - m.WINDOW_WEIGHT + 1)}))
+        self.assertEqual(low[0], False)
+        self.assertEqual(low[2], "capacity_low")
+        self.assertEqual(m.WINDOW_WEIGHT, 104)
+
+    async def test_fail_closed(self):
+        import httpx
+        for client, why in ((self.client(), "weight_header_missing"),
+                            (self.client(headers={"x-mbx-used-weight-1m": "x"}), "weight_header_missing"),
+                            (self.client(headers={"x-mbx-used-weight-1m": "-1"}), "weight_header_invalid"),
+                            (self.client(status=503), "http_503"),
+                            (self.client(exc=httpx.ConnectError("x")), "ConnectError")):
+            self.assertEqual(await m.capacity(client), (False, None, why))
+
+    async def test_429_sets_and_persists_ban_and_cooldown_sends_nothing(self):
+        with patch.object(m.v3, "persist_spot_cooldown", new=AsyncMock()) as persist:
+            r = await m.capacity(self.client(status=429, headers={"Retry-After": "120"}), "db")
+        self.assertEqual(r, (False, None, "http_429"))
+        self.assertGreater(self.market.blocked["binance"], time.time() + 100)
+        persist.assert_awaited_once()
+        c = self.client(headers={"x-mbx-used-weight-1m": "1"})
+        self.assertEqual(await m.capacity(c), (False, None, "cooldown"))
+        c.get.assert_not_awaited()
+
+    async def test_worker_skips_window_without_binance_data_request(self):
+        state, saved = {}, []
+        def skipped(url, end, used, why):
+            saved.append((used, why))
+            raise asyncio.CancelledError   # stop the loop after the first window
+        with patch.object(m.v3, "sync_spot_cooldown", new=AsyncMock()), patch.object(
+                m.v3, "read_state", return_value=dict(universe=["AUSDT"])), patch.object(
+                m, "capacity", new=AsyncMock(return_value=(False, 990, "capacity_low"))), patch.object(
+                m, "save_skipped", side_effect=skipped), patch.object(
+                m, "observe", new=AsyncMock()) as observe, patch.object(
+                m, "persist_ban", new=AsyncMock()), patch.object(m.asyncio, "sleep", new=AsyncMock()):
+            with self.assertRaises(asyncio.CancelledError):
+                await m.worker("db", state)
+        self.assertEqual(saved, [(990, "capacity_low")])
+        observe.assert_not_awaited()
