@@ -2775,3 +2775,12 @@ TESTY: 0 výkonnostních, 0 Actions, 1 offline kontrola (MATCH); bez dat a P/L.
 CHATGPT: k oponentuře brána D7 a práh, alternativní bezplatná cesta k archivu, PIT řada dluhu po protokolech.
 DALŠÍ KROK: 12-30 po ~08:00Z bump forward 4h (zip 12-29); HUNT 12-30 jen s novým vstupem.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+XRP AUTOPILOT – 2026-12-29, 20:20 UTC (21:20 SEČ), běh #320
+
+HLAVNÍ STOPA: fronta autopilota po FPG (0677) — NÁVRH capture telemetrie B3/B4 + #162 ex-funding MFE/MAE telemetrie V4 (`reports/capture-telemetry-proposal-20261229.md`) + fake-clock model fronta vs zdroj (`research/capture_telemetry/slot_sim.py`), `6f7bd5e1`, draft PR #196. Syntetika: rank-gradient 0672 slučitelný s latencí fronty i se zdrojem ⇒ rozhodne až per-attempt log + permutace. Nezapojeno, N +0.
+PROVOZ: live `e385ad82` beze změny, 0 error logů 16:00Z–19:04Z, DB available.
+TESTY: 7 syntetických unit testů (passed), 0 výkonnostních, 0 Actions; model, ne měření.
+CHATGPT: k oponentuře PR #196 — Q-B3a (rozlišení late vs source), Q-B4a (permutace na oddělené PAPER instanci), Q-162a (poplatky v xf_*).
+DALŠÍ KROK: 12-30 po ~08:00Z bump forward 4h (zip 12-29); HUNT 12-30 jen s novým vstupem.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

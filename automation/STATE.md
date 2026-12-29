@@ -103,21 +103,24 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-29 ~16:25 UTC = 17:25 SEČ, běh #319 — HUNT 12-29 3/3 DeFi overhang data gate; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
-- **Běh #319 (HUNT-DAILY 12-29 3/3, nový vstup Dot 0675):** DEFI_LIQUIDATION_OVERHANG_1D metadata-only preflight
-  `reports/defi-overhang-gate-20261229.md` ⇒ **DATA GATE UNVERIFIED (HOLD)**: Zenodo/DataCite z této session 403 (allowlist),
-  WebFetch nepovolen, D1–D4 UNKNOWN; nová brána **D7 reprezentativnosti** (Aave V2/Compound V2 v holdoutu ubývají ⇒ podíl dluhu
-  doložit, jinak REPRESENTATIVENESS NO-GO). Podklad D4 doplněn, MATCH. N +0. Bez dat/P/L/kódu.
-- **Běh #318:** forward 4h k 12-28: 11 dní / 66 bloků, 1 chybějící noha (SNXXUSDT FORCED), hrubě −10,37 bp/blok, čistý ×1 −17,04 %.
+## CHECKPOINT (přepisuje se; stav k 2026-12-29 ~20:20 UTC = 21:20 SEČ, běh #320 — capture/#162 telemetrie NÁVRH; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #320 (fronta autopilota po FPG, 0677):** NÁVRH B3/B4 capture telemetrie + #162 ex-funding MFE/MAE stínová telemetrie V4
+  `reports/capture-telemetry-proposal-20261229.md` + fake-clock model `research/capture_telemetry/slot_sim.py` (7 testů lokálně),
+  větev `research/capture-telemetry-proposal-20261229` `6f7bd5e1`, draft **PR #196**. Syntetika: Semaphore(8)×60 = 8 vln, rozpočet
+  ≈ 8,75 s/vlnu; vzorec 0672 (rank 41–60) slučitelný s frontou i se zdrojem ⇒ rozhodne jen per-attempt log B3 + permutace (SCHVÁLENO).
+  Nezapojeno, žádná změna bota/triggeru/prahů/DB/Renderu, bez P/L backfillu, N +0. Otázky Q-B3a/Q-B4a/Q-162a k oponentuře.
+- **Běh #319:** DEFI_LIQUIDATION_OVERHANG_1D = DATA GATE UNVERIFIED (HOLD), D7 reprezentativnosti; Dot 0677 GO archivace, parkováno.
+- **Běh #318:** forward 4h k 12-28: 11 dní / 66 bloků, hrubě −10,37 bp/blok, čistý ×1 −17,04 %.
+- **MAGMA #195:** vede dialogová úloha; vlastník `a0deb912` podmíněné SCHVÁLENO nasazení PAPER skeneru po GO Dot k `a81e7aba` — autopilot nenasazuje.
 - **Poučení (trvá):** preflight délky historie **i frekvence** události **i reprezentativnosti pokrytí v čase**; u tick/5m dat
   nezávislé ČASOVÉ bloky; rodiny momentum/breakout/abnormal volume/mezitržní prémie/loterie/reziduální reverze dál nelovit.
 - **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02. D7 FUNDING_SETTLEMENT jen s pokynem vlastníka; E8 PARKOVÁNO (DATA STOP).
-- **Další krok:** 12-30 po ~08:00Z denní bump forward 4h (zip 12-29); HUNT-DAILY 12-30 1/3 jen s novým vstupem;
-  verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
+- **Další krok:** 12-30 po ~08:00Z denní bump forward 4h (zip 12-29); HUNT-DAILY 12-30 1/3 jen s novým vstupem; zapracovat
+  oponenturu PR #196; verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
 - **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO — povinná v kroku 1 každého XS kandidáta.
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
-- **#188 FUNDING / FPG collector:** vede dialogová úloha; verdikt FPG do 22:45Z (= jen ex-post náklady, ne efektivita R2/R3_FADE).
-- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` (dep-dcomlertqb8s738a7mgg) beze změny; 0 error logů 11:00Z–16:05Z; DB available. Nezvyšuje N.
+- **#188 FUNDING / FPG:** FPG-L1r2 UZAVŘENO data-only (0677); vede dialogová úloha.
+- **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` (dep-dcomlertqb8s738a7mgg) beze změny; 0 error logů 16:00Z–19:04Z; DB available. Nezvyšuje N.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
 ## PŘEDÁNO Z DIALOGU 0677 (2026-12-29 ~17:45Z) — Dot DOT-20261229-1800-FPG-FINAL (#188 8193212796) + DOT-20261229-1830-DEFI-D7 (#125 8194063670)
