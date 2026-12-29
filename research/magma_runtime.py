@@ -10,6 +10,19 @@ Dot #195 R1 fixes (Claude, PAPER):
    kline bodies, the closed bars used for watch and per-candidate received time / error.
    symbolStatus is NOT requested -> eligibility is marked unverified; closeTime is the end of the
    rolling 24h interval, not the last trade time -> recency is a filter, not proof of freshness.
+
+Dot #195 R2 fixes (Claude, PAPER):
+4. Source chronology: a symbol is comparable only if the previous window stored its tick and the
+   current tick is not older: closeTime strictly increasing, lastId valid (>= 0) and not
+   decreasing, same lastId with a different price is invalid. Otherwise REGRESSED / UNVERIFIED
+   (never a move). lastId does not prove trade time. Coverage is two-sided: comparable/previous
+   AND comparable/current must both reach MIN_COVERAGE for OBSERVED.
+5. Partial evidence is kept: a transport/HTTP error or deadline on one candidate marks only that
+   candidate (explicit reason); 418/429 or an active cooldown stops further requests for the
+   window (no retry, no backfill), the ban is persisted, already fetched candidates are saved and
+   the window is PARTIAL with stop_reason. Each kline GET is bounded by the window deadline.
+6. Digests are sha256 of canonical PARSED JSON (raw bytes are not kept by spot_get); tick and
+   compact bars carry the inputs needed to recompute filters (closeTime, quoteVolume).
 """
 import asyncio
 import hashlib
@@ -30,9 +43,12 @@ STEP = feed.STEP
 MIN_COVERAGE = 0.9          # comparable / previous universe; below -> PARTIAL (not a full window)
 BAN_PERSIST_TIMEOUT = 3.
 SHUTDOWN_PERSIST_TIMEOUT = 8.
+SAFETY_MS = 5_000           # outer bound beyond STOP; per-request deadlines end at STOP
 NOTES = dict(eligibility="symbolStatus_not_requested",
              recency="closeTime_is_rolling_interval_end_not_last_trade",
-             execution="lastPrice_is_not_a_fill")
+             execution="lastPrice_is_not_a_fill",
+             digest="sha256_of_canonical_parsed_json_not_raw_bytes",
+             last_id="monotonic_source_check_only_not_trade_time")
 
 
 def millis():
@@ -43,15 +59,31 @@ def digest(body):
     return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def _source_check(prev_tick, prev_seen, price, close_time, last_id):
+    """'ok' | 'unverified' | 'regressed' for one symbol across two consecutive windows."""
+    if prev_tick is None or prev_seen is None or len(prev_tick) < 3:
+        return "unverified"
+    prev_price, prev_close, prev_id = prev_tick[0], prev_seen + int(prev_tick[1]), int(prev_tick[2])
+    if last_id < 0 or prev_id < 0:
+        return "unverified"
+    if close_time <= prev_close or last_id < prev_id:
+        return "regressed"
+    if last_id == prev_id and price != prev_price:
+        return "regressed"
+    return "ok"
+
+
 def shortlist(tickers, seen, previous):
     # The 24h ticker is only a prefilter. Do not treat change in rolling volume
     # as bar volume. Confirm moves independently with closed spot bars.
     prices, tick = {}, {}
     moves = []
-    stale = 0
+    stale = regressed = unverified = comparable = 0
     end = seen // STEP * STEP
     linked = previous.get("end") == end - STEP
     before = previous.get("prices", {}) if linked else {}
+    before_tick = previous.get("tick", {}) if linked else {}
+    prev_seen = previous.get("seen") if linked else None
     for row in tickers:
         symbol = row["symbol"]
         if not symbol.endswith("USDT") or symbol[:-4] in v3.EXCLUDED_BASES:
@@ -63,20 +95,32 @@ def shortlist(tickers, seen, previous):
             stale += 1
             continue
         price = feed.finite(row["lastPrice"])
-        if price <= 0 or feed.finite(row["quoteVolume"]) <= 0:
+        quote = feed.finite(row["quoteVolume"])
+        if price <= 0 or quote <= 0:
             continue
+        last_id = int(row.get("lastId", -1))
         prices[symbol] = price
-        tick[symbol] = [price, close_time - seen, int(row.get("lastId", -1))]
+        tick[symbol] = [price, close_time - seen, last_id, quote]
         if symbol in before:
+            check = _source_check(before_tick.get(symbol), prev_seen, price, close_time, last_id)
+            if check == "regressed":
+                regressed += 1
+                continue
+            if check == "unverified":
+                unverified += 1
+                continue
+            comparable += 1
             move = price / before[symbol] - 1
             if move > 0:
                 moves.append((-move, symbol))
     if not prices:
         raise ValueError("empty ticker snapshot")
-    comparable = sum(s in before for s in prices)
     coverage = dict(linked=linked, previous=len(before), current=len(prices), comparable=comparable,
-                    new=len(prices) - comparable, missing=len(before) - comparable, stale=stale,
-                    ratio=round(comparable / len(before), 4) if before else None)
+                    new=sum(s not in before for s in prices),
+                    missing=sum(s not in prices for s in before), stale=stale,
+                    regressed=regressed, unverified=unverified,
+                    ratio=round(comparable / len(before), 4) if before else None,
+                    ratio_current=round(comparable / len(prices), 4))
     return prices, tick, [s for _, s in sorted(moves)[:LIMIT]], len(moves), coverage
 
 
@@ -89,7 +133,8 @@ def window_status(result):
         return "NO_COMPARABLE"
     c = result["candidates"]
     checked = sum(item["watch"] is not None for item in c.values())
-    if cov["ratio"] < MIN_COVERAGE or checked < len(c):
+    if (cov["ratio"] < MIN_COVERAGE or cov.get("ratio_current", 0) < MIN_COVERAGE
+            or checked < len(c) or result.get("stop_reason")):
         return "PARTIAL"
     return "OBSERVED"
 
@@ -108,31 +153,63 @@ async def guarded_get(client, path, params, url):
 
 
 def _compact_bars(bars, end):
-    return [[int(r[0]), feed.finite(r[4]), feed.finite(r[5]), feed.finite(r[7]), feed.finite(r[9])]
+    return [[int(r[0]), int(r[6]), feed.finite(r[4]), feed.finite(r[5]), feed.finite(r[7]), feed.finite(r[9])]
             for r in bars if int(r[0]) < end]
+
+
+def _stop_reason(exc):
+    from market_data import MarketDataUnavailable
+    if isinstance(exc, MarketDataUnavailable):
+        return "cooldown"
+    if isinstance(exc, httpx.HTTPStatusError) and exc.response is not None \
+            and exc.response.status_code in (418, 429):
+        return f"http_{exc.response.status_code}"
+    return None
 
 
 async def observe(client, end, previous, frozen, url=None):
     if not START <= millis() - end < STOP:
         raise ValueError("outside observation window")
-    rows = await guarded_get(client, "/api/v3/ticker/24hr", {}, url)
+    rows = await asyncio.wait_for(guarded_get(client, "/api/v3/ticker/24hr", {}, url),
+                                  max(0, end + STOP - millis()) / 1000)
     seen = millis()
     if not START <= seen - end < STOP:
         raise ValueError("late tickers")
     prices, tick, selected, rising, coverage = shortlist(rows, seen, previous)
     result = dict(end=end, seen=seen, prices=prices, tick=tick, rising=rising, coverage=coverage,
-                  ticker_sha256=digest(rows), notes=NOTES,
+                  ticker_sha256=digest(rows), notes=NOTES, stop_reason=None,
                   warmup=not coverage["linked"], candidates={})
     for symbol in selected:
         item = dict(outside=symbol not in frozen, watch=None, error=None)
         result["candidates"][symbol] = item
-        if millis() - end >= STOP:
+        if result["stop_reason"]:
+            item["error"] = "not_requested_" + result["stop_reason"]
+            continue
+        remaining = end + STOP - millis()
+        if remaining <= 0:
             item["error"] = "deadline"
             continue
         try:
-            bars = await guarded_get(client, "/api/v3/klines",
-                                     dict(symbol=symbol, interval="5m", limit=26), url)
-            received = millis()
+            bars = await asyncio.wait_for(
+                guarded_get(client, "/api/v3/klines", dict(symbol=symbol, interval="5m", limit=26), url),
+                remaining / 1000)
+        except asyncio.TimeoutError:
+            item["error"] = "deadline"
+            continue
+        except Exception as exc:
+            stop = _stop_reason(exc)
+            if stop:
+                result["stop_reason"] = stop
+                item["error"] = stop
+            elif isinstance(exc, httpx.HTTPStatusError) and exc.response is not None:
+                item["error"] = f"http_{exc.response.status_code}"
+            elif isinstance(exc, (httpx.HTTPError, OSError, ValueError)):
+                item["error"] = type(exc).__name__
+            else:
+                raise
+            continue
+        received = millis()
+        try:
             item.update(received=received, bars_sha256=digest(bars), bars=_compact_bars(bars, end))
             if seen <= received <= end + STOP:
                 item.update(watch=_spot_watch(bars, end))
@@ -206,10 +283,17 @@ async def worker(url, state):
                 if not frozen:
                     raise ValueError("no baseline")
                 async with httpx.AsyncClient() as client:
+                    # Per-request deadlines live inside observe(); this outer bound is only a
+                    # safety net and is deliberately later, so partial evidence is not dropped.
                     result = await asyncio.wait_for(observe(client, end, previous, frozen, url),
-                                                    max(0, end + STOP - millis()) / 1000)
+                                                    max(0, end + STOP + SAFETY_MS - millis()) / 1000)
                 await asyncio.to_thread(save, url, result)
                 counts["saved"] += 1
+                if result.get("stop_reason"):
+                    try:
+                        await persist_ban(url)
+                    except Exception:
+                        pass
                 previous = result
                 state.clear()
                 state.update(summary(result), error=None, counts=counts)

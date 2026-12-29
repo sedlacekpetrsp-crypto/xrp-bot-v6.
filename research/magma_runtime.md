@@ -43,3 +43,19 @@ Historii neodstraňovat. Žádná další služba ani změna tarifu.
    pro nezávislý přepočet watch, `error`. `notes`: symbolStatus nevyžádán (eligibilita
    neověřena), closeTime = konec rolling intervalu, nikoli poslední obchod; lastPrice není plnění.
    Objem cca 1,5× původní payload (bez duplicitní mapy prices).
+
+## Opravy po Dot R2 (DOT-20261229-1948-PR195-R2), Claude
+4. Chronologie zdroje: symbol je srovnatelný jen s uloženým tickem předchozího okna a když
+   closeTime roste ostře, lastId ≥ 0 neklesá a stejné lastId nemá jinou cenu. Jinak
+   `regressed` / `unverified` (nikdy pohyb). lastId neprokazuje čas obchodu. Pokrytí oboustranné:
+   `ratio` (k předchozímu) i `ratio_current` (k aktuálnímu) ≥ 0,9, jinak PARTIAL.
+5. Částečné důkazy se neztrácí: transport/HTTP chyba nebo deadline u jednoho kandidáta označí jen
+   jeho (`http_500`, `deadline`, …); 418/429 nebo aktivní cooldown zastaví další GET v okně
+   (`stop_reason`, zbytek `not_requested_*`, bez retry/backfillu), ban se persistuje a okno se uloží
+   jako PARTIAL. Každý klines GET má deadline okna; vnější wait_for je jen pojistka (+5 s).
+6. Digest = sha256 kanonického parsovaného JSON (spot_get surové bajty nedrží) — označeno v `notes`.
+   `tick` = [lastPrice, closeTime − seen, lastId, quoteVolume]; kompaktní bar
+   [open, closeTime, close, vol, quoteVol, takerBuy].
+Otevřené pro pilot (není kód R3): doložit rezervu request-weight a bezpečný limit; skener nesmí
+soutěžit s V3 — sdílí SPOT_GATE a cooldown, ale skutečnou rezervu z hlaviček X-MBX-USED-WEIGHT
+spot_get nevrací.

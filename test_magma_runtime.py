@@ -14,8 +14,11 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.end = 100 * m.STEP
         self.now = self.end + m.START
         self.rows = [dict(symbol=f"X{i}USDT", closeTime=self.now-1,
-                          quoteVolume=2000, lastPrice=100+i/10) for i in range(20)]
-        self.prev = dict(end=self.end-m.STEP, prices={r["symbol"]: 100 for r in self.rows})
+                          quoteVolume=2000, lastPrice=100+i/10, lastId=1000+i) for i in range(20)]
+        prev_seen = self.end - m.STEP + m.START
+        self.prev = dict(end=self.end-m.STEP, seen=prev_seen,
+                         prices={r["symbol"]: 100 for r in self.rows},
+                         tick={r["symbol"]: [100, -1, 500+i, 2000] for i, r in enumerate(self.rows)})
         self.bars = [[t, 0, 0, 0, 100, 10, t+m.STEP-1, 1000, 0, 7]
                      for t in range(self.end-25*m.STEP, self.end, m.STEP)]
         self.bars[-1][4] = 101
@@ -88,7 +91,8 @@ class R1Fixes(unittest.IsolatedAsyncioTestCase):
             return await m.observe(None, self.end, prev, set(), url)
 
     async def test_disjoint_snapshot_is_no_comparable_not_observed(self):
-        prev = dict(end=self.end - m.STEP, prices={"AUSDT": 100})
+        prev = dict(end=self.end - m.STEP, seen=self.prev["seen"], prices={"AUSDT": 100},
+                    tick={"AUSDT": [100, -1, 1, 5]})
         r = await self.run_observe(prev, rows=[dict(symbol="BUSDT", closeTime=self.now - 1,
                                                     quoteVolume=5, lastPrice=120, lastId=1)])
         self.assertEqual(r["status"], "NO_COMPARABLE")
@@ -104,7 +108,7 @@ class R1Fixes(unittest.IsolatedAsyncioTestCase):
     async def test_full_window_observed_with_provenance(self):
         r = await self.run_observe(self.prev)
         self.assertEqual(r["status"], "OBSERVED")
-        self.assertEqual(r["tick"]["X3USDT"], [100.3, -1, 1003])
+        self.assertEqual(r["tick"]["X3USDT"], [100.3, -1, 1003, 2000])
         self.assertEqual(len(r["ticker_sha256"]), 64)
         c = r["candidates"]["X19USDT"]
         self.assertEqual(len(c["bars"]), 25)
@@ -155,3 +159,141 @@ class R1Fixes(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(asyncio.CancelledError):
                 await m.worker("db", {})
         persist.assert_awaited_once_with("db")
+
+
+class R2Fixes(unittest.IsolatedAsyncioTestCase):
+    """Dot DOT-20261229-1948-PR195-R2: source chronology, two-sided coverage, partial evidence."""
+    def setUp(self):
+        base = Runtime(); base.setUp()
+        self.end, self.now, self.rows, self.prev, self.bars = base.end, base.now, base.rows, base.prev, base.bars
+
+    def test_previous_subset_is_not_observed(self):
+        # Dot repro: prev 10, current same 10 + 90 new -> comparable 10, ratio 1, but 10 % of current.
+        prev = dict(self.prev, prices={f"X{i}USDT": 100 for i in range(10)})
+        rows = self.rows[:10] + [dict(symbol=f"N{i}USDT", closeTime=self.now - 1, quoteVolume=5,
+                                      lastPrice=1, lastId=1) for i in range(90)]
+        _, _, _, _, cov = m.shortlist(rows, self.now, prev)
+        self.assertEqual((cov["comparable"], cov["ratio"], cov["ratio_current"], cov["new"]), (10, 1.0, 0.1, 90))
+        self.assertEqual(m.window_status(dict(coverage=cov, candidates={})), "PARTIAL")
+
+    def test_older_source_is_regressed_not_a_move(self):
+        # Dot repro: prev closeTime E-STEP+34999 / lastId 200; current closeTime E-STEP / lastId 190.
+        prev_seen = self.end - m.STEP + 35_000
+        prev = dict(end=self.end - m.STEP, seen=prev_seen, prices={"AUSDT": 100},
+                    tick={"AUSDT": [100, -1, 200, 5]})
+        rows = [dict(symbol="AUSDT", closeTime=self.end - m.STEP, quoteVolume=5, lastPrice=110, lastId=190)]
+        _, _, chosen, rising, cov = m.shortlist(rows, self.end + 35_000, prev)
+        self.assertEqual((chosen, rising, cov["comparable"], cov["regressed"]), ([], 0, 0, 1))
+        # newer closeTime but lastId going back is also a regression
+        rows[0].update(closeTime=self.end + 34_999)
+        self.assertEqual(m.shortlist(rows, self.end + 35_000, prev)[4]["regressed"], 1)
+        # same lastId with a different price is an invalid source
+        rows[0].update(lastId=200)
+        self.assertEqual(m.shortlist(rows, self.end + 35_000, prev)[4]["regressed"], 1)
+        # same lastId, same price: valid, zero move
+        rows[0].update(lastPrice=100)
+        cov = m.shortlist(rows, self.end + 35_000, prev)[4]
+        self.assertEqual((cov["comparable"], cov["regressed"]), (1, 0))
+
+    def test_missing_metadata_is_unverified(self):
+        prev = dict(self.prev, tick={})
+        cov = m.shortlist(self.rows, self.now, prev)[4]
+        self.assertEqual((cov["comparable"], cov["unverified"]), (0, 20))
+        rows = [dict(r, lastId=-1) for r in self.rows]
+        self.assertEqual(m.shortlist(rows, self.now, self.prev)[4]["unverified"], 20)
+
+    async def _run(self, fail):
+        import httpx
+        calls = []
+        async def get(client, path, params):
+            calls.append(params.get("symbol"))
+            if path == "/api/v3/ticker/24hr":
+                return self.rows
+            if len(calls) == 3:
+                return await fail()
+            return self.bars
+        with patch.object(m, "millis", return_value=self.now), patch.object(
+                m.feed, "spot_get", side_effect=get), patch.object(
+                m.v3, "persist_spot_cooldown", new=AsyncMock()) as persist:
+            r = await m.observe(None, self.end, self.prev, set(), "db")
+        return r, calls, persist
+
+    async def test_http_500_on_second_candidate_keeps_first(self):
+        import httpx
+        async def fail():
+            req = httpx.Request("GET", "https://x")
+            raise httpx.HTTPStatusError("500", request=req, response=httpx.Response(500, request=req))
+        r, calls, persist = await self._run(fail)
+        c = list(r["candidates"].values())
+        self.assertIsNotNone(c[0]["watch"])
+        self.assertEqual(c[1]["error"], "http_500")
+        self.assertEqual(len(calls), 13)              # no retry / extra GET
+        self.assertIsNone(r["stop_reason"])
+        self.assertEqual(r["status"], "PARTIAL")
+        persist.assert_not_awaited()
+
+    async def test_timeout_on_second_candidate_keeps_first(self):
+        async def fail():
+            raise asyncio.TimeoutError
+        r, calls, _ = await self._run(fail)
+        c = list(r["candidates"].values())
+        self.assertIsNotNone(c[0]["watch"])
+        self.assertEqual(c[1]["error"], "deadline")
+        self.assertEqual(len(calls), 13)
+        self.assertEqual(r["status"], "PARTIAL")
+
+    async def test_transport_error_keeps_first(self):
+        import httpx
+        async def fail():
+            raise httpx.ConnectError("x")
+        r, _, _ = await self._run(fail)
+        c = list(r["candidates"].values())
+        self.assertIsNotNone(c[0]["watch"])
+        self.assertEqual(c[1]["error"], "ConnectError")
+
+    async def test_429_stops_window_keeps_first_and_persists(self):
+        import httpx
+        async def fail():
+            req = httpx.Request("GET", "https://x")
+            raise httpx.HTTPStatusError("429", request=req, response=httpx.Response(429, request=req))
+        r, calls, persist = await self._run(fail)
+        c = list(r["candidates"].values())
+        self.assertIsNotNone(c[0]["watch"])
+        self.assertEqual(c[1]["error"], "http_429")
+        self.assertTrue(all(x["error"] == "not_requested_http_429" for x in c[2:]))
+        self.assertEqual(len(calls), 3)               # global stop: no further GET
+        self.assertEqual((r["stop_reason"], r["status"]), ("http_429", "PARTIAL"))
+        persist.assert_awaited_once_with("db")
+        json.dumps(m.persisted(r), allow_nan=False)
+
+    async def test_cooldown_stops_window(self):
+        from market_data import MarketDataUnavailable
+        async def fail():
+            raise MarketDataUnavailable("binance cooldown")
+        r, calls, _ = await self._run(fail)
+        self.assertEqual((r["stop_reason"], len(calls)), ("cooldown", 3))
+
+    async def test_worker_saves_partial_and_keeps_chain(self):
+        state = {}
+        saved = []
+        partial = dict(end=self.end, seen=self.now, prices={}, tick={}, rising=0, stop_reason="http_429",
+                       coverage=dict(linked=True, comparable=1, ratio=1, ratio_current=1), candidates={},
+                       status="PARTIAL")
+        n = []
+        async def sleep(sec):
+            n.append(sec)
+            if len(n) > 2:
+                raise asyncio.CancelledError
+        with patch.object(m.v3, "sync_spot_cooldown", new=AsyncMock()), \
+                patch.object(m.v3, "read_state", return_value=dict(universe=["X1USDT"])), \
+                patch.object(m, "observe", new=AsyncMock(return_value=partial)), \
+                patch.object(m, "save", side_effect=lambda u, r: saved.append(r)), \
+                patch.object(m, "save_unknown") as unknown, \
+                patch.object(m, "persist_ban", new=AsyncMock()) as ban, \
+                patch.object(m.asyncio, "sleep", side_effect=sleep):
+            with self.assertRaises(asyncio.CancelledError):
+                await m.worker("db", state)
+        self.assertEqual(saved, [partial])
+        unknown.assert_not_called()
+        self.assertEqual(state["status"], "PARTIAL")
+        self.assertGreaterEqual(ban.await_count, 1)
