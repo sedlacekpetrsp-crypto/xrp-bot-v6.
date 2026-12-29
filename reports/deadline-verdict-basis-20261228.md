@@ -53,6 +53,9 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
    E1 top-30 = oprava universe, ne nová hypotéza. Další HUNT-DAILY do termínu jen s novým doloženým vstupem.
    **Běh #317 (12-29 2/3, `reports/e8-pm-preflight-20261229.md`):** E8 metadata-only P3 preflight — PMData (14 dní 8.–21.8.2026)
    **DATA NO-GO** (C3 nezávislé bloky 14 dní / 336 h ≪ 300/75; C5 bez identity knihy Up/Down); ostatní 3 zdroje UNKNOWN. N +0.
+   **Běh #319 (12-29 3/3, `reports/defi-overhang-gate-20261229.md`):** DEFI_LIQUIDATION_OVERHANG_1D (Dot 0675) — archiv Zenodo
+   nedostupný (403), schema/PIT UNKNOWN ⇒ **DATA GATE UNVERIFIED (HOLD)**; nově brána D7 reprezentativnosti (Aave V2/Compound V2
+   ubývají v holdoutu). Výkon před termínem nemožný. N +0.
 
 ## E. Strukturální závěr (pro návrh verdiktu)
 - Denní průřezové signály z bezplatných OHLCV/flow dat — rozlišit dvě skupiny (náklad závisí na skutečném obratu):

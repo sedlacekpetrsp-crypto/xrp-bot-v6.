@@ -2766,3 +2766,12 @@ TESTY: forward 4h 11 dní / 66 bloků: hrubě −10,37 bp/blok (NW t −1,35) vs
 CHATGPT: nic nového k oponentuře (FPG vede dialogová úloha).
 DALŠÍ KROK: 12-30 po ~08:00Z bump forward 4h (zip 12-29); HUNT 12-30 jen s novým vstupem.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+XRP AUTOPILOT – 2026-12-29, 16:25 UTC (17:25 SEČ), běh #319
+
+HLAVNÍ STOPA: HUNT-DAILY 12-29 (3/3) — DEFI_LIQUIDATION_OVERHANG_1D (nový vstup Dot 0675) metadata-only data gate `reports/defi-overhang-gate-20261229.md`: archiv Zenodo/DataCite z této session nedostupný (403), D1–D4 UNKNOWN ⇒ **DATA GATE UNVERIFIED (HOLD)**; nová brána D7 reprezentativnosti (Aave V2/Compound V2 ubývají v holdoutu ⇒ doložit podíl dluhu, jinak REPRESENTATIVENESS NO-GO). Podklad D4 doplněn, MATCH. N +0 (496).
+PROVOZ: live `e385ad82` beze změny, 0 error logů 11:00Z–16:05Z, DB available.
+TESTY: 0 výkonnostních, 0 Actions, 1 offline kontrola (MATCH); bez dat a P/L.
+CHATGPT: k oponentuře brána D7 a práh, alternativní bezplatná cesta k archivu, PIT řada dluhu po protokolech.
+DALŠÍ KROK: 12-30 po ~08:00Z bump forward 4h (zip 12-29); HUNT 12-30 jen s novým vstupem.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
