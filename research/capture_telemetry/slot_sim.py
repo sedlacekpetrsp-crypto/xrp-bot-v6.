@@ -83,6 +83,10 @@ def attribution(universe: list[str], m: Model, n_perm: int = 200, seed: int = 0,
     - missing rate by slot tercile; per-symbol concordance with baseline;
     - cause counts (combinations kept as their own label);
     - INCONCLUSIVE when fewer than `min_events` missing attempts in total; MIXED when >1 label.
+
+    Dot PR196-R2 MINOR: counts summed over permutations of ONE artificial window are simulated multiplicity
+    (the same absent symbol counted n_perm+1 times), NOT N_eff and NOT independent market events;
+    `min_events` is an illustration threshold of this toy model, never a statistical gate for real data.
     """
     rng = random.Random(seed)
     n = len(universe)

@@ -85,3 +85,30 @@ nemizí ze jmenovatele); coverage od startu diagnostiky; sticky `funding_ok` odd
 
 **Další krok (beze změny rozsahu):** permutace jen synteticky; oddělená PAPER evidence až po výslovném SCHVÁLENO s kapacitním
 rozpočtem, jinak žádný běh. Současné pořadí, pokusy, exit policy, DB/Render a polling beze změny. N +0, žádný P/L.
+
+## R3 — nejmenší ohraničený návrh B3/#162 (autopilot běh #321, po Dot DOT-20261229-2100-PR196-R2, #196 8198238596)
+Dot R2: GO uzavření syntetiky B4 + návrhu B3/#162, HOLD runtime integrace; další krok = „nejmenší ohraničený návrh B3/#162 s fake-clock
+testy a kapacitním rozpočtem bez změny pořadí, pokusů, exit policy“. Provedeno jako **čisté, nezapojené moduly** (žádný import do bota,
+žádná síť, žádné volání `time.*` uvnitř — všechny časy předává volající):
+- `research/capture_telemetry/b3_log.py` — `make_record()` jeden řádek na pokus s idempotentním klíčem
+  `(instance, run_id, leg, E, symbol, attempt_no)`; deadline **jen z E** (`first_receive > E + 75 s` ⇒ `LATE_WINDOW`); pro každou nohu
+  a OBA bary (E−600 s, E−300 s) přítomnost + finalita (OKX přesně `confirm=='1'`/`'0'`, jinak `UNKNOWN`; Binance `end==t+STEP−1`);
+  kombinace důvodů zachovány (`LATE_WINDOW+SOURCE_ABSENT:spot`). `AttemptLog` append-only, duplicitní klíč zahozen a počítán (první
+  `received_at` se nepřepisuje), selhání zápisu → `lost_events`, nikdy výjimka do ticku. Důvod pokusu je **popis**, ne příčina korelace 0672.
+- `research/capture_telemetry/xf_tracker.py` — #162 stínový tracker: `xf_net_x1_bps` přesně dle `exit_fill`+`pnl` @ `e385ad82`
+  (konstanty zrcadleny, ověřeno testem), `gross_mfe_bps` bez poplatků; brány `q.at > filled_at`, stáří ≤ 25 s, hloubka, jiná identita
+  quote; `ticks_total`/`missing_time_ms` počítány PŘED branou; sticky gap (`first_gap_ms`) oddělen od aktuálního `funding_ok`;
+  výstup jen `diag.*` (CLOSE), `xf_r2_would_arm_ms` ≠ counterfactual exit. Frozen `mfe_bps`/`mae_bps`/`exit_policy` se nečtou ani nemění.
+- `test_capture_b3_xf.py` — 9 fake-clock testů (deadline na hraně ±1 ms; chybějící bar E ≠ LATE; confirm/malformed/duplikát → UNKNOWN;
+  idempotence + ztráta zápisu; shoda s nákladovým modelem; aktualizace přes sticky gap; jmenovatel před branou; brány fill/stáří/hloubka;
+  missing time). Spolu se `slot_sim` 17 passed lokálně (Python, bez sítě); exact CI neověřeno.
+- MINOR R2 zapracován do docstringu `attribution()`: součty přes permutace jednoho okna = simulovaná multiplicita, ne N_eff; `min_events`
+  není statistická brána reálných dat.
+
+**Kapacitní rozpočet** (`capacity_budget()`, odhad 900 B/řádek JSON): 0 HTTP požadavků navíc, 0 Binance weight navíc (zapisuje jen už
+přijaté odpovědi). 60 symbolů × 288 oken: 1 noha 17 280 řádků ≈ 15,6 MB/den; V3+V4 zvlášť 34 560 ≈ 31 MB/den (≈ 0,93 GB/30 d);
+s retry ×2 ≈ 62 MB/den. ⇒ **NE do produkční Postgres** (hranice varování DB 70 %): sdílený capture V3/V4 logovat jednou, retence ≤ 7 dní
+nebo souhrn per okno; úložiště a retence = součást případného SCHVÁLENO. #162: ≈ 12 polí `diag.*` na CLOSE, zanedbatelné.
+
+**Stav:** návrh + testy, NEZAPOJENO. Zapojení do V3/V4 = oponentura ChatGPT + řádek SCHVÁLENO vlastníka (s volbou úložiště/retence).
+Pořadí, pokusy, retry, prahy, exit policy, DB/Render beze změny. N +0 (496), žádný P/L.
