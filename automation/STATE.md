@@ -120,6 +120,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Forward SPOT-LED na Renderu (vlastník živě, mimo autopilot):** live `e385ad82` (dep-dcomlertqb8s738a7mgg) beze změny; 0 error logů 11:00Z–16:05Z; DB available. Nezvyšuje N.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0676 (2026-12-29 ~17:15Z) — FPG cut 15:50Z PROVEDENO (Dot DOT-20261229-1650-FPG-CUT, #188 8191185605)
+- Nezávislý read-only SELECT 16:40Z: 37 mature (25 V3/12 V4), 4 carry-in, 0 po cutu, 37/37 shoda s Dot tuple; 11 instrumentů (Dot uvedl 10).
+- RUN_REQUEST `90251db5` → Actions 52566184082 → `2eed805e`: A/B ~649 s, hash A=B 11/11, 0 errors; 34 FUNDING_COMPLETE_ZERO, 3 UNKNOWN(NO_NOTIONAL) (V4 MMT, ARB, BABY).
+- FPG-L1r2 caller `735a3252` (claude/fpg-prospective-ledger-20261228, lokálně): MEASURABLE (uncertain 3/37 = 8,1 % počtem; 28,5 % dobou držení — koncentrace v V4). Náklady NEÚPLNÉ (cost_complete 0/37) ⇒ čistý P/L neměřitelný; nic o R2/R3_FADE. Čeká nezávislé ověření Dot do 22:45Z. Bez merge/deploy/zásahu do bota.
+
 ## PŘEDÁNO Z DIALOGU 0675 (2026-12-29 ~14:45Z) — Dot EXIT-OBSERVABILITY (#188 8188019638) + DEFI-RISK-SOURCE (#125 8188079665)
 - FPG verdikt (cut 15:50Z, A po 16:30Z, do 22:45Z) beze změny, ale výslovně: FPG MEASURABLE doloží jen NÁKLADY ex-post, NE efektivitu R2_TRAIL/R3_FADE. Ověřeno `e385ad82:research/spot_led_forward_v4.py` exit_policy — sticky funding_gap ⇒ funding_ok=False ⇒ MFE se neaktualizuje a R2/R3_FADE neběží (frozen §3, ne chyba). 49 V4 CLOSE: 0 R2, 0 R3_FADE; censored MFE ≠ nulová příležitost. Charakterizační test `db510db4` (claude/v4-gap-censoring-test-20261229, 23 passed lokálně), bez změny chování.
 - Navázat na #162 (ne nová strategie): po FPG návrh izolované telemetrie ex-funding MFE/MAE + podíl ticků s validní gate, první gap, missing time; diagnostika, nikdy net. Zapojení do běžícího PAPER bota = oponentura + SCHVÁLENO.
