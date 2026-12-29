@@ -1,0 +1,1 @@
+{"fetch_id": "A-ARB-USDT-SWAP-82db556ae05a", "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=ARB-USDT-SWAP&limit=100", "retrieved_at_ms": 1798562457421, "server_date": "Tue, 29 Dec 2026 16:40:57 GMT", "server_date_ms": 1798562457000, "http_status": 200, "sha256": "c2889b7ba32cd33c6598a2a2b13a1ca4a9969a553c16f8490510eddcddf4e10d", "bytes": 19516}
