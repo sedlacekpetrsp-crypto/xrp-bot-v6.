@@ -19,7 +19,7 @@ jednotlivý 5m trh (Dot: „14 dní ≠ 4032 nezávislých epizod“ — trhy uv
 |---|---|---|
 | C1 licence | PASS | CC BY 4.0 (Dot, karta) |
 | C2 pokrytí | 2026-08-08 … 2026-08-21 = **14 dní**, 4032 trhů, 3990 se známým výsledkem, **42 label UNKNOWN** | Dot, karta |
-| C3 nezávislé bloky | **FAIL** | dny: 14 → ≈ 10,5 / 3,5 (potřeba 300 / 75); i hodinové bloky: 336 → 252 / 84 (vývoj < 300). Projít by šlo jen při počítání každého 5m trhu jako nezávislého (3024 / 1008), což Dot výslovně odmítl. Na denní bráně by bylo potřeba ≈ 375 dní souvislého L2. |
+| C3 nezávislé bloky | **FAIL** | dny: 14 → ≈ 10,5 / 3,5 (potřeba 300 / 75); i hodinové bloky: 336 → 252 / 84 (vývoj < 300). Projít by šlo jen při počítání každého 5m trhu jako nezávislého (3024 / 1008), což Dot výslovně odmítl. Na denní bráně by bylo potřeba ≥ 400 dní souvislého L2 (300/0,75; oprava dle Dot 8178134682 — původně chybně 375) a ani to samo nezaručuje N_eff. |
 | C4 event + receive čas | PASS (dle karty) | raw L2 event i receive čas |
 | C5 identita knihy | **FAIL** | schéma L2 bez explicitního `asset_id`/outcome ⇒ nelze jednoznačně přiřadit knihu Up/Down; zrcadlení zakázáno |
 | C6 dobový PM fee schedule | UNKNOWN | v kartě nedoloženo |
@@ -31,7 +31,7 @@ jednotlivý 5m trh (Dot: „14 dní ≠ 4032 nezávislých epizod“ — trhy uv
 - PolyOrderbooks `polyorderbooks/polymarket-btc-5min-historical-l2` — na HF jen **vzorek**; rozsah plné historie a její cena neověřeny
   (placený zdroj je zakázán).
 - `gensx-x1/polymarket-btc-eth-updown-data` — licence neověřena; `Szarbon/mogbot-clob-data` — pokrytí/licence neověřeny.
-- Otevřít je má smysl jen s doloženým souvislým L2 **≥ ≈ 12 měsíců** s identitou knihy a licencí — jinak C3 padne stejně.
+- Otevřít je má smysl jen s doloženým souvislým L2 **≥ 400 dní (≈ 13 měsíců; nutná, ne postačující podmínka — oprava 2026-12-29 dle Dot 8178134682)** s identitou knihy a licencí — jinak C3 padne stejně.
 
 ## Závěr
 E8 H-C zůstává **data-blocked** (jako před preflightem, nyní s doloženým důvodem u hlavního zdroje). P1/P2 beze změny (H-C P2 už FAIL).

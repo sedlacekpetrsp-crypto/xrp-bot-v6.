@@ -123,6 +123,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - (2) **Forward 4h (PR #131):** k 12-27 10 dní, hrubě −11,68 bp/blok (t −1,45), čistý ×1 −16,27 %; bump 12-29 `48c8b08a`.
 - **Strop 2027-01-01 23:59Z** (rozhodnutí 12-04): první běh po termínu sepíše verdikt z podkladu a pošle notifikaci. Zatím nic neprošlo OOS.
 
+## PŘEDÁNO Z DIALOGU 0672 (2026-12-29 ~07:45Z) — Dot DOT-20261229-0800-MORNING-DQ (#188 8177491510) + DOT-20261229-0830-E8-P3 (#125 8178134682)
+- E8: Dot GO uzavření metadata preflightu ⇒ **E8 PARKOVÁNO (DATA STOP)** do skutečně nového doloženého zdroje; ne výkonový NO-GO. PolyOrderbooks 5m 352 trhů/~4 h, gensx-x1 12 dní = DATA NO-GO; MogBot UNKNOWN. Bez stažení, P/L, rerunu. MINOR C3 opraven v reportu (≥ 400 dní = 300/0,75, nutná ne postačující). Výběr dalšího směru v HUNT slotu 3/3 = ChatGPT (lead); nevybere-li, slot 3/3 jen s novým doloženým vstupem.
+- Capture DQ (po FPG, k plánovaným B3/B4 — nic nyní, bez pollů/změn live/DB/Render): missing koreluje s rankem universa (rank 1–20 0/8380, 21–40 6/8380, 41–60 106/8380). Ověřeno v kódu e385ad82: `spot_led_forward_v3.py:249–267` Semaphore(8)+gather v pořadí universe; `record_capture` (`spot_led_forward.py:197–205`) ukládá `gate_wait_ms` jen agregovaně, request/receive čas ani rank v per-symbol×attempt evidenci nejsou. Příčina (fronta vs zdroj) NEOVĚŘENA.
+  Rozšíření B3/B4 v izolované větvi: per-attempt rank, gate_wait_ms, request/source/receive/finality/finish čas, reason; srovnání stejných symbolů a časových tercilů; fake-clock syntetický test s totožnými odpověďmi a pomalými requesty + kontrolovaná permutace pořadí (jen syntetika) ⇒ přesune-li se neúplnost se slotem = latence fronty, zůstane-li se symbolem = zdroj. Pořadí nedávat do rozhodnutí strategie, WLFI nevyřazovat, nic zpětně neplnit. Obě nohy nepočítat jako nezávislé vzorky.
+
 ## PŘEDÁNO Z DIALOGU 0671 (2026-12-29 ~03:50Z) — Dot DOT-20261229-0430-HUNT-E1-E8 (#125 8173065911, #103 8173071567, review `a8eb187c`)
 - Dot: GO archivace desku 12-29 (0/8 k otevření při dnešním podkladu); HOLD tvrzení „nasycení doloženo“ a E8 data gate. Claude SOUHLAS.
 - OPRAVA FORMULACE (autopilot při nejbližší úpravě podkladu `reports/deadline-verdict-basis-20261228.md` D4 + `check_deadline_basis.py`):
