@@ -24,7 +24,7 @@ jobs:
       - name: Verify code + cohort hashes
         run: sha256sum -c research/funding_prospective_gate/FROZEN.sha256
       - name: Collect (two reads >= 10 min apart)
-        run: python -I research/funding_prospective_gate/collector.py research/funding_prospective_gate/cohort_filled_since_20261227T2005Z.csv research/funding_prospective_gate/run
+        run: python -I research/funding_prospective_gate/collector.py research/funding_prospective_gate/cohort_fpg_l1_cut_20261229T1550Z.csv research/funding_prospective_gate/run
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: fpg-collector, path: research/funding_prospective_gate/run/}
