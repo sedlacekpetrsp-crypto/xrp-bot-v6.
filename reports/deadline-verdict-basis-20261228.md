@@ -44,7 +44,7 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
    pilot P14 + potvrzení F28 končí po termínu ⇒ do 01-01 nemůže formálně projít kritériem A.
    **Přesný kalendář (běh #315, read-only DB, oddíl I):** `pilot_start` = 2026-12-27 00:00Z ⇒ P → 2027-01-10 00:00Z,
    F → **2027-02-07 00:00Z**, verdikt F nejdřív ≈ 2027-02-07 06:00Z.
-3. **Forward 4h prototyp XS_SEASONALITY (PR #131):** sběr dat, ne kandidát (G0 NO-GO); k 12-28 11 dní (66 bloků, 0 chybějících noh), čistý ×1 −17,04 % (max DD 17,75 %), ×2 −26,18 %, ×3 −34,34 %, hrubě −10,37 bp/blok (NW t −1,35) vs náklad ≈ 17,5 bp/blok ×1; benchmark long top-30 ×1 +1,28 % (run 52506896143, `2419a9b9`).
+3. **Forward 4h prototyp XS_SEASONALITY (PR #131):** sběr dat, ne kandidát (G0 NO-GO); k 12-28 11 dní (66 bloků, **1 chybějící noha** — SNXXUSDT FORCED 12-28 00:00Z za předchozí close, neověřený fill ⇒ čistý P/L není přesný, Dot PR #131 8184045366), čistý ×1 −17,04 % (max DD 17,75 %), ×2 −26,18 %, ×3 −34,34 %, hrubě −10,37 bp/blok (NW t −1,35) vs náklad ≈ 17,5 bp/blok ×1; benchmark long top-30 ×1 +1,28 % (run 52506896143, `2419a9b9`).
 4. Nové HUNT-DAILY kandidáty 12-29…12-31 (max 3/den) — realisticky jen krok 0, výkon před termínem nepravděpodobný.
    **Běh #316 (12-29, desk `reports/hunt-desk-20261229.md`):** 8 standardních literárních mechanismů (BAB, pozornost, sentiment,
    VRP, emise stablecoinů, ETF toky, hashrate, binární opce PM) = **7 známých rodin (již vyhodnocených) + 1 data-blocked** (E8 H-C

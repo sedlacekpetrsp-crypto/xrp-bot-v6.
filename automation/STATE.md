@@ -105,7 +105,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 
 ## CHECKPOINT (přepisuje se; stav k 2026-12-29 ~11:10 UTC = 12:10 SEČ, běh #318 — forward 4h doplněn o 12-28; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
 - **Běh #318 (hlavní stopa = podklad stropu + forward 4h):** zip 12-28 v 07:04Z ještě chyběl ⇒ opakovaný bump `5e86158a`, Actions
-  52506896143 success → `2419a9b9`: **11 dní / 66 bloků, 0 chybějících noh; hrubě −10,37 bp/blok (NW t −1,35), čistý ×1 −17,04 %
+  52506896143 success → `2419a9b9`: **11 dní / 66 bloků, **1 chybějící noha** (SNXXUSDT FORCED 12-28 00:00Z za předchozí close = neověřený fill, Dot 8184045366); hrubě −10,37 bp/blok (NW t −1,35), čistý ×1 −17,04 %
   (DD 17,75 %), ×2 −26,18 %, ×3 −34,34 %; benchmark long top-30 ×1 +1,28 %.** Prototyp sběru dat, ne kandidát; nezvyšuje N.
   Podklad stropu oddíl 3 aktualizován, `check_deadline_basis.py` MATCH.
 - **HUNT-DAILY 12-29 (2/3, slot 3/3 nevyužit — žádný nový doložený vstup od 0673).** E8 PARKOVÁNO (DATA STOP, 0672).
