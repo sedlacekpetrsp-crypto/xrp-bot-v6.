@@ -30,7 +30,7 @@ Dot #195 R3 capacity gate (Claude, PAPER):
    used + WINDOW_WEIGHT (80 all-ticker + 2 per kline GET) <= USED_CAP, a fixed conservative cap
    far below the exchange limit, so V3/V4 keep the rest. Missing/invalid header, transport error
    or 418/429 -> the window is skipped (persisted as SKIPPED_CAPACITY with reason), never waited
-   for. Active V3 capture is NOT detected directly; the cap is the only reservation.
+   for. An already active shared ban keeps the R1 contract (UNKNOWN / MarketDataUnavailable). Active V3 capture is NOT detected directly; the cap is the only reservation.
 """
 import asyncio
 import hashlib
@@ -165,11 +165,14 @@ async def guarded_get(client, path, params, url):
 
 async def capacity(client, url=None):
     """(admitted, used_or_None, reason). Fail-closed: anything unverifiable -> not admitted."""
-    from market_data import market, retry_seconds
+    from market_data import market, retry_seconds, MarketDataUnavailable
+    if market.blocked["binance"] > time.time():
+        # unchanged R1 contract: an active shared ban makes the window UNKNOWN (worker except path)
+        raise MarketDataUnavailable("binance cooldown")
     try:
         async with feed.SPOT_GATE.lock:
             if market.blocked["binance"] > time.time():
-                return False, None, "cooldown"
+                raise MarketDataUnavailable("binance cooldown")
             await asyncio.sleep(max(0., feed.SPOT_GATE.next - time.monotonic()))
             feed.SPOT_GATE.next = time.monotonic() + feed.SPOT_SPACING
             feed.SPOT_GATE.requests += 1

@@ -63,7 +63,7 @@ spot_get nevrací.
 ## Kapacitní brána (Dot #195 R3, Claude, PAPER)
 - Před každým oknem 1× `/api/v3/ping` (weight 1) přes sdílený SPOT_GATE a cooldown; čte `X-MBX-USED-WEIGHT-1M` této IP.
 - Okno běží jen když `used + 104 ≤ MAGMA_USED_WEIGHT_CAP` (výchozí 1000, pevně a hluboko pod limitem burzy; zbytek pro V3/V4).
-- Fail-closed: chybějící/neplatná hlavička, chyba transportu, ne-200, 418/429 (ban nastaven a persistován) nebo aktivní cooldown ⇒
-  okno se přeskočí a uloží jako `SKIPPED_CAPACITY` s důvodem; nikdy se nečeká na úkor V3. Řetězec chronologie se přeruší (další okno WARMUP).
+- Fail-closed: chybějící/neplatná hlavička, chyba transportu, ne-200, 418/429 (ban nastaven a persistován) ⇒
+  okno se přeskočí a uloží jako `SKIPPED_CAPACITY` s důvodem (již aktivní sdílený ban beze změny R1: UNKNOWN); nikdy se nečeká na úkor V3. Řetězec chronologie se přeruší (další okno WARMUP).
 - NEOVĚŘENO: zda `data-api.binance.vision` hlavičku vrací (jinak skener jen bezpečně přeskakuje — viditelné ve `/magma-paper/status`),
   skutečné `used` na Render IP a přímá detekce aktivního V3 capture (rezervu tvoří jen strop).

@@ -342,8 +342,10 @@ class R3Capacity(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r, (False, None, "http_429"))
         self.assertGreater(self.market.blocked["binance"], time.time() + 100)
         persist.assert_awaited_once()
+        from market_data import MarketDataUnavailable
         c = self.client(headers={"x-mbx-used-weight-1m": "1"})
-        self.assertEqual(await m.capacity(c), (False, None, "cooldown"))
+        with self.assertRaises(MarketDataUnavailable):   # R1 contract: UNKNOWN window, no request
+            await m.capacity(c)
         c.get.assert_not_awaited()
 
     async def test_worker_skips_window_without_binance_data_request(self):
