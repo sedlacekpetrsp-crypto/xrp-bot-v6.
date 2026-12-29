@@ -44,6 +44,7 @@ def test_evaluate_forward_only_and_replay(tmp_path):
     s.update(last_day=last.isoformat(), files=0, pool_n=len(syms), run_at="t", state="RUNNING")
     R.write_outputs(str(tmp_path), s, res, p)
     assert "NE ověřená strategie" in (tmp_path / "STATUS.md").read_text()
+    assert "Neověřené nohy: 0" in (tmp_path / "STATUS.md").read_text()
     assert json.loads((tmp_path / "summary.json").read_text())["days"] == 10
 
 

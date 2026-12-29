@@ -214,6 +214,10 @@ def write_outputs(outdir, summary, res, p):
         for h0, h1, e0, g, c, e1, n in res["blocks"]:
             ts = datetime.fromtimestamp(p.hour_ms(h0) / 1000, timezone.utc).strftime("%Y-%m-%d %H:%M")
             w.writerow([ts, f"{e0:.4f}", f"{g:.6f}", f"{c:.6f}", f"{e1:.4f}", n])
+    forced = [{"time_utc": datetime.fromtimestamp(t / 1000, timezone.utc).strftime("%Y-%m-%d %H:%M"), "symbol": sym,
+               "dq": dq, "assumed_price": price, "cost": cost}
+              for _, t, sym, kind, dq, price, cost, _ in res["trades"] if kind == "FORCED"]
+    summary["unverified_forced_fills"] = forced
     with open(os.path.join(outdir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=1, sort_keys=True)
     x1, x2, x3, bm = summary["x1"], summary["x2"], summary["x3"], summary["benchmark_long_top30_x1"]
@@ -226,6 +230,7 @@ def write_outputs(outdir, summary, res, p):
 - Čistý výsledek ×1 / ×2 / ×3: {x1['net_return']*100:+.2f} % / {x2['net_return']*100:+.2f} % / {x3['net_return']*100:+.2f} %
 - Max. propad ×1: {x1['max_dd']*100:.2f} %; benchmark long top-30: {bm['net_return']*100:+.2f} % (max. propad {bm['max_dd']*100:.2f} %)
 - Kontrola: nezávislý přepočet z ledgeru max. rel. odchylka {summary['replay_max_rel_err']:.2e}; chybějící nohy {x1['missing_legs']}
+- Neověřené nohy: {len(forced)} — nucené uzavření (FORCED) při chybějící svíčce za poslední známou cenu; skutečně dosažitelný fill nedoložen ⇒ čistý P/L není přesný (seznam `summary.json:unverified_forced_fills`, Dot PR #131).
 - Data: Binance Vision USDT-M 1h, {summary['files']} zipů ověřených CHECKSUM (SHA-256 v `data_source.json`), pool {summary['pool_n']} symbolů zmrazen ex ante.
 
 Interpretace: ziskovost se z několika týdnů neprokáže; sleduje se hlavně, zda hrubá hrana zůstává kladná a v jakém poměru k nákladům.
