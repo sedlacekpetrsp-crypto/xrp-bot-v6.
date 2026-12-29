@@ -1,0 +1,45 @@
+{
+ "supply_first": "2017-11-29",
+ "supply_last": "2026-12-22",
+ "coverage": 1.0,
+ "zero_share": 0.163895,
+ "main_p80": {
+  "days": 2526,
+  "valid": 2526,
+  "true": 519,
+  "true_dev": 410,
+  "true_hold": 109,
+  "episodes": 312,
+  "mean_true_run": 1.663
+ },
+ "n_eff": 519,
+ "n_dev": 410,
+ "n_holdout": 109,
+ "rho_r1": 0.028563422457670844,
+ "rho_r7": 0.196923270152293,
+ "n_rho": 2526,
+ "descriptive": {
+  "median_abs_g": 0.0004300868708620047,
+  "neg_g_days": 734,
+  "p70": {
+   "days": 2526,
+   "valid": 2526,
+   "true": 776,
+   "true_dev": 613,
+   "true_hold": 163,
+   "episodes": 403,
+   "mean_true_run": 1.926
+  },
+  "p90": {
+   "days": 2526,
+   "valid": 2526,
+   "true": 225,
+   "true_dev": 176,
+   "true_hold": 49,
+   "episodes": 168,
+   "mean_true_run": 1.339
+  }
+ },
+ "verdict": "GO_STEP0B",
+ "generated_utc": "2026-12-22T11:09:30+00:00"
+}
