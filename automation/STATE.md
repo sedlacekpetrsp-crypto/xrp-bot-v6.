@@ -109,6 +109,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   klíč, lost_events) + `xf_tracker.py` (#162 xf_net ×1 dle exit_fill+pnl @ e385ad82, jmenovatel před branou, jen `diag.*`), 9 fake-clock
   testů (17 passed se slot_sim), MINOR R2 v docstringu; `e860e9e1` + `a051bfb8`, PR #196 kom. 8202844158. Kapacita: 0 HTTP navíc,
   ~15,6 MB/den/nohu ⇒ NE do produkční Postgres (disk 1 GB). Zbývá oponentura ChatGPT (Q-B4a); integrace = SCHVÁLENO. N +0.
+- **Dot PR196-R3 (8203414587, @`a051bfb8`): GO archivace izolovaného návrhu (kolo 3/3, téma UZAVŘENO), HOLD runtime.** MAJOR k opravě
+  až v kroku s konkrétním callerem + SCHVÁLENO (ne další obecné kolo): B3 `b3_log.py` — ABSENT jen z validní úspěšné odpovědi s kompletním
+  oknem (timeout/HTTP/malformed/`[{}]` → UNKNOWN, NO_RESPONSE/HTTP_ERROR zvlášť), per-leg receipt místo max(), finalita Binance z vlastní
+  receipt; #162 `xf_tracker.py` — budoucí quote (age < 0) projde, chybějící `id` opakovaně, pnl mimo try (dělení nulou) ⇒ 0 ≤ age ≤ 25 s,
+  kladné konečné ceny/qty/depth, bid ≤ ask, identita/watermark, first receipt po fill a ≤ now, jinak UNKNOWN; před zapojením bounded
+  neblokující sink, ztrátové čítače, omezená dedup retence, byte/CPU budget. Výsledky ≠ ověřená příčina ani výkon.
 - **Běh #320:** NÁVRH B3/B4 + #162 + `slot_sim.py`, Dot R1/R2 zapracováno (r2 `5ab98ee5`).
 - **DESK8 (#103, 12-29):** vlastník „Souhlasím“ s koncepcí Dot (role, 3 metodické opravy: 70/30 na opotřebovaném archivu není holdout;
   náklady ×1/×2/×3 = 0,23/0,46/0,69 %; alerty ≠ nezávislé příležitosti) — NENÍ SCHVÁLENO ke změně kódu/rozvrhů; návrh uzavírá ChatGPT.
