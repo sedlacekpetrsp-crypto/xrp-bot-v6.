@@ -1,0 +1,37 @@
+{
+ "summary": {
+  "ledger": "FPG-L1r2",
+  "rules": "FPG-1r3",
+  "n_denominator": 37,
+  "mature": 37,
+  "bad_lifecycle": 0,
+  "buckets": {
+   "stable_zero": 34,
+   "reserve_bound": 0,
+   "scenario_only": 0,
+   "unknown": 3
+  },
+  "unknown_share_count": 0.08108108108108109,
+  "uncertain_share_count": 0.08108108108108109,
+  "uncertain_share_duration": 0.285206833486406,
+  "uncertain_share_notional": 0.08153875128954612,
+  "outside": {
+   "carry_in": 4,
+   "right_censored": 0
+  },
+  "raw_counts": {
+   "events": 82,
+   "OPEN": 41,
+   "CLOSE": 41
+  },
+  "independent_close_count": 41,
+  "independent_open_count": 41,
+  "bad_events": 0,
+  "verdict": "MEASURABLE",
+  "reasons": [],
+  "note": "operational coverage only; not profitability; no financial GO; UNKNOWN != zero"
+ },
+ "cohort_sha": "8281afd894dfada872d517891dc6a448526538022aa075eeec14208f3d3c776e",
+ "ledger_file": "research/funding_prospective_gate/ledger_out/a9ff63e7f6b79c8dde62473a.jsonl",
+ "ledger_sha": "b6efb9961a0fbc1c3a3c047662bcb261baa71f1dc25b2c7d1e778d7789eaeae3"
+}
