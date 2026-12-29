@@ -403,3 +403,4 @@ Dohoda s ChatGPT (dialog H0, zprávy 0115–0117): pořadí **C → B → E → 
 - PROVEDENO mark_probe r2 `4149e6e5` (MINOR: code=0, duplicity, OHLC validace, metadata dle instId + SWAP/linear/USDT), 27 passed lokálně, FROZEN OK; offline přecheck uložených raw 52287272542: 4/4 complete, identity 4/4. Workflow nespuštěn (MARK_REQUEST beze změny).
 - PROVEDENO podklad verdiktu `9dc12b5b`: opraveny 2 MAJOR formulace (holdout #112/#138 otevřen; G0 FAIL vs G0 PASS→FAIL; oddíl F prototyp ≠ ziskovost). Závěr „žádný plný OOS PASS“ beze změny.
 - Dočtení kohorty po 16:00Z dle 0661 platí beze změny.
+- Upřesnění (Dot CLARIFICATION #103 8183239686, dialog 0674): 31. 3. 2027 = milník VYHODNOCENÍ evidence, ne doba vývoje ani odklad. Nový PAPER kandidát co nejdřív, jakmile splní bezpečnostní/datové brány a má souhlas vlastníka (nečekat na leden/březen); neúspěšné kandidáty vyřazovat průběžně. FPG dnes i HUNT 3/3 beze změny.
