@@ -46,6 +46,9 @@ Aspoň jedna strategie projde **předem zmrazeným chronologickým OOS testem** 
    F → **2027-02-07 00:00Z**, verdikt F nejdřív ≈ 2027-02-07 06:00Z.
 3. **Forward 4h prototyp XS_SEASONALITY (PR #131):** sběr dat, ne kandidát (G0 NO-GO); k 12-26 9 dní, čistý ×1 −14,8 %, hrubě −11,8 bp/blok.
 4. Nové HUNT-DAILY kandidáty 12-29…12-31 (max 3/den) — realisticky jen krok 0, výkon před termínem nepravděpodobný.
+   **Běh #316 (12-29, desk `reports/hunt-desk-20261229.md`):** 8 standardních literárních mechanismů (BAB, pozornost, sentiment,
+   VRP, emise stablecoinů, ETF toky, hashrate, binární opce PM) — všech 8 už v registru vyhodnoceno ⇒ 0/8; s deskem 12-28 (0/10)
+   **18 mechanismů, 0 otevřených**. Další HUNT-DAILY do termínu jen s novým doloženým vstupem.
 
 ## E. Strukturální závěr (pro návrh verdiktu)
 - Denní průřezové signály z bezplatných OHLCV/flow dat — rozlišit dvě skupiny (náklad závisí na skutečném obratu):

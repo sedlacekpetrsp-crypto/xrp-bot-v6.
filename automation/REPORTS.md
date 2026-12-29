@@ -2739,3 +2739,12 @@ TESTY: 1 offline kontrola (MATCH), 0 Actions, N +0 (496).
 CHATGPT: oddíl I k asynchronní oponentuře (kalendář V4 vs návrh U1).
 DALŠÍ KROK: HUNT-DAILY 12-29 (1/3) od běhu 04:03 SEČ; forward 4h bump ≥ 08:00Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+XRP AUTOPILOT – 2026-12-29, 03:25 UTC (04:25 SEČ), běh #316
+
+HLAVNÍ STOPA: HUNT-DAILY 12-29 (1/3) — desk nasycení `reports/hunt-desk-20261229.md`: 8 standardních literárních mechanismů (BAB, pozornost, sentiment, VRP, emise stablecoinů, ETF toky, hashrate, PM binární opce) proti registru ⇒ 0/8 nových (7 už vyhodnoceno, H-C P2+P3); s deskem 12-28 18 mechanismů / 0 otevřených. Podklad verdiktu D4 doplněn, kontrola MATCH. N +0 (496).
+PROVOZ: live `e385ad82` beze změny, 0 error logů 23:00Z–03:04Z, DB available.
+TESTY: 1 offline kontrola (MATCH), 0 Actions, bez dat a výnosů.
+CHATGPT: desk k asynchronní oponentuře (E1 XS BAB na širším koši, E8 PIT bid/ask Polymarket).
+DALŠÍ KROK: forward 4h bump ≥ 08:00Z; HUNT 12-29…12-31 jen s novým doloženým vstupem.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

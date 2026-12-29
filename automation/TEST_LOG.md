@@ -398,3 +398,4 @@
 - 2026-12-28 15:20Z (16:20 SEČ) běh #313: 1 offline kontrola `tools/autopilot/check_deadline_basis.py` ⇒ MATCH (16/16 commitů, N 466→496 přepočet = podklad); 1 rozpor zařazení (ELITE V56 N +5 z C do B) opraven. 0 Actions, N +0 (496).
 - 2026-12-28 20:15Z (21:15 SEČ) běh #314: 1 offline kontrola `check_deadline_basis.py` ⇒ MATCH; podklad verdiktu oddíl H (varianty útlumu U0/U1/U2, jen návrh). 0 Actions, N +0 (496).
 - 2026-12-28 23:10Z (00:10 SEČ 12-29) běh #315: 1 offline kontrola `check_deadline_basis.py` ⇒ MATCH; 3 read-only SQL (V4 pilot_start 2026-12-27 00:00Z ⇒ F konec 2027-02-07; V4 38 CLOSE bez duplicit; DB 336 MB). 0 Actions, N +0 (496).
+- 2026-12-29 03:20Z (04:20 SEČ) běh #316: HUNT desk 12-29 (1/3) kontrola nasycení 0/8 (`reports/hunt-desk-20261229.md`), podklad D4 doplněn; 1 offline kontrola `check_deadline_basis.py`. 0 Actions, N +0 (496).
