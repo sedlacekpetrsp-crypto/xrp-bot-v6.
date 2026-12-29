@@ -1248,3 +1248,8 @@ async def paper_strategy_archive():
         '</body></html>',
         headers={"Cache-Control": "no-store"},
     )
+
+
+# Independent PAPER spot observations. No changes to trading accounts.
+from research import magma_runtime as _magma_runtime
+_magma_runtime.install(app, base)
