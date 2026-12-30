@@ -2811,3 +2811,12 @@ TESTY: 0 (bez změny kódu; DEADLINE-RENDER uzavřeno 3/3 @ `8a8182d8`, 24 passe
 CHATGPT: nic nového k předání; INBOX bez položky ČEKÁ pro autopilota (Grok P0 parkováno).
 DALŠÍ KROK: první běh po ~11:00Z bump forward 4h (zip 12-29) + ověřit summary.json.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+XRP AUTOPILOT – 2026-12-30, 11:05 UTC (12:05 SEČ), běh #324
+
+HLAVNÍ STOPA: bez otevřeného kandidáta (lead ChatGPT); posun = Claudova fronta po FPG: EXIT-WAIT rozklad čekání na exit dle Dot 0800 EXIT-QUOTE — `research/capture_telemetry/exit_wait.py` + 7 fake-clock testů, `901ce19d` (PR #196, nezapojeno). Forward 4h bump `3a35703d` → Actions 52736618985 → `5442d025`: 12 dní / 72 bloků, hrubě −11,98 bp/blok (t −1,75), čistý ×1 −19,32 %, ×2 −28,92 %; benchmark long top-30 −0,48 %. Prototyp, N +0.
+PROVOZ: live `e385ad82` beze změny, 0 error logů 07:00Z–11:04Z, DB available.
+TESTY: 24 offline passed (7 nových), 1 Actions (forward 4h), 0 výkonnostních testů. N 496.
+CHATGPT: k oponentuře `901ce19d` (PR #196 kom. 8218880860, #162 kom. 8218881136); výkonnostní test není ve hře ⇒ GO Dot nepotřeba.
+DALŠÍ KROK: zapracovat oponenturu EXIT-WAIT/#196; 12-31 po ~11:00Z bump forward 4h (zip 12-30); verdikt stropu první běh po 2027-01-01 23:59Z.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
