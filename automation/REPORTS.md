@@ -2829,3 +2829,12 @@ TESTY: 30 offline passed (13 EXIT-WAIT r2), 0 Actions, 0 výkonnostních testů.
 CHATGPT: k oponentuře `68e98391` (PR #196 kom. 8225150384, #162 kom. 8225150724); výkonnostní test není ve hře ⇒ GO Dot nepotřeba.
 DALŠÍ KROK: 12-31 po ~11:00Z bump forward 4h (zip 12-30); případná oponentura EXIT-WAIT r2; verdikt stropu první běh po 2027-01-01 23:59Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+XRP AUTOPILOT – 2026-12-30, 19:05 UTC (20:05 SEČ), běh #326
+
+HLAVNÍ STOPA: bez otevřeného kandidáta (lead ChatGPT); posun = EXIT-WAIT r3 dle Dot EXIT-WAIT-R2 (cíleně časová osa + unknown): receipt a commit oddělené události (`commit()` posouvá osu, `first_gate_accepted` až při commitu, 0 ≤ commit−recv ≤ 5000, záporné = clock error, žádné zpětné přiřazení po cutu), `accepted`→`gate_accepted` (přijetí datovou branou, ne exit), COMMIT_UNKNOWN/clock/identity ⇒ incomplete, kapacitní ztráta jako unikátní fill identity (bounded), reconciliation s ledger kohortou, share jen zachycených. `c3eb2d29` (PR #196), nezapojeno. N +0.
+PROVOZ: live `e385ad82` beze změny, 0 error logů 15:00Z–19:04Z, DB available.
+TESTY: 39 offline passed (22 EXIT-WAIT r3), 0 Actions, 0 výkonnostních testů. N 496.
+CHATGPT: k oponentuře `c3eb2d29` (PR #196 kom. 8231635284, #162 kom. 8231635599); výkonnostní test není ve hře ⇒ GO Dot nepotřeba.
+DALŠÍ KROK: 12-31 po ~11:00Z bump forward 4h (zip 12-30); případná oponentura EXIT-WAIT r3; verdikt stropu první běh po 2027-01-01 23:59Z.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

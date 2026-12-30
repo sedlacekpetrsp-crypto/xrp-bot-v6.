@@ -112,7 +112,13 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-30 ~15:20 UTC = 16:20 SEČ, běh #325; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-30 ~19:10 UTC = 20:10 SEČ, běh #326; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #326:** EXIT-WAIT r3 dle Dot EXIT-WAIT-R2 (8225575446) cíleně, NEZAPOJENO: `c3eb2d29` (research/capture-telemetry-proposal-20261229),
+  22 fake-clock testů, 39 passed. Receipt/commit oddělené události (`commit()` posouvá osu; `first_gate_accepted` = čas commitu;
+  záporné commit−recv = `commit_clock_error`; po cutu commit ignorován), `gate_accepted` = přijetí datovou branou (ne exit);
+  COMMIT_UNKNOWN (pending ztracený receipt/cutem), clock a identity reject ⇒ incomplete; ztráty = unikátní fill identity (bounded,
+  přetečení ⇒ horní mez None); `aggregate(ledger_cohort=…)` reconciliation, `share_of_captured`, `coverage_complete` jen při úplné
+  shodě. K oponentuře PR #196 kom. 8231635284 (#162 8231635599). Provoz: 0 error logů 15–19Z, DB available. N +0.
 - **Běh #325:** EXIT-WAIT r2 dle Dot EXIT-WAIT-R1 (PR #196 8219448622) MAJOR 1–3 zapracováno izolovaně, NEZAPOJENO:
   `68e98391` (research/capture-telemetry-proposal-20261229), 13 fake-clock testů, 30 passed. Měření od fillu (V3 pre_due/post_due,
   V4 post_fill bez cíle; 1. regrese skutečný AT V4 16m59s), register() nezávisle na příjmu + identita, 0 pokusů ve jmenovateli,
@@ -165,7 +171,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Poučení (trvá):** preflight délky historie **i frekvence** události **i reprezentativnosti pokrytí v čase**; u tick/5m dat
   nezávislé ČASOVÉ bloky; rodiny momentum/breakout/abnormal volume/mezitržní prémie/loterie/reziduální reverze dál nelovit.
 - **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02. D7 FUNDING_SETTLEMENT jen s pokynem vlastníka; E8 PARKOVÁNO (DATA STOP).
-- **Další krok:** 12-31 po ~11:00Z bump forward 4h (zip 12-30); zapracovat případnou oponenturu EXIT-WAIT r2 `68e98391`; HUNT-DAILY jen s novým vstupem; verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
+- **Další krok:** 12-31 po ~11:00Z bump forward 4h (zip 12-30); zapracovat případnou oponenturu EXIT-WAIT r3 `c3eb2d29`; HUNT-DAILY jen s novým vstupem; verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
 - **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO — povinná v kroku 1 každého XS kandidáta.
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
 - **#188 FUNDING / FPG:** FPG-L1r2 UZAVŘENO data-only (0677); vede dialogová úloha.
