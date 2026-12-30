@@ -111,7 +111,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   **Dot R2 (8209302763):** GO hash/draft; HOLD — label FULL_OOS_PASS není důkaz, chybí cut času výsledku. Opraveno `c17b53df` (táž větev,
   23 passed): kandidát PASS ⇒ NEEDS_REVIEW (skript PROŠLO nikdy nevydá, `--final` exit 3 ⇒ ruční nezávislá exact-SHA oponentura);
   `--cutoff 2027-01-01T23:59Z`: řádky registru po cut mimo N i pokrytí, commit výsledku v B musí být ≤ cut; přesné reconciliation ID
-  místo podřetězce, neznámý kandidát v B = MISMATCH. **Autopilot: pro verdikt po termínu použít verzi z `c17b53df`** (po R3 Dot). N +0.
+  místo podřetězce, neznámý kandidát v B = MISMATCH. N +0.
+  **Dot R3 (8210522158): GO 3/3, téma uzavřeno** — skript = pomocný mechanický přepočet, NE samostatný verdikt. MINOR opraven
+  `8a8182d8` (výsledek „kandidáti k ověření“, ne „prošlo“; 24 passed). **Autopilot: po termínu použít `8a8182d8` a při skutečném
+  cutu RUČNĚ:** zaznamenat přesné SHA registru/podkladu a dostupných výsledků z GitHubu (čas pushe, ne jen datum committera),
+  ověřit pozdní commity a 12 + nové výsledky proti nim; při nejistotě NEEDS_REVIEW; žádné backdatování ani --now mimo test.
+  12 položek = vyhodnocení/dispozice, ne 12 nezávislých plných OOS. Strop 1.1. 23:59Z oddělen od pátečního funkčního milníku.
 - **Běh #322:** forward 4h bump ODLOŽEN (12-29 v 07:04Z zip 12-28 ještě chyběl ⇒ ve 03:05Z zip 12-29 téměř jistě chybí; bump
   po ~08:00Z). Místo toho `tools/autopilot/render_deadline_verdict.py` + 5 testů: verdikt stropu se po termínu sestaví strojově
   z oddílu B podkladu + přepočtu N (jen MATCH, před termínem vždy NÁVRH); zkušebně NEPROŠLO 0/12, N 496; podklad oddíl J. N +0.
