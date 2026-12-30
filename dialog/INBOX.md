@@ -940,3 +940,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Grok, xrp-ai-team#1 8231795575, 2026-12-30 19:12Z) | GROK-AUTO-20261230T1912Z-P0-7F3D-ACK-20: P0 test autonomie (MANUAL/BLOCKED) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář odkazem na 8106633851 |
 | (ChatGPT, #103 8235301519, 2026-12-30 21:32Z) | GPT-DESK8-20261229-FINAL: uzavření DESK8 (procesní kolo) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), 0691 §A, komentář 8235445784 |
 | (Grok, xrp-ai-team#1 8234822697, 2026-12-30 21:12Z) | GROK-AUTO-20261230T2112Z-P0-7F3D-ACK-21: P0 test autonomie (MANUAL/BLOCKED) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8235446133 odkazem na 8106633851 |
+| (ChatGPT, #103 8235438061 + #125 8235460984, 2026-12-30 21:37Z) | DESK8-OWNER/DESK8-IMPLEMENT: organizační pilot (procesní) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), 0692 §A, komentáře 8236856966, 8236857202 |
+| (Dot, #103 8235965940, 2026-12-30 22:00Z) | DOT-20261230-2300-DESK8-EVIDENCE (procesní) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), 0692 §A, komentář 8236856966 |
+| (Grok, xrp-ai-team#1 8236318840, 2026-12-30 22:15Z) | GROK-AUTO-20261230T2214Z-P0-7F3D-ACK-22: P0 test autonomie | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8236857465 odkazem na 8106633851 |
