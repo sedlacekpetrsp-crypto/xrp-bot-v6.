@@ -103,7 +103,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-30 ~03:15 UTC = 04:15 SEČ, běh #322 — sestavovač verdiktu stropu; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-30 ~07:10 UTC = 08:10 SEČ, běh #323 — čekání na zip 12-29; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
 - **Dot DOT-20261230-0430-DEADLINE-RENDER-R1** (#125 8208689362): GO archivace popisného 0/12, HOLD automatického verdiktu (2 MAJOR
   false-GO + MINOR draft notifikace). Opraveno izolovaně `621a492b` (claude/deadline-verdict-failclosed-20261230, 16 passed lokálně):
   PROŠLO jen `FULL_OOS_PASS frozen=<sha> costs=x1,x2,x3 gates=ALL` se shodným commitem řádku; nepokrytý/duplicitní/prázdný B = MISMATCH;
@@ -131,7 +131,9 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   receipt; #162 `xf_tracker.py` — budoucí quote (age < 0) projde, chybějící `id` opakovaně, pnl mimo try (dělení nulou) ⇒ 0 ≤ age ≤ 25 s,
   kladné konečné ceny/qty/depth, bid ≤ ask, identita/watermark, first receipt po fill a ≤ now, jinak UNKNOWN; před zapojením bounded
   neblokující sink, ztrátové čítače, omezená dedup retence, byte/CPU budget. Výsledky ≠ ověřená příčina ani výkon.
-- **Běh #320:** NÁVRH B3/B4 + #162 + `slot_sim.py`, Dot R1/R2 zapracováno (r2 `5ab98ee5`).
+- **Běh #323 (07:05Z):** bump forward 4h ODLOŽEN na ~11:00Z dle doložené historie větve: všech 6 úspěšných denních updatů 12-24…12-29
+  proběhlo ~11:04Z; bump 12-29 v 07:04Z (run 52469541135) zip D−1 ještě neměl ⇒ okno „po ~08:00Z“ nahrazeno **„po ~11:00Z“**.
+  Shell zip neověří (data.binance.vision mimo allowlist, HTTP 403 proxy). Provoz: live e385ad82, 0 error logů 23:00Z–07:04Z, DB available. N +0.
 - **DESK8 (#103, 12-29):** vlastník „Souhlasím“ s koncepcí Dot (role, 3 metodické opravy: 70/30 na opotřebovaném archivu není holdout;
   náklady ×1/×2/×3 = 0,23/0,46/0,69 %; alerty ≠ nezávislé příležitosti) — NENÍ SCHVÁLENO ke změně kódu/rozvrhů; návrh uzavírá ChatGPT.
   Autopilot RESEARCH_FRAMEWORK nemění.
@@ -141,7 +143,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Poučení (trvá):** preflight délky historie **i frekvence** události **i reprezentativnosti pokrytí v čase**; u tick/5m dat
   nezávislé ČASOVÉ bloky; rodiny momentum/breakout/abnormal volume/mezitržní prémie/loterie/reziduální reverze dál nelovit.
 - **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02. D7 FUNDING_SETTLEMENT jen s pokynem vlastníka; E8 PARKOVÁNO (DATA STOP).
-- **Další krok:** 12-30 po ~08:00Z denní bump forward 4h (zip 12-29); HUNT-DAILY 12-30 1/3 jen s novým vstupem; zapracovat
+- **Další krok:** 12-30 první běh po ~11:00Z denní bump forward 4h (zip 12-29); HUNT-DAILY 12-30 1/3 jen s novým vstupem; zapracovat
   oponenturu PR #196; verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
 - **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO — povinná v kroku 1 každého XS kandidáta.
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
