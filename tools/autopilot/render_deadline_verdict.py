@@ -73,9 +73,12 @@ def render(check: dict, basis_text: str, now: dt.datetime, final: bool, summary:
     n_eval = len(rows)
     n_pass = sum(passed(v, c) for _, v, c in rows)
     n = check["n_final_recount"]
-    is_final = final and now > DEADLINE
+    is_final = final and now > DEADLINE and not n_pass
     head = "VERDIKT" if is_final else "NÁVRH VERDIKTU (před termínem / bez --final — není verdikt)"
-    res = "PROŠLO" if n_pass else "NEPROŠLO"
+    # Dot DOT-20261230-0500-DEADLINE-RENDER-R2 MAJOR 1: label FULL_OOS_PASS není důkaz. Skript PROŠLO nikdy
+    # nevydá; kandidát na PASS = NEEDS_REVIEW (oddělená exact-SHA oponentura frozen protokolu, výsledků,
+    # holdoutu a nákladů + ruční kontrola), finální verdikt jen ručně po ní.
+    res = "NEEDS_REVIEW" if n_pass else "NEPROŠLO"
     out = [f"# {head}: časový strop 2027-01-01 23:59 UTC — {res}", "",
            f"Sestaveno {now:%Y-%m-%d %H:%M} UTC skriptem `tools/autopilot/render_deadline_verdict.py` z podkladu "
            f"`{check['basis']}` (kontrola `check_deadline_basis.py`: {check['verdict']}, commitů {check['commits_checked']}).", "",
@@ -91,8 +94,11 @@ def render(check: dict, basis_text: str, now: dt.datetime, final: bool, summary:
                "MAGMA pozorovací pilot ≠ obchodní bot. Žádný automatický útlum.")
     out += ["", "## Návrh pro vlastníka (rozhoduje vlastník; autopilot nic nemění)"]
     if n_pass:
-        out.append("Kritérium A splněno ⇒ navrhnout další krok dle RESEARCH_FRAMEWORK (forward PAPER), žádný deploy bez SCHVÁLENO.")
-        q = f"Strop 2027-01-01: PROŠLO ({n_pass}/{n_eval}, N {n}). Navrhuji pokračovat forward PAPER testem; nasazení jen se SCHVÁLENO."
+        out.append(f"{n_pass} řádek/řádky s labelem FULL_OOS_PASS ⇒ NEEDS_REVIEW: povinná oddělená exact-SHA oponentura "
+                   "frozen protokolu, výsledků, holdoutu a nákladů ×1/×2/×3; do jejího doložení ani PROŠLO, ani NEPROŠLO, "
+                   "žádný útlum. Skript finální verdikt nevydá.")
+        q = (f"Strop 2027-01-01: NEEDS_REVIEW ({n_pass}/{n_eval} kandidát na PASS, N {n}) — verdikt až po nezávislé "
+             f"exact-SHA oponentuře; žádný útlum ani deploy.")
     else:
         out.append("Varianty útlumu viz oddíl H podkladu (U0 beze změny / U1 levný monitoring / U2 minimum).")
         q = (f"Strop 2027-01-01: NEPROŠLO (0/{n_eval} výkonnostních vyhodnocení od 12-04, N {n}). Navrhuji útlum U1 "
@@ -138,8 +144,14 @@ def main(argv=None) -> int:
         if not chk_at or dt.datetime.fromisoformat(chk_at.replace("Z", "+00:00")) <= DEADLINE:
             print("--final vyžaduje kontrolu podkladu provedenou po termínu (checked_at > cut)", file=sys.stderr)
             return 2
+        if check.get("cutoff") != "2027-01-01T23:59:00Z":
+            print("--final vyžaduje check s cutoff 2027-01-01T23:59:00Z", file=sys.stderr)
+            return 2
     summary = json.load(open(a.forward_summary, encoding="utf-8")) if a.forward_summary else None
     print(render(check, basis_text, now, a.final, summary))
+    if a.final and any(passed(v, c) for _, v, c in parse_section_b(basis_text)):
+        print("NEEDS_REVIEW — kandidát na PASS, finální verdikt jen po ruční nezávislé oponentuře", file=sys.stderr)
+        return 3
     return 0
 
 

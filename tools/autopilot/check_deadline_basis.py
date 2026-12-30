@@ -5,8 +5,9 @@ Ověřuje strojově, ne z paměti autora podkladu:
   1. každý commit citovaný v podkladu existuje v repozitáři (git cat-file);
   2. řetěz počtu pokusů N v STRATEGY_REGISTRY.md od kotvy (N 466 u #112) sčítá přírůstky
      „N +k“ chronologicky a výsledek se shoduje s deklarovanými stavy „→ M“ / „⇒ M“ / „(M)“;
-  3. každý řádek registru od 2026-12-04 s přírůstkem N > 0 je v podkladu uveden v oddílu B
-     (výkonnostní pokus) — jinak je vypsán jako nezařazený.
+  3. každý řádek registru od 2026-12-04 do cut s přírůstkem N > 0 má v oddílu B řádek se SHODNÝM
+     reconciliation ID (ne podřetězec) a naopak (výjimky B_EXCEPTIONS); řádky registru po cut se nepočítají
+     do N ani do pokrytí; commit citovaného výsledku musí mít čas ≤ cut (Dot R2 MAJOR 2).
 
 Jen čte soubory a git; nic nestahuje, nic nezapisuje. Výstup JSON na stdout, exit 1 při rozporu.
 Použití: python3 tools/autopilot/check_deadline_basis.py [--registry ...] [--basis ...]
@@ -27,6 +28,31 @@ DECL_RE = re.compile(r"N \+\d+\s*(?:⇒|→)\s*(\d{3})|N \+\d+ \((?:\d{3} → )?
 ANCHOR_RE = re.compile(r"\(N (\d{3})\)")
 HASH_RE = re.compile(r"`([0-9a-f]{7,40})`")
 START = "2026-12-04"
+CUTOFF = "2027-01-01T23:59:00Z"
+# Přesné párování registr ↔ oddíl B (Dot DOT-20261230-0500-DEADLINE-RENDER-R2 MAJOR 2): ID = první token tvaru
+# AAA_BBB…; jména bez takového tokenu mají explicitní alias. Žádné podřetězcové pokrytí.
+ID_RE = re.compile(r"[A-Z0-9]+(?:_[A-Z0-9]+)+")
+ALIASES = {"ELITE V56": "ELITE_V56_FREQUENCY_LAB", "G1 ": "G1_TOP_RISK_RADAR_V1"}
+# Dokumentované výjimky: řádek B bez výkonnostního řádku registru s N > 0 (G1 = jediný schválený test, N +0).
+B_EXCEPTIONS = {"G1_TOP_RISK_RADAR_V1"}
+
+
+def rec_id(name: str) -> str | None:
+    s = re.sub(r"[*`]", "", name).strip()
+    m = ID_RE.search(s)
+    if m:
+        return m.group(0)
+    for pre, rid in ALIASES.items():
+        if s.startswith(pre):
+            return rid
+    return None
+
+
+def commit_time(h: str):
+    r = subprocess.run(["git", "show", "-s", "--format=%cI", h], capture_output=True, text=True)
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    return dt.datetime.fromisoformat(r.stdout.strip().splitlines()[-1])
 
 
 def git_type(h: str) -> str:
@@ -61,12 +87,15 @@ def main(argv=None) -> int:
     ap.add_argument("--registry", default="automation/STRATEGY_REGISTRY.md")
     ap.add_argument("--basis", default="reports/deadline-verdict-basis-20261228.md")
     ap.add_argument("--anchor-line-pattern", default="XRP_VOLATILITY_HARVEST_V1")
+    ap.add_argument("--cutoff", default=CUTOFF, help="ISO UTC horní hranice času výsledku (strop)")
     ap.add_argument("--now", default=None, help="ISO UTC čas kontroly (fake-clock pro testy); výchozí aktuální")
     a = ap.parse_args(argv)
 
     basis_bytes = open(a.basis, "rb").read()
     basis = basis_bytes.decode("utf-8")
     problems = []
+    cutoff = dt.datetime.fromisoformat(a.cutoff.replace("Z", "+00:00"))
+    cut_date = cutoff.strftime("%Y-%m-%d")
 
     # 1. commity
     hashes = sorted(set(HASH_RE.findall(basis)))
@@ -81,7 +110,9 @@ def main(argv=None) -> int:
     n = anchor_row["anchor"][0]
     chain = [{"line": anchor_row["line"], "date": anchor_row["date"], "inc": anchor_row["inc"], "N": n,
               "name": anchor_row["name"]}]
-    later = sorted((r for r in rows if (r["date"], r["line"]) > (anchor_row["date"], anchor_row["line"])),
+    after_cut = [r for r in rows if r["date"] > cut_date and r["inc"] > 0]
+    later = sorted((r for r in rows if (r["date"], r["line"]) > (anchor_row["date"], anchor_row["line"])
+                    and r["date"] <= cut_date),
                    key=lambda r: (r["date"], r["line"]))
     for r in later:
         n += r["inc"]
@@ -100,19 +131,7 @@ def main(argv=None) -> int:
     # 3. pokrytí oddílu B
     sec_b = basis.split("## B.")[1].split("## C.")[0]
     sec_c = basis.split("## C.")[1].split("## D.")[0]
-    perf_rows = [r for r in rows if r["date"] >= START and r["inc"] > 0]
-    uncovered = []
-    for r in perf_rows:
-        key = re.sub(r"[*`]", "", r["name"]).split(" (")[0].split(" — ")[0].strip()
-        key = key.replace("G1 ONE-SHOT ", "").split()[0] if key.startswith("G1") else key
-        tokens = [t for t in re.split(r"[ /]", key) if len(t) > 3][:2]
-        in_b = all(t in sec_b for t in tokens) if tokens else False
-        if not in_b:
-            uncovered.append({"line": r["line"], "date": r["date"], "inc": r["inc"], "name": r["name"],
-                              "in_section_C": any(t in sec_c for t in tokens)})
-    # fail-closed (Dot DOT-20261230-0430-DEADLINE-RENDER-R1 MAJOR 2): nepokrytý výkonnostní řádek = rozpor
-    for u in uncovered:
-        problems.append(f"ř. {u['line']} registru (N +{u['inc']}) chybí v oddílu B: {u['name'][:60]}")
+    perf_rows = [r for r in rows if START <= r["date"] <= cut_date and r["inc"] > 0]
     b_rows = [ln for ln in sec_b.splitlines() if ln.startswith("|") and not ln.startswith("|---")
               and not ln.startswith("| Hypotéza")]
     if not b_rows:
@@ -120,6 +139,40 @@ def main(argv=None) -> int:
     names = [ln.strip().strip("|").split("|")[0].strip() for ln in b_rows]
     for nm in sorted({x for x in names if names.count(x) > 1}):
         problems.append(f"oddíl B: duplicitní řádek {nm[:60]}")
+    b_ids = {}
+    for ln, nm in zip(b_rows, names):
+        rid = rec_id(nm)
+        if rid is None:
+            problems.append(f"oddíl B: řádek bez reconciliation ID: {nm[:60]}")
+            continue
+        if rid in b_ids and b_ids[rid] != nm:
+            problems.append(f"oddíl B: ID {rid} u více řádků")
+        b_ids[rid] = nm
+        # MAJOR 2: výsledek musí být dostupný do cut — čas commitu každého citovaného výsledku ≤ cutoff
+        for h in HASH_RE.findall(ln):
+            ct = commit_time(h)
+            if ct is not None and ct > cutoff:
+                problems.append(f"oddíl B {rid}: commit {h} {ct.isoformat()} je po cut {a.cutoff}")
+    perf_ids = {}
+    uncovered = []
+    for r in perf_rows:
+        rid = rec_id(r["name"])
+        if rid is None:
+            problems.append(f"ř. {r['line']} registru (N +{r['inc']}) bez reconciliation ID: {r['name'][:60]}")
+            continue
+        perf_ids.setdefault(rid, []).append(r["line"])
+        if rid not in b_ids:
+            uncovered.append({"line": r["line"], "date": r["date"], "inc": r["inc"], "name": r["name"], "id": rid,
+                              "in_section_C": rid in sec_c})
+    # fail-closed (Dot R1 MAJOR 2 + R2 MAJOR 2): nepokrytý výkonnostní řádek = rozpor
+    for u in uncovered:
+        problems.append(f"ř. {u['line']} registru (N +{u['inc']}) chybí v oddílu B: {u['id']}")
+    after_ids = {rec_id(r["name"]) for r in after_cut}
+    for rid in b_ids:
+        if rid in after_ids and rid not in perf_ids:
+            problems.append(f"oddíl B {rid}: výsledek je v registru až po cut {cut_date}")
+        elif rid not in perf_ids and rid not in B_EXCEPTIONS:
+            problems.append(f"oddíl B {rid}: neznámý kandidát (bez řádku registru s N > 0 do cut)")
     head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() or None
     now = (dt.datetime.fromisoformat(a.now.replace("Z", "+00:00")) if a.now
            else dt.datetime.now(dt.timezone.utc))
@@ -127,6 +180,8 @@ def main(argv=None) -> int:
         "basis": a.basis, "registry": a.registry,
         "basis_sha256": hashlib.sha256(basis_bytes).hexdigest(),
         "registry_sha256": hashlib.sha256(open(a.registry, "rb").read()).hexdigest(),
+        "cutoff": a.cutoff, "after_cutoff_rows": [{"line": r["line"], "date": r["date"], "name": r["name"][:90]}
+                                                   for r in after_cut],
         "git_head": head, "checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "section_b_rows": len(b_rows),
         "commits_checked": len(hashes), "commits_missing": [h for h, t in hash_status.items() if t != "commit"],
