@@ -84,7 +84,9 @@ def render(check: dict, basis_text: str, now: dt.datetime, final: bool, summary:
            f"`{check['basis']}` (kontrola `check_deadline_basis.py`: {check['verdict']}, commitů {check['commits_checked']}).", "",
            "## Kritérium A (zmrazeno vlastníkem 2026-12-04)",
            "Aspoň jedna strategie projde předem zmrazeným chronologickým OOS testem s čistou hranou ≥ 3× náklad (vč. ×2/×3).", "",
-           f"## Výsledek: {n_pass}/{n_eval} výkonnostních vyhodnocení od 2026-12-04 prošlo; N pro DSR = {n}", ""]
+           # Dot DOT-20261230-0600-DEADLINE-RENDER-R3 MINOR: label není důkaz ⇒ „kandidáti k ověření“, ne „prošlo“.
+           f"## Výsledek: {n_pass}/{n_eval} výkonnostních vyhodnocení od 2026-12-04 jsou kandidáti k ověření "
+           f"(label FULL_OOS_PASS, není PROŠLO); N pro DSR = {n}", ""]
     out += [f"- {h}: {v}" for h, v, _ in rows]
     out += ["", "## Mimo kritérium A (rozlišení metrik, oddíl F podkladu)"]
     out.append("- " + (forward_line(summary) if summary else "Forward 4h prototyp: summary.json nepředán."))

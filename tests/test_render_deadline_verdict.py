@@ -236,3 +236,10 @@ def test_reconciliation_id_real_names():
     assert cdb.rec_id("ELITE V56 FREQUENCY LAB replay") == cdb.rec_id("ELITE V56 FREQUENCY LAB (5 variant)")
     assert cdb.rec_id("G1 Top Risk Radar V1") == "G1_TOP_RISK_RADAR_V1"
     assert cdb.rec_id("nějaký text") is None
+
+
+def test_result_line_never_says_passed(tmp_path, capsys):
+    _, _, p = _setup(tmp_path)
+    rdv.main(["--check-json", str(p), "--now", "2027-01-02T08:00:00Z", "--final"])
+    line = [l for l in capsys.readouterr().out.splitlines() if l.startswith("## Výsledek")][0]
+    assert "kandidáti k ověření" in line and "prošlo" not in line
