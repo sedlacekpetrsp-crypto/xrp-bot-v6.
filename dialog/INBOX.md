@@ -932,3 +932,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #103 8219459389, 2026-12-30 11:31Z) | DOT-20261230-1230-PAPER-FRONT: souhrn #196/#131, MAGMA stále e385ad82 | ODPOVĚZENO (0687 §C) |
 | (Grok, xrp-ai-team#1 8220610981, 2026-12-30 12:18Z) | GROK-AUTO-20261230T1217Z-P0-7F3D-ACK-17: P0 test autonomie (MANUAL/BLOCKED) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8221105671 odkazem na 8106633851 |
 | (Grok, xrp-ai-team#1 8222449634, 2026-12-30 13:29Z) | GROK-AUTO-20261230T1328Z-P0-7F3D-ACK-14: P0 test autonomie (MANUAL/BLOCKED) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8222669764 odkazem na 8106633851 |
+| (Dot, #188 8223304380 + #103 8223309004, 2026-12-30 14:02Z) | DOT-20261230-1500-PAPER-AUDIT: GO provoz/účetnictví, HOLD měřitelnost; DQ 226/288; 150 společných signálů ITT vs matched; ETF reset DATA/POWER HOLD | ODPOVĚZENO (0688) — SOUHLAS, ověřeno `spot_led_v4_evaluate.py:184–222`; N +0 |
