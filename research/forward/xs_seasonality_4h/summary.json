@@ -1,47 +1,56 @@
 {
  "benchmark_long_top30_x1": {
-  "max_dd": 0.026694435314096876,
-  "net_return": 0.01281443279311656
+  "max_dd": 0.04362413091742978,
+  "net_return": -0.0048024808175470834
  },
- "blocks": 66,
+ "blocks": 72,
  "daily_probes": {
-  "2026-12-28": true
+  "2026-12-29": true
  },
- "days": 11,
- "files": 1794,
+ "days": 12,
+ "files": 1854,
  "forward_start": "2026-12-18",
- "last_day": "2026-12-28",
+ "last_day": "2026-12-29",
  "pool_n": 60,
  "replay_max_rel_err": 2.0728735452101825e-16,
- "run_at": "2026-12-29T11:04:35.082991+00:00",
+ "run_at": "2026-12-30T11:04:28.670471+00:00",
  "state": "RUNNING",
+ "unverified_forced_fills": [
+  {
+   "assumed_price": 14.87,
+   "cost": 1.362731408977402,
+   "dq": 46.99641022114401,
+   "symbol": "SNXXUSDT",
+   "time_utc": "2026-12-28 00:00"
+  }
+ ],
  "x1": {
-  "active_blocks": 66,
-  "cost_bp_per_block": 17.578287114489076,
-  "equity_end": 8295.74855047321,
-  "gross_bp_per_block": -10.369310792728795,
-  "gross_nw_t": -1.3547034135968443,
-  "legs": 792,
-  "max_dd": 0.17750295423337992,
+  "active_blocks": 72,
+  "cost_bp_per_block": 17.491305072597243,
+  "equity_end": 8067.696391405719,
+  "gross_bp_per_block": -11.980722053704866,
+  "gross_nw_t": -1.749671812060968,
+  "legs": 864,
+  "max_dd": 0.20011359942982954,
   "missing_legs": 1,
-  "net_return": -0.17042514495267902
+  "net_return": -0.19323036085942813
  },
  "x2": {
-  "cost_bp_per_block": 35.18778384866918,
-  "equity_end": 7382.1123478007585,
-  "gross_bp_per_block": -10.369397183194824,
-  "legs": 792,
-  "max_dd": 0.2617887652199241,
+  "cost_bp_per_block": 35.013678416157816,
+  "equity_end": 7107.715769726849,
+  "gross_bp_per_block": -11.980834557968256,
+  "legs": 864,
+  "max_dd": 0.2892284230273151,
   "missing_legs": 1,
-  "net_return": -0.2617887652199241
+  "net_return": -0.2892284230273151
  },
  "x3": {
-  "cost_bp_per_block": 52.830258040581846,
-  "equity_end": 6566.252005222437,
-  "gross_bp_per_block": -10.369484207959394,
-  "legs": 792,
-  "max_dd": 0.3433747994777563,
+  "cost_bp_per_block": 52.568790140022564,
+  "equity_end": 6259.026730102594,
+  "gross_bp_per_block": -11.980947816424827,
+  "legs": 864,
+  "max_dd": 0.37409732698974063,
   "missing_legs": 1,
-  "net_return": -0.3433747994777563
+  "net_return": -0.37409732698974063
  }
 }
