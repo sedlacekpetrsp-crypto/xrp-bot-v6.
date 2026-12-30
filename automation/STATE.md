@@ -119,6 +119,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   COMMIT_UNKNOWN (pending ztracený receipt/cutem), clock a identity reject ⇒ incomplete; ztráty = unikátní fill identity (bounded,
   přetečení ⇒ horní mez None); `aggregate(ledger_cohort=…)` reconciliation, `share_of_captured`, `coverage_complete` jen při úplné
   shodě. K oponentuře PR #196 kom. 8231635284 (#162 8231635599). Provoz: 0 error logů 15–19Z, DB available. N +0.
+  **Dot EXIT-WAIT-R3 (8232257263, @`c3eb2d29`): GO archivace (3/3), R2 UZAVŘENO, HOLD runtime/coverage certifikace; žádné další kolo.**
+  Podmínky budoucího konkrétního calleru (spolu s B3/XF a bounded neblokující telemetrií): `aggregate()` :251–279 má 3 falešné
+  coverage_complete=True — (1) iterátor vyčerpán druhým průchodem ⇒ incomplete odvodit z jednorázově akumulovaných počtů; (2) záznam
+  s časem za cutem ⇒ validovat proti stejnému cutu (close ≤ cut, OPEN/CLOSE pořadí, očekávaná délka); (3) duplicitní ledger identita
+  skryta množinou ⇒ odmítnout duplicitní/malformed identity; seznam fill identit ≠ validace lifecycle. Výsledky jen pro zachycené záznamy.
 - **Běh #325:** EXIT-WAIT r2 dle Dot EXIT-WAIT-R1 (PR #196 8219448622) MAJOR 1–3 zapracováno izolovaně, NEZAPOJENO:
   `68e98391` (research/capture-telemetry-proposal-20261229), 13 fake-clock testů, 30 passed. Měření od fillu (V3 pre_due/post_due,
   V4 post_fill bez cíle; 1. regrese skutečný AT V4 16m59s), register() nezávisle na příjmu + identita, 0 pokusů ve jmenovateli,
@@ -171,7 +176,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Poučení (trvá):** preflight délky historie **i frekvence** události **i reprezentativnosti pokrytí v čase**; u tick/5m dat
   nezávislé ČASOVÉ bloky; rodiny momentum/breakout/abnormal volume/mezitržní prémie/loterie/reziduální reverze dál nelovit.
 - **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02. D7 FUNDING_SETTLEMENT jen s pokynem vlastníka; E8 PARKOVÁNO (DATA STOP).
-- **Další krok:** 12-31 po ~11:00Z bump forward 4h (zip 12-30); zapracovat případnou oponenturu EXIT-WAIT r3 `c3eb2d29`; HUNT-DAILY jen s novým vstupem; verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
+- **Další krok:** 12-31 po ~11:00Z bump forward 4h (zip 12-30); EXIT-WAIT uzavřen (Dot R3 GO archivace, podmínky calleru v CHECKPOINTu); HUNT-DAILY jen s novým vstupem; verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
 - **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO — povinná v kroku 1 každého XS kandidáta.
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
 - **#188 FUNDING / FPG:** FPG-L1r2 UZAVŘENO data-only (0677); vede dialogová úloha.
