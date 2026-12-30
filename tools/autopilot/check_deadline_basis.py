@@ -14,6 +14,8 @@ Použití: python3 tools/autopilot/check_deadline_basis.py [--registry ...] [--b
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import hashlib
 import json
 import re
 import subprocess
@@ -54,14 +56,16 @@ def registry_rows(path: str):
     return rows
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--registry", default="automation/STRATEGY_REGISTRY.md")
     ap.add_argument("--basis", default="reports/deadline-verdict-basis-20261228.md")
     ap.add_argument("--anchor-line-pattern", default="XRP_VOLATILITY_HARVEST_V1")
-    a = ap.parse_args()
+    ap.add_argument("--now", default=None, help="ISO UTC čas kontroly (fake-clock pro testy); výchozí aktuální")
+    a = ap.parse_args(argv)
 
-    basis = open(a.basis, encoding="utf-8").read()
+    basis_bytes = open(a.basis, "rb").read()
+    basis = basis_bytes.decode("utf-8")
     problems = []
 
     # 1. commity
@@ -106,8 +110,25 @@ def main() -> int:
         if not in_b:
             uncovered.append({"line": r["line"], "date": r["date"], "inc": r["inc"], "name": r["name"],
                               "in_section_C": any(t in sec_c for t in tokens)})
+    # fail-closed (Dot DOT-20261230-0430-DEADLINE-RENDER-R1 MAJOR 2): nepokrytý výkonnostní řádek = rozpor
+    for u in uncovered:
+        problems.append(f"ř. {u['line']} registru (N +{u['inc']}) chybí v oddílu B: {u['name'][:60]}")
+    b_rows = [ln for ln in sec_b.splitlines() if ln.startswith("|") and not ln.startswith("|---")
+              and not ln.startswith("| Hypotéza")]
+    if not b_rows:
+        problems.append("oddíl B je prázdný")
+    names = [ln.strip().strip("|").split("|")[0].strip() for ln in b_rows]
+    for nm in sorted({x for x in names if names.count(x) > 1}):
+        problems.append(f"oddíl B: duplicitní řádek {nm[:60]}")
+    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() or None
+    now = (dt.datetime.fromisoformat(a.now.replace("Z", "+00:00")) if a.now
+           else dt.datetime.now(dt.timezone.utc))
     out = {
         "basis": a.basis, "registry": a.registry,
+        "basis_sha256": hashlib.sha256(basis_bytes).hexdigest(),
+        "registry_sha256": hashlib.sha256(open(a.registry, "rb").read()).hexdigest(),
+        "git_head": head, "checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "section_b_rows": len(b_rows),
         "commits_checked": len(hashes), "commits_missing": [h for h, t in hash_status.items() if t != "commit"],
         "n_anchor": chain[0], "n_increments_after_anchor": chain[1:], "n_final_recount": final_n,
         "n_in_basis": basis_n,
