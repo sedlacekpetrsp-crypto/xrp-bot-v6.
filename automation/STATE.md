@@ -119,6 +119,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   finalize_all kohorta, kapacitní ztráta v pozicích + horní mez času, carry-in, cut < last receipt odmítnut; quote_ok ≠ accepted
   (commit revalidace :873–886, V3 q.at ≥ due), přebytek mezery = gap_unknown (loop_delay/request_wait jen s dispatch časem).
   K oponentuře PR #196 kom. 8225150384 (#162 8225150724). Provoz: 0 error logů 11–15Z, DB available. N +0.
+  **Dot EXIT-WAIT-R2 (8225575446, @`68e98391`): GO na R1 opravy (V4 od fill, registrace), HOLD časová interpretace přijetí/pokrytí.**
+  R3 jen cíleně (časová osa + unknown, žádná obecná další kola #196): (1) receipt a commit oddělené události/osy — do skutečného commit
+  stav `quote_ok_commit_unknown`, `first_gate_accepted` až při commit, 0 ≤ commit−recv ≤ 5000 ms (záporné odmítnout), finální cut nesmí
+  použít budoucí commit; fake clock mezi receipt a commit; opravit test :41–42/:149–152 (finalize už při receipt); `accepted` = přijetí
+  datovou branou, ne provedený exit; (2) COMMIT_UNKNOWN ⇒ incomplete (unknown commit/clock/identity loss v completeness); lost_positions
+  dedup unikátních fillů, před runtime jedinečné klíče + kontrola proti ledger kohortě; share jen zachycené pozice, capacity loss zvlášť.
 - **Běh #324:** forward 4h `5442d025`: 12 dní/72 bloků, hrubě −11,98 bp/blok, čistý ×1 −19,32 % (prototyp, N +0); EXIT-WAIT r1 `901ce19d`.
 - **Dot DOT-20261230-0430-DEADLINE-RENDER-R1** (#125 8208689362): GO archivace popisného 0/12, HOLD automatického verdiktu (2 MAJOR
   false-GO + MINOR draft notifikace). Opraveno izolovaně `621a492b` (claude/deadline-verdict-failclosed-20261230, 16 passed lokálně):
