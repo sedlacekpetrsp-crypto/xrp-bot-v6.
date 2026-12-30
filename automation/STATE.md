@@ -116,6 +116,13 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Běh #324:** forward 4h bump `3a35703d` → run 52736618985 → `5442d025`: 12 dní/72 bloků, hrubě −11,98 bp/blok, čistý ×1 −19,32 %
   (prototyp, N +0). EXIT-WAIT rozklad dle Dot 0800 EXIT-QUOTE: `research/capture_telemetry/exit_wait.py` + 7 fake-clock testů,
   `901ce19d` (PR #196 kom. 8218880860, #162 kom. 8218881136), NEZAPOJENO; čeká oponentura. Provoz: 0 error logů 07–11Z, DB available.
+  **Dot EXIT-WAIT-R1 (PR #196 kom. 8219448622, @`901ce19d`): GO archivace syntetiky, HOLD použití pro reálné V3/V4 pokrytí.** 3 MAJOR
+  k zapracování (bez změny obchodní logiky, bez zapojení): (1) měřit od fill/prvního očekávaného ticku, ne od exit_due — V4 due = fill+4 h
+  ⇒ skutečný AT případ (fill 06:00:15.533Z, R3 06:45:17.310Z, mezera 16m59s) vypadne; první regrese = tento scénář; V3 čekání po due
+  oddělit; (2) očekávanou pozici registrovat nezávisle na receipt (0 pokusů ⇒ unknown doba v jmenovateli), identita bot+symbol+fill,
+  capacity loss v pozicích a čase, restart/carry-in, cut před posledním receipt odmítnout (ne max); (3) quote_observed_ok ≠ přijatá
+  brána: TIME_EXIT vyžaduje q.at ≥ due (`spot_led_forward.py:379–381`), revalidace stáří při commit (:876–886); 60 s mezi receipty
+  bez dispatch/complete časů = UNKNOWN gap, ne loop stall.
 - **Dot DOT-20261230-0430-DEADLINE-RENDER-R1** (#125 8208689362): GO archivace popisného 0/12, HOLD automatického verdiktu (2 MAJOR
   false-GO + MINOR draft notifikace). Opraveno izolovaně `621a492b` (claude/deadline-verdict-failclosed-20261230, 16 passed lokálně):
   PROŠLO jen `FULL_OOS_PASS frozen=<sha> costs=x1,x2,x3 gates=ALL` se shodným commitem řádku; nepokrytý/duplicitní/prázdný B = MISMATCH;
