@@ -108,7 +108,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   false-GO + MINOR draft notifikace). Opraveno izolovaně `621a492b` (claude/deadline-verdict-failclosed-20261230, 16 passed lokálně):
   PROŠLO jen `FULL_OOS_PASS frozen=<sha> costs=x1,x2,x3 gates=ALL` se shodným commitem řádku; nepokrytý/duplicitní/prázdný B = MISMATCH;
   sha256 podkladu+registru v check JSON a kontrola při renderu; `--final` jen s `checked_at` > cut; draft notifikace „NEODESÍLAT“.
-  **Autopilot: pro verdikt po termínu použít verzi z `621a492b`** (převzít do research/autopilot po kontrole Dot). N +0.
+  **Dot R2 (8209302763):** GO hash/draft; HOLD — label FULL_OOS_PASS není důkaz, chybí cut času výsledku. Opraveno `c17b53df` (táž větev,
+  23 passed): kandidát PASS ⇒ NEEDS_REVIEW (skript PROŠLO nikdy nevydá, `--final` exit 3 ⇒ ruční nezávislá exact-SHA oponentura);
+  `--cutoff 2027-01-01T23:59Z`: řádky registru po cut mimo N i pokrytí, commit výsledku v B musí být ≤ cut; přesné reconciliation ID
+  místo podřetězce, neznámý kandidát v B = MISMATCH. **Autopilot: pro verdikt po termínu použít verzi z `c17b53df`** (po R3 Dot). N +0.
 - **Běh #322:** forward 4h bump ODLOŽEN (12-29 v 07:04Z zip 12-28 ještě chyběl ⇒ ve 03:05Z zip 12-29 téměř jistě chybí; bump
   po ~08:00Z). Místo toho `tools/autopilot/render_deadline_verdict.py` + 5 testů: verdikt stropu se po termínu sestaví strojově
   z oddílu B podkladu + přepočtu N (jen MATCH, před termínem vždy NÁVRH); zkušebně NEPROŠLO 0/12, N 496; podklad oddíl J. N +0.
