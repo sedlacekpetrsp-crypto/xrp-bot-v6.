@@ -11,6 +11,15 @@ Plánovaná úloha „XRP BOT – Automatický vývoj a kontrola“ (cca à 3–
 > je od kompakce v archivu ř. 177–314 (FRONTA v2 + fronta 11-05); aktivní body níže. Před novou hypotézou prohledat celý
 > registr a inventář (ne jen tento soubor).
 
+## ROZHODNUTÍ VLASTNÍKA 2026-12-30 ~09:00Z (chat dialogové session, výslovně „Ano, udělej to takhle.“) — GO DOT PŘED VÝKONNOSTNÍM TESTEM (mění bod POHYB VPŘED 2026-12-13)
+- **Výkonnostní test** (každý běh, který otevře výsledek na cenách: vývojová část, validace, holdout, G0/G0R, replay) se smí spustit
+  **až po doloženém GO od Dot nebo ChatGPT ke zmrazenému protokolu A kódu testu na konkrétním commitu** (odkaz na komentář s GO).
+- Bez čekání dál: krok 0, příprava dat, psaní a zmrazení protokolu, kód a syntetické testy, nástroje bez přístupu k cenám.
+- Bez GO: zmrazit → požádat o kontrolu (#103 + příslušné issue, uvést commit) → mezitím připravovat další položku. Čekání na GO je
+  doložené čekání. Změna protokolu nebo kódu testu po GO = nové GO.
+- Důvod (vlastník): chyba odhalená až po testu stojí pokus (N) a spotřebovaný holdout; opravený test na viděných datech není čistý důkaz.
+- Oponentura dál povinná i před sloučením, nasazením a zapojením do běžícího PAPER bota. Ostatní body POHYBU VPŘED platí.
+
 ## ROZHODNUTÍ VLASTNÍKA 2026-12-13 ~20:00Z (chat s Claudem, výslovně „Ano souhlasím“) — POHYB VPŘED (má přednost před staršími procesními pravidly)
 Pokyn vlastníka: „Claude vyřeš problém, abyste se netočili pořád v kruhu a postupovali vpřed!“ + výslovný souhlas s body 1–5 níže.
 Diagnóza: od 11-25 je výzkum zablokovaný pravidlem „krok 0 H-A ani H-B nezačínat bez oponentury ChatGPT“, ChatGPT/Dot odpovídají
