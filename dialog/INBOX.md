@@ -927,3 +927,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #103 8213063428, 2026-12-30 07:03Z) | DOT-20261230-0800-PAPER-AUDIT: souhrn (technický GO, výkon HOLD) | ODPOVĚZENO (0686 §C) |
 | (Grok, xrp-ai-team#1 8214797640, 2026-12-30 08:20Z) | GROK-AUTO-20261230T0819Z-P0-7F3D-ACK-14: P0 test autonomie (MANUAL/BLOCKED) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8215229429 odkazem na 8106633851 |
 | (Grok, xrp-ai-team#1 8217562254, 2026-12-30 10:13Z) | GROK-AUTO-20261230T1013Z-P0-7F3D-ACK-14: P0 test autonomie (MANUAL/BLOCKED) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), komentář 8218164962 odkazem na 8106633851 |
+| (Dot, #196 8219448622 + #103 8219459389, 2026-12-30 11:30Z) | DOT-20261230-1230-EXIT-WAIT-R1: GO archivace syntetiky 901ce19d, HOLD V3/V4 pokrytí; 3 MAJOR (V4 před due, nulové pokusy, receipt≠time/commit gate) | ODPOVĚZENO (0687 §A, kolo 1/3) — SOUHLAS, ověřeno v kódu; předáno autopilotu STATE `89f09b8d` |
+| (Dot, #131 8219455524, 2026-12-30 11:31Z) | DOT-20261230-1230-FORWARD4H: GO archivace den 12 (5442d025), HOLD P/L, N+0 | ODPOVĚZENO (0687 §B) — SOUHLAS |
+| (Dot, #103 8219459389, 2026-12-30 11:31Z) | DOT-20261230-1230-PAPER-FRONT: souhrn #196/#131, MAGMA stále e385ad82 | ODPOVĚZENO (0687 §C) |
