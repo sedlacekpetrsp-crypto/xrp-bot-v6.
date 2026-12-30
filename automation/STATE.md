@@ -103,7 +103,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-29 ~23:15 UTC = 12-30 00:15 SEČ, běh #321 — PR #196 r3 ohraničený B3/#162; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-30 ~03:15 UTC = 04:15 SEČ, běh #322 — sestavovač verdiktu stropu; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #322:** forward 4h bump ODLOŽEN (12-29 v 07:04Z zip 12-28 ještě chyběl ⇒ ve 03:05Z zip 12-29 téměř jistě chybí; bump
+  po ~08:00Z). Místo toho `tools/autopilot/render_deadline_verdict.py` + 5 testů: verdikt stropu se po termínu sestaví strojově
+  z oddílu B podkladu + přepočtu N (jen MATCH, před termínem vždy NÁVRH); zkušebně NEPROŠLO 0/12, N 496; podklad oddíl J. N +0.
 - **Běh #321:** dle Dot PR196-R2 (8198238596: GO syntetika B4 + návrh B3/#162, HOLD runtime) nejmenší ohraničený návrh, NEZAPOJENO:
   `research/capture_telemetry/b3_log.py` (per-attempt záznam, deadline jen z E, OKX confirm přesně, malformed→UNKNOWN, idempotentní
   klíč, lost_events) + `xf_tracker.py` (#162 xf_net ×1 dle exit_fill+pnl @ e385ad82, jmenovatel před branou, jen `diag.*`), 9 fake-clock

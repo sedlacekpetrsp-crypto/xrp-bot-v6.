@@ -122,3 +122,9 @@ P 2026-12-27 → 2027-01-10 00:00Z, F 2027-01-10 → 2027-02-07 00:00Z; `AS_OF_G
 (38 unikátních `id` i `symbol|entry_at`, bez duplicit) — jen provozní počet, žádné P/L ani mezivýsledek (protokol průběžný verdikt
 nepřipouští). ⇒ Verdikt stropu beze změny (V4 do 01-01 nemůže projít kritériem A); pro U1/U2 plyne podmínka: vyhodnocení F28 V4
 naplánovat ≥ 2027-02-07 06:00Z a do té doby nevypínat read-only kontrolu, která ho spustí.
+
+## J. Sestavení verdiktu (běh #322, 2026-12-30 ~03:10Z)
+První běh po 2027-01-01 23:59Z: `python3 tools/autopilot/check_deadline_basis.py > chk.json` (musí být MATCH) a
+`python3 tools/autopilot/render_deadline_verdict.py --check-json chk.json --forward-summary <summary.json PR #131> --final`.
+Skript počítá PROŠLO/NEPROŠLO z tabulky oddílu B (verdikt PASS/GO/PROŠLO, ne NO-GO), N z přepočtu registru; forward 4h jen popisně
+mimo kritérium A; před termínem vždy jen NÁVRH. Zkušební výstup 12-30: NEPROŠLO 0/12, N 496 (5 testů `tests/test_render_deadline_verdict.py`).
