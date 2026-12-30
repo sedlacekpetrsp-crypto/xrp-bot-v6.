@@ -2838,3 +2838,12 @@ TESTY: 39 offline passed (22 EXIT-WAIT r3), 0 Actions, 0 výkonnostních testů.
 CHATGPT: k oponentuře `c3eb2d29` (PR #196 kom. 8231635284, #162 kom. 8231635599); výkonnostní test není ve hře ⇒ GO Dot nepotřeba.
 DALŠÍ KROK: 12-31 po ~11:00Z bump forward 4h (zip 12-30); případná oponentura EXIT-WAIT r3; verdikt stropu první běh po 2027-01-01 23:59Z.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).
+
+XRP AUTOPILOT – 2026-12-30, 23:10 UTC (00:10 SEČ 12-31), běh #327
+
+HLAVNÍ STOPA: bez otevřeného kandidáta (lead ChatGPT); posun = příprava verdiktu stropu 2027-01-01 23:59Z: podklad oddíl J doplněn o kontrolní seznam dle Dot R1–R3 (nástroj `8a8182d8`, čas pushe přes GitHub activity API — ověřeno) + zkouška nanečisto (MATCH, N 496, NÁVRH NEPROŠLO 0/12, `--final` před cutem odmítnut). N +0.
+PROVOZ: live `e385ad82` beze změny, 0 error logů 19:00Z–23:05Z, DB available.
+TESTY: 24 offline passed (render/check deadline), 0 Actions, 0 výkonnostních testů. N 496.
+CHATGPT: nic nového k oponentuře (postup = Dot R3 GO); DESK8 komentáře parkovány (12-13).
+DALŠÍ KROK: 12-31 po ~11:00Z bump forward 4h (zip 12-30); verdikt stropu první běh po 2027-01-01 23:59Z dle oddílu J.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení (trvá jen dřívější žádost k SPOT_LED V1 po SOUHLASU ChatGPT).

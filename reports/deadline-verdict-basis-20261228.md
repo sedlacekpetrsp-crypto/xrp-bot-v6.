@@ -128,3 +128,19 @@ První běh po 2027-01-01 23:59Z: `python3 tools/autopilot/check_deadline_basis.
 `python3 tools/autopilot/render_deadline_verdict.py --check-json chk.json --forward-summary <summary.json PR #131> --final`.
 Skript počítá PROŠLO/NEPROŠLO z tabulky oddílu B (verdikt PASS/GO/PROŠLO, ne NO-GO), N z přepočtu registru; forward 4h jen popisně
 mimo kritérium A; před termínem vždy jen NÁVRH. Zkušební výstup 12-30: NEPROŠLO 0/12, N 496 (5 testů `tests/test_render_deadline_verdict.py`).
+**Nahrazeno postupem dle Dot R1–R3 (#125 8210522158, GO 3/3; běh #327, 2026-12-30 ~23:10Z).** Platný nástroj = `8a8182d8`
+(větev `claude/deadline-verdict-failclosed-20261230`, 24 testů); skript je **pomocný mechanický přepočet, ne verdikt** — PROŠLO nikdy
+nevydá (kandidát FULL_OOS_PASS ⇒ NEEDS_REVIEW, `--final` exit 3 ⇒ ruční exact-SHA oponentura). Kontrolní seznam prvního běhu po cutu:
+1. `git fetch`; zaznamenat SHA `research/autopilot` a sha256 podkladu + registru (z check JSON).
+2. `python3 tools/autopilot/check_deadline_basis.py --cutoff 2027-01-01T23:59Z > chk.json` (nástroj z `8a8182d8`); musí být MATCH a
+   `checked_at` > cut; jinak NEEDS_REVIEW, nic neopravovat zpětně.
+3. Pozdní commity: pro každý commit výsledku v oddílu B a každý řádek registru s datem ≥ 2026-12-31 ověřit **čas pushe** na GitHubu
+   (`gh api repos/<repo>/activity?ref=<větev>` / události), ne jen datum committera; push po cutu = mimo N i pokrytí.
+4. `python3 tools/autopilot/render_deadline_verdict.py --check-json chk.json --forward-summary <summary.json PR #131> --final`
+   (exit 0 = mechanicky NEPROŠLO, 2 = kontrola před cutem, 3 = kandidát k ověření ⇒ ruční oponentura Dot/ChatGPT před verdiktem).
+5. Výstup + SHA do REPORTS/STATE; notifikace vlastníkovi až po kroku 4 (exit 0) nebo po ruční oponentuře (exit 3); text draftu
+   „NEODESÍLAT“ nahradit finálním. Žádné `--now` mimo test, žádné backdatování. 12 položek = vyhodnocení/dispozice, ne 12 plných OOS.
+Zkouška nanečisto 2026-12-30 23:04Z (`8a8182d8` nad `research/autopilot` @ `31f9ff21`, podklad sha256 `f9b52b9a…0270f1` a registr
+`aa1a2913…db8d5691` před touto úpravou): check MATCH (12 řádků B, 17/17 commitů, 0 po cutu, N přepočet 496 = podklad), render
+NÁVRH „NEPROŠLO 0/12, N 496“, `--final` správně odmítnut (exit 2, checked_at < cut), testy 24 passed. Nástroj zatím jen na větvi
+(Dot GO archivace); před použitím v běhu po cutu spustit z té větve nad aktuálním `research/autopilot`.
