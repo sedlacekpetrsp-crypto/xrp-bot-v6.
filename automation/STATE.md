@@ -112,7 +112,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~04:10 UTC = 05:10 SEČ, běh #328; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~07:15 UTC = 08:15 SEČ, běh #329; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #329 (posun = forward 4h):** bump `c0d74375` → run 52920505242 success → `b6b81602`: zip 12-30 ještě nezveřejněn (období dál
+  12-18…12-29), ale doplněna chybějící noha 12-29 ⇒ FORCED/neověřené nohy 1→0; 72 bloků, hrubě −13,32 bp/blok (NW t −1,93), čistý ×1/×2/×3
+  −20,07/−29,55/−37,94 %, benchmark long top-30 −0,43 % (prototyp, N +0). Nové Dot 0800 (#103/#162/#188 PAPER-AUDIT/RAY-EXIT/DQ = GO provoz,
+  HOLD měřitelnost; #125 ETH_EXIT_QUEUE = HOLD DATA-POWER, N +0) — nic k akci autopilota. Provoz: 0 error logů 03:00–07:04Z, DB available.
 - **Běh #328 (doložené čekání, 1. v řadě):** hlavní stopa bez otevřeného kandidáta; čeká (a) zip Binance Vision 12-30 pro forward 4h
   (publikace typicky D+1 po 03:05Z, ověřeno 12-19 až D+2 ⇒ bump po ~11:00Z 12-31), (b) cut stropu 2027-01-01 23:59Z. Nové vstupy
   #103/#125/#162/#188/#196 od 20:00Z: jen DESK8 (parkováno 12-13), žádné GO/HOLD k akci. Provoz: live `e385ad82`, 0 error logů
@@ -177,7 +181,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Poučení (trvá):** preflight délky historie **i frekvence** události **i reprezentativnosti pokrytí v čase**; u tick/5m dat
   nezávislé ČASOVÉ bloky; rodiny momentum/breakout/abnormal volume/mezitržní prémie/loterie/reziduální reverze dál nelovit.
 - **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02. D7 FUNDING_SETTLEMENT jen s pokynem vlastníka; E8 PARKOVÁNO (DATA STOP).
-- **Další krok:** první běh po ~11:00Z 12-31 bump forward 4h (zip 12-30) — POVINNÝ commit (#328 byl čekání); EXIT-WAIT uzavřen; verdikt stropu dle kontrolního seznamu podkladu oddíl J (`8a8182d8`); HUNT-DAILY jen s novým vstupem; verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
+- **Další krok:** první běh po ~11:00Z 12-31 znovu bump forward 4h (zip 12-30 v 07:05Z chyběl); EXIT-WAIT uzavřen; verdikt stropu dle kontrolního seznamu podkladu oddíl J (`8a8182d8`); HUNT-DAILY jen s novým vstupem; verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
 - **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO — povinná v kroku 1 každého XS kandidáta.
 - Přednost má jen SOUHLAS ChatGPT k V1 SPOT_LED (PR #30 kom. 8074149654) ⇒ 🔴🔴 žádost vlastníkovi o řádek SCHVÁLENO (dodatek 6 @ head PR #171).
 - **#188 FUNDING / FPG:** FPG-L1r2 UZAVŘENO data-only (0677); vede dialogová úloha.
