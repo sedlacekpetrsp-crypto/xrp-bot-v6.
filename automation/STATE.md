@@ -112,7 +112,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~15:10 UTC = 16:10 SEČ, běh #331; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~19:08 UTC = 20:08 SEČ, běh #332; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #332 (doložené čekání, 1. v řadě; posun = předcutová delta):** `interim_rechecks` v ledgeru: head 10/10 PR B beze změny,
+  `research/autopilot` `38489e0d`, 0 nových vstupů #103/#125/#162/#188/#196 od 15:05Z. Provoz: 0 error logů 15:05–19:05Z, DB available.
+  N +0. **Další běh nesmí být znovu „bez změny“ ⇒ forward 4h bump 01-01 po ~11:00Z (zip 12-31) je povinný posun;** běh 01-01 ~03Z
+  smí jen ověřit dostupnost zipu a při jeho zveřejnění bumpnout dřív.
 - **Běh #331 (posun = příprava verdiktu stropu, bez cen):** předcutový důkazní ledger `reports/deadline-precut-ledger-20261231.json`
   (11 commitů B + head 10 PR existují na GitHubu před cutem ⇒ krok 3 oddílu J pro ně splněn), check `8a8182d8` @ `264fce34` MATCH,
   19/19 commitů, N 496; oddíl J doplněn. Nové vstupy od 14:39Z: žádné. Provoz: 0 error logů 11:04–15:05Z, DB available. N +0.
