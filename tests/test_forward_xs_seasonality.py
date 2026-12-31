@@ -60,3 +60,15 @@ def test_no_lookahead_future_shock():
     sch2 = R.E.strategy_schedule(p2, R.L, 50, 59)
     k = (55 - 50) * 6
     assert sch1[:k] == sch2[:k]                            # bloky před šokem beze změny
+
+
+def test_track_revisions(tmp_path):
+    k_old = "data/futures/um/daily/klines/AUSDT/1h/AUSDT-1h-2026-12-20.zip"
+    k_late = "data/futures/um/daily/klines/BUSDT/1h/BUSDT-1h-2026-12-20.zip"
+    k_new = "data/futures/um/daily/klines/AUSDT/1h/AUSDT-1h-2026-12-21.zip"
+    (tmp_path / "data_source.json").write_text(json.dumps({"files_sha256": {k_old: "a"}}))
+    (tmp_path / "summary.json").write_text(json.dumps({"last_day": "2026-12-20"}))
+    n = R.track_revisions(str(tmp_path), {k_old: "a", k_late: "b", k_new: "c"}, "t1")
+    revs = json.loads((tmp_path / "revisions.json").read_text())
+    assert n == 1 and revs[0]["key"] == k_late and revs[0]["kind"] == "added"   # nový den se nepočítá
+    assert R.track_revisions(str(tmp_path), {k_old: "a"}, "t2") == 1            # kumulativní, bez duplicity

@@ -199,6 +199,27 @@ def evaluate(p):
     return out, res1
 
 
+def track_revisions(outdir, prov, run_at):
+    """Retrospektivní revize dat: zip za den ≤ minulý last_day, který v minulém data_source.json chyběl nebo má jiný hash.
+    Kumulativně do revisions.json (Dot PR #131 8247674772). Vrací celkový počet revizí."""
+    path = os.path.join(outdir, "revisions.json")
+    revs = json.load(open(path)) if os.path.exists(path) else []
+    try:
+        prev = json.load(open(os.path.join(outdir, "data_source.json")))["files_sha256"]
+        prev_last = json.load(open(os.path.join(outdir, "summary.json"))).get("last_day")
+    except (OSError, ValueError, KeyError):
+        prev, prev_last = None, None
+    if prev is not None and prev_last:
+        for k, sha in sorted(prov.items()):
+            m = re.search(r"-1h-(\d{4}-\d{2}-\d{2})\.zip$", k)
+            if m and m.group(1) <= prev_last and prev.get(k) != sha:
+                revs.append({"detected_run_at": run_at, "file_date": m.group(1), "key": k, "sha256": sha,
+                             "kind": "added" if k not in prev else "hash_changed"})
+    with open(path, "w") as f:
+        json.dump(revs, f, indent=1)
+    return len(revs)
+
+
 def write_outputs(outdir, summary, res, p):
     with open(os.path.join(outdir, "trades.csv"), "w", newline="") as f:
         w = csv.writer(f)
@@ -231,6 +252,7 @@ def write_outputs(outdir, summary, res, p):
 - Max. propad ×1: {x1['max_dd']*100:.2f} %; benchmark long top-30: {bm['net_return']*100:+.2f} % (max. propad {bm['max_dd']*100:.2f} %)
 - Kontrola: nezávislý přepočet z ledgeru max. rel. odchylka {summary['replay_max_rel_err']:.2e}; chybějící nohy {x1['missing_legs']}
 - Neověřené nohy: {len(forced)} — nucené uzavření (FORCED) při chybějící svíčce za poslední známou cenu; skutečně dosažitelný fill nedoložen ⇒ čistý P/L není přesný (seznam `summary.json:unverified_forced_fills`, Dot PR #131).
+- Povaha výsledku: **rekonstruovaný model z dat dostupných v době přepočtu, ne in-time pozorování**; Binance může denní zipy doplnit později a tím revidovat minulé bloky. Retrospektivně doplněné/změněné soubory celkem: {summary.get('retro_revisions', 0)} (`revisions.json`).
 - Data: Binance Vision USDT-M 1h, {summary['files']} zipů ověřených CHECKSUM (SHA-256 v `data_source.json`), pool {summary['pool_n']} symbolů zmrazen ex ante.
 
 Interpretace: ziskovost se z několika týdnů neprokáže; sleduje se hlavně, zda hrubá hrana zůstává kladná a v jakém poměru k nákladům.
@@ -271,6 +293,7 @@ def main(argv=None):
     p = build_panel(pool["pool"], rows, last)
     summary, res = evaluate(p)
     summary.update(status, last_day=last.isoformat(), files=len(prov), state="RUNNING")
+    summary["retro_revisions"] = track_revisions(a.outdir, prov, summary["run_at"])
     json.dump({"files_sha256": dict(sorted(prov.items()))}, open(os.path.join(a.outdir, "data_source.json"), "w"), indent=0)
     write_outputs(a.outdir, summary, res, p)
     print(json.dumps(summary, indent=1))
