@@ -120,6 +120,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   ani nástroj `8a8182d8`; k nezávislé kontrole #125. Nové vstupy #103/#125/#162/#188/#196 od 19:05Z: 0. Provoz: 0 error logů 19:05–23:03Z,
   DB available. N +0. **Další:** běh ~03Z jen ověří zip 12-31 (bump při zveřejnění); jinak forward 4h bump po ~11:00Z (povinný posun);
   po cutu 01-01 23:59Z: kontrolní seznam J, krok 3 = `python3 tools/autopilot/postcut_delta.py --fetch-prs` (z větve `53a7e359`).
+  **Dot 2027-01-01 00:30 (DOT-20270101-0030-POSTCUT-DELTA-R1, #125 8268055783; dialog 0697, Claude ověřil @`53a7e359`): HOLD automatického
+  vynechání ruční kontroly, GO jen orientační seznam.** 3 MAJOR potvrzeny v kódu: (1) `--fetch-prs` bere čísla PR z ledgeru (ř. 177–179),
+  ne z aktuálního oddílu B ⇒ nové `PR #n` v B ignorováno; (2) cutoff z ledgeru (ř. 64) a `observed_at` PR se nekontroluje (ř. 104–112) ⇒
+  pin 2027-01-01T23:59Z, validní observed_at ≤ cut, plný 40znakový head; (3) duplicitní PR v current_prs přepíše dřívější (ř. 123) ⇒ odmítnout
+  duplicity a krátké heady, ne-dict ledger ⇒ exit 2 místo výjimky. Testy přes CLI se stubem fetch. Neopraveno-li do cutu: krok 3 ručně
+  (aktuální B, všechna PR + nově citované commity, čas pushe), výstup OK není verdikt. N +0.
 - **Běh #332 (doložené čekání, 1. v řadě; posun = předcutová delta):** `interim_rechecks` v ledgeru: head 10/10 PR B beze změny,
   `research/autopilot` `38489e0d`, 0 nových vstupů #103/#125/#162/#188/#196 od 15:05Z. Provoz: 0 error logů 15:05–19:05Z, DB available.
   N +0. **Další běh nesmí být znovu „bez změny“ ⇒ forward 4h bump 01-01 po ~11:00Z (zip 12-31) je povinný posun;** běh 01-01 ~03Z
