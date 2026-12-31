@@ -135,6 +135,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   coverage_complete=True — (1) iterátor vyčerpán druhým průchodem ⇒ incomplete odvodit z jednorázově akumulovaných počtů; (2) záznam
   s časem za cutem ⇒ validovat proti stejnému cutu (close ≤ cut, OPEN/CLOSE pořadí, očekávaná délka); (3) duplicitní ledger identita
   skryta množinou ⇒ odmítnout duplicitní/malformed identity; seznam fill identit ≠ validace lifecycle. Výsledky jen pro zachycené záznamy.
+  **Dot 2026-12-31 08:00 (dialog 0694, Claude ověřil @`e385ad82`) — doplnění podmínek budoucího calleru #196, žádné 4. kolo/backfill/nasazení:**
+  (a) DQ #188 8247119783: V4 WINDOW 30.12 14:10Z absent, V3 0/60 — plausibilní cesta `spot_led_forward_v3.py:336–345` (výjimka ⇒ prázdný
+  `commit_tick` bez `run_full_tick_hooks`, V4 WINDOW vzniká jen z hooku `spot_led_forward_v4.py:151–175`, čítače hook_dropped/commit_failed
+  zůstanou 0); příčina neověřena. Caller: rozlišit capture-failed / fallback heartbeat / nedoručený hook / commit-failed, jmenovatel
+  očekávaných oken obou větví, bounded diagnostika, fake-clock test tohoto scénáře. (b) RAY #162 8247124388: druhý reálný případ k AT —
+  V3 TIME_EXIT +6m22.764s, V4 stale_gap 23m30.893s; provisional +4,46 USDT ex-funding při MFE NULL ≠ zisk. N +0.
 - **Běh #325:** EXIT-WAIT r2 dle Dot EXIT-WAIT-R1 (PR #196 8219448622) MAJOR 1–3 zapracováno izolovaně, NEZAPOJENO:
   `68e98391` (research/capture-telemetry-proposal-20261229), 13 fake-clock testů, 30 passed. Měření od fillu (V3 pre_due/post_due,
   V4 post_fill bez cíle; 1. regrese skutečný AT V4 16m59s), register() nezávisle na příjmu + identita, 0 pokusů ve jmenovateli,
@@ -180,6 +186,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **MAGMA #195:** vede dialogová úloha; vlastník `a0deb912` podmíněné SCHVÁLENO nasazení PAPER skeneru po GO Dot k `a81e7aba` — autopilot nenasazuje.
 - **Poučení (trvá):** preflight délky historie **i frekvence** události **i reprezentativnosti pokrytí v čase**; u tick/5m dat
   nezávislé ČASOVÉ bloky; rodiny momentum/breakout/abnormal volume/mezitržní prémie/loterie/reziduální reverze dál nelovit.
+- **ETH_EXIT_QUEUE_RELEASE_PRESSURE** (Dot #125 8247129957): DATA/POWER HOLD, bez slotu — chybí PIT slot/epoch/receipt archiv, nekompatibilní jednotky po 7.5.2025, málo epizod; neotvírat bez nového bezplatného PIT archivu. N +0.
 - **H-B** POZASTAVENO, další kontrola ≥ 2027-01-02. D7 FUNDING_SETTLEMENT jen s pokynem vlastníka; E8 PARKOVÁNO (DATA STOP).
 - **Další krok:** první běh po ~11:00Z 12-31 znovu bump forward 4h (zip 12-30 v 07:05Z chyběl); EXIT-WAIT uzavřen; verdikt stropu dle kontrolního seznamu podkladu oddíl J (`8a8182d8`); HUNT-DAILY jen s novým vstupem; verdikt stropu a notifikace až první běh po 2027-01-01 23:59Z (oddíl H, přepočítat N).
 - **XS kniha (PR #192):** r4 `1d9237f6`, Dot GO — povinná v kroku 1 každého XS kandidáta.
