@@ -146,6 +146,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   zůstanou 0); příčina neověřena. Caller: rozlišit capture-failed / fallback heartbeat / nedoručený hook / commit-failed, jmenovatel
   očekávaných oken obou větví, bounded diagnostika, fake-clock test tohoto scénáře. (b) RAY #162 8247124388: druhý reálný případ k AT —
   V3 TIME_EXIT +6m22.764s, V4 stale_gap 23m30.893s; provisional +4,46 USDT ex-funding při MFE NULL ≠ zisk. N +0.
+  **Dot 2026-12-31 15:00 (dialog 0696, Claude ověřil @`e385ad82`):** (c) GALA #162 8256025685: třetí reálný případ — V3 TIME_EXIT +76.217s,
+  V4 R3_REVERSAL stale_gap 25m29.997s (nový rekord); uložené MFE −24.19bp < provisional −15.83bp, protože `spot_led_forward_v4.py:52–53` aktualizuje
+  MFE/MAE jen při funding_ok ⇒ po funding_gap je MFE cenzurované. Caller: oddělené ex-funding MFE/MAE (diagnostika, nikdy net) + bounded capture/commit
+  telemetrie; žádné fiktivní plnění, žádné 4. kolo #196. (d) TREASURY_AUCTION_DEMAND_SHOCK_1D (#125 8256058302 + RADAR 8256799765): HOLD DATA/POWER,
+  bez slotu — chybí doložený PIT first-release čas (record_date = publikace, lag 1–15 d), horní mez N 97/32 < 300/75; variace nepřidávat. N +0.
 - **Běh #325:** EXIT-WAIT r2 dle Dot EXIT-WAIT-R1 (PR #196 8219448622) MAJOR 1–3 zapracováno izolovaně, NEZAPOJENO:
   `68e98391` (research/capture-telemetry-proposal-20261229), 13 fake-clock testů, 30 passed. Měření od fillu (V3 pre_due/post_due,
   V4 post_fill bez cíle; 1. regrese skutečný AT V4 16m59s), register() nezávisle na příjmu + identita, 0 pokusů ve jmenovateli,
