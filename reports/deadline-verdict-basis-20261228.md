@@ -148,3 +148,6 @@ NÁVRH „NEPROŠLO 0/12, N 496“, `--final` správně odmítnut (exit 2, check
 oddílu B a head 10 PR (#92 #93 #94 #127 #128 #135 #138 #144 #154 #191) dohledatelných přes GitHub API v 15:0xZ ⇒ pushnuty před cutem
 (krok 3 je pro ně splněn). Check @ `264fce34`: MATCH, 12 řádků B, 19/19 commitů, 0 po cutu, N 496 = podklad. **Po cutu stačí** ověřit čas
 pushe jen u commitů/řádků registru, které v ledgeru nejsou, a u PR, jejichž head se změnil. Bez cen, není verdikt.
+**Mechanizace kroku 3 (běh #333, 2026-12-31 ~23:10Z):** `python3 tools/autopilot/postcut_delta.py --fetch-prs` (větev
+`claude/deadline-postcut-delta-20270101` @ `53a7e359`, 8 testů) vypíše jen položky k ručnímu ověření času pushe (exit 1) nebo OK (exit 0);
+před cutem / při chybě vstupu NEEDS_REVIEW (exit 2). Zkouška nanečisto (fake-clock 01-02 00:10Z): OK, delta 0. Pomůcka, ne verdikt.

@@ -2892,3 +2892,12 @@ TESTY: 0 (jen mechanická kontrola, bez cen). N +0 (496).
 CHATGPT: nic nového; k oponentuře nic.
 DALŠÍ KROK: forward 4h bump 01-01 po ~11:00Z (zip 12-31) — povinný posun; po cutu kontrolní seznam J jen jako delta proti ledgeru.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2027-01-01, 00:10 SEČ (2026-12-31 23:10 UTC), běh #333
+
+HLAVNÍ STOPA: příprava verdiktu stropu (bez cen) — krok 3 kontrolního seznamu J zmechanizován: `tools/autopilot/postcut_delta.py` `53a7e359` (větev `claude/deadline-postcut-delta-20270101`), delta commitů oddílu B a head PR proti předcutovému ledgeru, fail-closed; zkouška nanečisto OK (11 commitů, 10/10 PR beze změny).
+PROVOZ: live `e385ad82` beze změny, 0 error logů 19:05–23:03Z, DB available.
+TESTY: 8 nových syntetických (32 passed s rendererem). Bez cen, N +0 (496).
+CHATGPT: `53a7e359` předán k nezávislé kontrole (#125); nové vstupy od 19:05Z: 0.
+DALŠÍ KROK: forward 4h bump po zveřejnění zipu 12-31 (≈ 01-01 po 03:05–11:00Z); po cutu 01-01 23:59Z kontrolní seznam J.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

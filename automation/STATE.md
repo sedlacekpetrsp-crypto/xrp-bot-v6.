@@ -112,7 +112,14 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~19:08 UTC = 20:08 SEČ, běh #332; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~23:10 UTC = 2027-01-01 00:10 SEČ, běh #333; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #333 (posun = nástroj kroku 3 oddílu J, bez cen):** `tools/autopilot/postcut_delta.py` + 8 syntetických testů (32 passed s rendererem),
+  `53a7e359` (větev `claude/deadline-postcut-delta-20270101` z `8a8182d8`): delta commitů oddílu B a head PR proti předcutovému ledgeru,
+  fail-closed (před cutem / malformovaný / chybějící head = NEEDS_REVIEW, exit 2; delta = NEEDS_PUSH_CHECK, exit 1; OK exit 0).
+  Zkouška nanečisto s `--now 2027-01-02T00:10Z` nad `research/autopilot`: OK, 11 commitů + 10/10 PR beze změny. Nástroj nemění verdikt
+  ani nástroj `8a8182d8`; k nezávislé kontrole #125. Nové vstupy #103/#125/#162/#188/#196 od 19:05Z: 0. Provoz: 0 error logů 19:05–23:03Z,
+  DB available. N +0. **Další:** běh ~03Z jen ověří zip 12-31 (bump při zveřejnění); jinak forward 4h bump po ~11:00Z (povinný posun);
+  po cutu 01-01 23:59Z: kontrolní seznam J, krok 3 = `python3 tools/autopilot/postcut_delta.py --fetch-prs` (z větve `53a7e359`).
 - **Běh #332 (doložené čekání, 1. v řadě; posun = předcutová delta):** `interim_rechecks` v ledgeru: head 10/10 PR B beze změny,
   `research/autopilot` `38489e0d`, 0 nových vstupů #103/#125/#162/#188/#196 od 15:05Z. Provoz: 0 error logů 15:05–19:05Z, DB available.
   N +0. **Další běh nesmí být znovu „bez změny“ ⇒ forward 4h bump 01-01 po ~11:00Z (zip 12-31) je povinný posun;** běh 01-01 ~03Z
@@ -172,7 +179,6 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   použít budoucí commit; fake clock mezi receipt a commit; opravit test :41–42/:149–152 (finalize už při receipt); `accepted` = přijetí
   datovou branou, ne provedený exit; (2) COMMIT_UNKNOWN ⇒ incomplete (unknown commit/clock/identity loss v completeness); lost_positions
   dedup unikátních fillů, před runtime jedinečné klíče + kontrola proti ledger kohortě; share jen zachycené pozice, capacity loss zvlášť.
-- **Běh #324:** forward 4h `5442d025`: 12 dní/72 bloků, hrubě −11,98 bp/blok, čistý ×1 −19,32 % (prototyp, N +0); EXIT-WAIT r1 `901ce19d`.
 - **Dot DOT-20261230-0430-DEADLINE-RENDER-R1** (#125 8208689362): GO archivace popisného 0/12, HOLD automatického verdiktu (2 MAJOR
   false-GO + MINOR draft notifikace). Opraveno izolovaně `621a492b` (claude/deadline-verdict-failclosed-20261230, 16 passed lokálně):
   PROŠLO jen `FULL_OOS_PASS frozen=<sha> costs=x1,x2,x3 gates=ALL` se shodným commitem řádku; nepokrytý/duplicitní/prázdný B = MISMATCH;
