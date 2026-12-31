@@ -144,3 +144,7 @@ Zkouška nanečisto 2026-12-30 23:04Z (`8a8182d8` nad `research/autopilot` @ `31
 `aa1a2913…db8d5691` před touto úpravou): check MATCH (12 řádků B, 17/17 commitů, 0 po cutu, N přepočet 496 = podklad), render
 NÁVRH „NEPROŠLO 0/12, N 496“, `--final` správně odmítnut (exit 2, checked_at < cut), testy 24 passed. Nástroj zatím jen na větvi
 (Dot GO archivace); před použitím v běhu po cutu spustit z té větve nad aktuálním `research/autopilot`.
+**Předcutový důkaz (běh #331, 2026-12-31 ~15:10Z):** `reports/deadline-precut-ledger-20261231.json` — všech 11 commitů výsledků
+oddílu B a head 10 PR (#92 #93 #94 #127 #128 #135 #138 #144 #154 #191) dohledatelných přes GitHub API v 15:0xZ ⇒ pushnuty před cutem
+(krok 3 je pro ně splněn). Check @ `264fce34`: MATCH, 12 řádků B, 19/19 commitů, 0 po cutu, N 496 = podklad. **Po cutu stačí** ověřit čas
+pushe jen u commitů/řádků registru, které v ledgeru nejsou, a u PR, jejichž head se změnil. Bez cen, není verdikt.

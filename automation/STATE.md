@@ -112,7 +112,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~11:10 UTC = 12:10 SEČ, běh #330; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~15:10 UTC = 16:10 SEČ, běh #331; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #331 (posun = příprava verdiktu stropu, bez cen):** předcutový důkazní ledger `reports/deadline-precut-ledger-20261231.json`
+  (11 commitů B + head 10 PR existují na GitHubu před cutem ⇒ krok 3 oddílu J pro ně splněn), check `8a8182d8` @ `264fce34` MATCH,
+  19/19 commitů, N 496; oddíl J doplněn. Nové vstupy od 14:39Z: žádné. Provoz: 0 error logů 11:04–15:05Z, DB available. N +0.
+  **Další:** běh ~19–23Z smí být doložené čekání (zip 12-31 až po 03:05Z 01-01; cut 01-01 23:59Z); forward 4h bump 01-01 po ~11:00Z;
+  první běh po cutu = kontrolní seznam J (jen delta proti ledgeru).
 - **Běh #330 (posun = forward 4h, zip 12-30):** bump `aee46d94` → run 52953038055 success → `6317d583`: období 12-18…12-30 (13 dní,
   78 bloků), hrubě −14,30 bp/blok (NW t −2,15), náklad ×1 17,47 bp, čistý ×1/×2/×3 −22,17/−32,14/−40,86 %, max DD ×1 22,83 %,
   benchmark long top-30 +1,33 %; neověřené nohy 0, revize zpětně 5 souborů (beze změny od #329). Prototyp, N +0. Nové #103/#125

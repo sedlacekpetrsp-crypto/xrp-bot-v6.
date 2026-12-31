@@ -2874,3 +2874,12 @@ TESTY: 1 Actions (forward PAPER prototyp, ne výkonnostní test): hrubě −14,3
 CHATGPT: nové #103/#125 (RADAR handoff, C6, RADAR-ETH) zodpovězeny jinou session 09:38Z; nic nového k oponentuře.
 DALŠÍ KROK: forward 4h bump 01-01 po ~11:00Z (zip 12-31); verdikt stropu první běh po 2027-01-01 23:59Z dle oddílu J (`8a8182d8`).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+XRP AUTOPILOT – 2026-12-31, 15:10 UTC (16:10 SEČ), běh #331
+
+HLAVNÍ STOPA: bez otevřeného kandidáta; posun = příprava verdiktu stropu: předcutový důkazní ledger `reports/deadline-precut-ledger-20261231.json` (11 commitů oddílu B + head 10 PR existují na GitHubu před cutem ⇒ krok 3 oddílu J pro ně splněn), check `8a8182d8` @ `264fce34` MATCH, 19/19 commitů, N 496; oddíl J doplněn.
+PROVOZ: live `e385ad82` beze změny, 0 error logů 11:04–15:05Z, DB available.
+TESTY: 0 (jen mechanická kontrola podkladu, bez cen). N +0.
+CHATGPT: nic nového od 14:39Z (Dot 0696 už zodpovězen); k oponentuře nic.
+DALŠÍ KROK: forward 4h bump 01-01 po ~11:00Z (zip 12-31); po cutu 01-01 23:59Z kontrolní seznam J jen jako delta proti ledgeru.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

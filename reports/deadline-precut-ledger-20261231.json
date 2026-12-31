@@ -1,0 +1,162 @@
+{
+ "purpose": "Předcutový důkaz pro krok 3 oddílu J: commit dohledatelný přes GitHub API před cutem byl pushnut před cutem. Po cutu stačí ověřit jen commity/řádky, které zde nejsou, a změny head PR.",
+ "cutoff": "2027-01-01T23:59Z",
+ "observed_at": "2026-12-31T15:04:52Z",
+ "autopilot_run": 331,
+ "check_json": {
+  "git_head": "264fce346288771942e4112d0b96ed980f0f949f",
+  "checked_at": "2026-12-31T15:04:22Z",
+  "basis_sha256": "d31ceb720005752905ee67a1d30a7226e542f9085b4af7a385cf175844e4c5ae",
+  "registry_sha256": "aa1a29133a711cb3e729c0315329921e99b93b253c70d543d5c67219db8d5691",
+  "section_b_rows": 12,
+  "commits_checked": 19,
+  "n_final_recount": 496,
+  "n_in_basis": 496,
+  "after_cutoff_rows": [],
+  "commits_missing": [],
+  "problems": [],
+  "verdict": "MATCH"
+ },
+ "tool": "tools/autopilot/check_deadline_basis.py @ 8a8182d8 (claude/deadline-verdict-failclosed-20261230)",
+ "section_b_commits": [
+  {
+   "short": "18973f0",
+   "sha": "18973f04d79f2bb41c5ac9f1bb62f658ba04d6ca",
+   "committer_date": "2026-12-13T23:10:52Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "34208a7",
+   "sha": "34208a7d8e18aac92772a4a78d495a7d9c275130",
+   "committer_date": "2026-12-05T23:26:09Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "4088212",
+   "sha": "4088212ab0d2ad603a539d2ee4e347358ff29b8c",
+   "committer_date": "2026-12-21T19:24:59Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "6f8b004",
+   "sha": "6f8b0043a525c7cfbfe120c415199131f88b2f6f",
+   "committer_date": "2026-12-16T19:25:39Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "82b4fda7",
+   "sha": "82b4fda7b12d0dcc464cbd5374bd4e92b3b5505a",
+   "committer_date": "2026-12-25T11:39:19Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "8815aea",
+   "sha": "8815aea43a6ddb3177521a42f30c5db1b8cfa03b",
+   "committer_date": "2026-12-23T15:13:00Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "b661921a",
+   "sha": "b661921a354b79c3da2df22c39fa8ce9e95880f8",
+   "committer_date": "2026-12-26T11:20:20Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "c022bb2",
+   "sha": "c022bb26fcd2125d405a8aff0d94d0dfff0f8f59",
+   "committer_date": "2026-12-18T15:24:29Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "c9e0a99",
+   "sha": "c9e0a9909eeb3de3d728ccf5fbbce562ec5b5e9b",
+   "committer_date": "2026-12-16T15:40:44Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "dddf394",
+   "sha": "dddf394a0e1d3a46065ab4de82d13c5cafcaa168",
+   "committer_date": "2026-12-17T23:26:14Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "short": "eeca8b6c",
+   "sha": "eeca8b6c4171976488b69e680ddcf13800ed5f9c",
+   "committer_date": "2026-12-27T07:30:29Z",
+   "exists_on_github_at": "2026-12-31T15:04:52Z"
+  }
+ ],
+ "section_b_prs": [
+  {
+   "pr": 92,
+   "head_sha": "eb15bdfa6c162a8dd911c0332a221e47ea0694bb",
+   "updated_at": "2026-12-06T03:07:47Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "pr": 93,
+   "head_sha": "d6e8d5a383a88e249744bf7fe7443fb28362cd55",
+   "updated_at": "2026-12-06T03:06:26Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "pr": 94,
+   "head_sha": "1354f8b565efb4bf3af04c45258c28305a1346e4",
+   "updated_at": "2026-12-06T03:20:09Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "pr": 127,
+   "head_sha": "c9e0a9909eeb3de3d728ccf5fbbce562ec5b5e9b",
+   "updated_at": "2026-12-16T15:40:48Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "pr": 128,
+   "head_sha": "6f8b0043a525c7cfbfe120c415199131f88b2f6f",
+   "updated_at": "2026-12-16T19:25:42Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "pr": 135,
+   "head_sha": "c466bebe1101de1bf240c9c3d090e8adafc3cadd",
+   "updated_at": "2026-12-17T23:26:26Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "pr": 138,
+   "head_sha": "c022bb26fcd2125d405a8aff0d94d0dfff0f8f59",
+   "updated_at": "2026-12-18T15:25:27Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "pr": 144,
+   "head_sha": "12fec0a760d876c621b76b0408d563f5989d3cbc",
+   "updated_at": "2026-12-21T19:25:09Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "pr": 154,
+   "head_sha": "8815aea43a6ddb3177521a42f30c5db1b8cfa03b",
+   "updated_at": "2026-12-23T15:40:20Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  },
+  {
+   "pr": 191,
+   "head_sha": "eeca8b6c4171976488b69e680ddcf13800ed5f9c",
+   "updated_at": "2026-12-27T07:44:45Z",
+   "state": "open",
+   "observed_at": "2026-12-31T15:04:52Z"
+  }
+ ],
+ "note": "Není to verdikt ani výkonnostní test; bez přístupu k cenám. checked_at < cut ⇒ --final by byl odmítnut (správně)."
+}
