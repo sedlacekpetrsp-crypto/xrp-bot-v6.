@@ -114,7 +114,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 
 ## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~07:15 UTC = 08:15 SEČ, běh #329; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
 - **Běh #329 (posun = forward 4h):** bump `c0d74375` → run 52920505242 success → `b6b81602`: zip 12-30 ještě nezveřejněn (období dál
-  12-18…12-29), ale doplněna chybějící noha 12-29 ⇒ FORCED/neověřené nohy 1→0; 72 bloků, hrubě −13,32 bp/blok (NW t −1,93), čistý ×1/×2/×3
+  12-18…12-29), ale retrospektivně doplněno 5 denních zipů **28.12.** (INTC/SAMSUNG/SNXX/TRUMP/UNI; Dot 8247674772 — oprava data z „12-29“) ⇒ FORCED/neověřené nohy 1→0, všech 12 bloků od 28.12. 00Z revidováno (model z později dostupných dat, ne in-time pozorování); 72 bloků, hrubě −13,32 bp/blok (NW t −1,93), čistý ×1/×2/×3
   −20,07/−29,55/−37,94 %, benchmark long top-30 −0,43 % (prototyp, N +0). Nové Dot 0800 (#103/#162/#188 PAPER-AUDIT/RAY-EXIT/DQ = GO provoz,
   HOLD měřitelnost; #125 ETH_EXIT_QUEUE = HOLD DATA-POWER, N +0) — nic k akci autopilota. Provoz: 0 error logů 03:00–07:04Z, DB available.
 - **Běh #328 (doložené čekání, 1. v řadě):** hlavní stopa bez otevřeného kandidáta; čeká (a) zip Binance Vision 12-30 pro forward 4h

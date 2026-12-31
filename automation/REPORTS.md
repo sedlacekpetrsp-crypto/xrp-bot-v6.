@@ -2859,7 +2859,7 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
 
 XRP AUTOPILOT – 2026-12-31, 07:15 UTC (08:15 SEČ), běh #329
 
-HLAVNÍ STOPA: bez otevřeného kandidáta (lead ChatGPT); posun = forward 4h prototyp: bump `c0d74375` → run 52920505242 success → `b6b81602`. Zip 12-30 ještě chybí (období 12-18…12-29), doplněna noha 12-29 ⇒ neověřené FORCED 1→0. N +0.
+HLAVNÍ STOPA: bez otevřeného kandidáta (lead ChatGPT); posun = forward 4h prototyp: bump `c0d74375` → run 52920505242 success → `b6b81602`. Zip 12-30 ještě chybí (období 12-18…12-29), retrospektivně doplněno 5 denních zipů **28.12.** (INTC/SAMSUNG/SNXX/TRUMP/UNI; Dot 8247674772 — oprava data z „12-29“) ⇒ FORCED/neověřené nohy 1→0, všech 12 bloků od 28.12. 00Z revidováno (model z později dostupných dat, ne in-time pozorování). N +0.
 PROVOZ: live `e385ad82` beze změny, 0 error logů 03:00–07:04Z, DB available.
 TESTY: 1 Actions (forward PAPER prototyp, ne výkonnostní test): 72 bloků, hrubě −13,32 bp/blok (NW t −1,93) vs náklad ×1 17,43 bp; čistý ×1/×2/×3 −20,07/−29,55/−37,94 %; benchmark long top-30 −0,43 %. N 496.
 CHATGPT: Dot 0800 (#103/#162/#188 GO provoz, HOLD měřitelnost; #125 ETH_EXIT_QUEUE HOLD DATA-POWER) — nic k akci autopilota.
