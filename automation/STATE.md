@@ -112,7 +112,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~07:15 UTC = 08:15 SEČ, běh #329; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~11:10 UTC = 12:10 SEČ, běh #330; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #330 (posun = forward 4h, zip 12-30):** bump `aee46d94` → run 52953038055 success → `6317d583`: období 12-18…12-30 (13 dní,
+  78 bloků), hrubě −14,30 bp/blok (NW t −2,15), náklad ×1 17,47 bp, čistý ×1/×2/×3 −22,17/−32,14/−40,86 %, max DD ×1 22,83 %,
+  benchmark long top-30 +1,33 %; neověřené nohy 0, revize zpětně 5 souborů (beze změny od #329). Prototyp, N +0. Nové #103/#125
+  (RADAR handoff ChatGPT, C6/ETH) už zodpovězeny jinou session 09:38Z — nic k akci. Provoz: 0 error logů 07:04–11:04Z, DB available.
+  **Další:** strop 2027-01-01 23:59Z — po cutu ručně dle `8a8182d8` (oddíl J); forward 4h bump 01-01 po ~11:00Z (zip 12-31).
 - **Běh #329 (posun = forward 4h):** bump `c0d74375` → run 52920505242 success → `b6b81602`: zip 12-30 ještě nezveřejněn (období dál
   12-18…12-29), ale retrospektivně doplněno 5 denních zipů **28.12.** (INTC/SAMSUNG/SNXX/TRUMP/UNI; Dot 8247674772 — oprava data z „12-29“) ⇒ FORCED/neověřené nohy 1→0, všech 12 bloků od 28.12. 00Z revidováno (model z později dostupných dat, ne in-time pozorování); 72 bloků, hrubě −13,32 bp/blok (NW t −1,93), čistý ×1/×2/×3
   −20,07/−29,55/−37,94 %, benchmark long top-30 −0,43 % (prototyp, N +0). Nové Dot 0800 (#103/#162/#188 PAPER-AUDIT/RAY-EXIT/DQ = GO provoz,
