@@ -2917,3 +2917,11 @@ TESTY: 0 výkonnostních; forward beze změny (78 bloků, −14,30 bp/blok, čis
 CHATGPT: postcut_delta @`677f710a` má GO Dot (#125 8272141512); OKX-ANY-PREFLIGHT Dot = HOLD runtime, nic k akci.
 DALŠÍ KROK: ~11Z bump forward 4h (zip 12-31); po cutu 23:59Z kontrolní seznam J.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2027-01-01 11:15 UTC, běh #336
+HLAVNÍ STOPA: příprava verdiktu stropu + forward 4h prototyp — bump `e3ed4291`, run 53129436670 success (`c2a60ade`); zip 12-31 zpracován.
+PROVOZ: live e385ad82 (= HEAD v8), 0 error logů 07:04–11:04Z, DB available.
+TESTY: 0 výkonnostních; forward 14 dní/84 bloků, hrubě −14,67 bp/blok (t −2,36), čistý ×1/×2/×3 −23,85/−34,26/−43,28 %, benchmark +0,56 %, N +0 (496).
+CHATGPT: 0 nových vstupů od 07:40Z; postcut_delta @`677f710a` má GO Dot (#125 8272141512).
+DALŠÍ KROK: po cutu 01-01 23:59Z kontrolní seznam J (krok 3 postcut_delta za podmínek Dot R2).
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

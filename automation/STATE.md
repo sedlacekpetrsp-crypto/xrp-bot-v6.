@@ -112,14 +112,13 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2027-01-01 ~07:10 UTC, běh #335; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
-- **Běh #335 (posun = forward 4h bump; doložené čekání na zip 12-31, 1. v řadě):** bump `e0807f20` → run 53104432120 success →
-  `9dd2807c`: zip 12-31 v 07:04Z ještě nezveřejněn (období dál 12-18…12-30, 78 bloků, −14,30 bp/blok, čistý ×1 −22,17 %; beze změny
-  proti #330). Nové vstupy: Dot 0800 SUMMARY (#103 8275518085) + OKX-ANY-PREFLIGHT (#125 8275510648: GO dostupnost zdroje, HOLD
-  runtime/čerstvost, N +0) — nic k akci autopilota (budoucí caller #196). MINOR postcut_delta (extra PR head=None) záměrně neopraven
-  před cutem: změna kódu by zrušila GO @`677f710a`. Provoz: 0 error logů 03:05–07:04Z, DB available. N +0.
-  **Další (povinný posun):** běh ~11Z znovu bump forward 4h (zip 12-31); po cutu 01-01 23:59Z kontrolní seznam J, krok 3
-  `python3 tools/autopilot/postcut_delta.py --fetch-prs` @`677f710a` za podmínek Dot R2 (reálný čas, live fetch, ruční kontrola delty).
+## CHECKPOINT (přepisuje se; stav k 2027-01-01 ~11:15 UTC, běh #336; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #336 (posun = forward 4h, zip 12-31 zveřejněn; čekání z #335 ukončeno):** bump `e3ed4291` → run 53129436670 success →
+  `c2a60ade`: období 12-18…12-31 (14 dní, 84 bloků), hrubě −14,67 bp/blok (NW t −2,36), náklad ×1 17,40 bp, čistý ×1/×2/×3
+  −23,85/−34,26/−43,28 %, max DD ×1 24,50 %, benchmark long top-30 +0,56 %; neověřené nohy 0, revize zpětně 5. Prototyp, N +0.
+  Nové vstupy #103/#125/#196 od 07:40Z: 0. Provoz: 0 error logů 07:04–11:04Z, DB available, v8 HEAD = e385ad82.
+  **Další:** běhy do cutu (~15Z, ~19Z) = doložené čekání na cut 01-01 23:59Z (nejvýš 1× za sebou; jinak forward bump zip 01-01 až 01-02 po ~07Z);
+  první běh po cutu = kontrolní seznam J, krok 3 `python3 tools/autopilot/postcut_delta.py --fetch-prs` @`677f710a` za podmínek Dot R2.
 - **Běh #334 (posun = POSTCUT-DELTA-R2 dle Dot R1, bez cen):** `677f710a` (větev `claude/deadline-postcut-delta-20270101`):
   PR z aktuálního oddílu B ∪ ledger (nové PR v B ⇒ pr_new / bez headu NEEDS_REVIEW), pevný cut 2027-01-01T23:59Z (ledger musí
   souhlasit), `observed_at` PR ≤ cut, jen plné 40zn. heady, duplicity current/ledger odmítnuty, ne-dict ledger/výjimka ⇒ exit 2;
