@@ -411,3 +411,5 @@
 - 2026-12-30 23:05Z (00:05 SEČ 12-31) běh #327: zkouška nanečisto verdiktu stropu nástrojem `8a8182d8` nad `31f9ff21`: check_deadline_basis MATCH (12 B, 17/17 commitů, 0 po cutu, N 496), render NÁVRH NEPROŠLO 0/12, `--final` exit 2 před cutem; `tests/test_render_deadline_verdict.py` 24 passed. 0 výkonnostních testů, 0 Actions, N +0.
 - 2026-12-31 04:10Z běh #328: doložené čekání (zip 12-30 forward 4h, cut stropu), 0 testů, 0 Actions, N +0.
 - 2026-12-31 11:10Z (12:10 SEČ) běh #330: forward 4h bump `aee46d94` → Actions 52953038055 → `6317d583` (13 dní/78 bloků, hrubě −14,30 bp/blok, t −2,15, čistý ×1 −22,17 %, ×2 −32,14 %, ×3 −40,86 %, benchmark +1,33 %, neověřené nohy 0); prototyp, N +0.
+
+- 2027-01-01 03:10Z běh #334: postcut_delta R2 `677f710a` (claude/deadline-postcut-delta-20270101), 13 testů / 37 passed, bez cen, N +0.

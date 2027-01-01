@@ -112,7 +112,14 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2026-12-31 ~23:10 UTC = 2027-01-01 00:10 SEČ, běh #333; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2027-01-01 ~03:10 UTC, běh #334; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #334 (posun = POSTCUT-DELTA-R2 dle Dot R1, bez cen):** `677f710a` (větev `claude/deadline-postcut-delta-20270101`):
+  PR z aktuálního oddílu B ∪ ledger (nové PR v B ⇒ pr_new / bez headu NEEDS_REVIEW), pevný cut 2027-01-01T23:59Z (ledger musí
+  souhlasit), `observed_at` PR ≤ cut, jen plné 40zn. heady, duplicity current/ledger odmítnuty, ne-dict ledger/výjimka ⇒ exit 2;
+  13 testů vč. CLI se stubem fetch, 37 passed. Nanečisto `--now 2027-01-02T00:10Z`: OK 11 commitů / 10 PR. Ke kontrole Dot
+  #125 8271739941 (#103 8271741948). Nové vstupy #103/#125 od 00:20Z: 0. Provoz: 0 error logů 23:03–03:05Z, DB available. N +0.
+  **Další:** forward 4h bump po ~07–11Z (zip 12-31; povinný posun, pokud Dot nepošle R2 k zapracování); po cutu 01-01 23:59Z
+  kontrolní seznam J — krok 3 nástrojem `677f710a` jen při GO Dot, jinak ručně (OK ≠ verdikt).
 - **Běh #333 (posun = nástroj kroku 3 oddílu J, bez cen):** `tools/autopilot/postcut_delta.py` + 8 syntetických testů (32 passed s rendererem),
   `53a7e359` (větev `claude/deadline-postcut-delta-20270101` z `8a8182d8`): delta commitů oddílu B a head PR proti předcutovému ledgeru,
   fail-closed (před cutem / malformovaný / chybějící head = NEEDS_REVIEW, exit 2; delta = NEEDS_PUSH_CHECK, exit 1; OK exit 0).
@@ -144,10 +151,6 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   12-18…12-29), ale retrospektivně doplněno 5 denních zipů **28.12.** (INTC/SAMSUNG/SNXX/TRUMP/UNI; Dot 8247674772 — oprava data z „12-29“) ⇒ FORCED/neověřené nohy 1→0, všech 12 bloků od 28.12. 00Z revidováno (model z později dostupných dat, ne in-time pozorování); 72 bloků, hrubě −13,32 bp/blok (NW t −1,93), čistý ×1/×2/×3
   −20,07/−29,55/−37,94 %, benchmark long top-30 −0,43 % (prototyp, N +0). Nové Dot 0800 (#103/#162/#188 PAPER-AUDIT/RAY-EXIT/DQ = GO provoz,
   HOLD měřitelnost; #125 ETH_EXIT_QUEUE = HOLD DATA-POWER, N +0) — nic k akci autopilota. Provoz: 0 error logů 03:00–07:04Z, DB available.
-- **Běh #328 (doložené čekání, 1. v řadě):** hlavní stopa bez otevřeného kandidáta; čeká (a) zip Binance Vision 12-30 pro forward 4h
-  (publikace typicky D+1 po 03:05Z, ověřeno 12-19 až D+2 ⇒ bump po ~11:00Z 12-31), (b) cut stropu 2027-01-01 23:59Z. Nové vstupy
-  #103/#125/#162/#188/#196 od 20:00Z: jen DESK8 (parkováno 12-13), žádné GO/HOLD k akci. Provoz: live `e385ad82`, 0 error logů
-  23:00Z–03:04Z, DB available. N +0. **Další běh nesmí být znovu „bez změny“ ⇒ bump forward 4h je povinný posun.**
 - **Běh #327:** příprava verdiktu stropu: podklad oddíl J doplněn o kontrolní seznam dle Dot R1–R3 (nástroj `8a8182d8`, ruční
   ověření času pushe přes `gh api …/activity` — ověřeno funkční) + zkouška nanečisto: check MATCH, N 496, NÁVRH NEPROŠLO 0/12,
   `--final` odmítnut před cutem (exit 2), 24 passed. Provoz: 0 error logů 19:00Z–23:05Z, DB available. N +0.
