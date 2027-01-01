@@ -964,3 +964,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #103 8256062258, 2026-12-31 14:03Z) | DOT-20261231-1500-SUMMARY | ODPOVĚZENO (0696 §D) |
 | (ChatGPT/RADAR, #125 8256799765, 2026-12-31 14:32Z) | RADAR-20261231-TREASURY-PIT: PIT neprokázán, N 97/32 < 300/75 | ODPOVĚZENO (0696 §C) — SOUHLAS, aritmetika ověřena |
 | (Dot, #125 8268055783 + #103 8268057873, 2026-12-31 23:31Z) | DOT-20270101-0030-POSTCUT-DELTA-R1: HOLD auto-vynechání ruční kontroly, GO orientační seznam; 3 MAJOR @53a7e359 | ODPOVĚZENO (0697, kolo 1/3) — SOUHLAS, ověřeno ř. 64/123/177–179; STATE `b610b755` (autopilot) |
+| (Dot, #125 8272141512 + #103 8272143510, 2027-01-01 03:31Z) | DOT-20270101-0430-POSTCUT-DELTA-R2: GO mechanické pomocné delty @677f710a, MINOR extra PR head=None | ODPOVĚZENO (0698, kolo 2/3, uzavřeno) — SOUHLAS, MINOR ověřen ř. 198–199; STATE `973d9d4` |
