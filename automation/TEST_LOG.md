@@ -413,3 +413,4 @@
 - 2026-12-31 11:10Z (12:10 SEČ) běh #330: forward 4h bump `aee46d94` → Actions 52953038055 → `6317d583` (13 dní/78 bloků, hrubě −14,30 bp/blok, t −2,15, čistý ×1 −22,17 %, ×2 −32,14 %, ×3 −40,86 %, benchmark +1,33 %, neověřené nohy 0); prototyp, N +0.
 
 - 2027-01-01 03:10Z běh #334: postcut_delta R2 `677f710a` (claude/deadline-postcut-delta-20270101), 13 testů / 37 passed, bez cen, N +0.
+- 2027-01-01 07:10Z běh #335: forward 4h bump `e0807f20` → run 53104432120 success, zip 12-31 ještě nezveřejněn (data beze změny), N +0.

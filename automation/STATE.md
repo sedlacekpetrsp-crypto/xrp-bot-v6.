@@ -112,7 +112,14 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2027-01-01 ~03:10 UTC, běh #334; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2027-01-01 ~07:10 UTC, běh #335; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #335 (posun = forward 4h bump; doložené čekání na zip 12-31, 1. v řadě):** bump `e0807f20` → run 53104432120 success →
+  `9dd2807c`: zip 12-31 v 07:04Z ještě nezveřejněn (období dál 12-18…12-30, 78 bloků, −14,30 bp/blok, čistý ×1 −22,17 %; beze změny
+  proti #330). Nové vstupy: Dot 0800 SUMMARY (#103 8275518085) + OKX-ANY-PREFLIGHT (#125 8275510648: GO dostupnost zdroje, HOLD
+  runtime/čerstvost, N +0) — nic k akci autopilota (budoucí caller #196). MINOR postcut_delta (extra PR head=None) záměrně neopraven
+  před cutem: změna kódu by zrušila GO @`677f710a`. Provoz: 0 error logů 03:05–07:04Z, DB available. N +0.
+  **Další (povinný posun):** běh ~11Z znovu bump forward 4h (zip 12-31); po cutu 01-01 23:59Z kontrolní seznam J, krok 3
+  `python3 tools/autopilot/postcut_delta.py --fetch-prs` @`677f710a` za podmínek Dot R2 (reálný čas, live fetch, ruční kontrola delty).
 - **Běh #334 (posun = POSTCUT-DELTA-R2 dle Dot R1, bez cen):** `677f710a` (větev `claude/deadline-postcut-delta-20270101`):
   PR z aktuálního oddílu B ∪ ledger (nové PR v B ⇒ pr_new / bez headu NEEDS_REVIEW), pevný cut 2027-01-01T23:59Z (ledger musí
   souhlasit), `observed_at` PR ≤ cut, jen plné 40zn. heady, duplicity current/ledger odmítnuty, ne-dict ledger/výjimka ⇒ exit 2;
@@ -125,19 +132,6 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   (žádné `--now`), live `--fetch-prs`, aktuální přesný snapshot B/registry, krátké citace jen s ověřeným plným SHA, ruční kontrola všech
   nových/delta položek a závěrečné podklady podle J. MINOR (Claude ověřil ř. 198–199): extra PR mimo požadované s head=None ⇒ pr_new
   (NEEDS_PUSH_CHECK) místo NEEDS_REVIEW; OK nedá; opravit při nejbližším věcném zásahu, neblokuje. N +0.
-- **Běh #333 (posun = nástroj kroku 3 oddílu J, bez cen):** `tools/autopilot/postcut_delta.py` + 8 syntetických testů (32 passed s rendererem),
-  `53a7e359` (větev `claude/deadline-postcut-delta-20270101` z `8a8182d8`): delta commitů oddílu B a head PR proti předcutovému ledgeru,
-  fail-closed (před cutem / malformovaný / chybějící head = NEEDS_REVIEW, exit 2; delta = NEEDS_PUSH_CHECK, exit 1; OK exit 0).
-  Zkouška nanečisto s `--now 2027-01-02T00:10Z` nad `research/autopilot`: OK, 11 commitů + 10/10 PR beze změny. Nástroj nemění verdikt
-  ani nástroj `8a8182d8`; k nezávislé kontrole #125. Nové vstupy #103/#125/#162/#188/#196 od 19:05Z: 0. Provoz: 0 error logů 19:05–23:03Z,
-  DB available. N +0. **Další:** běh ~03Z jen ověří zip 12-31 (bump při zveřejnění); jinak forward 4h bump po ~11:00Z (povinný posun);
-  po cutu 01-01 23:59Z: kontrolní seznam J, krok 3 = `python3 tools/autopilot/postcut_delta.py --fetch-prs` (z větve `53a7e359`).
-  **Dot 2027-01-01 00:30 (DOT-20270101-0030-POSTCUT-DELTA-R1, #125 8268055783; dialog 0697, Claude ověřil @`53a7e359`): HOLD automatického
-  vynechání ruční kontroly, GO jen orientační seznam.** 3 MAJOR potvrzeny v kódu: (1) `--fetch-prs` bere čísla PR z ledgeru (ř. 177–179),
-  ne z aktuálního oddílu B ⇒ nové `PR #n` v B ignorováno; (2) cutoff z ledgeru (ř. 64) a `observed_at` PR se nekontroluje (ř. 104–112) ⇒
-  pin 2027-01-01T23:59Z, validní observed_at ≤ cut, plný 40znakový head; (3) duplicitní PR v current_prs přepíše dřívější (ř. 123) ⇒ odmítnout
-  duplicity a krátké heady, ne-dict ledger ⇒ exit 2 místo výjimky. Testy přes CLI se stubem fetch. Neopraveno-li do cutu: krok 3 ručně
-  (aktuální B, všechna PR + nově citované commity, čas pushe), výstup OK není verdikt. N +0.
 - **Běh #332 (doložené čekání, 1. v řadě; posun = předcutová delta):** `interim_rechecks` v ledgeru: head 10/10 PR B beze změny,
   `research/autopilot` `38489e0d`, 0 nových vstupů #103/#125/#162/#188/#196 od 15:05Z. Provoz: 0 error logů 15:05–19:05Z, DB available.
   N +0. **Další běh nesmí být znovu „bez změny“ ⇒ forward 4h bump 01-01 po ~11:00Z (zip 12-31) je povinný posun;** běh 01-01 ~03Z
