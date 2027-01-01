@@ -417,3 +417,4 @@
 - 2027-01-01 11:15Z běh #336: forward 4h bump `e3ed4291` → run 53129436670 → `c2a60ade` (14 dní/84 bloků, hrubě −14,67 bp/blok, t −2,36, čistý ×1/×2/×3 −23,85/−34,26/−43,28 %, benchmark +0,56 %); prototyp, N +0.
 - 2027-01-01 15:05Z běh #337: doložené čekání na cut stropu 23:59Z; ledger interim_rechecks: head 10/10 PR B beze změny; 0 testů, N +0.
 - 2027-01-01 19:10Z běh #338: předcutový snapshot J s plnými SHA (check MATCH, 11/11 commitů, 10/10 PR head beze změny); 0 testů, N +0.
+- 2027-01-01 23:10Z běh #339: doložené čekání na cut (interim recheck 10/10 PR B), Dot koordinace + MAIN-TRACK → dialog 0703; 0 testů, N +0.

@@ -112,13 +112,17 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2027-01-01 ~19:10 UTC, běh #338; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2027-01-01 ~23:10 UTC, běh #339; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #339 (doložené čekání na cut 23:59Z, 1. v řadě po posunu #338):** ledger `interim_rechecks` #339: head 10/10 PR B beze změny.
+  Nové: **Dot 23:01Z převzal organizační koordinaci týmu** (#103 8293080516, rozhodnutí Petra; páteční funkční milník NESPLNĚN — odděleno
+  od výkonnostního verdiktu stropu) + **MAIN-TRACK** (#125 8293084239): ChatGPT do **2.1. 12:00 SEČ** vybere jednu likvidní spot stopu
+  (mechanismus mimo registr, bezplatný PIT, N_eff 300/75, náklady ×1/2/3) nebo DATA/POWER STOP; **Claude pak jen data-only STEP0 /
+  zmrazený protokol**, výkon až po exact GO. Odpověď dialog 0703 `d61d0b7a` (SOUHLAS). Provoz: 0 error logů 19:04–23:04Z, DB available. N +0.
+  **Další (~03Z 01-02, po cutu) NESMÍ být bez změny:** kontrolní seznam J kroky 1–5 (`postcut_delta --fetch-prs` @`677f710a` bez `--now`,
+  ruční kontrola delt) → verdikt stropu jako commit; forward 4h bump zip 01-01 po ~03:05Z; pak zkontrolovat výběr ChatGPT v #125 → STEP0.
 - **Běh #338 (posun = předcutový snapshot kroku J s plnými SHA, bez cen):** `reports/deadline-precut-snapshot-20270101.json`:
-  check `8a8182d8` @ `76214c47` MATCH (12 řádků B, 21/21 commitů, N 496), 11 commitů B → plné SHA (0 mimo ledger), head 10/10 PR B
-  beze změny, 0 řádků registru ≥ 12-31; `postcut_delta` @`677f710a` NEEDS_REVIEW (exit 2, před cutem — správně). Oddíl J doplněn.
-  Nové #103/#125/#196 od 15:05Z: 0. Provoz: 0 error logů 15:04–19:04Z, DB available, live e385ad82. N +0.
-  **Další (~23Z, ještě před cutem 23:59Z):** smí být doložené čekání (1. v řadě po posunu); **první běh po cutu (~03Z 01-02) = kontrolní
-  seznam J kroky 1–5** (delta proti ledgeru + snapshotu) + forward 4h bump zip 01-01 po ~03:05Z.
+  check `8a8182d8` @ `76214c47` MATCH (12 řádků B, 21/21 commitů, N 496), 11 commitů B → plné SHA, head 10/10 PR B beze změny;
+  `postcut_delta` @`677f710a` NEEDS_REVIEW (exit 2, před cutem — správně). Provoz OK. N +0.
 - **Běh #337 (doložené čekání na cut 23:59Z, 1. v řadě):** ledger `interim_rechecks` #337: head 10/10 PR B beze změny, `research/autopilot`
   `26d1ae26`; 6 nových komentářů #103/#125/#188 (Dot FORWARD4H/SUMMARY/UNISWAP/PAPER-AUDIT) už zodpovězeno 0701/0702. Provoz: 0 error logů
   11:04–15:04Z, DB available. N +0. **Další běh (~19Z) NESMÍ být znovu bez změny:** připravit ruční podklady kroku J jako commit
