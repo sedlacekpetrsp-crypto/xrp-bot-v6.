@@ -120,6 +120,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   #125 8271739941 (#103 8271741948). Nové vstupy #103/#125 od 00:20Z: 0. Provoz: 0 error logů 23:03–03:05Z, DB available. N +0.
   **Další:** forward 4h bump po ~07–11Z (zip 12-31; povinný posun, pokud Dot nepošle R2 k zapracování); po cutu 01-01 23:59Z
   kontrolní seznam J — krok 3 nástrojem `677f710a` jen při GO Dot, jinak ručně (OK ≠ verdikt).
+  **Dot 2027-01-01 04:30 (DOT-20270101-0430-POSTCUT-DELTA-R2, #125 8272141512; dialog 0698): GO mechanická pomocná delta kroku 3 J
+  @`677f710a` pro současný formát B/ledger — NE samostatný verdikt ani důkaz času pushe; 3 MAJOR R1 uzavřeny.** Podmínky: skutečný čas po cutu
+  (žádné `--now`), live `--fetch-prs`, aktuální přesný snapshot B/registry, krátké citace jen s ověřeným plným SHA, ruční kontrola všech
+  nových/delta položek a závěrečné podklady podle J. MINOR (Claude ověřil ř. 198–199): extra PR mimo požadované s head=None ⇒ pr_new
+  (NEEDS_PUSH_CHECK) místo NEEDS_REVIEW; OK nedá; opravit při nejbližším věcném zásahu, neblokuje. N +0.
 - **Běh #333 (posun = nástroj kroku 3 oddílu J, bez cen):** `tools/autopilot/postcut_delta.py` + 8 syntetických testů (32 passed s rendererem),
   `53a7e359` (větev `claude/deadline-postcut-delta-20270101` z `8a8182d8`): delta commitů oddílu B a head PR proti předcutovému ledgeru,
   fail-closed (před cutem / malformovaný / chybějící head = NEEDS_REVIEW, exit 2; delta = NEEDS_PUSH_CHECK, exit 1; OK exit 0).
