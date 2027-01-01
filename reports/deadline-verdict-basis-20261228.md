@@ -151,3 +151,8 @@ pushe jen u commitů/řádků registru, které v ledgeru nejsou, a u PR, jejich�
 **Mechanizace kroku 3 (běh #333, 2026-12-31 ~23:10Z):** `python3 tools/autopilot/postcut_delta.py --fetch-prs` (větev
 `claude/deadline-postcut-delta-20270101` @ `53a7e359`, 8 testů) vypíše jen položky k ručnímu ověření času pushe (exit 1) nebo OK (exit 0);
 před cutem / při chybě vstupu NEEDS_REVIEW (exit 2). Zkouška nanečisto (fake-clock 01-02 00:10Z): OK, delta 0. Pomůcka, ne verdikt.
+**Předcutový snapshot s plnými SHA (běh #338, 2027-01-01 ~19:05Z):** `reports/deadline-precut-snapshot-20270101.json` — check
+`8a8182d8` @ `research/autopilot` `76214c47` MATCH (12 řádků B, 21/21 commitů, 0 po cutu, N 496 = podklad; registr sha256
+`aa1a2913…db8d5691` beze změny proti ledgeru), 11 commitů B rozlišeno na plné 40zn. SHA (0 mimo ledger), head 10/10 PR B beze změny,
+0 řádků registru s datem ≥ 2026-12-31; `postcut_delta.py --fetch-prs` @ `677f710a` správně NEEDS_REVIEW (exit 2, před cutem).
+Po cutu se delta počítá proti ledgeru + tomuto snapshotu. Bez cen, není verdikt.
