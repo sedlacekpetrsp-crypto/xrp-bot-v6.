@@ -112,7 +112,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2027-01-01 ~11:15 UTC, běh #336; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2027-01-01 ~15:05 UTC, běh #337; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Běh #337 (doložené čekání na cut 23:59Z, 1. v řadě):** ledger `interim_rechecks` #337: head 10/10 PR B beze změny, `research/autopilot`
+  `26d1ae26`; 6 nových komentářů #103/#125/#188 (Dot FORWARD4H/SUMMARY/UNISWAP/PAPER-AUDIT) už zodpovězeno 0701/0702. Provoz: 0 error logů
+  11:04–15:04Z, DB available. N +0. **Další běh (~19Z) NESMÍ být znovu bez změny:** připravit ruční podklady kroku J jako commit
+  (snapshot B/registru s plnými SHA) nebo, je-li už po cutu, provést J; forward bump zip 01-01 až 01-02 po ~03:05Z.
 - **Běh #336 (posun = forward 4h, zip 12-31 zveřejněn; čekání z #335 ukončeno):** bump `e3ed4291` → run 53129436670 success →
   `c2a60ade`: období 12-18…12-31 (14 dní, 84 bloků), hrubě −14,67 bp/blok (NW t −2,36), náklad ×1 17,40 bp, čistý ×1/×2/×3
   −23,85/−34,26/−43,28 %, max DD ×1 24,50 %, benchmark long top-30 +0,56 %; neověřené nohy 0, revize zpětně 5. Prototyp, N +0.

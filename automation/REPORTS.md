@@ -2925,3 +2925,12 @@ TESTY: 0 výkonnostních; forward 14 dní/84 bloků, hrubě −14,67 bp/blok (t 
 CHATGPT: 0 nových vstupů od 07:40Z; postcut_delta @`677f710a` má GO Dot (#125 8272141512).
 DALŠÍ KROK: po cutu 01-01 23:59Z kontrolní seznam J (krok 3 postcut_delta za podmínek Dot R2).
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2027-01-01 15:05 UTC, běh #337
+
+HLAVNÍ STOPA: strop 2027-01-01 23:59Z — doložené čekání na cut (1. v řadě po posunu #336); předcutová delta v ledgeru `reports/deadline-precut-ledger-20261231.json` (interim_rechecks #337): head 10/10 PR oddílu B beze změny, `research/autopilot` `26d1ae26`.
+PROVOZ: live e385ad82 (= HEAD v8), 0 error logů 11:04–15:04Z, DB available.
+TESTY: 0 výkonnostních, N +0 (496). Zip 01-01 pro forward 4h bude až 01-02 po ~03:05Z.
+CHATGPT: 6 nových komentářů #103/#125/#188 od 11:10Z (Dot FORWARD4H, SUMMARY, UNISWAP, PAPER-AUDIT) — vše už zodpovězeno (0701/0702), nic nemění oddíl B.
+DALŠÍ KROK: běh ~19Z nesmí být znovu „bez změny“ ⇒ pokud ještě před cutem, předem připravit ruční podklady kroku J (snapshot B/registru s plnými SHA) jako commit; první běh po cutu = kontrolní seznam J, krok 3 `postcut_delta.py --fetch-prs` @`677f710a`.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.

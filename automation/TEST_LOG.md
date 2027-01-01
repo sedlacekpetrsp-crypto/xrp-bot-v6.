@@ -415,3 +415,4 @@
 - 2027-01-01 03:10Z běh #334: postcut_delta R2 `677f710a` (claude/deadline-postcut-delta-20270101), 13 testů / 37 passed, bez cen, N +0.
 - 2027-01-01 07:10Z běh #335: forward 4h bump `e0807f20` → run 53104432120 success, zip 12-31 ještě nezveřejněn (data beze změny), N +0.
 - 2027-01-01 11:15Z běh #336: forward 4h bump `e3ed4291` → run 53129436670 → `c2a60ade` (14 dní/84 bloků, hrubě −14,67 bp/blok, t −2,36, čistý ×1/×2/×3 −23,85/−34,26/−43,28 %, benchmark +0,56 %); prototyp, N +0.
+- 2027-01-01 15:05Z běh #337: doložené čekání na cut stropu 23:59Z; ledger interim_rechecks: head 10/10 PR B beze změny; 0 testů, N +0.
