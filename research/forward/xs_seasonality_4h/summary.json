@@ -5,7 +5,8 @@
  },
  "blocks": 78,
  "daily_probes": {
-  "2026-12-30": true
+  "2026-12-30": true,
+  "2026-12-31": false
  },
  "days": 13,
  "files": 1919,
@@ -14,7 +15,7 @@
  "pool_n": 60,
  "replay_max_rel_err": 2.213542908501206e-16,
  "retro_revisions": 5,
- "run_at": "2026-12-31T11:04:29.468155+00:00",
+ "run_at": "2027-01-01T07:04:48.548739+00:00",
  "state": "RUNNING",
  "unverified_forced_fills": [],
  "x1": {
