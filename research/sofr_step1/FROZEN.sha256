@@ -1,0 +1,4 @@
+5c85d4ec3bf148574ab9c4619b651d341a054b526fc77b508e5f9aab06dbe07e  research/sofr_step1/PROTOCOL.md
+a885d535f2741a4a263e83f9ef87d4ade1c172f2e682312f95e5ed036b7c357c  research/sofr_step1/bt.py
+d4db13e8a84611d992ea32cb6c283b302c1ecdd90519b2cc6a8873b4e493ac0b  tests/test_sofr_step1.py
+f55d5cdf3449f6ae2bdfb292fe0a0e5766c47997c0d96774307ec29f2cf49802  .github/workflows/sofr-step1.yml

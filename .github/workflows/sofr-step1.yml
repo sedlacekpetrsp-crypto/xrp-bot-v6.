@@ -1,0 +1,58 @@
+name: SOFR_UPPER_TAIL krok 1 (PAPER výkonnostní backtest BTC spot overlay, N +3; jen po exact GO Dot/ChatGPT)
+# research/sofr_step1/PROTOCOL.md (FROZEN). Jen data.binance.vision (BTCUSDT spot 1h). Žádné secrets, Render ani objednávky.
+on:
+  push:
+    branches: [research/sofr-step1-20270102]
+    paths: ['research/sofr_step1/RUN_REQUEST']
+permissions:
+  contents: write
+concurrency:
+  group: sofr-step1
+  cancel-in-progress: false
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Pin trigger + freeze check + GO odkaz
+        run: |
+          echo "trigger_sha=${GITHUB_SHA}"; git rev-parse HEAD
+          FROZEN=$(sed -n 's/^frozen=//p' research/sofr_step1/RUN_REQUEST)
+          GO=$(sed -n 's/^go=//p' research/sofr_step1/RUN_REQUEST)
+          case "$GO" in https://github.com/sedlacekpetrsp-crypto/xrp-bot-v6./issues/*#issuecomment-*) ;; *) echo "chybí odkaz go= na komentář s GO"; exit 1;; esac
+          git merge-base --is-ancestor "$FROZEN" HEAD
+          git diff --exit-code "$FROZEN" HEAD -- research/sofr_step1/PROTOCOL.md research/sofr_step1/bt.py \
+            research/sofr_step1/FROZEN.sha256 tests/test_sofr_step1.py .github/workflows/sofr-step1.yml \
+            research/sofr_step0/ tests/test_sofr_step0.py
+          sha256sum -c research/sofr_step1/FROZEN.sha256
+          echo "FROZEN=$FROZEN" >> "$GITHUB_ENV"; echo "GO=$GO" >> "$GITHUB_ENV"
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_sofr_step0.py tests/test_sofr_step1.py
+      - name: Backtest (fáze 1 ladění; fáze 2 jen po G1L+G0+G0R) + nezávislý přepočet
+        run: |
+          TMP=$(mktemp -d); mkdir -p "$TMP/out"; echo "TMPOUT=$TMP/out" >> "$GITHUB_ENV"
+          python -I research/sofr_step1/bt.py run --outdir "$TMP/out"
+          python -I research/sofr_step1/bt.py recount --outdir "$TMP/out"
+          printf 'trigger_sha=%s\nfrozen=%s\ngo=%s\nrun_id=%s\n' "$GITHUB_SHA" "$FROZEN" "$GO" "$GITHUB_RUN_ID" > "$TMP/out/PROVENANCE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'sofr-step1-${{ github.run_id }}', path: '${{ env.TMPOUT }}', if-no-files-found: ignore}
+      - name: Commit results (success only, atomic)
+        if: success()
+        run: |
+          OUT=research/sofr_step1/run
+          rm -rf "$OUT" && cp -r "$TMPOUT" "$OUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          git diff --cached --quiet && exit 0
+          git commit -m "SOFR krok 1: výsledek (run ${GITHUB_RUN_ID}, frozen ${FROZEN}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/sofr-step1-20270102 && git push origin HEAD:research/sofr-step1-20270102 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
