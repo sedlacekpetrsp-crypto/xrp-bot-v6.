@@ -12,6 +12,7 @@ import news_dashboard
 import tv_consensus_scalper as tv
 import bestof_bot as bestof
 import swing_paper
+import p1_scan_retirement
 import swing_dashboard
 import lh_whale
 import lh_whale_dashboard
@@ -792,8 +793,13 @@ async def start_whale_worker():
     leadlag.install(base)
     fast.install(base)
     tv.install(base)
-    if _whale_task is None or _whale_task.done():
-        _whale_task = __import__("asyncio").create_task(whale.bot_loop())
+    # P1 (owner 2027-01-02, #145 8301610275): WHALE worker runs only while not verified fresh-flat.
+    def _start_whale():
+        global _whale_task
+        if _whale_task is None or _whale_task.done():
+            _whale_task = __import__("asyncio").create_task(whale.bot_loop())
+        return _whale_task
+    p1_scan_retirement.launch("WHALE", _start_whale, p1_scan_retirement.whale_check(whale))
     if not getattr(app.state, "leadlag_task", None) or app.state.leadlag_task.done():
         app.state.leadlag_task = __import__("asyncio").create_task(leadlag.bot_loop())
     if not getattr(app.state, "fast_task", None) or app.state.fast_task.done():
@@ -808,8 +814,22 @@ async def start_whale_worker():
         )
     bestof.core.init_db()
     bestof.core.load_state()
-    if _bestof_task is None or _bestof_task.done():
-        _bestof_task = __import__("asyncio").create_task(bestof.core.trading_loop())
+    # P1: BEST (incl. EMA 4h) scan loop only while not verified fresh-flat; core/http_client/
+    # get_klines/get_live_price stay initialised for LH-WHALE/SWING/LIQUIDITY.
+    def _start_bestof():
+        global _bestof_task
+        if _bestof_task is None or _bestof_task.done():
+            _bestof_task = __import__("asyncio").create_task(bestof.core.trading_loop())
+        return _bestof_task
+    p1_scan_retirement.launch("BEST", _start_bestof, p1_scan_retirement.best_check(bestof.core))
+    # P1: AROON + SUPERTREND share one worker; stops only when both families are fresh-flat.
+    p1_scan_retirement.launch("SWING", lambda: swing_paper.start_worker(bestof.core),
+                              p1_scan_retirement.swing_check(bestof.core, swing_paper))
+
+
+@app.on_event("shutdown")
+async def stop_p1_supervisors():
+    await p1_scan_retirement.shutdown()
 
 @app.on_event("startup")
 async def start_polymarket_paper():
@@ -956,12 +976,19 @@ async def combined_health():
     fast_ok = fast_age is not None and fast_age < 90 and fast.state.get("persistence") == "postgres" and not fast.state.get("error")
     tv_ok = tv_age is not None and tv_age < 90 and tv.state.get("persistence") == "postgres" and not tv.state.get("error")
     best_ok = best_age is not None and best_age < 90 and bool(bestof.core.DATABASE_URL) and not bestof.core.last_error
+    # P1: explicit ARCHIVED (fresh verified flat, supervisor alive) instead of a fake heartbeat.
+    whale_archived = p1_scan_retirement.archived_ok("WHALE")
+    best_archived = p1_scan_retirement.archived_ok("BEST")
+    whale_ok = whale_ok or whale_archived
+    best_ok = best_ok or best_archived
     return JSONResponse({
         "ok": bool(fly_ok and whale_ok and leadlag_ok and fast_ok and tv_ok and best_ok and lh_status["healthy"] and liquidity_status["healthy"]),
         "lh_whale": lh_status,
         "liquidity_monitor": liquidity_status,
         "paused_bots": sorted(PAUSED_BOTS),
         "archived_bots": ["LIQUIDITY_V2"] if liquidity_status.get("archived") else [],
+        "p1_archived_bots": [n for n in ("WHALE", "BEST", "SWING") if p1_scan_retirement.archived_ok(n)],
+        "p1_scan_retirement": p1_scan_retirement.snapshot(),
         "fly": {
             "healthy": fly_ok,
             "age_seconds": fly_age,
@@ -1098,7 +1125,7 @@ async def liquidity_hunter_status():
     return JSONResponse(liquidity_monitor.snapshot(),headers={"Cache-Control":"no-store"})
 
 # Independent PAPER portfolios; deliberately separate from BEST balances and risk hooks.
-swing_paper.install(app, bestof.core)
+swing_paper.install(app, bestof.core, autostart=False)  # P1: started via p1_scan_retirement
 lh_whale.install(app, bestof.core, local_only=True)
 research_market_evidence.install(app, base)
 

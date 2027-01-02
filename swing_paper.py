@@ -268,8 +268,17 @@ async def worker(core):
         await asyncio.sleep(5)
 
 
+def _archived():
+    # P1 (owner 2027-01-02): explicit ARCHIVED only while the fresh-flat supervisor vouches for it.
+    try:
+        import p1_scan_retirement
+        return p1_scan_retirement.archived_ok('SWING')
+    except Exception:
+        return False
+
+
 def snapshot():
-    now = int(time.time()*1000); accounts = []
+    now = int(time.time()*1000); accounts = []; archived = _archived()
     for family,config in CONFIG.items():
         r = runtime.get(family,{}); s = r.get('state'); positions=[]
         if s:
@@ -284,17 +293,22 @@ def snapshot():
             trades_count=s['count'] if s else 0,win_rate=100*s['wins']/s['count'] if s and s['count'] else None,
             positions=positions,trades=s['trades'][:50] if s else [],checks=r.get('checks',{}),
             errors=r.get('errors',{}),last_error=r.get('last_error'),persistence=r.get('persistence','pending'),
-            healthy=age<45000 and not r.get('last_error') and not r.get('errors'),
+            healthy=archived or (age<45000 and not r.get('last_error') and not r.get('errors')),archived=archived,
             last_cycle_at=s.get('last_cycle_at') if s else None,activated_at=iso(s['activated_at']) if s and s.get('activated_at') else None))
     return dict(build=BUILD,accounts=accounts)
 
 
-def install(app,core):
+def start_worker(core):
+    global _task
+    if _task is None or _task.done(): _task=asyncio.create_task(worker(core))
+    return _task
+
+
+def install(app,core,autostart=True):
     from fastapi.responses import JSONResponse
     @app.on_event('startup')
     async def start():
-        global _task
-        if _task is None or _task.done(): _task=asyncio.create_task(worker(core))
+        if autostart: start_worker(core)
     @app.on_event('shutdown')
     async def stop():
         if _task:
