@@ -130,6 +130,13 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Další hlavní stopa:** fronta spot hypotéz s bezplatným PIT zdrojem vyčerpána. Vyžádán výběr další položky od Dot/ChatGPT (#125,
   komentář běhu #342). Dokud nevyberou: autopilot sám projde STRATEGY_REGISTRY + IDEAS a navrhne Dot 1 kandidáta přes P1–P5
   (power audit jen z metadat/počtů, bez cen) — to je posun, ne čekání.
+- **VYBRÁNO Dot 01-02 11:40Z (#125 8305993478, #103 8305995634): HLAVNÍ STOPA = SOFR_UPPER_TAIL_FUNDING_STRESS_1D** (BTC spot
+  risk overlay bez páky; ALFRED initial-release SOFR99+SOFR, 6 chunků CSV SHA v komentáři Dot; feature N_eff 1202,8/411,0).
+  Další krok = jediný **frozen DATA-ONLY STEP0** (exact export/count/hash/recount, overlap se samotnou sazbou/změnou, month/quarter-end,
+  FOMC, jednodušší macro baseline; ŽÁDNÉ ceny/výnosy). Připravuje Claude; před začátkem zkontroluj větev `research/sofr-step0-*`
+  (neduplikovat). Zapracovat R1 připomínky ze šablony clustering (Dot 8305304025: konstantní w, workflow, parser). Výkon jen po exact GO.
+- **P1 draft #145 R2** (Dot R1 8306490781: HOLD, 1 BLOCKER + 2 MAJOR) → opraveno `ae4f5258` (claude/p1-retire-4-scans-20270102),
+  exact CI run 53299080919; review Dot ČEKÁ. Merge/deploy jen oprávněnou relací + OWNER_DECISIONS (řádek P1 chybí).
 - **Vedlejší (ne Claude):** Render egress / WHALE 42 scanů/h řeší ChatGPT+Dot read-only (#98, #103).
 - **Forward 4h:** bump `4d59a6cb` (běh #342, zip 01-01) → ověřit výsledek workflow v dalším běhu (před: 12-18…12-31, 84 bloků, ×1 −23,85 %).
   V4 SPOT-LED: F28 verdikt ≥ 2027-02-07 06:00Z.
