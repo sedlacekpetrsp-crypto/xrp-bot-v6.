@@ -1,0 +1,49 @@
+{
+ "benchmark_long_top30_x1": {
+  "max_dd": 0.04199579095323225,
+  "net_return": 0.005633480026923321
+ },
+ "blocks": 84,
+ "daily_probes": {
+  "2026-12-31": true
+ },
+ "days": 14,
+ "files": 1979,
+ "forward_start": "2026-12-18",
+ "last_day": "2026-12-31",
+ "pool_n": 60,
+ "replay_max_rel_err": 2.213542908501206e-16,
+ "retro_revisions": 5,
+ "run_at": "2027-01-01T11:04:31.093176+00:00",
+ "state": "RUNNING",
+ "unverified_forced_fills": [],
+ "x1": {
+  "active_blocks": 84,
+  "cost_bp_per_block": 17.398924681694464,
+  "equity_end": 7615.302730584733,
+  "gross_bp_per_block": -14.67323456653345,
+  "gross_nw_t": -2.361504949850931,
+  "legs": 1008,
+  "max_dd": 0.24496698996896082,
+  "missing_legs": 0,
+  "net_return": -0.23846972694152668
+ },
+ "x2": {
+  "cost_bp_per_block": 34.8288156816095,
+  "equity_end": 6573.801304063504,
+  "gross_bp_per_block": -14.673298907031478,
+  "legs": 1008,
+  "max_dd": 0.34261986959364954,
+  "missing_legs": 0,
+  "net_return": -0.34261986959364954
+ },
+ "x3": {
+  "cost_bp_per_block": 52.291247407594085,
+  "equity_end": 5671.666671429256,
+  "gross_bp_per_block": -14.673363874750237,
+  "legs": 1008,
+  "max_dd": 0.43283333285707437,
+  "missing_legs": 0,
+  "net_return": -0.43283333285707437
+ }
+}

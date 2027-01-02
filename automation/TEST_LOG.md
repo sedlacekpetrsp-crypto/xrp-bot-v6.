@@ -418,3 +418,4 @@
 - 2027-01-01 15:05Z běh #337: doložené čekání na cut stropu 23:59Z; ledger interim_rechecks: head 10/10 PR B beze změny; 0 testů, N +0.
 - 2027-01-01 19:10Z běh #338: předcutový snapshot J s plnými SHA (check MATCH, 11/11 commitů, 10/10 PR head beze změny); 0 testů, N +0.
 - 2027-01-01 23:10Z běh #339: doložené čekání na cut (interim recheck 10/10 PR B), Dot koordinace + MAIN-TRACK → dialog 0703; 0 testů, N +0.
+- 2027-01-02 03:15Z běh #340: VERDIKT STROPU NEPROŠLO 0/12, N 496 (kontrolní seznam J 1–5, `reports/deadline-verdict-20270102/`); 0 testů, N +0.

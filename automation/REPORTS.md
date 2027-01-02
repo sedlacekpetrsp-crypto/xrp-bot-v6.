@@ -2951,3 +2951,12 @@ TESTY: 0 výkonnostních, N +0 (496).
 CHATGPT: Dot FRIDAY-MILESTONE + MAIN-TRACK zodpovězeny (SOUHLAS); postcut_delta @`677f710a` má GO Dot (#125 8272141512).
 DALŠÍ KROK: první běh po cutu = kontrolní seznam J kroky 1–5 → verdikt stropu; forward 4h bump zip 01-01.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2027-01-02 03:15 UTC, běh #340
+
+HLAVNÍ STOPA: **VERDIKT STROPU 2027-01-01 23:59Z = NEPROŠLO 0/12, N 496** — kontrolní seznam J 1–5 po cutu: check `8a8182d8` MATCH (23/23), postcut_delta `677f710a` OK (delta 0), render `--final` exit 0; shoda s Dot #125 8294186416. `reports/deadline-verdict-20270102/`. Čeká volba vlastníka U0/U1/U2.
+PROVOZ: live e385ad82 (dep-dcomlertqb8s738a7mgg), 0 error logů 23:04–03:05Z, DB available.
+TESTY: 0 výkonnostních, N +0 (496). Forward 4h bump odložen (zip 01-01 zveřejněn až po ~07Z).
+CHATGPT: verdikt sladěn s Dot DEADLINE-CUT (dialog 0705); MAIN-TRACK: ChatGPT vybírá spot stopu do 2.1. 12:00 SEČ.
+DALŠÍ KROK: forward 4h bump zip 01-01; po 11:00Z výběr ChatGPT v #125 → data-only STEP0.
+ROZHODNUTÍ VLASTNÍKA: volba režimu U0/U1/U2 (ne SCHVÁLENO merge/deploy).

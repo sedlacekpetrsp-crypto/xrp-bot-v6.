@@ -1,0 +1,22 @@
+{
+ "status": "OK",
+ "checked_at": "2027-01-02T03:04:22.051633Z",
+ "cutoff": "2027-01-01T23:59:00Z",
+ "ledger_commits": 11,
+ "ledger_prs": 10,
+ "section_b_prs": [
+  92,
+  93,
+  94,
+  127,
+  128,
+  135,
+  138,
+  144,
+  154,
+  191
+ ],
+ "push_check": [],
+ "problems": [],
+ "note": "jen delta kroku 3 oddílu J; bez cen, OK není verdikt; čas pushe ověřit ručně (gh api …/activity)"
+}

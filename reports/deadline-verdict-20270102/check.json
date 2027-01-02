@@ -1,0 +1,91 @@
+{
+ "basis": "reports/deadline-verdict-basis-20261228.md",
+ "registry": "automation/STRATEGY_REGISTRY.md",
+ "basis_sha256": "c7590e70a9243b757c353da8efd0f393b13905ced67f6789e9a150909c1870cf",
+ "registry_sha256": "aa1a29133a711cb3e729c0315329921e99b93b253c70d543d5c67219db8d5691",
+ "cutoff": "2027-01-01T23:59:00Z",
+ "after_cutoff_rows": [],
+ "git_head": "bc53cc0075ded2b4f83dbc8dfd48cec024dedfb3",
+ "checked_at": "2027-01-02T03:04:40Z",
+ "section_b_rows": 12,
+ "commits_checked": 23,
+ "commits_missing": [],
+ "n_anchor": {
+  "line": 225,
+  "date": "2026-12-14",
+  "inc": 16,
+  "N": 466,
+  "name": "#112 XRP_VOLATILITY_HARVEST_V1 (constant-mix 50/50, páry XRP/BTC, XRP/SOL, XRP/HBAR, XRP/U"
+ },
+ "n_increments_after_anchor": [
+  {
+   "line": 230,
+   "date": "2026-12-16",
+   "inc": 3,
+   "N": 469,
+   "name": "XS_INTRADAY_SEASONALITY_4H (průřezová perzistence výnosu v témže 4h bloku dne, long/short "
+  },
+  {
+   "line": 231,
+   "date": "2026-12-16",
+   "inc": 3,
+   "N": 472,
+   "name": "XS_SIZE_LIQUIDITY_1D (prémie za nelikviditu/velikost: denně long 6 nejméně likvidních / sh"
+  },
+  {
+   "line": 233,
+   "date": "2026-12-18",
+   "inc": 3,
+   "N": 475,
+   "name": "XS_ABNORMAL_VOLUME_1D (high-volume return premium, GKM 2001: AV = ln(qv(D−1)/průměr qv(D−3"
+  },
+  {
+   "line": 236,
+   "date": "2026-12-18",
+   "inc": 3,
+   "N": 478,
+   "name": "XS_TAKER_FLOW_IMBALANCE_1D (Grok GROK-RESP-054, fronta #125 (2): skóre = 5d průměr (taker_"
+  },
+  {
+   "line": 241,
+   "date": "2026-12-21",
+   "inc": 4,
+   "N": 482,
+   "name": "NEW3 A CADENCE_5M_1D — PAPER backtest (long top-5 / short bottom-5 cad v PIT top-20 s filt"
+  },
+  {
+   "line": 250,
+   "date": "2026-12-23",
+   "inc": 3,
+   "N": 485,
+   "name": "USDT_TRON_FLOW_1D — výkonnostní PAPER backtest (long BTCUSDT perp 24 h v TRUE dny 0c, 11,5"
+  },
+  {
+   "line": 256,
+   "date": "2026-12-25",
+   "inc": 5,
+   "N": 490,
+   "name": "ELITE V56 FREQUENCY LAB replay — 5 variant (ChatGPT #162 komentář 8064773992; podnět vlast"
+  },
+  {
+   "line": 261,
+   "date": "2026-12-26",
+   "inc": 3,
+   "N": 493,
+   "name": "XS_REALIZED_SKEW_1D — krok 1 PAPER backtest (short top-5 / long bottom-5 rsk v PIT top-20,"
+  },
+  {
+   "line": 265,
+   "date": "2026-12-27",
+   "inc": 3,
+   "N": 496,
+   "name": "XS_COINBASE_PREMIUM_1D — krok 1 PAPER backtest (long top-5 / short bottom-5 relativní prém"
+  }
+ ],
+ "n_final_recount": 496,
+ "n_in_basis": 496,
+ "rows_with_n_increment_since_2026-12-04": 11,
+ "not_in_section_B": [],
+ "problems": [],
+ "verdict": "MATCH"
+}
