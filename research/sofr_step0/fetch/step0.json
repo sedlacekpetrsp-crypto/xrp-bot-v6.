@@ -1,0 +1,110 @@
+{
+ "mode": "fetch",
+ "meta": {
+  "SOFR99": {
+   "vintage_options": 1934,
+   "hidden_fields": [
+    "st"
+   ],
+   "early": {
+    "vintages": 440,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 12358,
+    "sha256": "f45ffd5ee059cd562cbf09c01d5f4f545e35baed7aee9b8de55de4048ca9721a"
+   },
+   "2021": {
+    "vintages": 248,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7017,
+    "sha256": "c7ae6e97792cd2897fae9b3d9846fafeee27037caab771a923d0d495932944fc"
+   },
+   "2022": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7048,
+    "sha256": "6c72f05b875ae03af44878dce459f375ca6a3f367adab2b7e98ac6117a451966"
+   },
+   "2023": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7021,
+    "sha256": "9eb8973881ad0403ae80e87f3c587f5ad2c6fcd6a9fbd69d83a3dda08d695c14"
+   },
+   "2024": {
+    "vintages": 250,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7071,
+    "sha256": "5b152ed50397d82bd77bbc814a9a0bbe46f8da3ba5e58ff6ef03c9016b9128bb"
+   },
+   "late": {
+    "vintages": 437,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 12304,
+    "sha256": "c6c0a9315b44c08878082abe375356de65478b55554480703685f4cc808f68a8"
+   }
+  },
+  "SOFR": {
+   "vintage_options": 1936,
+   "hidden_fields": [
+    "st"
+   ],
+   "early": {
+    "vintages": 441,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 12360,
+    "sha256": "67efadccf89143a42dfae2f1648942b317c9ad669d261868b03fbea20ffab53f"
+   },
+   "2021": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7019,
+    "sha256": "614b46aee195102b720b66f22dc13ae7be1bb7a1fe4465988cebac3409f147fc"
+   },
+   "2022": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7046,
+    "sha256": "82c08c2d92a68a96b65325d4bb1b1e0ac07d03273d2c0e76986a3e4c3543e666"
+   },
+   "2023": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7019,
+    "sha256": "51f0bae10914ab6761abbad20d8358a2fdfa4afde2fc2cd8545d217d6793f2a7"
+   },
+   "2024": {
+    "vintages": 250,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7069,
+    "sha256": "92b25adfafb8e397b81f12bd7fdc6163c5cc3531629650de5c922eaaa65338cc"
+   },
+   "late": {
+    "vintages": 437,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 12302,
+    "sha256": "0529c93ab1f93a41be4ba0a314871657f2c380818eabe46c5a9c3b7e7235ca72"
+   }
+  }
+ },
+ "sha_mismatch": [],
+ "sha_ok": true,
+ "merge": {
+  "SOFR99": {
+   "rows": 1959,
+   "obs": 1959,
+   "dup_rows": 0,
+   "conflicts": 0
+  },
+  "SOFR": {
+   "rows": 1959,
+   "obs": 1959,
+   "dup_rows": 0,
+   "conflicts": 0
+  }
+ },
+ "summary": {
+  "obs_union": 1959,
+  "valid_pairs": 1870,
+  "innovations": 1782
+ }
+}
