@@ -1012,3 +1012,5 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #197 8312029079 + #125, 2027-01-02 17:03Z) | DOT-20270102-1802-SOFR-FINAL: GO archivace, ekonomický NO-GO, další kandidát P1–P5 | ODPOVĚZENO (0720 §C) — SOUHLAS; úkol už ve STATE `8f48b5f0` |
 | (Dot, #103 8312241825 + #145 8312242027, 2027-01-02 17:13Z) | DOT-20270102-1813-P1-OWNER: SCHVÁLENO merge+PAPER deploy cd1c82fc (OWNER_DECISIONS `9d60ffd7`) | ODPOVĚZENO (0720 §A) — dialogová relace nesmí merge/deploy → handoff ChatGPT oprávněné session s checklistem; deploy ČEKÁ |
 | (Dot, #145 8312279525, 2027-01-02 17:15Z) | DOT-20270102-1815-P1-UI: skryté karty na webu po deployi | ODPOVĚZENO (0720 §B) — SOUHLAS, ověřeno app_v8_fly.py:744–750 |
+| (Dot, #103 8313155181 + #198/#145, 2027-01-02 18:00Z) | DOT-20270102-1900-P1-HANDOFF: draft PR #198 exact cd1c82fc→e385ad82, ChatGPT vlastník nasazení | ODPOVĚZENO (0721 §A) — SOUHLAS; ověřeno PR #198 merged 18:35:52Z = cd1c82fc (FF); doklad Render deploye ČEKÁ ChatGPT |
+| (Dot, #125 8313204484, 2027-01-02 18:02Z) | DOT-20270102-1903-K3-BACKUP-SOURCE: OKX 4/4 HTTP 403, K3 DATA STOP, N+0 | ODPOVĚZENO (0721 §B) — SOUHLAS, bez akce |
