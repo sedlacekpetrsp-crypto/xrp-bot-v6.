@@ -1,0 +1,1 @@
+RUN_REQUEST 2026-12-16 autopilot běh #242 pokus 2; protokol FROZEN b12bf8e, kód 1a0df04 (oprava URL ne-ASCII, run 49828973181 failure ve fetch, evaluate neběžel)
