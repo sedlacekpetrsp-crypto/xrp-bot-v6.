@@ -9,8 +9,18 @@ Invariants (PAPER only):
 - No DB delete, no schema change, no history/ledger change; DB reads here are read-only.
 - FLAT only when BOTH the persisted DB state (fresh read) and the in-memory state are
   well-formed and empty. Missing/malformed/unreadable/stale = UNKNOWN, never FLAT.
-- NONFLAT or UNKNOWN -> the original worker keeps running (exit drain with existing
-  SL/TP/trailing; entries stay blocked by the existing pause guards).
+- NONFLAT -> the original worker runs (exit drain with existing SL/TP/trailing; entries stay
+  blocked by the existing pause guards). A stopped worker is (re)started ONLY after the
+  in-memory account was rehydrated from the persisted full state (read-only) and validated
+  equal to it (R2, Dot #145 8306490781 BLOCKER 2): a writing worker never starts from a
+  stale/default snapshot.
+- UNKNOWN -> a running worker keeps running (it owns the state); a stopped worker is NOT
+  started (fail-closed) and the bot reports UNKNOWN (unhealthy), retried every check.
+- While the worker is stopped, memory must equal the persisted ledger (balance, positions,
+  history); otherwise it is rehydrated read-only, and if that fails the verdict is UNKNOWN
+  (R2 MAJOR 1: no FLAT from cold defaults).
+- Routine checks of a stopped worker read only a server-side md5 digest; the full state is
+  read only at first check or when the digest changes (R2 MINOR cost).
 - FLAT -> the worker is stopped; status is an explicit ARCHIVED record, not a fake heartbeat.
   ARCHIVED counts as healthy only while the supervisor is alive and its check is fresh.
 - Shared code (bestof core http_client/get_klines/get_live_price, swing_paper.connect,
@@ -18,16 +28,18 @@ Invariants (PAPER only):
 - Rollback: env P1_SCAN_RETIREMENT=0 restores the previous behaviour (workers always run).
 """
 import asyncio
+import copy
 import json
 import os
 import time
 from datetime import datetime, timezone
 
-BUILD = "P1-SCAN-RETIREMENT-2027-01-02-1"
+BUILD = "P1-SCAN-RETIREMENT-2027-01-02-2"
 FLAT, NONFLAT, UNKNOWN = "FLAT", "NONFLAT", "UNKNOWN"
 CHECK_SECONDS = 60.0
 FRESH_SECONDS = 180.0
 SWING_FAMILIES = ("aroon_1h_4h", "supertrend_4h")
+STOP_TIMEOUT = 10.0
 READ_ONLY_OPTIONS = "-c default_transaction_read_only=on -c statement_timeout=5000 -c lock_timeout=2000"
 
 supervisors = {}
@@ -111,6 +123,7 @@ def classify_swing(db_states, mem_runtime, families=SWING_FAMILIES):
 
 
 # ---------------------------------------------------------------- read-only DB reads (sync)
+# All SQL below is SELECT only, on a connection with default_transaction_read_only=on.
 
 def _connect_ro(url):
     import psycopg
@@ -119,24 +132,171 @@ def _connect_ro(url):
     return psycopg.connect(url, connect_timeout=5, options=READ_ONLY_OPTIONS)
 
 
-def read_whale_db(url):
+def _one(url, sql):
     with _connect_ro(url) as conn:
-        row = conn.execute("SELECT state FROM blue_whale_state WHERE id=1").fetchone()
-    return row[0] if row else None
+        return conn.execute(sql).fetchone()
+
+
+def _all(url, sql):
+    with _connect_ro(url) as conn:
+        return conn.execute(sql).fetchall()
+
+
+WHALE_DIGEST = "SELECT md5(state::text) FROM blue_whale_state WHERE id=1"
+WHALE_FULL = "SELECT state, md5(state::text) FROM blue_whale_state WHERE id=1"
+WHALE_POS = ("SELECT jsonb_build_object('open_positions', state->'open_positions', "
+             "'open_position', state->'open_position') FROM blue_whale_state WHERE id=1")
+BEST_DIGEST = ("SELECT md5(s.state::text) || ':' || (SELECT count(*) FROM bestof_trades) || ':' || "
+               "coalesce((SELECT max(id) FROM bestof_trades), 0) FROM bestof_state s WHERE s.id=1")
+BEST_FULL = ("SELECT s.state, md5(s.state::text) || ':' || (SELECT count(*) FROM bestof_trades) || ':' || "
+             "coalesce((SELECT max(id) FROM bestof_trades), 0), (SELECT count(*) FROM bestof_trades) "
+             "FROM bestof_state s WHERE s.id=1")
+BEST_POS = "SELECT jsonb_build_object('positions', state->'positions') FROM bestof_state WHERE id=1"
+SWING_DIGEST = "SELECT strategy, md5(state::text) FROM swing_paper_accounts ORDER BY strategy"
+SWING_FULL = "SELECT strategy, state, md5(state::text) FROM swing_paper_accounts ORDER BY strategy"
+SWING_POS = "SELECT strategy, jsonb_build_object('positions', state->'positions') FROM swing_paper_accounts"
 
 
 def read_best_db(url, table):
-    if table != "bestof_state":  # fixed identifier, never interpolate anything else
+    """Kept for compatibility: fixed identifier only."""
+    if table != "bestof_state":
         raise ValueError("neočekávaná tabulka")
-    with _connect_ro(url) as conn:
-        row = conn.execute("SELECT state FROM bestof_state WHERE id=1").fetchone()
+    row = _one(url, "SELECT state FROM bestof_state WHERE id=1")
     return row[0] if row else None
 
 
-def read_swing_db(url):
-    with _connect_ro(url) as conn:
-        rows = conn.execute("SELECT strategy, state FROM swing_paper_accounts").fetchall()
-    return {r[0]: r[1] for r in rows}
+class Reads:
+    """Read-only DB access of one account; replaceable by fakes in tests."""
+
+    def __init__(self, url_of, digest, full, positions):
+        self.url_of, self.digest, self.full, self.positions = url_of, digest, full, positions
+
+
+def whale_reads(whale):
+    url = lambda: getattr(whale, "DATABASE_URL", None)
+    def digest():
+        row = _one(url(), WHALE_DIGEST)
+        return row[0] if row else None
+    def full():
+        row = _one(url(), WHALE_FULL)
+        return (row[0], row[1]) if row else (None, None)
+    def positions():
+        row = _one(url(), WHALE_POS)
+        return row[0] if row else None
+    return Reads(url, digest, full, positions)
+
+
+def best_reads(core):
+    url = lambda: getattr(core, "DATABASE_URL", None)
+    def digest():
+        row = _one(url(), BEST_DIGEST)
+        return row[0] if row else None
+    def full():
+        row = _one(url(), BEST_FULL)
+        return (dict(state=row[0], trade_count=int(row[2])), row[1]) if row else (None, None)
+    def positions():
+        row = _one(url(), BEST_POS)
+        return row[0] if row else None
+    return Reads(url, digest, full, positions)
+
+
+def swing_reads(core):
+    url = lambda: getattr(core, "DATABASE_URL", None)
+    def digest():
+        rows = _all(url(), SWING_DIGEST)
+        return "|".join(f"{r[0]}={r[1]}" for r in rows) if rows else None
+    def full():
+        rows = _all(url(), SWING_FULL)
+        if not rows:
+            return None, None
+        return {r[0]: r[1] for r in rows}, "|".join(f"{r[0]}={r[2]}" for r in rows)
+    def positions():
+        return {r[0]: r[1] for r in _all(url(), SWING_POS)}
+    return Reads(url, digest, full, positions)
+
+
+# ---------------------------------------------------------------- ledger equality + rehydration
+
+def _canon(value):
+    return json.dumps(value, sort_keys=True, default=str, separators=(",", ":"))
+
+
+def _same(a, b):
+    try:
+        return _canon(a) == _canon(b)
+    except Exception:
+        return False
+
+
+WHALE_KEYS = ("balance", "equity", "trades", "seen_signal_ids", "last_scan", "last_signal",
+              "trendline_seen_keys", "trendline_last_candle", "signal_journal", "candidate_journal")
+
+
+def _whale_positions(saved):
+    if isinstance(saved.get("open_positions"), list):
+        return saved["open_positions"]
+    return [saved["open_position"]] if saved.get("open_position") else []
+
+
+def whale_matches(whale, saved):
+    """Memory equals persisted ledger: balance, equity, open positions, persisted history."""
+    mem = getattr(whale, "state", None)
+    if not isinstance(mem, dict) or not isinstance(saved, dict):
+        return False
+    if not isinstance(mem.get("trades"), list) or not isinstance(mem.get("open_positions"), list):
+        return False
+    if mem.get("persistence") != "postgres" or mem.get("persistence_error"):
+        return False
+    return (_same(mem.get("balance"), saved.get("balance", mem.get("balance")))
+            and _same(mem.get("equity"), saved.get("equity", mem.get("equity")))
+            and _same(mem["open_positions"], _whale_positions(saved))
+            and _same(mem["trades"][-100:], saved.get("trades", mem["trades"][-100:])))
+
+
+def whale_hydrate(whale, saved):
+    """Read-only mirror of app_blue_whale_mirror.init_persistence's load branch (no DDL/INSERT)."""
+    fresh = {key: copy.deepcopy(saved[key]) for key in WHALE_KEYS if key in saved}
+    positions = copy.deepcopy(_whale_positions(saved))
+    fresh.update(open_positions=positions, open_position=positions[0] if positions else None,
+                  persistence="postgres", persistence_error=None)  # persisted state just read OK
+    whale.state.update(fresh)   # single publication on the event loop
+
+
+def best_matches(core, full):
+    state = full.get("state") if isinstance(full, dict) else None
+    if not isinstance(state, dict) or not isinstance(state.get("positions"), dict):
+        return False
+    history = getattr(core, "trade_history", None)
+    if not isinstance(history, list) or len(history) != min(500, int(full.get("trade_count", -1))):
+        return False
+    try:
+        balance_ok = float(getattr(core, "PAPER_BALANCE")) == float(
+            state.get("paper_balance", getattr(core, "STARTING_BALANCE", None)))
+    except Exception:
+        return False
+    return balance_ok and _same(getattr(core, "positions", None), state["positions"])
+
+
+def best_hydrate(core, full):
+    core.load_state()   # original loader, SELECT only; it swallows errors -> result is re-validated
+
+
+def swing_matches(swing_paper, full, families=SWING_FAMILIES):
+    runtime = getattr(swing_paper, "runtime", None)
+    if not isinstance(full, dict) or not isinstance(runtime, dict):
+        return False
+    for fam in families:
+        r = runtime.get(fam)
+        if fam not in full or not isinstance(r, dict) or not _same(r.get("state"), full[fam]):
+            return False
+    return True
+
+
+def swing_hydrate(swing_paper, full, families=SWING_FAMILIES):
+    for fam in families:
+        if fam in full:
+            swing_paper.runtime[fam] = dict(state=copy.deepcopy(full[fam]), quotes={}, checks={}, errors={},
+                                            persistence="postgres", last_error=None)
 
 
 # ---------------------------------------------------------------- supervisor
@@ -145,22 +305,38 @@ def _iso(ts):
     return datetime.fromtimestamp(ts, timezone.utc).isoformat()
 
 
+async def _wait_bounded(task, timeout):
+    """Wait for task to finish. Our own cancellation propagates (asyncio.wait does not swallow it)."""
+    done, _ = await asyncio.wait({task}, timeout=timeout)
+    if task in done and not task.cancelled():
+        task.exception()  # retrieve, never raise here
+    return task in done
+
+
+def _cancelling(task):
+    fn = getattr(task, "cancelling", None)       # Python >= 3.11
+    return bool(fn()) if fn is not None else False
+
+
 class Supervisor:
-    def __init__(self, name, start, check, interval=CHECK_SECONDS, clock=time.time):
+    def __init__(self, name, start, check, interval=CHECK_SECONDS, clock=time.time,
+                 stop_timeout=STOP_TIMEOUT, on_archive=None):
         self.name, self._start, self._check = name, start, check
-        self.interval, self.clock = interval, clock
+        self.interval, self.clock, self.stop_timeout = interval, clock, stop_timeout
+        self.on_archive = on_archive
         self.worker = None
         self.task = None
         self.status = dict(bot=name, verdict=None, reason="čeká na první kontrolu", checked_at=None,
                            checked_ts=None, archived=False, archived_at=None, worker_running=False,
-                           build=BUILD, mode="PAPER")
+                           state="STARTING", build=BUILD, mode="PAPER")
 
     def worker_running(self):
         return self.worker is not None and not self.worker.done()
 
     async def step(self):
+        running = self.worker_running()
         try:
-            verdict, reason = await self._check()
+            verdict, reason = await self._check(running)
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # unreadable = UNKNOWN, never FLAT
@@ -170,22 +346,34 @@ class Supervisor:
         now = self.clock()
         if verdict == FLAT:
             if self.worker_running():
-                self.worker.cancel()
-                try:
-                    await self.worker
-                except asyncio.CancelledError:
-                    pass
-                except Exception:
-                    pass
-            self.worker = None
-            if not self.status["archived"]:
-                self.status["archived_at"] = _iso(now)
-            self.status["archived"] = True
+                if not _cancelling(self.worker):
+                    self.worker.cancel()
+                stopped = await _wait_bounded(self.worker, self.stop_timeout)   # own cancel propagates
+                if not stopped:
+                    reason += "; worker se nezastavil včas"
+            if self.worker_running():
+                self.status.update(archived=False, archived_at=None, state="STOPPING")
+            else:
+                self.worker = None
+                if not self.status["archived"]:
+                    self.status["archived_at"] = _iso(now)
+                self.status.update(archived=True, state="ARCHIVED")
+                if self.on_archive is not None:
+                    try:
+                        self.on_archive()
+                    except Exception:
+                        pass
         else:
             self.status["archived"] = False
             self.status["archived_at"] = None
-            if not self.worker_running():
+            if self.worker_running():
+                self.status["state"] = "RUNNING"
+            elif verdict == NONFLAT:
+                # check() only returns NONFLAT for a stopped worker after validated rehydration.
                 self.worker = self._start()
+                self.status["state"] = "RUNNING"
+            else:
+                self.status["state"] = "UNKNOWN_HOLD"   # fail-closed: no writer from unverified memory
         self.status.update(verdict=verdict, reason=reason, checked_at=_iso(now), checked_ts=now,
                            worker_running=self.worker_running())
         return verdict
@@ -209,23 +397,24 @@ class Supervisor:
         return out
 
     async def stop(self):
+        """Bounded: supervisor first (so it cannot restart the worker), then the worker."""
         for t in (self.task, self.worker):
             if t is not None and not t.done():
-                t.cancel()
-                try:
-                    await t
-                except (asyncio.CancelledError, Exception):
-                    pass
+                if not _cancelling(t):     # do not interrupt a cleanup already in progress
+                    t.cancel()
+                if not await _wait_bounded(t, self.stop_timeout):
+                    t.cancel()             # bounded: escalate once, then give up waiting
+                    await _wait_bounded(t, self.stop_timeout)
 
 
-def launch(name, start, check, interval=CHECK_SECONDS):
+def launch(name, start, check, interval=CHECK_SECONDS, on_archive=None):
     """Start worker directly when disabled (rollback), otherwise under a flat-verified supervisor."""
     if not enabled():
         return start()
     sup = supervisors.get(name)
     if sup is not None and sup.task is not None and not sup.task.done():
         return None
-    sup = Supervisor(name, start, check, interval)
+    sup = Supervisor(name, start, check, interval, on_archive=on_archive)
     supervisors[name] = sup
     sup.task = asyncio.create_task(sup.run())
     return None
@@ -248,23 +437,80 @@ async def shutdown():
 
 # ---------------------------------------------------------------- checks bound to live modules
 
-def whale_check(whale):
-    async def check():
-        db = await asyncio.to_thread(read_whale_db, getattr(whale, "DATABASE_URL", None))
-        return classify_whale(db, whale.state)
+def make_check(reads, classify_full, classify_positions, matches, hydrate, hydrate_in_thread=False):
+    """Generic check(running).
+
+    running: cheap positions projection; the live worker owns memory, so no rehydration.
+    stopped: md5 digest; on first check / digest change read the full state, rehydrate memory
+             if it differs, re-validate; anything unverified -> UNKNOWN.
+    DB reads run in a thread; comparison and in-memory publication run on the event loop
+    (atomic w.r.t. other coroutines). BEST's original loader does DB I/O, so it runs in a thread
+    and its result is re-validated on the loop.
+    """
+    cache = {"digest": None, "verdict": None}
+
+    def _unknown(reason):
+        cache.update(digest=None, verdict=None)
+        return UNKNOWN, reason
+
+    async def check(running=False):
+        if not reads.url_of():
+            return _unknown("DATABASE_URL chybí")
+        if running:
+            cache.update(digest=None, verdict=None)
+            return classify_positions(await asyncio.to_thread(reads.positions))
+        digest = await asyncio.to_thread(reads.digest)
+        if digest is None:
+            return _unknown("chybí persistovaný stav")
+        if digest == cache["digest"] and cache["verdict"] is not None:
+            return cache["verdict"]
+        full, digest = await asyncio.to_thread(reads.full)
+        if full is None:
+            return _unknown("chybí persistovaný stav")
+        if not matches(full):
+            if hydrate_in_thread:
+                await asyncio.to_thread(hydrate, full)
+            else:
+                hydrate(full)
+            if not matches(full):
+                return _unknown("paměť ≠ persistovaný účetní stav (rehydratace selhala)")
+        verdict = classify_full(full)
+        if verdict[0] == UNKNOWN:
+            return _unknown(verdict[1])
+        cache.update(digest=digest, verdict=verdict)
+        return verdict
+
+    check.cache = cache
     return check
 
 
-def best_check(core):
-    async def check():
-        url = getattr(core, "DATABASE_URL", None)
-        db = await asyncio.to_thread(read_best_db, url, getattr(core, "STATE_TABLE", None)) if url else None
-        return classify_best(db, getattr(core, "positions", None), bool(url))
-    return check
+def whale_check(whale, reads=None):
+    return make_check(reads or whale_reads(whale),
+                      lambda full: classify_whale(full, whale.state),
+                      lambda pos: classify_whale(pos, whale.state),
+                      lambda full: whale_matches(whale, full),
+                      lambda full: whale_hydrate(whale, full))
 
 
-def swing_check(core, swing_paper):
-    async def check():
-        db = await asyncio.to_thread(read_swing_db, getattr(core, "DATABASE_URL", None))
-        return classify_swing(db, getattr(swing_paper, "runtime", None))
-    return check
+def best_check(core, reads=None):
+    return make_check(reads or best_reads(core),
+                      lambda full: classify_best(full.get("state"), getattr(core, "positions", None), True),
+                      lambda pos: classify_best(pos, getattr(core, "positions", None), True),
+                      lambda full: best_matches(core, full),
+                      lambda full: best_hydrate(core, full), hydrate_in_thread=True)
+
+
+def swing_check(core, swing_paper, reads=None):
+    return make_check(reads or swing_reads(core),
+                      lambda full: classify_swing(full, getattr(swing_paper, "runtime", None)),
+                      lambda pos: classify_swing(pos, getattr(swing_paper, "runtime", None)),
+                      lambda full: swing_matches(swing_paper, full),
+                      lambda full: swing_hydrate(swing_paper, full))
+
+
+def whale_mark_archived(whale):
+    """Display only (not persisted by _persistent_payload): never show an archive as running."""
+    def mark():
+        whale.state["status"] = "archived"
+        whale.state["entry_status"] = "Archivováno (P1): sken ukončen, účet bez pozic, historie zachována"
+    return mark
