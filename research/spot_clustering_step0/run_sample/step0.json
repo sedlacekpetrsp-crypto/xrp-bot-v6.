@@ -1,0 +1,19 @@
+{
+ "mode": "sample",
+ "list_pages": 7,
+ "objects_listed": 6850,
+ "bytes_downloaded_zip": 62774155,
+ "seconds": 30.0,
+ "columns_read": [
+  "open_time(0)",
+  "close_time(6)",
+  "number_of_trades(8)"
+ ],
+ "prices_or_returns_read": false,
+ "sample": {
+  "days": 30,
+  "eligible": 25,
+  "content_ok": 25,
+  "sha_match": 25
+ }
+}
