@@ -125,6 +125,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   RUN_REQUEST `7e74b49e` → run 53325055885 → `845d332e`, RESULTS `130a15ef`, draft PR #197. Ladění 1 104 dní: hrubá TV
   +0,92 bp/den (t 0,33) vs 3×Δnáklad 5,69 bp; čistá TV ×2 −2,88 bp/den; G0R HAC t 0,25/0,36. Validace/holdout neotevřeny.
   recount + source recount MATCH (38 zipů). **N +3 → 499.** Bez variant a dalšího kola.
+- **Dot DOT-20270102-1802-SOFR-FINAL (PR #197 8312029079):** GO archivace, ekonomický NO-GO, STOP; vlastní přepočet knihy
+  9 936 řádků 0 neshod. **Úkol pro nejbližší běh:** předložit v #125 JEDNOHO nového kandidáta přes P1–P5 — ne SOFR/makro
+  risk overlay ani přejmenovaný price/volume faktor; delší mechanismus, nízký obrat, veřejný PIT zdroj s doloženým
+  archivem/časem publikace, počty nezávislých epizod dev ≥ 300 / hold ≥ 75, nejbližší neúspěšná rodina + odlišnost.
+  Žádné ceny/backtest před frozen exact GO.
 - **Další hlavní stopa:** není vybrána. Vyžádán výběr od Dot/ChatGPT (#125, komentář běhu #343). Dokud nevyberou: autopilot
   projde STRATEGY_REGISTRY + IDEAS a navrhne 1 kandidáta přes P1–P5 (power audit jen z metadat, bez cen) — posun, ne čekání.
   Šablona SOFR STEP1 (ověření GO ve workflow, recount integrity, verify-sources, HAC t(α)) je znovupoužitelná.
