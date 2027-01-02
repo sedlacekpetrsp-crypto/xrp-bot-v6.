@@ -33,14 +33,13 @@ jobs:
         run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_sofr_step0.py
       - name: Step 0
         run: |
-          TMP=$(mktemp -d)
+          TMP=$(mktemp -d); mkdir -p "$TMP/out"; echo "TMPOUT=$TMP/out" >> "$GITHUB_ENV"
           python -I research/sofr_step0/step0.py "$MODE" --outdir "$TMP/out"
           if [ "$MODE" = run ]; then python -I research/sofr_step0/recount.py --outdir "$TMP/out"; fi
           printf 'trigger_sha=%s\nfrozen=%s\nmode=%s\nrun_id=%s\n' "$GITHUB_SHA" "$FROZEN" "$MODE" "$GITHUB_RUN_ID" > "$TMP/out/PROVENANCE"
-          echo "TMPOUT=$TMP/out" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: sofr-step0-${{ github.run_id }}, path: '${{ env.TMPOUT }}', if-no-files-found: ignore}
+        with: {name: 'sofr-step0-${{ github.run_id }}', path: '${{ env.TMPOUT }}', if-no-files-found: ignore}
       - name: Commit results (success only, atomic)
         if: success()
         run: |
