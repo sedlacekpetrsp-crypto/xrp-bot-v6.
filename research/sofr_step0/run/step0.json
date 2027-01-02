@@ -1,0 +1,162 @@
+{
+ "mode": "run",
+ "meta": {
+  "SOFR99": {
+   "vintage_options": 1934,
+   "hidden_fields": [
+    "st"
+   ],
+   "early": {
+    "vintages": 440,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 12358,
+    "sha256": "f45ffd5ee059cd562cbf09c01d5f4f545e35baed7aee9b8de55de4048ca9721a"
+   },
+   "2021": {
+    "vintages": 248,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7017,
+    "sha256": "c7ae6e97792cd2897fae9b3d9846fafeee27037caab771a923d0d495932944fc"
+   },
+   "2022": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7048,
+    "sha256": "6c72f05b875ae03af44878dce459f375ca6a3f367adab2b7e98ac6117a451966"
+   },
+   "2023": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7021,
+    "sha256": "9eb8973881ad0403ae80e87f3c587f5ad2c6fcd6a9fbd69d83a3dda08d695c14"
+   },
+   "2024": {
+    "vintages": 250,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7071,
+    "sha256": "5b152ed50397d82bd77bbc814a9a0bbe46f8da3ba5e58ff6ef03c9016b9128bb"
+   },
+   "late": {
+    "vintages": 437,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 12304,
+    "sha256": "c6c0a9315b44c08878082abe375356de65478b55554480703685f4cc808f68a8"
+   }
+  },
+  "SOFR": {
+   "vintage_options": 1936,
+   "hidden_fields": [
+    "st"
+   ],
+   "early": {
+    "vintages": 441,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 12360,
+    "sha256": "67efadccf89143a42dfae2f1648942b317c9ad669d261868b03fbea20ffab53f"
+   },
+   "2021": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7019,
+    "sha256": "614b46aee195102b720b66f22dc13ae7be1bb7a1fe4465988cebac3409f147fc"
+   },
+   "2022": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7046,
+    "sha256": "82c08c2d92a68a96b65325d4bb1b1e0ac07d03273d2c0e76986a3e4c3543e666"
+   },
+   "2023": {
+    "vintages": 249,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7019,
+    "sha256": "51f0bae10914ab6761abbad20d8358a2fdfa4afde2fc2cd8545d217d6793f2a7"
+   },
+   "2024": {
+    "vintages": 250,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 7069,
+    "sha256": "92b25adfafb8e397b81f12bd7fdc6163c5cc3531629650de5c922eaaa65338cc"
+   },
+   "late": {
+    "vintages": 437,
+    "member": "obs.,_initial_release_only.csv",
+    "bytes": 12302,
+    "sha256": "0529c93ab1f93a41be4ba0a314871657f2c380818eabe46c5a9c3b7e7235ca72"
+   }
+  }
+ },
+ "sha_mismatch": [],
+ "sha_ok": true,
+ "merge": {
+  "SOFR99": {
+   "rows": 1959,
+   "obs": 1959,
+   "dup_rows": 0,
+   "conflicts": 0
+  },
+  "SOFR": {
+   "rows": 1959,
+   "obs": 1959,
+   "dup_rows": 0,
+   "conflicts": 0
+  }
+ },
+ "summary": {
+  "obs_union_with_value": 1875,
+  "valid_pairs": 1870,
+  "invalid_reasons": {
+   "missing_p99": 2,
+   "multi_obs_release": 2,
+   "outside_vintage_range": 1
+  },
+  "lag_days_valid_pairs": {
+   "1": 1459,
+   "2": 21,
+   "3": 327,
+   "4": 63
+  },
+  "negative_spread_valid_pairs": 0,
+  "clock_mismatch": 0,
+  "innovations": 1866,
+  "warmup": 180,
+  "w_days_dev": 1217,
+  "w_days_hold": 469,
+  "w_var_dev": 0.06905261910886741,
+  "w_var_hold": 0.06883523866548509,
+  "w_distinct_dev": 207,
+  "w_distinct_hold": 138,
+  "n_eff_dev": 1201.928853834394,
+  "n_eff_hold": 411.25798868681136,
+  "acf1_x_dev": -0.4544152306038809,
+  "acf1_x_hold": -0.42703599556602007,
+  "spearman_x_dev": {
+   "median_level": -0.017370234475588064,
+   "dmedian_bps": -0.19196348676859054,
+   "abs_dmedian_bps": 0.005739173525000281,
+   "spread_level_bps": 0.22835103129714945,
+   "month_end": 0.044150023844166414,
+   "quarter_end": 0.005216514906857709,
+   "post_period_end": -0.10534236868454204,
+   "policy_move": -0.04343362295837976
+  },
+  "extreme_dev_w_le_0.1": 121,
+  "extreme_dev_calendar_or_policy_share": 0.2396694214876033,
+  "reference_dot": {
+   "valid_pairs_all": 1873,
+   "valid_innovations": 1866,
+   "w_days_dev": 1218,
+   "w_days_hold": 468,
+   "n_eff_dev": 1202.793241535,
+   "n_eff_hold": 411.039708878,
+   "lags_1_2_3_4": [
+    1459,
+    21,
+    328,
+    64
+   ]
+  },
+  "status": "STEP0_PASS_PIT_HOLD",
+  "pit": "DATE_WITNESS_RECEIPT_UNPROVEN"
+ }
+}
