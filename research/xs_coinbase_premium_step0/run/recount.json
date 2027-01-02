@@ -1,0 +1,15 @@
+{
+ "recount": "MATCH",
+ "verdict": "GO_FREEZE_PROTOCOL",
+ "s_del": 50,
+ "neff_dev": 1664,
+ "neff_holdout": 699,
+ "mismatch_coin_days": 804,
+ "valid_coin_days": 335648,
+ "mean_rho": {
+  "rho_r1": -0.010848,
+  "n_rho_r1": 1664,
+  "rho_r5": -0.007581,
+  "n_rho_r5": 1664
+ }
+}
