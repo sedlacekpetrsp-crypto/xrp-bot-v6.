@@ -1,0 +1,35 @@
+name: XS_SIZE_LIQUIDITY_1D run (PAPER research, public Binance Vision only)
+# research/xs_size_liquidity/PROTOCOL.md (FROZEN 89ca955). No secrets, no Render, no orders.
+on:
+  push:
+    branches: [research/xs-size-liquidity-20261216]
+    paths: ['research/xs_size_liquidity/RUN_REQUEST']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest numpy && python -m pytest -q tests/test_xs_size_liquidity.py tests/test_xs_intraday_seasonality.py tests/test_xs_intraday_seasonality_eval.py
+      - name: Verify frozen protocol + code hashes
+        run: sha256sum -c research/xs_size_liquidity/PROTOCOL.sha256 && sha256sum -c research/xs_size_liquidity/FROZEN.sha256
+      - name: Fetch Binance Vision USDT-M 1h (shared fetch 1a0df04, S3 listing + CHECKSUM verified)
+        run: python -I research/xs_intraday_seasonality/fetch_data.py run
+      - name: Evaluate G0-G8 (segments opened sequentially)
+        run: python -I research/xs_size_liquidity/evaluate.py run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xs-size-liquidity-run
+          path: |
+            run/results.json
+            run/trades.csv
+            run/RESULTS_auto.md
+            run/data_source.json
+          if-no-files-found: warn
