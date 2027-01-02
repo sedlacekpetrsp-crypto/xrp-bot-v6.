@@ -1,0 +1,58 @@
+name: SOFR_UPPER_TAIL krok 0 (ALFRED SOFR99+SOFR initial release, bez cen/výnosů, PAPER, N +0)
+# research/sofr_step0/PROTOCOL.md (FROZEN). Jen alfred.stlouisfed.org. Žádné secrets.
+on:
+  push:
+    branches: [research/sofr-step0-20270102]
+    paths: ['research/sofr_step0/RUN_REQUEST']
+permissions:
+  contents: write
+concurrency:
+  group: sofr-step0
+  cancel-in-progress: false
+jobs:
+  step0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}', fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Pin trigger + freeze check
+        run: |
+          echo "trigger_sha=${GITHUB_SHA}"; git rev-parse HEAD
+          FROZEN=$(sed -n 's/^frozen=//p' research/sofr_step0/RUN_REQUEST)
+          MODE=$(sed -n 's/^mode=//p' research/sofr_step0/RUN_REQUEST)
+          case "$MODE" in fetch|run) ;; *) echo "neplatný mode=$MODE"; exit 1;; esac
+          git merge-base --is-ancestor "$FROZEN" HEAD
+          git diff --exit-code "$FROZEN" HEAD -- research/sofr_step0/PROTOCOL.md research/sofr_step0/step0.py \
+            research/sofr_step0/recount.py research/sofr_step0/FROZEN.sha256 tests/test_sofr_step0.py .github/workflows/sofr-step0.yml
+          sha256sum -c research/sofr_step0/FROZEN.sha256
+          echo "MODE=$MODE" >> "$GITHUB_ENV"; echo "FROZEN=$FROZEN" >> "$GITHUB_ENV"
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_sofr_step0.py
+      - name: Step 0
+        run: |
+          TMP=$(mktemp -d)
+          python -I research/sofr_step0/step0.py "$MODE" --outdir "$TMP/out"
+          if [ "$MODE" = run ]; then python -I research/sofr_step0/recount.py --outdir "$TMP/out"; fi
+          printf 'trigger_sha=%s\nfrozen=%s\nmode=%s\nrun_id=%s\n' "$GITHUB_SHA" "$FROZEN" "$MODE" "$GITHUB_RUN_ID" > "$TMP/out/PROVENANCE"
+          echo "TMPOUT=$TMP/out" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: sofr-step0-${{ github.run_id }}, path: '${{ env.TMPOUT }}', if-no-files-found: ignore}
+      - name: Commit results (success only, atomic)
+        if: success()
+        run: |
+          OUT=research/sofr_step0/$MODE
+          rm -rf "$OUT" && mkdir -p "$(dirname "$OUT")" && cp -r "$TMPOUT" "$OUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          git diff --cached --quiet && exit 0
+          git commit -m "SOFR krok 0: výsledek $MODE (run ${GITHUB_RUN_ID}, frozen ${FROZEN}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/sofr-step0-20270102 && git push origin HEAD:research/sofr-step0-20270102 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
