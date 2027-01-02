@@ -1,0 +1,24 @@
+name: SOFR krok 1 — offline CI (syntetické testy, bez sítě a bez cen)
+on:
+  push:
+    branches: [research/sofr-step1-20270102]
+    paths: ['research/sofr_step1/**', 'research/sofr_step0/**', 'tests/test_sofr_step0.py', 'tests/test_sofr_step1.py',
+            '.github/workflows/sofr-step1.yml', '.github/workflows/sofr-step1-ci.yml', '!research/sofr_step1/RUN_REQUEST',
+            '!research/sofr_step1/run/**']
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Exact SHA + FROZEN hashes
+        run: git rev-parse HEAD && sha256sum -c research/sofr_step1/FROZEN.sha256
+      - name: Offline tests
+        run: |
+          pip install -q pytest
+          python -m pytest -q -p no:cacheprovider tests/test_sofr_step0.py tests/test_sofr_step1.py

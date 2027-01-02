@@ -1,0 +1,15 @@
+{
+ "innovations": 1866,
+ "w_days_dev": 1217,
+ "w_days_hold": 469,
+ "n_eff_dev": 1201.928853834394,
+ "n_eff_hold": 411.25798868681136,
+ "w_var_dev": 0.06905261910886741,
+ "w_var_hold": 0.06883523866548509,
+ "spearman_x_dev": {
+  "median_level": -0.017370234475588064,
+  "spread_level_bps": 0.22835103129714945,
+  "dmedian_bps": -0.19196348676859054
+ },
+ "recount": "MATCH"
+}
