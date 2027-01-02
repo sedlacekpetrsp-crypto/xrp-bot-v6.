@@ -1,0 +1,224 @@
+{
+ "files": {
+  "2017": {
+   "sha256": "e6e2dd537efcc57cdd6cdcc4e45e567fd47e65d8afc8369d8383bf09195ae7f5",
+   "bytes": 395830,
+   "rows": 2110,
+   "missing_fields": []
+  },
+  "2018": {
+   "sha256": "6843d130a25a17c6248df67463810f02077ef4eeafdd629299d21c18f5125e40",
+   "bytes": 458570,
+   "rows": 2538,
+   "missing_fields": []
+  },
+  "2019": {
+   "sha256": "631b31880d513072aa50d63117c896184dd35db3cc8fcdd6debd80197ee7a661",
+   "bytes": 454803,
+   "rows": 2518,
+   "missing_fields": []
+  },
+  "2020": {
+   "sha256": "c90d98d94db708772d669f263fb8061c75f8a7f681ba231fb21247e5c9798e6b",
+   "bytes": 430721,
+   "rows": 2345,
+   "missing_fields": []
+  },
+  "2021": {
+   "sha256": "5c929991038c70ae2501661b6d442b9e784d3c29d3166ceac2e21b45ac93d56a",
+   "bytes": 466549,
+   "rows": 2603,
+   "missing_fields": []
+  },
+  "2022": {
+   "sha256": "94c9c1fdee9dfbe377a09923ddfe26b88d3460605dd076081f221ad367d88601",
+   "bytes": 494559,
+   "rows": 2719,
+   "missing_fields": []
+  },
+  "2023": {
+   "sha256": "43c3dbdd4d01fceefad5e457003751cdc0974c7cf46097b322e26e9e2fe44d7a",
+   "bytes": 506931,
+   "rows": 2809,
+   "missing_fields": []
+  },
+  "2024": {
+   "sha256": "3f00585741a7cf76c207df640951d644dd91ff22a1106b38ca37a2469c765637",
+   "bytes": 563591,
+   "rows": 3163,
+   "missing_fields": []
+  },
+  "2025": {
+   "sha256": "2ea0cda6395f7dd6501c27422be3763e1f2f5b41b768cfd36b871f092a07d438",
+   "bytes": 627068,
+   "rows": 3686,
+   "missing_fields": []
+  },
+  "2026": {
+   "sha256": "9801be843688e339c92191a2d0f3e61e0419f21b4955da7410d19a4b2b14d519",
+   "bytes": 766902,
+   "rows": 4769,
+   "missing_fields": []
+  }
+ },
+ "markets": {
+  "133741": {
+   "names": [
+    "BITCOIN - CHICAGO MERCANTILE EXCHANGE"
+   ],
+   "n_reports": 457,
+   "first": "2018-04-10",
+   "last": "2026-12-28"
+  },
+  "133742": {
+   "names": [
+    "MICRO BITCOIN - CHICAGO MERCANTILE EXCHANGE"
+   ],
+   "n_reports": 297,
+   "first": "2021-05-04",
+   "last": "2026-12-28"
+  },
+  "146021": {
+   "names": [
+    "ETHER CASH SETTLED - CHICAGO MERCANTILE EXCHANGE"
+   ],
+   "n_reports": 301,
+   "first": "2021-04-06",
+   "last": "2026-12-28"
+  },
+  "146022": {
+   "names": [
+    "MICRO ETHER  - CHICAGO MERCANTILE EXCHANGE"
+   ],
+   "n_reports": 265,
+   "first": "2021-12-14",
+   "last": "2026-12-28"
+  }
+ },
+ "blockers": [],
+ "primary": {
+  "code": "133741",
+  "n_reports": 457,
+  "n_complete": 457,
+  "first": "2018-04-10",
+  "last": "2026-12-28",
+  "cadence_gaps_ne_7d": [
+   [
+    "2018-12-18",
+    "2018-12-24",
+    6
+   ],
+   [
+    "2018-12-31",
+    "2019-01-08",
+    8
+   ],
+   [
+    "2020-12-15",
+    "2020-12-21",
+    6
+   ],
+   [
+    "2020-12-21",
+    "2020-12-29",
+    8
+   ],
+   [
+    "2023-06-27",
+    "2023-07-03",
+    6
+   ],
+   [
+    "2023-07-03",
+    "2023-07-11",
+    8
+   ],
+   [
+    "2025-11-04",
+    "2025-11-10",
+    6
+   ],
+   [
+    "2025-11-10",
+    "2025-11-18",
+    8
+   ],
+   [
+    "2026-12-08",
+    "2026-12-14",
+    6
+   ],
+   [
+    "2026-12-14",
+    "2026-12-16",
+    2
+   ],
+   [
+    "2026-12-16",
+    "2026-12-21",
+    5
+   ]
+  ],
+  "excluded_unknown_pit": 26,
+  "pit_rule": "report_date + 7 d 00:05 UTC",
+  "last_usable_from": "2027-01-04",
+  "n_dev": 313,
+  "n_hold": 118,
+  "n_dev_excl_holiday": 302,
+  "n_hold_excl_holiday": 114
+ },
+ "verdict": "GO_FREEZE_STEP1",
+ "http": {
+  "2017": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2017.zip",
+   "status": 200,
+   "last_modified": "Thu, 04 Jan 2018 18:03:14 GMT"
+  },
+  "2018": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2018.zip",
+   "status": 200,
+   "last_modified": "Fri, 08 Feb 2019 20:20:19 GMT"
+  },
+  "2019": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2019.zip",
+   "status": 200,
+   "last_modified": "Mon, 06 Jan 2020 20:34:06 GMT"
+  },
+  "2020": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2020.zip",
+   "status": 200,
+   "last_modified": "Fri, 29 Oct 2021 19:28:15 GMT"
+  },
+  "2021": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2021.zip",
+   "status": 200,
+   "last_modified": "Fri, 14 Jan 2022 20:27:12 GMT"
+  },
+  "2022": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2022.zip",
+   "status": 200,
+   "last_modified": "Thu, 15 Jan 2026 17:02:23 GMT"
+  },
+  "2023": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2023.zip",
+   "status": 200,
+   "last_modified": "Thu, 15 Jan 2026 17:02:24 GMT"
+  },
+  "2024": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2024.zip",
+   "status": 200,
+   "last_modified": "Thu, 15 Jan 2026 17:02:25 GMT"
+  },
+  "2025": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2025.zip",
+   "status": 200,
+   "last_modified": "Wed, 30 Dec 2026 20:28:06 GMT"
+  },
+  "2026": {
+   "url": "https://www.cftc.gov/files/dea/history/fut_fin_txt_2026.zip",
+   "status": 200,
+   "last_modified": "Wed, 30 Dec 2026 20:28:06 GMT"
+  }
+ },
+ "fetched_at_utc": "2027-01-02T19:07:54+00:00"
+}
