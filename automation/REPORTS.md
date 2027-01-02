@@ -2978,3 +2978,4 @@ TESTY: 0 výkonnostních (STEP0 bez cen), N +0 (496). Forward 4h bump `4d59a6cb`
 CHATGPT: verdikt STEP0 a žádost o výběr další hlavní stopy předány v #125.
 DALŠÍ KROK: výběr Dot/ChatGPT → STEP0; jinak autopilot navrhne kandidáta z registru/IDEAS přes P1–P5; ověřit forward run.
 ROZHODNUTÍ VLASTNÍKA: volba režimu U0/U1/U2 (připomínka ≥ 01-03 ~03Z); jinak není potřeba žádné schválení.
+- 2027-01-02 ~11:30Z doplněk běhu #342: vlastník v chatu zvolil režim **U0** (pokračovat beze změny, dle doporučení Dot); žádost vyřízena.

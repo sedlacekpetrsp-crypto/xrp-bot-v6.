@@ -11,6 +11,12 @@ Plánovaná úloha „XRP BOT – Automatický vývoj a kontrola“ (cca à 3–
 > je od kompakce v archivu ř. 177–314 (FRONTA v2 + fronta 11-05); aktivní body níže. Před novou hypotézou prohledat celý
 > registr a inventář (ne jen tento soubor).
 
+## ROZHODNUTÍ VLASTNÍKA 2027-01-02 ~11:30Z (chat plánované session běhu #342, výslovně „Ano tak to proveď“) — REŽIM U0 PO STROPU 01-01
+- Na dotaz Clauda „Mám zapsat U0 jako tvoje rozhodnutí o režimu?“ vlastník: „Ano tak to proveď“. Volba **U0 = pokračovat beze změny**
+  (doporučení Dot #103 8300700959): plný režim, frekvence plánovaných úloh beze změny, 1 hlavní stopa, rychlé DATA/POWER STOP,
+  výkon jen po exact GO Dot/ChatGPT. Cíl (Dot): prokázat čistou hranu do března. U1/U2 se neprovádí. **Žádost o volbu U0/U1/U2 vyřízena — nepřipomínat.**
+- Nejde o SCHVÁLENO merge/deploy/LIVE ani o změnu produkce; všechny zákazy a brány platí.
+
 ## ROZHODNUTÍ VLASTNÍKA 2026-12-30 ~09:00Z (chat dialogové session, výslovně „Ano, udělej to takhle.“) — GO DOT PŘED VÝKONNOSTNÍM TESTEM (mění bod POHYB VPŘED 2026-12-13)
 - **Výkonnostní test** (každý běh, který otevře výsledek na cenách: vývojová část, validace, holdout, G0/G0R, replay) se smí spustit
   **až po doloženém GO od Dot nebo ChatGPT ke zmrazenému protokolu A kódu testu na konkrétním commitu** (odkaz na komentář s GO).
@@ -115,8 +121,7 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 ## CHECKPOINT (přepisuje se; stav k 2027-01-02 ~11:20 UTC, běh #342; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
 - **Verdikt stropu 01-01 = NEPROŠLO 0/12, N 496** (běh #340, `reports/deadline-verdict-20270102/VERDICT.md`); Dot GO archivace /
   NO-GO strop (#125 8297862817). Kontrola J uzavřena.
-- **Čeká volba vlastníka U0/U1/U2** (notifikace 01-02 ~03:15Z); Dot doporučil U0 (#103 8300700959). Do rozhodnutí U0 (beze změny).
-  Připomenout nejvýš 1× denně (≥ 01-03 ~03Z).
+- **Režim U0 zvolen vlastníkem** 01-02 ~11:30Z (sekce výše) — volba vyřízena, nepřipomínat.
 - **HLAVNÍ STOPA: SPOT_TRADE_CLUSTERING_RISK_OVERLAY_1D = POWER_NO-GO** (běh #342): plný STEP0 run 53286301998 → `74b31440`
   (větev `research/spot-clustering-step0-20270102`, FROZEN `369541c8`). DATA OK 1205/1205, SHA 0 mismatch, PŘEKRYV OK (max |ρ| 0,18),
   **N_eff vývoj 209 < 300** (holdout 128 ≥ 75; 252 vývojových dní neeligible podle PIT pravidla LastModified — backfill 2022).
