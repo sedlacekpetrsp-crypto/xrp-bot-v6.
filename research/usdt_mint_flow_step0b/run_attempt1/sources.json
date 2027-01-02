@@ -1,0 +1,29 @@
+{
+ "btc": {
+  "file": "research/usdt_mint_flow_step0/run/btc_1d.csv.gz",
+  "sha256": "b773893ed64f1da53d6c782252343725bbd51a21041992d59e9c6b9867cf8eaf"
+ },
+ "ETH": {
+  "blocked": "getLogs 6988494-6989274 nedotaženo: https://1rpc.io/eth: {'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}"
+ },
+ "TRON": {
+  "chain": "TRON",
+  "owner": "TBPxhVAsuzoFnKyXtc1o2UySEydPHgATto",
+  "treasury": [
+   "TBPxhVAsuzoFnKyXtc1o2UySEydPHgATto",
+   "TKHuVq1oKVruCGLvqVexFs6dawKv6fQgFs"
+  ],
+  "pages": 215,
+  "dbf": 1318,
+  "events": 14517,
+  "sha256": "f797b86d87e176b60d5c1b15f5d422f6409688a0a454dcbbbe47f667b9f15de1"
+ },
+ "llama_ETH": {
+  "url": "https://stablecoins.llama.fi/stablecoincharts/Ethereum?stablecoin=1",
+  "sha256": "fb40b0070db7b1d7cf4aba81834e754deef2cfc7857109d30a94b0a5a551cf2f"
+ },
+ "llama_TRON": {
+  "url": "https://stablecoins.llama.fi/stablecoincharts/Tron?stablecoin=1",
+  "sha256": "71eb0cd18ce913e640208b3a45ba4c2ab10670543343052912c46159be5672c7"
+ }
+}

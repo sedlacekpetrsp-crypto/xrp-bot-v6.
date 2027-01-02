@@ -1,0 +1,9 @@
+{
+ "match": "MATCH",
+ "n_eff": 519,
+ "n_dev": 410,
+ "n_holdout": 109,
+ "verdict": "GO_STEP0B",
+ "rho_r1": 0.028563422457670844,
+ "rho_r7": 0.196923270152293
+}

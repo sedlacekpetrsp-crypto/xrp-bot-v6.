@@ -1,0 +1,42 @@
+name: USDT_TRON_FLOW_1D výkonnostní PAPER backtest (frozen protokol, N +3)
+# research/usdt_tron_flow_perf/PROTOCOL.md (FROZEN). Jen veřejné Binance Vision (CHECKSUM). Žádné secrets. Bez `|| true`.
+on:
+  push:
+    branches: [research/usdt-tron-flow-perf-20261223]
+    paths: ['research/usdt_tron_flow_perf/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: usdt-tron-flow-perf
+  cancel-in-progress: false
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: research/usdt-tron-flow-perf-20261223}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Freeze check
+        run: sha256sum -c research/usdt_tron_flow_perf/FROZEN.sha256 && sha256sum -c research/usdt_tron_flow_step0c/FROZEN.sha256 && sha256sum -c research/usdt_tron_flow_step0/FROZEN.sha256 && sha256sum -c research/usdt_mint_flow_step0b/FROZEN.sha256
+      - name: Offline tests
+        run: pip install -q pytest numpy && python -m pytest -q -p no:cacheprovider tests/test_usdt_tron_flow_perf.py tests/test_usdt_tron_flow_step0c.py
+      - name: Run (Binance Vision BTCUSDT UM 1d + funding, simulace, brány)
+        run: python -I research/usdt_tron_flow_perf/perf.py run --outdir research/usdt_tron_flow_perf/run
+      - name: Independent recount (MISMATCH ⇒ fail)
+        run: python -I research/usdt_tron_flow_perf/recount_perf.py --outdir research/usdt_tron_flow_perf/run
+      - name: Commit results (retry on concurrent pushes)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/usdt_tron_flow_perf/run/ || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "USDT_TRON_FLOW perf: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/usdt-tron-flow-perf-20261223 && git push origin HEAD:research/usdt-tron-flow-perf-20261223 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1

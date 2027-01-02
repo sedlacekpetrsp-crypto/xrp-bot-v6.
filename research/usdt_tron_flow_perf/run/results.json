@@ -1,0 +1,100 @@
+{
+ "verdict": "NO-GO",
+ "gates": {
+  "G1": true,
+  "G0": false,
+  "G2": false,
+  "G3": false,
+  "G4": false,
+  "G5": false,
+  "G6": null,
+  "G7": null,
+  "G8": null
+ },
+ "stats": {
+  "dev": {
+   "valid_days": 1827,
+   "true_days": 471,
+   "episodes": 237,
+   "exposure": 0.25779967159277506,
+   "E_gross": -0.0013328445377241817,
+   "mean_ret_true": 0.0006706411052155567,
+   "mean_ret_all": 0.0020034856429397385,
+   "fund_mean_true": 0.0006491375583864119,
+   "fallback_days": 0,
+   "sumlog_net1": -0.9704110912566494,
+   "maxdd_net1": 0.8140027013718469,
+   "sumlog_net2": -1.519249158033565,
+   "maxdd_net2": 0.8511664631025196,
+   "sumlog_net3": -2.0691281426786707,
+   "maxdd_net3": 0.8999731359438833,
+   "sumlog_always_long_gross": 2.566915312770952,
+   "maxdd_always_long_gross": 0.7666562078818517,
+   "sumlog_always_long_fund": 1.8491833813236869,
+   "c_bar": 0.0018064623991507433,
+   "hurdle": 0.005419387197452229,
+   "slope_true_minus_false": -0.0017958016006062538,
+   "nw_t_slope": -0.8903760076076488,
+   "placebo_p": 0.8083663086489542,
+   "boot_ci95": [
+    -0.004346000354789392,
+    0.0013699736387870723
+   ],
+   "dsr_net2": 4.894418204060003e-13,
+   "alpha_net2_vs_long": -0.0013520616857260266,
+   "alpha_nw_t": -3.550974191105903
+  },
+  "data": {
+   "missing_px_days": 0,
+   "fallback_days": 0,
+   "pos_days": 617,
+   "episodes_hold": 102
+  },
+  "years": {
+   "2020": {
+    "E_gross": -0.00014789460642584875,
+    "sumlog_net2": 0.12303474761490349,
+    "true_days": 144
+   },
+   "2021": {
+    "E_gross": -0.006794638339681287,
+    "sumlog_net2": -1.1129004868421022,
+    "true_days": 123
+   },
+   "2022": {
+    "E_gross": -0.0029658130102836067,
+    "sumlog_net2": -0.5024827999350212,
+    "true_days": 55
+   },
+   "2023": {
+    "E_gross": 0.003262760733262483,
+    "sumlog_net2": 0.25084442144445895,
+    "true_days": 80
+   },
+   "2024": {
+    "E_gross": -0.0021338042363821873,
+    "sumlog_net2": -0.27774504031580405,
+    "true_days": 69
+   }
+  },
+  "sens_dev_excl_jump": {
+   "valid_days": 1430,
+   "true_days": 377,
+   "E_gross": -0.0010757501334974179,
+   "sumlog_net2": -0.6996941817261637
+  }
+ },
+ "holdout_opened": false,
+ "n_trials": 485,
+ "inputs": {
+  "n_zips": 166,
+  "funding_months": 83,
+  "sources_sha": "49a47f1166ca630b55387594a2984a47fe76724f5e3a755177bd0e7b5266fd6a",
+  "step0c_expect": {
+   "true": 617,
+   "episodes": 339,
+   "episodes_hold": 102,
+   "valid": 2526
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "valid": 2526,
+ "true": 591,
+ "episodes": 359,
+ "episodes_hold": 102,
+ "n_rho": 2526,
+ "rho_r1": 0.05597776,
+ "rho_r7": 0.158612117,
+ "map_months": 91,
+ "map_corr": 0.870057,
+ "map_rel_err": -0.284313,
+ "match": "MATCH"
+}

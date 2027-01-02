@@ -1,0 +1,14 @@
+{
+ "status": "MATCH",
+ "diffs": [],
+ "recount": {
+  "dev": {
+   "valid_days": 1827,
+   "true_days": 471,
+   "E_gross": -0.0013328445377241817,
+   "sumlog_net1": -0.9704110912566494,
+   "sumlog_net2": -1.5192491580335634,
+   "sumlog_net3": -2.0691281426786725
+  }
+ }
+}
