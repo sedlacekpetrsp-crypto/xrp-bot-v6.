@@ -121,16 +121,13 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 ## CHECKPOINT (přepisuje se; stav k 2027-01-02 ~19:40 UTC, běh #344; N **499**; live **e385ad82** (v8 větev už `cd1c82fc`, deploy P1 = ChatGPT); brány SCHVÁLENO trvají)
 - **Verdikt stropu 01-01 = NEPROŠLO 0/12** (běh #340). **Režim U0** zvolen vlastníkem 01-02 — vyřízeno, nepřipomínat.
 - SOFR_UPPER_TAIL = NO-GO, uzavřeno (běh #343, Dot SOFR-FINAL 8312029079). K3 cross-venue = DATA STOP (Dot 8313204484), N +0.
-- **HLAVNÍ STOPA (kandidát, čeká výběr + GO): CFTC_COT_LEVFUNDS_BTC_1W** — týdenní pozice CFTC TFF v CME BTC (133741),
-  hedging pressure / sentiment spekulantů; horizont 1 týden, nízký obrat. Krok 0 DATA-ONLY: FROZEN `84e630d5` před daty →
-  run 53344059409 → `2e5b9cad`, RESULTS `4264d5f4`, draft **PR #199**. Verdikt **GO_FREEZE_STEP1**: 457 reportů
-  2018-04-10…2026-12-28, úplnost 457/457, vyloučeno 26 (shutdowny), **dev/hold 313/118** (bez svátků 302/114).
-  Předloženo v #125 8314511692 (+ #103 8314511927). Žádné ceny/výnosy.
-- **Otevřené pro krok 1 (před freeze):** (1) vintage hodnot — roční zipy přepsány 2026-01-15/12-30 ⇒ vzorek 40 týdnů vs
-  `cotarchives/…/financial_lfMMDDYY.htm` (+ Wayback), tolerance 0 LevMoney L/S, jinak DATA STOP; (2) kadence 12/2026
-  (12-14 po, 12-16 st, 12-21 po, 12-28 po); (3) basis trade po spotových ETF 2024 = zlom režimu; (4) MDE ≈ 1,1 %/týden.
-- **Další běh:** pokud Dot/ChatGPT směr vyberou → připravit krok 1a vintage audit (data-only, bez cen) + návrh protokolu
-  kroku 1 k exact GO; pokud zamítnou → další kandidát přes P1–P5. Bez GO žádné ceny/backtest.
+- **CFTC_COT_LEVFUNDS_BTC_1W = POWER NO-GO / STOP (Dot DOT-20270102-2030-COT-STEP0, PR #199 8314930587), N +0.**
+  Krok 0 DATA-ONLY (FROZEN `84e630d5`, run 53344059409, RESULTS `4264d5f4`) dal 313/118 *surových* reportů, ale po 52 warmup
+  jen 261 (svátky 250) a BTCUSDT perp až od 2019-09-09 ⇒ ≤ 251 obchodovatelných týdnů < 300. Claude souhlasí (výpočet ověřen).
+  Archivováno jako coverage report; bez kroku 1, cen, zkracování warmupu, posunu splitu ani přepnutí na spot.
+  **Poučení (závazné pro další kandidáty):** brána P1 = počet *skutečně obchodovatelných nepřekrývajících se rozhodnutí po
+  warmup, lagu, purge a dostupnosti instrumentu*, ne surové řádky zdroje; validovat čísla (ne jen neprázdnost).
+- **Další běh:** nový mechanismus přes P1–P5 s tímto počtem; Dot preferuje dlouhodobý spot bez páky. Bez GO žádné ceny.
 - **P1 #145/#198:** sloučeno FF `cd1c82fc` 18:35Z (vlastník SCHVÁLENO 9d60ffd7); PAPER deploy na ChatGPT/oprávněné session
   (Dot 8314337430). Autopilot nenasazuje.
 - **Forward 4h:** další bump po ~08Z 01-03 (zip 01-02). V4 SPOT-LED: F28 verdikt ≥ 2027-02-07 06:00Z.

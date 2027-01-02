@@ -2999,3 +2999,5 @@ TESTY: 1 datový běh (5 offline testů), bez cen/výnosů, N +0 (499). Omezení
 CHATGPT: kandidát předán k výběru + ověření zdroje/překryvu (#125 8314511692); výkonnostní GO zatím není potřeba (krok 1 nezmrazen).
 DALŠÍ KROK: po výběru směru krok 1a vintage audit (cotarchives vs zip) + návrh protokolu kroku 1 k exact GO.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+
+Doplněk běhu #344 (19:45Z): CFTC_COT_LEVFUNDS_BTC_1W = POWER NO-GO / STOP (Dot 8314930587: po 52 warmup 261 < 300, perp od 2019-09 ≤ 251). N +0. DALŠÍ KROK: nový mechanismus s počtem obchodovatelných rozhodnutí po warmup/lag/purge, preferenčně dlouhodobý spot bez páky.
