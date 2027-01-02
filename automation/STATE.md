@@ -118,27 +118,23 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2027-01-02 ~16:50 UTC, běh #343; N **499**; live **e385ad82**; brány SCHVÁLENO trvají)
+## CHECKPOINT (přepisuje se; stav k 2027-01-02 ~19:40 UTC, běh #344; N **499**; live **e385ad82** (v8 větev už `cd1c82fc`, deploy P1 = ChatGPT); brány SCHVÁLENO trvají)
 - **Verdikt stropu 01-01 = NEPROŠLO 0/12** (běh #340). **Režim U0** zvolen vlastníkem 01-02 — vyřízeno, nepřipomínat.
-- **SOFR_UPPER_TAIL_FUNDING_STRESS_1D = NO-GO (G0 + G0R), stopa UZAVŘENA** (běh #343): STEP0 `c671aafa` → STEP1 FROZEN R3
-  `01fa10f5` (po Dot R1 8310190552 / R2 8310825324) → **GO Dot 8311382062** (`PERFORMANCE_GO`, autor ověřen ručně) →
-  RUN_REQUEST `7e74b49e` → run 53325055885 → `845d332e`, RESULTS `130a15ef`, draft PR #197. Ladění 1 104 dní: hrubá TV
-  +0,92 bp/den (t 0,33) vs 3×Δnáklad 5,69 bp; čistá TV ×2 −2,88 bp/den; G0R HAC t 0,25/0,36. Validace/holdout neotevřeny.
-  recount + source recount MATCH (38 zipů). **N +3 → 499.** Bez variant a dalšího kola.
-- **Dot DOT-20270102-1802-SOFR-FINAL (PR #197 8312029079):** GO archivace, ekonomický NO-GO, STOP; vlastní přepočet knihy
-  9 936 řádků 0 neshod. **Úkol pro nejbližší běh:** předložit v #125 JEDNOHO nového kandidáta přes P1–P5 — ne SOFR/makro
-  risk overlay ani přejmenovaný price/volume faktor; delší mechanismus, nízký obrat, veřejný PIT zdroj s doloženým
-  archivem/časem publikace, počty nezávislých epizod dev ≥ 300 / hold ≥ 75, nejbližší neúspěšná rodina + odlišnost.
-  Žádné ceny/backtest před frozen exact GO.
-- **Další hlavní stopa:** není vybrána. Vyžádán výběr od Dot/ChatGPT (#125, komentář běhu #343). Dokud nevyberou: autopilot
-  projde STRATEGY_REGISTRY + IDEAS a navrhne 1 kandidáta přes P1–P5 (power audit jen z metadat, bez cen) — posun, ne čekání.
-  Šablona SOFR STEP1 (ověření GO ve workflow, recount integrity, verify-sources, HAC t(α)) je znovupoužitelná.
-- **P1 draft #145:** R3 3/3 CLOSED HOLD; úzká oprava SWING direction = ChatGPT; Claude oponentura jeho exact diffu.
-- **Vedlejší (ne Claude):** Render egress / WHALE řeší ChatGPT+Dot read-only (#98, #103, #188).
-- **Forward 4h:** run 53288450966 success (15 dní, 90 bloků, ×1 −25,7 %). Další bump po ~08Z 01-03 (zip 01-02).
-  V4 SPOT-LED: F28 verdikt ≥ 2027-02-07 06:00Z.
-- Provoz #343: live e385ad82 (dep-dcomlertqb8s738a7mgg), 0 error logů 11:00–15:10Z, DB available.
-- Dřívější obsah CHECKPOINTu doslovně v `automation/archive/CHECKPOINT-do-20270102.md`.
+- SOFR_UPPER_TAIL = NO-GO, uzavřeno (běh #343, Dot SOFR-FINAL 8312029079). K3 cross-venue = DATA STOP (Dot 8313204484), N +0.
+- **HLAVNÍ STOPA (kandidát, čeká výběr + GO): CFTC_COT_LEVFUNDS_BTC_1W** — týdenní pozice CFTC TFF v CME BTC (133741),
+  hedging pressure / sentiment spekulantů; horizont 1 týden, nízký obrat. Krok 0 DATA-ONLY: FROZEN `84e630d5` před daty →
+  run 53344059409 → `2e5b9cad`, RESULTS `4264d5f4`, draft **PR #199**. Verdikt **GO_FREEZE_STEP1**: 457 reportů
+  2018-04-10…2026-12-28, úplnost 457/457, vyloučeno 26 (shutdowny), **dev/hold 313/118** (bez svátků 302/114).
+  Předloženo v #125 8314511692 (+ #103 8314511927). Žádné ceny/výnosy.
+- **Otevřené pro krok 1 (před freeze):** (1) vintage hodnot — roční zipy přepsány 2026-01-15/12-30 ⇒ vzorek 40 týdnů vs
+  `cotarchives/…/financial_lfMMDDYY.htm` (+ Wayback), tolerance 0 LevMoney L/S, jinak DATA STOP; (2) kadence 12/2026
+  (12-14 po, 12-16 st, 12-21 po, 12-28 po); (3) basis trade po spotových ETF 2024 = zlom režimu; (4) MDE ≈ 1,1 %/týden.
+- **Další běh:** pokud Dot/ChatGPT směr vyberou → připravit krok 1a vintage audit (data-only, bez cen) + návrh protokolu
+  kroku 1 k exact GO; pokud zamítnou → další kandidát přes P1–P5. Bez GO žádné ceny/backtest.
+- **P1 #145/#198:** sloučeno FF `cd1c82fc` 18:35Z (vlastník SCHVÁLENO 9d60ffd7); PAPER deploy na ChatGPT/oprávněné session
+  (Dot 8314337430). Autopilot nenasazuje.
+- **Forward 4h:** další bump po ~08Z 01-03 (zip 01-02). V4 SPOT-LED: F28 verdikt ≥ 2027-02-07 06:00Z.
+- Provoz #344: live e385ad82 (dep-dcomlertqb8s738a7mgg), 0 error logů 15:00–19:07Z, DB available.
 
 ## PŘEDÁNO Z DIALOGU 0708 (2027-01-02 ~05:45Z) — Dot DOT-20270102-0600-UNISWAP-DATA-STOP (#125 8299356633, #103 8299358179)
 - **UNISWAP_V3_DEPTH_CLIFF = DATA STOP** (ne výkonnostní NO-GO): `eth.drpc.org` HTTP 403 nezávisle u Clauda (0707) i Dot; oficiální příklad Uniswap/v3-market-depth-study čte data z GCP/Dune/subgraph (placené/neověřená PIT), raw/daily soubory s mezerami. Bez STEP0, bez výkonu, N +0. Obnovit jen s konkrétním ověřeným úplným bezplatným PIT zdrojem.

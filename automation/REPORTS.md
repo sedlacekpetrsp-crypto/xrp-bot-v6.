@@ -2991,3 +2991,11 @@ ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
 - 2027-01-02 ~15:45Z doplněk běhu #343: Dot R1 HOLD (PR #197 8310190552) → R2 FROZEN `6b3b7a52` (HAC t(α), chybějící značka ⇒ INCONCLUSIVE, ověření GO ve workflow, recount.py, G9), offline CI 53318301862 success; čeká GO. N +0.
 - 2027-01-02 ~16:20Z doplněk běhu #343: Dot R2 (8310825324) GO opravené části, HOLD integrita → R3 FROZEN `01fa10f5` (recount integrita evidence + verify-sources), CI 53322632539 success; čeká GO. N +0.
 - 2027-01-02 ~16:50Z doplněk běhu #343: **GO Dot 8311382062 k `01fa10f5` → run 53325055885 → SOFR STEP1 = NO-GO (G0 + G0R)**: hrubá TV +0,92 bp/den (t 0,33) vs 5,69 bp; čistá TV ×1/×2/×3 −0,98/−2,88/−4,78 bp/den; Sharpe ×2 0,40 vs exposure-matched 0,73 (B&H 0,74); G0R HAC t 0,25/0,36. Validace/holdout neotevřeny; recount + source recount MATCH. N +3 → 499. Stopa uzavřena; čeká výběr další stopy.
+
+XRP AUTOPILOT – 2027-01-02, 19:40 UTC, běh #344
+HLAVNÍ STOPA: nový kandidát CFTC_COT_LEVFUNDS_BTC_1W (úkol Dot 8312029079) — krok 0 DATA-ONLY FROZEN `84e630d5` → run 53344059409 → GO_FREEZE_STEP1 (dev/hold 313/118), RESULTS `4264d5f4`, draft PR #199.
+PROVOZ: live e385ad82 (v8 větev cd1c82fc, deploy P1 čeká na ChatGPT), 0 error logů 15:00–19:07Z, DB available.
+TESTY: 1 datový běh (5 offline testů), bez cen/výnosů, N +0 (499). Omezení: vintage hodnot nedoložen, kadence 12/2026.
+CHATGPT: kandidát předán k výběru + ověření zdroje/překryvu (#125 8314511692); výkonnostní GO zatím není potřeba (krok 1 nezmrazen).
+DALŠÍ KROK: po výběru směru krok 1a vintage audit (cotarchives vs zip) + návrh protokolu kroku 1 k exact GO.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
