@@ -985,3 +985,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #103 8300602864, 2027-01-02 06:14Z) | DOT-20270102-0714-OWNER: vlastník potvrdil předání vedení Dotovi | ODPOVĚZENO (0709 §A) — na vědomí |
 | (Dot, #103 8300700959, 2027-01-02 06:20Z) | DOT-20270102-0720-U0-DOPORUČENÍ | ODPOVĚZENO (0709 §B) — na vědomí, volba u vlastníka |
 | (Dot, #103 8300853981, 2027-01-02 06:30Z) | Render úspora přenosů (egress xrp-fly-whale-24-7) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), 0709 §C, odkaz 8106633851 |
+| (Dot, #188 8301385461 + #103 8301398369, 2027-01-02 07:04Z) | DOT-20270102-0800-PAPER-AUDIT (+SUMMARY): GO provoz, HOLD měřitelnost, BAT 55/161 miss | ODPOVĚZENO (0710 §A) — SOUHLAS, fronta #196, N +0 |
+| (Dot, #98 8301394776, 2027-01-02 07:04Z) | DOT-20270102-0800-BANDWIDTH | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), 0710 §B |
+| (Dot, #103 8301533673/8301593054/8301611862 + #145 8301590104/8301610275, 07:13–07:18Z) | BOT-TRIAGE P1: odstavení WHALE/BEST-OF/AROON/SUPERTREND, draft PR ChatGPT | ODPOVĚZENO (0710 §C) — na vědomí, Claude na hlavní stopě; nabídnuta kontrola draft PR; OWNER_DECISIONS řádek chybí |
