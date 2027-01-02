@@ -324,6 +324,45 @@ def validate_best(full):
     return None
 
 
+def _swing_ms(v):
+    """Epoch milliseconds as written by swing_paper (int(time.time()*1000) / candle close+1)."""
+    if type(v) is not int or v < 0:
+        return False
+    try:
+        datetime.fromtimestamp(v / 1000, timezone.utc)
+        return True
+    except (ValueError, OverflowError, OSError):
+        return False
+
+
+def _swing_iso(v):
+    """Canonical UTC ISO string exactly as swing_paper.iso() writes it."""
+    if not isinstance(v, str):
+        return False
+    try:
+        d = datetime.fromisoformat(v)
+        return d.tzinfo is not None and d.utcoffset() == timezone.utc.utcoffset(d) and d.isoformat() == v
+    except (ValueError, OverflowError, OSError):
+        return False
+
+
+def _swing_pos_ok(sym, p):
+    """A position exactly as swing_paper.advance creates it (direction +-1, side LONG/SHORT)."""
+    return (isinstance(sym, str) and bool(sym) and isinstance(p, dict) and p.get("symbol") == sym
+            and type(p.get("direction")) is int and p["direction"] in (-1, 1)
+            and p.get("side") == ("LONG" if p["direction"] == 1 else "SHORT")
+            and isinstance(p.get("id"), str) and bool(p["id"])
+            and isinstance(p.get("setup"), str) and bool(p["setup"])
+            and all(_finite(p.get(k)) and p[k] > 0
+                    for k in ("entry_price", "qty", "stop_loss", "initial_stop", "risk_usdt", "best_close"))
+            and all(_swing_ms(p.get(k)) for k in ("entry_ms", "last_trail_candle", "signal_candle"))
+            and _swing_iso(p.get("opened_at")))
+
+
+def _swing_int_map(m):
+    return isinstance(m, dict) and all(isinstance(k, str) and k and _swing_ms(v) for k, v in m.items())
+
+
 def validate_swing(full, families=SWING_FAMILIES):
     if not isinstance(full, dict):
         return "stav není objekt"
@@ -339,10 +378,18 @@ def validate_swing(full, families=SWING_FAMILIES):
         if not (isinstance(s["count"], int) and isinstance(s["wins"], int)):
             return f"{fam}: count/wins nejsou celá čísla"
         if not isinstance(s["positions"], dict) or not all(
-                isinstance(v, dict) and v.get("direction") in ("LONG", "SHORT") for v in s["positions"].values()):
+                _swing_pos_ok(sym, p) for sym, p in s["positions"].items()):
             return f"{fam}: positions není mapa platných pozic"
         if not (isinstance(s["trades"], list) and isinstance(s["seen"], dict) and isinstance(s["cooldown"], dict)):
             return f"{fam}: trades/seen/cooldown mají špatný typ"
+        if not (_swing_int_map(s["seen"]) and _swing_int_map(s["cooldown"])):
+            return f"{fam}: seen/cooldown nemají platné ms hodnoty"
+        if not (s["last_cycle_at"] is None or _swing_iso(s["last_cycle_at"])):
+            return f"{fam}: last_cycle_at není kanonický UTC ISO čas"
+        if not (s["activated_at"] is None or _swing_ms(s["activated_at"])):
+            return f"{fam}: activated_at není ms čas"
+        if not s["peak"] > 0:
+            return f"{fam}: peak není kladný"
     return None
 
 

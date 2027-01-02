@@ -1108,7 +1108,7 @@ def _bestof_position_snapshot():
 
 @app.get("/bestof/status")
 async def combined_bestof_status():
-    return JSONResponse({
+    return JSONResponse(p1_scan_retirement.status_overlay("BEST", {  # P1 R3 MINOR: main BEST route
         "mode":"PAPER","build":bestof.ema4h.BUILD,
         "ema4h":bestof.ema4h.summary(bestof.core),
         "allowed":[{"symbol":s,"setup":u,"side":d} for s,u,d in sorted(bestof.ALLOWED)]+[{"symbol":s,"setup":bestof.ema4h.SETUP,"side":"LONG"} for s in bestof.core.SYMBOLS],
@@ -1118,7 +1118,7 @@ async def combined_bestof_status():
         "last_cycle_at":bestof.core.last_cycle_at,
         "last_error":bestof.core.last_error,
         "persistence":"postgres" if bestof.core.DATABASE_URL else "memory"
-    },headers={"Cache-Control":"no-store"})
+    }),headers={"Cache-Control":"no-store"})
 
 
 @app.get("/liquidity-hunter/status")
