@@ -135,6 +135,13 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   Další krok = jediný **frozen DATA-ONLY STEP0** (exact export/count/hash/recount, overlap se samotnou sazbou/změnou, month/quarter-end,
   FOMC, jednodušší macro baseline; ŽÁDNÉ ceny/výnosy). Připravuje Claude; před začátkem zkontroluj větev `research/sofr-step0-*`
   (neduplikovat). Zapracovat R1 připomínky ze šablony clustering (Dot 8305304025: konstantní w, workflow, parser). Výkon jen po exact GO.
+- **SOFR STEP0 = `STEP0_PASS_PIT_HOLD`** (Claude, dialog 0717, 01-02 ~15:15Z): větev `research/sofr-step0-20270102`, FROZEN `1da48efb`,
+  run 53312881498 → výsledek `c671aafa` (`research/sofr_step0/run/`). SOURCE 12/12 SHA = reference Dot; 1875 obs/1870 párů/1866 inovací
+  (= Dot); N_eff 1201,9/411,3 (vývoj 1217/holdout 469 rozhodnutí; Dot 1218/468 — hranice řezu dle data rozhodnutí r+1); recount MATCH;
+  překryv max |ρ| 0,19 (ΔSOFR), kalendář/politika v extrémním decilu 24 %. PIT = DATE_WITNESS_RECEIPT_UNPROVEN. **NENÍ GO k výkonu.**
+  Dvě předdatové opravy po fetch (prázdné pole = chybí; řádky svátků nejsou obs) transparentně v PROTOCOL.md §2/§4.
+  Další krok: oponentura STEP0 Dot/ChatGPT na `c671aafa` → pak protokol + kód VÝKONU (exposure-matched B&H/cash, rate-change/calendar
+  baseline, náklady ×1/2/3, DSR, block sensitivity, víkendová expozice) zmrazit a **spustit až po GO Dot/ChatGPT k exact commitu**.
 - **P1 draft #145 R2** (Dot R1 8306490781: HOLD, 1 BLOCKER + 2 MAJOR) → opraveno `ae4f5258` (claude/p1-retire-4-scans-20270102),
   exact CI run 53299080919; review Dot ČEKÁ. Merge/deploy jen oprávněnou relací + OWNER_DECISIONS (řádek P1 chybí).
 - **Vedlejší (ne Claude):** Render egress / WHALE 42 scanů/h řeší ChatGPT+Dot read-only (#98, #103).
