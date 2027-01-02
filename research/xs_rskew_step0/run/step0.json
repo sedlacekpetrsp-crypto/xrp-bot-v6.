@@ -1,0 +1,157 @@
+{
+ "segments": {
+  "dev": {
+   "days": 2021,
+   "status": {
+    "univ_lt20": 43,
+    "valid": 1959,
+    "incomplete": 19
+   },
+   "eligible_days": 1959,
+   "neff": 999.291252811045,
+   "rho_lags": [
+    0.06873967308825449,
+    0.05660900820523772,
+    0.051170830960774696,
+    0.04515811416645766,
+    0.04781100877736878,
+    0.04663195568874226,
+    0.0472886872205503,
+    0.04137536371844405,
+    0.03234855067697449,
+    0.04306151774271076
+   ],
+   "mean_members_eligible": 19.97141398672792
+  },
+  "hold": {
+   "days": 505,
+   "status": {
+    "valid": 505
+   },
+   "eligible_days": 505,
+   "neff": 298.47224546359416,
+   "rho_lags": [
+    0.03200977451679066,
+    0.047941857336890104,
+    0.024706488219945928,
+    0.050177935048672184,
+    0.027564555002865705,
+    0.043664828342244735,
+    0.03617385785652214,
+    0.03385493524798908,
+    0.008214061676245965,
+    0.04166651291115006
+   ],
+   "mean_members_eligible": 19.904950495049505
+  }
+ },
+ "rho_mean": {
+  "ret1d": 0.42035262498572884,
+  "rvol": 0.1784683909448947,
+  "av": 0.1714225258448703,
+  "size": 0.014428687037101852,
+  "tf5": 0.0665474563030954,
+  "rkurt": 0.017587495524525598
+ },
+ "rho_abs_mean_dev": {
+  "ret1d": 0.4520286343791993,
+  "rvol": 0.30699221253746917,
+  "av": 0.2737603385113603,
+  "size": 0.2132065504490227,
+  "tf5": 0.20074433147698237,
+  "rkurt": 0.4291862888461583
+ },
+ "rho_share_ge05_dev": {
+  "ret1d": 0.4543134252169474,
+  "rvol": 0.19601837672281777,
+  "av": 0.1473851030110935,
+  "size": 0.05229793977812995,
+  "tf5": 0.0444104134762634,
+  "rkurt": 0.38795303726391017
+ },
+ "rho_days": {
+  "ret1d": 2464,
+  "rvol": 2464,
+  "av": 2363,
+  "size": 2363,
+  "tf5": 2464,
+  "rkurt": 2464
+ },
+ "survivorship": {
+  "s_del": 41,
+  "dead": [
+   "AGIXUSDT",
+   "BAKEUSDT",
+   "BLZUSDT",
+   "BNXUSDT",
+   "BONDUSDT",
+   "BTTUSDT",
+   "DARUSDT",
+   "DENTUSDT",
+   "EOSUSDT",
+   "FLMUSDT",
+   "FRONTUSDT",
+   "FTMUSDT",
+   "GALUSDT",
+   "HIFIUSDT",
+   "HOOKUSDT",
+   "IDEXUSDT",
+   "KLAYUSDT",
+   "LENDUSDT",
+   "LEVERUSDT",
+   "LINAUSDT",
+   "LOOMUSDT",
+   "LRCUSDT",
+   "MATICUSDT",
+   "OMGUSDT",
+   "OMUSDT",
+   "PERPUSDT",
+   "RDNTUSDT",
+   "REEFUSDT",
+   "RNDRUSDT",
+   "SRMUSDT",
+   "STGUSDT",
+   "STMXUSDT",
+   "STORJUSDT",
+   "SXPUSDT",
+   "TONUSDT",
+   "TRUUSDT",
+   "UNFIUSDT",
+   "WAVESUSDT",
+   "XEMUSDT",
+   "XMRUSDT",
+   "YFIIUSDT"
+  ],
+  "ever": 254,
+  "member_days_dead": 3823,
+  "member_days_dead_valid": 3772,
+  "member_days_total": 50065
+ },
+ "legs": {
+  "mean_rsk_long": -0.9329181456658799,
+  "mean_rsk_short": 0.7895256130295852,
+  "jaccard_mean": 0.354891839167777
+ },
+ "gate": {
+  "checks": {
+   "s_del>=5": true,
+   "neff_dev>=300": true,
+   "neff_hold>=75": true,
+   "|rho_ret1d|<0.5": true,
+   "|rho_rvol|<0.5": true,
+   "|rho_av|<0.5": true,
+   "|rho_size|<0.5": true,
+   "|rho_tf5|<0.5": true
+  },
+  "verdict": "GO_FREEZE_PROTOCOL"
+ },
+ "protocol": "research/xs_rskew_step0/PROTOCOL_STEP0.md",
+ "started": "2026-12-26T07:10:19.002771+00:00",
+ "finished": "2026-12-26T07:21:37.853464+00:00",
+ "run_id": "51913581716",
+ "symbols_ever_top20": 254,
+ "zips_5m": 2219,
+ "files_total": 36707,
+ "panel_sha256": "404d1977c12e767e7c7045db69288d55abb6bc24cbc50fcee973aba967c5894a",
+ "note": "Krok 0: žádné ceny po rozhodnutí (D 00:00 UTC), žádné výnosy/PnL. N +0."
+}
