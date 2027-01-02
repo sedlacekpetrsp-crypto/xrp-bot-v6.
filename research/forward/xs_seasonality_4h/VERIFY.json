@@ -2,55 +2,55 @@
  "C1_equity_chain": true,
  "C2_block_identity_max_rel": 9.307437607380564e-07,
  "C2_block_identity": true,
- "C3_ledger_cost_max_rel": 4.82439751439386e-07,
+ "C3_ledger_cost_max_rel": 4.925469007836803e-07,
  "C3_ledger_cost": true,
  "C4_eq_rows_match": true,
- "C5_max_residual_notional_usd": 1.542731183796775e-06,
- "C5_final_cash": 7615.30274498581,
+ "C5_max_residual_notional_usd": 1.597649941871282e-06,
+ "C5_final_cash": 7427.228426174486,
  "C5_open_symbols": [],
- "C5_cash_replay_rel": 5.907291096434292e-09,
+ "C5_cash_replay_rel": 3.5241256705553544e-09,
  "C5_cash_replay": true,
  "C6_x1_fields": {
   "net_return": {
-   "recomputed": -0.23846972999999994,
-   "summary": -0.23846972694152668,
+   "recomputed": -0.25727716,
+   "summary": -0.25727715756772673,
    "ok": true
   },
   "gross_bp_per_block": {
-   "recomputed": -14.672976190476192,
-   "summary": -14.67323456653345,
+   "recomputed": -15.209111111111111,
+   "summary": -15.209425327699662,
    "ok": true
   },
   "cost_bp_per_block": {
-   "recomputed": 17.399047619047618,
-   "summary": 17.398924681694464,
+   "recomputed": 17.487,
+   "summary": 17.486986704307355,
    "ok": true
   },
   "max_dd": {
-   "recomputed": 0.24496699288513535,
-   "summary": 0.24496698996896082,
+   "recomputed": 0.2636139606924719,
+   "summary": 0.2636139583942849,
    "ok": true
   },
   "legs": {
-   "recomputed": 1008,
-   "summary": 1008,
+   "recomputed": 1080,
+   "summary": 1080,
    "ok": true
   },
   "blocks": {
-   "recomputed": 84,
-   "summary": 84,
+   "recomputed": 90,
+   "summary": 90,
    "ok": true
   },
   "active_blocks": {
-   "recomputed": 84,
-   "summary": 84,
+   "recomputed": 90,
+   "summary": 90,
    "ok": true
   }
  },
  "C6_x1": true,
  "C7_nw_t": {
-  "recomputed": -2.361446765393985,
-  "summary": -2.361504949850931
+  "recomputed": -2.5923589706685553,
+  "summary": -2.5924290970492843
  },
  "C7_nw_t_ok": true,
  "C8_cost_multipliers": true,
