@@ -1,0 +1,45 @@
+name: SPOT_TRADE_CLUSTERING krok 0 (Vision BTCUSDT 1s, jen čas+počet obchodů, bez cen/výnosů, PAPER, N +0)
+# research/spot_clustering_step0/PROTOCOL.md (FROZEN). Jen data.binance.vision. Žádné secrets.
+on:
+  push:
+    branches: [research/spot-clustering-step0-20270102]
+    paths: ['research/spot_clustering_step0/RUN_REQUEST']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: spot-clustering-step0
+  cancel-in-progress: false
+jobs:
+  step0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: research/spot-clustering-step0-20270102}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Freeze check
+        run: sha256sum -c research/spot_clustering_step0/FROZEN.sha256
+      - name: Offline tests
+        run: pip install -q pytest && python -m pytest -q -p no:cacheprovider tests/test_spot_clustering_step0.py
+      - name: Step 0
+        run: |
+          MODE=$(sed -n 's/^mode=//p' research/spot_clustering_step0/RUN_REQUEST)
+          if [ "$MODE" = run ]; then OUT=research/spot_clustering_step0/run; else MODE=sample; OUT=research/spot_clustering_step0/run_sample; fi
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+          python -I research/spot_clustering_step0/audit.py "$MODE" --outdir "$OUT"
+          if [ "$MODE" = run ]; then python -I research/spot_clustering_step0/recount.py --outdir "$OUT"; fi
+      - name: Commit results (retry)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          [ -n "$OUT" ] && git add "$OUT" || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "SPOT_TRADE_CLUSTERING krok 0: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/spot-clustering-step0-20270102 && git push origin HEAD:research/spot-clustering-step0-20270102 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
