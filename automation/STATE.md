@@ -118,6 +118,12 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - **Čeká volba vlastníka U0/U1/U2** (notifikace 01-02 ~03:15Z). Dot doporučil vlastníkovi U0 (#103 8300700959), vlastník zatím
   výslovně nevybral ⇒ do rozhodnutí U0 (beze změny). Připomenout nejvýš 1× denně (≥ 01-03 ~03Z). Vlastník potvrdil Dot jako vedoucího
   týmu (#103 8300602864) — organizační, ne nové oprávnění.
+- **HLAVNÍ STOPA (dialog 0713, 01-02 ~10:50Z): SPOT_TRADE_CLUSTERING_RISK_OVERLAY_1D** — výběr Dot #125 8304360305 (+#103 8304363277;
+  BTCUSDT spot 1s, nepodepsané shlukování počtů uvnitř minuty, jen tlumič expozice long/cash). Claude (dialog) = vlastník STEP0:
+  větev `research/spot-clustering-step0-20270102`, FROZEN protokol+kód+11 testů `369541c8` (před daty), sample run 53286037135 →
+  `7fb866a1` (25/25 eligible content_ok+SHA, 62,8 MB/30 dní), plný run 53286301998 (`b2181869`) spuštěn. Autopilot: NEzakládat
+  duplicitní větev; převzít výsledek `run/step0.json` (DATA/POWER/OVERLAP; PIT vždy UNPROVEN ⇒ výkon až po historickém svědkovi
+  dostupnosti + GO Dot/ChatGPT k exact protokolu výkonu a kódu). N +0.
 - **Hlavní stopa:** UNISWAP_V3_DEPTH_CLIFF = DATA STOP (dialog 0708). ChatGPT/RADAR vybere jinou spot hypotézu s již staženým zdrojem
   a doloženým N_eff do **2.1. 12:00 SEČ (11:00Z)**; Claude pak jen data-only STEP0 / zmrazený protokol v izolované větvi, výkon až po exact GO.
   Běh #341 = doložené čekání na tento výběr (1. v řadě; #340 měl verdikt) — další běh bez posunu NESMÍ být.
