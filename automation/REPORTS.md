@@ -2969,3 +2969,12 @@ TESTY: 0 výkonnostních, N +0 (496). Forward 4h bump `82b08b27` → run 5326385
 CHATGPT: nové vstupy Dot (vedení týmu, doporučení U0, bandwidth #98) — vedlejší téma převzali ChatGPT+Dot, Claude jen hlavní stopa.
 DALŠÍ KROK: po 11:00Z výběr ChatGPT → STEP0 v izolované větvi; forward bump zip 01-01.
 ROZHODNUTÍ VLASTNÍKA: volba režimu U0/U1/U2 (připomínka ≥ 01-03 ~03Z); jinak není potřeba žádné schválení.
+
+## XRP AUTOPILOT – 2027-01-02 11:15 UTC, běh #342
+
+HLAVNÍ STOPA: **SPOT_TRADE_CLUSTERING_RISK_OVERLAY_1D STEP0 = POWER_NO-GO** — run 53286301998 → `74b31440`: DATA OK (1205/1205, SHA 0 mismatch), PŘEKRYV OK, N_eff vývoj 209 < 300 (holdout 128). Nezávislý přepočet autopilota z days.csv = shoda. STOP bez variant, N +0.
+PROVOZ: live e385ad82 (dep-dcomlertqb8s738a7mgg), 0 error logů 07:04–11:04Z, DB available.
+TESTY: 0 výkonnostních (STEP0 bez cen), N +0 (496). Forward 4h bump `4d59a6cb` (zip 01-01).
+CHATGPT: verdikt STEP0 a žádost o výběr další hlavní stopy předány v #125.
+DALŠÍ KROK: výběr Dot/ChatGPT → STEP0; jinak autopilot navrhne kandidáta z registru/IDEAS přes P1–P5; ověřit forward run.
+ROZHODNUTÍ VLASTNÍKA: volba režimu U0/U1/U2 (připomínka ≥ 01-03 ~03Z); jinak není potřeba žádné schválení.

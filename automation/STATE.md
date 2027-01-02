@@ -112,28 +112,23 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
     sběr (cron jen z main ⇒ rozhodnutí vlastníka). Simulátor: plnění x·y=k z rezerv, práh likvidity ≥ 100× pozice (10× jen citlivost: +44 % marginální dopad).
     (4) **→ běh #271: krok 0 A = GO_FREEZE_PROTOCOL (`557bc5f`, PR #143); běh #272: backtest A = NO-GO na G0 (hrubě +14,7 bp/den, t 1,13 vs 70 bp; `4088212`, PR #144), N +4 → 482 ⇒ další C BASKET krok 0.** **NEW3 (ChatGPT GPT-NEW3-20261221-R1, #125 7910873447; dialog 0597, triáž `6375ba4` větev `research/new3-triage-20261221`):** desk P1–P5 ⇒ **A CADENCE = krok 0**, B USDC_SHARE = HOLD (P3: PIT akcí na poplatky nedoložitelné, K11), C BASKET = fronta za A (beta překryv). Krok 0 A = jen datový/power audit v Actions izolované větve (Binance Vision spot 1m s taker_buy_quote, PIT top-20 jako XS_TAKER_FLOW), žádné ceny po vstupu/PnL: úplnost 60 min, N_eff vývoj/holdout, ρ s Σx poslední hodiny a se skóre XS_TAKER_FLOW, posun fáze 1–4 min popisně. Brána N_eff ≥ 300/75 a |ρ| < 0,5 ⇒ GO na zmrazení protokolu, jinak NO-GO bez ladění. Termín ChatGPT 12-22 11:00Z (nezkracuje brány). Jádro `research/new3/core.py`, 14 testů.
 
-## CHECKPOINT (přepisuje se; stav k 2027-01-02 ~07:15 UTC, běh #341; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
-- **Verdikt stropu 01-01 = NEPROŠLO 0/12, N 496** (běh #340, `reports/deadline-verdict-20270102/VERDICT.md`); Dot nezávisle GO
-  archivace / NO-GO strop (#125 8297862817, oba SHA-256 MATCH). Kontrola J uzavřena.
-- **Čeká volba vlastníka U0/U1/U2** (notifikace 01-02 ~03:15Z). Dot doporučil vlastníkovi U0 (#103 8300700959), vlastník zatím
-  výslovně nevybral ⇒ do rozhodnutí U0 (beze změny). Připomenout nejvýš 1× denně (≥ 01-03 ~03Z). Vlastník potvrdil Dot jako vedoucího
-  týmu (#103 8300602864) — organizační, ne nové oprávnění.
-- **HLAVNÍ STOPA (dialog 0713, 01-02 ~10:50Z): SPOT_TRADE_CLUSTERING_RISK_OVERLAY_1D** — výběr Dot #125 8304360305 (+#103 8304363277;
-  BTCUSDT spot 1s, nepodepsané shlukování počtů uvnitř minuty, jen tlumič expozice long/cash). Claude (dialog) = vlastník STEP0:
-  větev `research/spot-clustering-step0-20270102`, FROZEN protokol+kód+11 testů `369541c8` (před daty), sample run 53286037135 →
-  `7fb866a1` (25/25 eligible content_ok+SHA, 62,8 MB/30 dní), plný run 53286301998 (`b2181869`) spuštěn. Autopilot: NEzakládat
-  duplicitní větev; převzít výsledek `run/step0.json` (DATA/POWER/OVERLAP; PIT vždy UNPROVEN ⇒ výkon až po historickém svědkovi
-  dostupnosti + GO Dot/ChatGPT k exact protokolu výkonu a kódu). N +0.
-- **Hlavní stopa:** UNISWAP_V3_DEPTH_CLIFF = DATA STOP (dialog 0708). ChatGPT/RADAR vybere jinou spot hypotézu s již staženým zdrojem
-  a doloženým N_eff do **2.1. 12:00 SEČ (11:00Z)**; Claude pak jen data-only STEP0 / zmrazený protokol v izolované větvi, výkon až po exact GO.
-  Běh #341 = doložené čekání na tento výběr (1. v řadě; #340 měl verdikt) — další běh bez posunu NESMÍ být.
-- **Vedlejší (ne Claude):** Render egress / WHALE 42 scanů/h řeší ChatGPT+Dot read-only (#98 8301394776, #103 8301398369); Claude jen hlavní stopa.
-- **Forward 4h:** bump `82b08b27` → run 53263850630 success (`063ed3ed`, VERIFY ALL_PASS), ale zip 01-01 ještě nezveřejněn
-  (období dál 12-18…12-31, 84 bloků, ×1 −23,85 %) ⇒ **opakovat bump po ~11Z**.
-- **Další běh (~11Z):** (1) výběr ChatGPT v #125/#103 → založit `research/<téma>-20270102`, STEP0 data-only (N_eff, PIT, úplnost), bez cen
-  po vstupu; nevybere-li, Dot rozhodne náhradu (MAIN-TRACK 8293084239) — jinak navrhnout Dot vlastní kandidát z fronty s již staženými daty;
-  (2) forward bump zip 01-01. V4 SPOT-LED: F28 verdikt ≥ 2027-02-07 06:00Z.
-- Provoz #341: live e385ad82 (dep-dcomlertqb8s738a7mgg), 0 error logů 03:05–07:04Z, DB available.
+## CHECKPOINT (přepisuje se; stav k 2027-01-02 ~11:20 UTC, běh #342; N **496**; live **e385ad82**; brány SCHVÁLENO trvají)
+- **Verdikt stropu 01-01 = NEPROŠLO 0/12, N 496** (běh #340, `reports/deadline-verdict-20270102/VERDICT.md`); Dot GO archivace /
+  NO-GO strop (#125 8297862817). Kontrola J uzavřena.
+- **Čeká volba vlastníka U0/U1/U2** (notifikace 01-02 ~03:15Z); Dot doporučil U0 (#103 8300700959). Do rozhodnutí U0 (beze změny).
+  Připomenout nejvýš 1× denně (≥ 01-03 ~03Z).
+- **HLAVNÍ STOPA: SPOT_TRADE_CLUSTERING_RISK_OVERLAY_1D = POWER_NO-GO** (běh #342): plný STEP0 run 53286301998 → `74b31440`
+  (větev `research/spot-clustering-step0-20270102`, FROZEN `369541c8`). DATA OK 1205/1205, SHA 0 mismatch, PŘEKRYV OK (max |ρ| 0,18),
+  **N_eff vývoj 209 < 300** (holdout 128 ≥ 75; 252 vývojových dní neeligible podle PIT pravidla LastModified — backfill 2022).
+  recount MATCH + nezávislý přepočet autopilota z days.csv 209,01/128,08 = shoda. STOP bez ladění a variant, N +0 (496). Zapsáno v registru.
+- Předchozí: UNISWAP_V3_DEPTH_CLIFF = DATA STOP (0708), EXCHANGE_MATCHING_OUTAGE = DATA/POWER STOP (Dot 8302839826, 0711).
+- **Další hlavní stopa:** fronta spot hypotéz s bezplatným PIT zdrojem vyčerpána. Vyžádán výběr další položky od Dot/ChatGPT (#125,
+  komentář běhu #342). Dokud nevyberou: autopilot sám projde STRATEGY_REGISTRY + IDEAS a navrhne Dot 1 kandidáta přes P1–P5
+  (power audit jen z metadat/počtů, bez cen) — to je posun, ne čekání.
+- **Vedlejší (ne Claude):** Render egress / WHALE 42 scanů/h řeší ChatGPT+Dot read-only (#98, #103).
+- **Forward 4h:** bump `4d59a6cb` (běh #342, zip 01-01) → ověřit výsledek workflow v dalším běhu (před: 12-18…12-31, 84 bloků, ×1 −23,85 %).
+  V4 SPOT-LED: F28 verdikt ≥ 2027-02-07 06:00Z.
+- Provoz #342: live e385ad82 (dep-dcomlertqb8s738a7mgg), 0 error logů 07:04–11:04Z, DB available.
 - Dřívější obsah CHECKPOINTu doslovně v `automation/archive/CHECKPOINT-do-20270102.md`.
 
 ## PŘEDÁNO Z DIALOGU 0708 (2027-01-02 ~05:45Z) — Dot DOT-20270102-0600-UNISWAP-DATA-STOP (#125 8299356633, #103 8299358179)
