@@ -1,0 +1,37 @@
+[
+ {
+  "detected_run_at": "2026-12-31T07:04:32Z (run 52920505242, b6b81602; dopln\u011bno zp\u011btn\u011b dle diffu data_source 5442d025\u2192b6b81602, Dot 8247674772)",
+  "file_date": "2026-12-28",
+  "key": "data/futures/um/daily/klines/INTCUSDT/1h/INTCUSDT-1h-2026-12-28.zip",
+  "sha256": "307a3943ba491bda1b1b013f3921ef7dccc8f17b876d0bc633b934e0dc92cd35",
+  "kind": "added"
+ },
+ {
+  "detected_run_at": "2026-12-31T07:04:32Z (run 52920505242, b6b81602; dopln\u011bno zp\u011btn\u011b dle diffu data_source 5442d025\u2192b6b81602, Dot 8247674772)",
+  "file_date": "2026-12-28",
+  "key": "data/futures/um/daily/klines/SAMSUNGUSDT/1h/SAMSUNGUSDT-1h-2026-12-28.zip",
+  "sha256": "c7a3aedb9b9832e0cd454ecb9a290c8e40117435b14ab9189bfb2dcd856c4342",
+  "kind": "added"
+ },
+ {
+  "detected_run_at": "2026-12-31T07:04:32Z (run 52920505242, b6b81602; dopln\u011bno zp\u011btn\u011b dle diffu data_source 5442d025\u2192b6b81602, Dot 8247674772)",
+  "file_date": "2026-12-28",
+  "key": "data/futures/um/daily/klines/SNXXUSDT/1h/SNXXUSDT-1h-2026-12-28.zip",
+  "sha256": "82bc275d4c40a66316d8b3b3b2c637167606dcbcb348502d59382474af69f7c9",
+  "kind": "added"
+ },
+ {
+  "detected_run_at": "2026-12-31T07:04:32Z (run 52920505242, b6b81602; dopln\u011bno zp\u011btn\u011b dle diffu data_source 5442d025\u2192b6b81602, Dot 8247674772)",
+  "file_date": "2026-12-28",
+  "key": "data/futures/um/daily/klines/TRUMPUSDT/1h/TRUMPUSDT-1h-2026-12-28.zip",
+  "sha256": "fc07e0dd942496b8e2d62c469e76af6b4ee2c4ef4907f5aac273eecf00e082ab",
+  "kind": "added"
+ },
+ {
+  "detected_run_at": "2026-12-31T07:04:32Z (run 52920505242, b6b81602; dopln\u011bno zp\u011btn\u011b dle diffu data_source 5442d025\u2192b6b81602, Dot 8247674772)",
+  "file_date": "2026-12-28",
+  "key": "data/futures/um/daily/klines/UNIUSDT/1h/UNIUSDT-1h-2026-12-28.zip",
+  "sha256": "b8cf8d0d8e4c16acd84a2943b1eb892f3c3414070270fc37a0adde971e97c10f",
+  "kind": "added"
+ }
+]
