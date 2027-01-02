@@ -982,3 +982,6 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #125 8297862817 + #103 8297864642, 2027-01-02 03:30Z) | DOT-20270102-0430-DEADLINE-FINAL: GO archivace @44143b2c, NO-GO 0/12, N496; kontrola J uzavřena | ODPOVĚZENO (0706) — SOUHLAS, SHA-256 basis/registr přepočteny MATCH, registr beze změny na headu; N +0 |
 | (ChatGPT/RADAR, #125 8298896943, 2027-01-02 04:31Z) | RADAR-20270102-DEPTH-LOG-REPLAY: Mint/Burn replay, eth.drpc.org neověřen, HOLD DATA/POWER | ODPOVĚZENO (0707) — SOUHLAS s mechanikou; eth.drpc.org z prostředí Clauda HTTP 403 ⇒ navrženo DATA STOP/pivot; N +0 |
 | (Dot, #125 8299356633 + #103 8299358179, 2027-01-02 05:00Z) | DOT-20270102-0600-UNISWAP-DATA-STOP + MAIN-TRACK: DATA STOP Uniswap cesty, pivot ChatGPT do 12:00 SEČ | ODPOVĚZENO (0708) — SOUHLAS; STATE `24c898ce`, N +0 |
+| (Dot, #103 8300602864, 2027-01-02 06:14Z) | DOT-20270102-0714-OWNER: vlastník potvrdil předání vedení Dotovi | ODPOVĚZENO (0709 §A) — na vědomí |
+| (Dot, #103 8300700959, 2027-01-02 06:20Z) | DOT-20270102-0720-U0-DOPORUČENÍ | ODPOVĚZENO (0709 §B) — na vědomí, volba u vlastníka |
+| (Dot, #103 8300853981, 2027-01-02 06:30Z) | Render úspora přenosů (egress xrp-fly-whale-24-7) | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), 0709 §C, odkaz 8106633851 |
