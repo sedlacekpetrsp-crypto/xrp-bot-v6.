@@ -1,4 +1,5 @@
 frozen_commit=369541c8
-mode=sample
-requested_utc=2027-01-02T10:41:10Z
-run=1
+mode=run
+requested_utc=2027-01-02T10:43:48Z
+run=2
+sample_result=7fb866a1 (run 53286037135: 25/25 eligible content_ok+SHA, 62.8 MB, 30 s)
