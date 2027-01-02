@@ -1,0 +1,96 @@
+{
+ "n_trials_dsr": 482,
+ "opened": [
+  "lad"
+ ],
+ "stats": {
+  "lad": {
+   "x1": {
+    "n": 294,
+    "mean_gross": 0.0014708753507924792,
+    "gross_nw_t": 1.1282949251964218,
+    "mean": -0.0008617854553299699,
+    "cum_log": -0.31212236289632816,
+    "pf": 0.8826310050936022,
+    "max_dd": 0.4149997262616344,
+    "mean_fund": -3.266080612244898e-05
+   },
+   "x2": {
+    "n": 294,
+    "mean_gross": 0.0014708753507924792,
+    "gross_nw_t": 1.1282949251964218,
+    "mean": -0.0031617854553299698,
+    "cum_log": -0.9899552836933554,
+    "pf": 0.6350422998839498,
+    "max_dd": 0.6330727803906063,
+    "mean_fund": -3.266080612244898e-05
+   },
+   "x3": {
+    "n": 294,
+    "mean_gross": 0.0014708753507924792,
+    "gross_nw_t": 1.1282949251964218,
+    "mean": -0.005461785455329969,
+    "cum_log": -1.669355213086678,
+    "pf": 0.4617311577982686,
+    "max_dd": 0.811631515976572,
+    "mean_fund": -3.266080612244898e-05
+   }
+  }
+ },
+ "gates": {
+  "G0": {
+   "mean_gross": 0.0014708753507924792,
+   "cbar": 0.002332660806122449,
+   "nw_t": 1.1282949251964218,
+   "pass": false
+  },
+  "G1": {
+   "forced_unresolved_le_1pct": true,
+   "funding_fallback_le_10pct": true,
+   "recount_le_1e-9": true,
+   "power_lad": 294,
+   "pass": true
+  }
+ },
+ "verdict": "NO-GO",
+ "protocol": "research/new3_cadence_bt/PROTOCOL.md",
+ "started": "2026-12-21T19:10:02.729877+00:00",
+ "finished": "2026-12-21T19:24:14.213512+00:00",
+ "run_id": "50877244742",
+ "files_total": 29571,
+ "legs_strict": 2940,
+ "exit_flags": 6,
+ "funding_fallback": 42,
+ "recount_max_err": 0.0,
+ "reasons_no_trade": {
+  "strict": {
+   "univ_lt20": 43,
+   "incomplete": 442,
+   "few": 317
+  },
+  "relaxed": {
+   "univ_lt20": 43,
+   "few": 484,
+   "incomplete": 215
+  }
+ },
+ "descr": {
+  "s4_only_mean_gross": {
+   "lad": -0.0007435402958121066
+  },
+  "s6_only_mean_gross": {
+   "lad": -0.0002916329062928009
+  },
+  "unfiltered_legs": 6110,
+  "s5_zero_share": 0.0,
+  "s5_mismatch_share": 0.34991816693944355,
+  "nf_long_minus_short_mean": 0.06923539217012599,
+  "xrp_bh_log": {
+   "lad": 0.3905164333153577
+  },
+  "bench_mean_gross": {
+   "lad": 0.0020673128800885177
+  }
+ },
+ "note": "PAPER backtest; descr = popisně (nevybírá se). N +4 (478 → 482)."
+}
