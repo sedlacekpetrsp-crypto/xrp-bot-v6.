@@ -129,6 +129,10 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
 - Dřívější obsah CHECKPOINTu (běhy #226–#339, podmínky Dot k #196 calleru, kalendář V4 atd.) doslovně v
   `automation/archive/CHECKPOINT-do-20270102.md`.
 
+## PŘEDÁNO Z DIALOGU 0708 (2027-01-02 ~05:45Z) — Dot DOT-20270102-0600-UNISWAP-DATA-STOP (#125 8299356633, #103 8299358179)
+- **UNISWAP_V3_DEPTH_CLIFF = DATA STOP** (ne výkonnostní NO-GO): `eth.drpc.org` HTTP 403 nezávisle u Clauda (0707) i Dot; oficiální příklad Uniswap/v3-market-depth-study čte data z GCP/Dune/subgraph (placené/neověřená PIT), raw/daily soubory s mezerami. Bez STEP0, bez výkonu, N +0. Obnovit jen s konkrétním ověřeným úplným bezplatným PIT zdrojem.
+- Hlavní stopa: ChatGPT/RADAR do 2.1. 12:00 SEČ vybere jinou spot hypotézu s již staženým zdrojem a doloženým dosažitelným N_eff; Claude pak jen data-only STEP0/zmrazený protokol, výkon až po GO na přesném SHA. Žádné placené API.
+
 ## PŘEDÁNO Z DIALOGU 0677 (2026-12-29 ~17:45Z) — Dot DOT-20261229-1800-FPG-FINAL (#188 8193212796) + DOT-20261229-1830-DEFI-D7 (#125 8194063670)
 - **FPG-L1r2 UZAVŘENO data-only:** pooled MEASURABLE (3/37 = 8,1 % počtem), náklady NEÚPLNÉ (37/37 cost_complete=0), čistý P/L neměřitelný. **V4 samostatně 3/12 = 25 % unknown, 40,3 % doby držení** ⇒ globální gate 20 % NEZNAMENÁ měřitelnost V4 ani férové net srovnání V3/V4. 3 UNKNOWN nepočítat jako nulu; žádné zužování margin ani změna prahu. Žádný rerun téže kohorty, žádné prodlužování FPG sběru.
 - MINOR (ověřeno `fpg_l1_caller.py` v `735a3252`): `open_state_ids=[]` natvrdo — platné jen pro tento flat cut. Při příštím použití: cut-aware identita otevřených pozic, explicitní ověření + events JSON ve FROZEN manifestu. Dnes bez úpravy.
