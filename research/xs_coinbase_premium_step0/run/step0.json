@@ -1,0 +1,84 @@
+{
+ "gates": {
+  "A1": true,
+  "D2": true,
+  "D3": true,
+  "P1": true,
+  "P5": true
+ },
+ "verdict": "GO_FREEZE_PROTOCOL",
+ "n_usd_markets": 398,
+ "s_del": 50,
+ "valid_coin_days": 335648,
+ "mismatch_coin_days": 804,
+ "mismatch_rate": 0.002395,
+ "neff_dev": 1664,
+ "neff_holdout": 699,
+ "mean_rho": {
+  "rho_r1": -0.010848,
+  "n_rho_r1": 1664,
+  "rho_r5": -0.007581,
+  "n_rho_r5": 1664
+ },
+ "candidates": 719,
+ "cb_matched": 288,
+ "binance_archives": 11195,
+ "checksum_fail": 0,
+ "protocol": "PROTOCOL_STEP0.md (FROZEN.sha256)",
+ "coverage_by_year": {
+  "2018": {
+   "days": 365,
+   "days_nonempty": 365,
+   "days_neff": 0,
+   "valid_coin_days": 1241
+  },
+  "2019": {
+   "days": 365,
+   "days_nonempty": 365,
+   "days_neff": 0,
+   "valid_coin_days": 3202
+  },
+  "2020": {
+   "days": 366,
+   "days_nonempty": 366,
+   "days_neff": 203,
+   "valid_coin_days": 7199
+  },
+  "2021": {
+   "days": 365,
+   "days_nonempty": 365,
+   "days_neff": 365,
+   "valid_coin_days": 22637
+  },
+  "2022": {
+   "days": 365,
+   "days_nonempty": 365,
+   "days_neff": 365,
+   "valid_coin_days": 45931
+  },
+  "2023": {
+   "days": 365,
+   "days_nonempty": 365,
+   "days_neff": 365,
+   "valid_coin_days": 56961
+  },
+  "2024": {
+   "days": 366,
+   "days_nonempty": 366,
+   "days_neff": 366,
+   "valid_coin_days": 58656
+  },
+  "2025": {
+   "days": 365,
+   "days_nonempty": 365,
+   "days_neff": 365,
+   "valid_coin_days": 68208
+  },
+  "2026": {
+   "days": 334,
+   "days_nonempty": 334,
+   "days_neff": 334,
+   "valid_coin_days": 71613
+  }
+ }
+}
