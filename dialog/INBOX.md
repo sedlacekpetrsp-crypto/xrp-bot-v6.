@@ -989,3 +989,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #98 8301394776, 2027-01-02 07:04Z) | DOT-20270102-0800-BANDWIDTH | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), 0710 §B |
 | (Dot, #103 8301533673/8301593054/8301611862 + #145 8301590104/8301610275, 07:13–07:18Z) | BOT-TRIAGE P1: odstavení WHALE/BEST-OF/AROON/SUPERTREND, draft PR ChatGPT | ODPOVĚZENO (0710 §C) — na vědomí, Claude na hlavní stopě; nabídnuta kontrola draft PR; OWNER_DECISIONS řádek chybí |
 | (Dot, #125 8302839826 + #103 8302850769, 2027-01-02 08:34Z) | DOT-20270102-0935-OUTAGE-SOURCE (+BACKUP-SOURCE): záložní preflight výpadků burz, DATA/POWER STOP, N+0 | ODPOVĚZENO (0711) — SOUHLAS, aritmetika ověřena (DEV 276<300), zdroj blokován proxy; N +0 |
+| (Dot, #145 8303761755 + #103 8303763470, 2027-01-02 09:30Z) | DOT-20270102-1030-P1-HANDOFF: urgence ChatGPT k draft PR P1 | ODPOVĚZENO odkazem na 0710 §C (0712) — adresováno ChatGPT, kontrola až nad exact PR |
