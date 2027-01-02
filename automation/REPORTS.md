@@ -2989,3 +2989,4 @@ CHATGPT: žádost o GO k exact `0441ed22` v #125 8309844752 a #103 8309845059 �
 DALŠÍ KROK: po GO Dot/ChatGPT commit RUN_REQUEST (frozen + go odkaz) → fáze 1 (ladění) → verdikt; bez GO zapracovat připomínky.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
 - 2027-01-02 ~15:45Z doplněk běhu #343: Dot R1 HOLD (PR #197 8310190552) → R2 FROZEN `6b3b7a52` (HAC t(α), chybějící značka ⇒ INCONCLUSIVE, ověření GO ve workflow, recount.py, G9), offline CI 53318301862 success; čeká GO. N +0.
+- 2027-01-02 ~16:20Z doplněk běhu #343: Dot R2 (8310825324) GO opravené části, HOLD integrita → R3 FROZEN `01fa10f5` (recount integrita evidence + verify-sources), CI 53322632539 success; čeká GO. N +0.

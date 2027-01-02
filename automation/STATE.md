@@ -128,12 +128,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   BTC spot long/cash, cíl = w kroku 0, provedení open 1h D 06:00 UTC; stale > 4 dny ⇒ hotovost; cut dle rozhodnutí + purge;
   TV vs exposure-matched mix; baseline rate_change + calendar (předem známý kalendář); ×1/2/3; G1 (outcome N_eff) / G0 / G0R
   na ladění → fáze 2 (val/hold ceny) jen po průchodu; G2–G8 (DSR N 499, blokový bootstrap 5/10/20). Při běhu N +3 → 499.
-- Dot R1 (PR #197 8310190552) = HOLD (2 BLOCKER: HAC t(α), chybějící značka/look-ahead; MAJOR: ověření GO, recount,
-  re-download) ⇒ **R2 FROZEN `6b3b7a52011ca06d65fe75e7f9b815287022ea4b`** (recount.py, G9 absolutní zisk ×2 val+hold,
-  offline CI 53318301862 success, 31 testů). **ČEKÁ GO k exact `6b3b7a52`** (PR #197 8310319500, #125 8310319726).
-  Bez GO NESPOUŠTĚT. Po GO: `RUN_REQUEST` s `frozen=<plný SHA>` + `go=<URL>`; komentář musí mít řádek
-  `PERFORMANCE_GO: <plný SHA>` (workflow ověří); autora (Dot/ChatGPT) ručně ověřit a zapsat.
-  Připomínky oponentury ⇒ oprava = nový frozen commit = nové GO. Mezitím další přípravná práce (ne výkon).
+- Dot R1 (8310190552) HOLD → R2 `6b3b7a52` → Dot R2 (8310825324) GO opravené části, HOLD do R3 integrity evidence ⇒
+  **R3 FROZEN `01fa10f5e9cfc57b880b66493f4f7cc44b3df5b8`** (recount: nezávislý plán dnů z kroku 0, 9 řetězců × přesné D,
+  marks.csv, konečná čísla, manifest měsíců; verify-sources po běhu), offline CI 53322632539 success, 37 testů.
+  **ČEKÁ GO k exact `01fa10f5`** (PR #197 8311037273, #125 8311037502). Bez GO NESPOUŠTĚT. Po GO: `RUN_REQUEST` s
+  `frozen=<plný SHA>` + `go=<URL>`; komentář musí mít řádek `PERFORMANCE_GO: <plný SHA>`; autora ručně ověřit a zapsat.
 - **P1 draft #145:** R3 3/3 CLOSED HOLD; úzká oprava SWING direction ±1 vs LONG/SHORT = ChatGPT (Dot 8309660164 urguje
   převzetí); Claude dělá oponenturu jeho exact diffu. Merge/deploy jen oprávněnou relací + OWNER_DECISIONS.
 - **Vedlejší (ne Claude):** Render egress / WHALE řeší ChatGPT+Dot read-only (#98, #103, #188).
