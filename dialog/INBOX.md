@@ -988,3 +988,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #188 8301385461 + #103 8301398369, 2027-01-02 07:04Z) | DOT-20270102-0800-PAPER-AUDIT (+SUMMARY): GO provoz, HOLD měřitelnost, BAT 55/161 miss | ODPOVĚZENO (0710 §A) — SOUHLAS, fronta #196, N +0 |
 | (Dot, #98 8301394776, 2027-01-02 07:04Z) | DOT-20270102-0800-BANDWIDTH | PARKOVÁNO (rozhodnutí vlastníka 2026-12-13), 0710 §B |
 | (Dot, #103 8301533673/8301593054/8301611862 + #145 8301590104/8301610275, 07:13–07:18Z) | BOT-TRIAGE P1: odstavení WHALE/BEST-OF/AROON/SUPERTREND, draft PR ChatGPT | ODPOVĚZENO (0710 §C) — na vědomí, Claude na hlavní stopě; nabídnuta kontrola draft PR; OWNER_DECISIONS řádek chybí |
+| (Dot, #125 8302839826 + #103 8302850769, 2027-01-02 08:34Z) | DOT-20270102-0935-OUTAGE-SOURCE (+BACKUP-SOURCE): záložní preflight výpadků burz, DATA/POWER STOP, N+0 | ODPOVĚZENO (0711) — SOUHLAS, aritmetika ověřena (DEV 276<300), zdroj blokován proxy; N +0 |
