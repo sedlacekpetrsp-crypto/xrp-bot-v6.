@@ -1,0 +1,13 @@
+{
+ "content_ok_with_S": 1205,
+ "w_days_dev": 663,
+ "w_days_hold": 362,
+ "n_eff_dev": 209.01105232570927,
+ "n_eff_hold": 128.08478411250076,
+ "spearman_dev": {
+  "S_vs_log_total_count": -0.14411154837541687,
+  "S_vs_zero_share": -0.08820881422918128,
+  "S_vs_fano_minute_counts": 0.1826298696421062
+ },
+ "recount": "MATCH"
+}

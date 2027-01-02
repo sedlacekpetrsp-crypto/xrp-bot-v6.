@@ -1,0 +1,70 @@
+{
+ "mode": "run",
+ "list_pages": 7,
+ "objects_listed": 6850,
+ "bytes_downloaded_zip": 3042219527,
+ "seconds": 1074.1,
+ "columns_read": [
+  "open_time(0)",
+  "close_time(6)",
+  "number_of_trades(8)"
+ ],
+ "prices_or_returns_read": false,
+ "summary": {
+  "days_total": 1461,
+  "days_dev": 1095,
+  "days_hold": 366,
+  "zip_and_checksum_exist": 1461,
+  "eligible_dev": 843,
+  "eligible_hold": 362,
+  "content_ok_with_S": 1205,
+  "sha_mismatch": 0,
+  "data_share": 1.0,
+  "w_days_dev": 663,
+  "w_days_hold": 362,
+  "acf_w_dev_1_10": [
+   0.273111,
+   0.245578,
+   0.199484,
+   0.205406,
+   0.188681,
+   0.193368,
+   0.205195,
+   0.163505,
+   0.163334,
+   0.234526
+  ],
+  "acf_w_hold_1_10": [
+   0.322737,
+   0.216536,
+   0.210982,
+   0.114863,
+   0.121235,
+   0.129217,
+   0.130335,
+   0.070274,
+   0.07494,
+   0.120763
+  ],
+  "n_eff_dev": 209.01105232570927,
+  "n_eff_hold": 128.08478411250076,
+  "spearman_dev": {
+   "S_vs_log_total_count": -0.14411154837541687,
+   "S_vs_zero_share": -0.0882088142291813,
+   "S_vs_fano_minute_counts": 0.18262986964210623
+  },
+  "S_dev_mean": 0.18420641065504714,
+  "S_dev_sorted_quantiles": [
+   0.11594032154361478,
+   0.1444186950809696,
+   0.16965720345595667,
+   0.21299607179525584,
+   0.29718844671762207
+  ],
+  "data_ok": true,
+  "power_ok": false,
+  "overlap_ok": true,
+  "pit": "UNPROVEN",
+  "verdict": "POWER_NO-GO"
+ }
+}
