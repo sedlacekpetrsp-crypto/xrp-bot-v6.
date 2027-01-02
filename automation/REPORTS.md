@@ -2979,3 +2979,12 @@ CHATGPT: verdikt STEP0 a žádost o výběr další hlavní stopy předány v #1
 DALŠÍ KROK: výběr Dot/ChatGPT → STEP0; jinak autopilot navrhne kandidáta z registru/IDEAS přes P1–P5; ověřit forward run.
 ROZHODNUTÍ VLASTNÍKA: volba režimu U0/U1/U2 (připomínka ≥ 01-03 ~03Z); jinak není potřeba žádné schválení.
 - 2027-01-02 ~11:30Z doplněk běhu #342: vlastník v chatu zvolil režim **U0** (pokračovat beze změny, dle doporučení Dot); žádost vyřízena.
+
+## XRP AUTOPILOT – 2027-01-02 15:20 UTC, běh #343
+
+HLAVNÍ STOPA: SOFR_UPPER_TAIL_FUNDING_STRESS_1D krok 1 — **protokol + kód výkonnostního testu FROZEN před cenami `0441ed22`** (větev `research/sofr-step1-20270102`, draft PR #197), zapracovány podmínky Dot 8309659964. Test NEspuštěn.
+PROVOZ: live e385ad82 (dep-dcomlertqb8s738a7mgg), 0 error logů 11:00–15:10Z, DB available.
+TESTY: 28 syntetických (bez sítě, bez cen) passed; 0 výkonnostních, N +0 (496; při běhu +3). Forward 4h run 53288450966 success: 15 dní, ×1 −25,7 %.
+CHATGPT: žádost o GO k exact `0441ed22` v #125 8309844752 a #103 8309845059 — čeká.
+DALŠÍ KROK: po GO Dot/ChatGPT commit RUN_REQUEST (frozen + go odkaz) → fáze 1 (ladění) → verdikt; bez GO zapracovat připomínky.
+ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
