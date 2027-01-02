@@ -17,7 +17,8 @@ ani zisk. Příbuzná macro/liquidity rodina (registr `91bc1eac`: 72, 93, 109, 1
   `file_type=4` (initial release only), `file_format=csv`, opakované `selected_vintage_dates[]` = všechny vintage v
   [začátek, konec] chunku (≤ 450). Chunky: 2019-03-29…2020-12-31, 2021, 2022, 2023, 2024, 2025-01-01…2026-10-01.
 - CSV člen `*initial_release*.csv`, **hlavička přesně** `period_start_date,<řada>,realtime_start_date`; data ISO;
-  hodnota desetinné číslo nebo `.`; cokoli jiného = chyba běhu (žádné tiché přeskočení). Hash se počítá z CSV, ne ZIP.
+  hodnota desetinné číslo, nebo `.`/prázdné pole = chybí (prázdné pole zjištěno prvním fetch během 53312490035,
+  který skončil chybou parseru **před** jakýmkoli počtem či bránou — oprava jen parseru, žádný výsledek neotevřen); cokoli jiného = chyba běhu (žádné tiché přeskočení). Hash se počítá z CSV, ne ZIP.
 - **Žádné ceny, výnosy, objemy ani P/L** se nečtou ani nepočítají.
 
 ## 3. Zdroj (brána SOURCE)

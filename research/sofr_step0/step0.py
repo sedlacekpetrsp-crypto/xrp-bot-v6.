@@ -129,7 +129,8 @@ def fetch_all():   # pragma: no cover - síť jen v CI
 
 # ---------------------------------------------------------------- parser (striktní, R1 MINOR)
 def parse_csv(data, series):
-    """Striktně: hlavička přesně period_start_date,<series>,realtime_start_date; ISO data; hodnota číslo nebo '.'."""
+    """Striktně: hlavička přesně period_start_date,<series>,realtime_start_date; ISO data; hodnota číslo, nebo '.'/'' =
+    chybí (ALFRED píše prázdné pole, zjištěno fetch během 53312490035)."""
     text = data.decode('utf-8-sig')
     rows = list(csv.reader(io.StringIO(text)))
     if not rows or rows[0] != ['period_start_date', series, 'realtime_start_date']:
@@ -140,9 +141,9 @@ def parse_csv(data, series):
             continue
         if len(r) != 3 or not DATE_RE.match(r[0]) or not DATE_RE.match(r[2]):
             raise ValueError(f'{series}: řádek {i} neplatný: {r}')
-        if r[1] != '.' and not NUM_RE.match(r[1]):
+        if r[1] not in ('.', '') and not NUM_RE.match(r[1]):
             raise ValueError(f'{series}: řádek {i} hodnota neplatná: {r}')
-        out.append((date.fromisoformat(r[0]), None if r[1] == '.' else Fraction(r[1]), date.fromisoformat(r[2])))
+        out.append((date.fromisoformat(r[0]), None if r[1] in ('.', '') else Fraction(r[1]), date.fromisoformat(r[2])))
     return out
 
 
@@ -397,6 +398,8 @@ def main():   # pragma: no cover - síť jen v CI
     for (s, n), data in raw.items():
         open(os.path.join(a.outdir, 'raw', f'{s}_{n}.csv'), 'wb').write(data)
     out = {'mode': a.mode, 'meta': meta, 'sha_mismatch': mism, 'sha_ok': not mism}
+    print(json.dumps(meta, indent=1))
+    print('SHA mismatch:', mism, flush=True)
     pairs, inn, diag = compute(raw)
     out['merge'] = diag
     if a.mode == 'fetch':

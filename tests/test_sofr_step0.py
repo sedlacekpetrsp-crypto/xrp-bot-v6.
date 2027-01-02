@@ -19,8 +19,10 @@ def _csv(series, rows):
 
 
 def test_parse_strict_header_and_values():
-    assert s0.parse_csv(_csv('SOFR', [('2020-01-02', '1.55', '2020-01-03'), ('2020-01-03', '.', '2020-01-06')]), 'SOFR') \
-        == [(date(2020, 1, 2), Fraction('1.55'), date(2020, 1, 3)), (date(2020, 1, 3), None, date(2020, 1, 6))]
+    assert s0.parse_csv(_csv('SOFR', [('2020-01-02', '1.55', '2020-01-03'), ('2020-01-03', '.', '2020-01-06'),
+                                 ('2020-01-06', '', '2020-01-07')]), 'SOFR') \
+        == [(date(2020, 1, 2), Fraction('1.55'), date(2020, 1, 3)), (date(2020, 1, 3), None, date(2020, 1, 6)),
+            (date(2020, 1, 6), None, date(2020, 1, 7))]
     with pytest.raises(ValueError):
         s0.parse_csv(_csv('SOFR99', []), 'SOFR')
     with pytest.raises(ValueError):
