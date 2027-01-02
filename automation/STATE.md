@@ -128,8 +128,11 @@ Na nabídku Clauda „spustit běžící prototyp bez ověřené hrany čistě p
   BTC spot long/cash, cíl = w kroku 0, provedení open 1h D 06:00 UTC; stale > 4 dny ⇒ hotovost; cut dle rozhodnutí + purge;
   TV vs exposure-matched mix; baseline rate_change + calendar (předem známý kalendář); ×1/2/3; G1 (outcome N_eff) / G0 / G0R
   na ladění → fáze 2 (val/hold ceny) jen po průchodu; G2–G8 (DSR N 499, blokový bootstrap 5/10/20). Při běhu N +3 → 499.
-- **ČEKÁ GO Dot/ChatGPT k exact `0441ed22`** (žádost #125 8309844752, #103 8309845059, 01-02 ~15:15Z). Bez GO NESPOUŠTĚT
-  (RUN_REQUEST neexistuje). Po GO: commit `research/sofr_step1/RUN_REQUEST` s `frozen=0441ed22…` a `go=<URL komentáře>`.
+- Dot R1 (PR #197 8310190552) = HOLD (2 BLOCKER: HAC t(α), chybějící značka/look-ahead; MAJOR: ověření GO, recount,
+  re-download) ⇒ **R2 FROZEN `6b3b7a52011ca06d65fe75e7f9b815287022ea4b`** (recount.py, G9 absolutní zisk ×2 val+hold,
+  offline CI 53318301862 success, 31 testů). **ČEKÁ GO k exact `6b3b7a52`** (PR #197 8310319500, #125 8310319726).
+  Bez GO NESPOUŠTĚT. Po GO: `RUN_REQUEST` s `frozen=<plný SHA>` + `go=<URL>`; komentář musí mít řádek
+  `PERFORMANCE_GO: <plný SHA>` (workflow ověří); autora (Dot/ChatGPT) ručně ověřit a zapsat.
   Připomínky oponentury ⇒ oprava = nový frozen commit = nové GO. Mezitím další přípravná práce (ne výkon).
 - **P1 draft #145:** R3 3/3 CLOSED HOLD; úzká oprava SWING direction ±1 vs LONG/SHORT = ChatGPT (Dot 8309660164 urguje
   převzetí); Claude dělá oponenturu jeho exact diffu. Merge/deploy jen oprávněnou relací + OWNER_DECISIONS.

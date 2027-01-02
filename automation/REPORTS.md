@@ -2988,3 +2988,4 @@ TESTY: 28 syntetických (bez sítě, bez cen) passed; 0 výkonnostních, N +0 (4
 CHATGPT: žádost o GO k exact `0441ed22` v #125 8309844752 a #103 8309845059 — čeká.
 DALŠÍ KROK: po GO Dot/ChatGPT commit RUN_REQUEST (frozen + go odkaz) → fáze 1 (ladění) → verdikt; bez GO zapracovat připomínky.
 ROZHODNUTÍ VLASTNÍKA: Není potřeba žádné schválení.
+- 2027-01-02 ~15:45Z doplněk běhu #343: Dot R1 HOLD (PR #197 8310190552) → R2 FROZEN `6b3b7a52` (HAC t(α), chybějící značka ⇒ INCONCLUSIVE, ověření GO ve workflow, recount.py, G9), offline CI 53318301862 success; čeká GO. N +0.
