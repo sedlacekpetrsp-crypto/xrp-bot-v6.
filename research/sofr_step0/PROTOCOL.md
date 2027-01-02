@@ -28,7 +28,10 @@ SHA-256 všech 12 CSV (2 řady × 6 chunků) musí přesně odpovídat referenci
 ## 4. Sloučení a páry
 - Pro každé obs a řadu: nejmenší `realtime_start_date` s hodnotou (initial release); stejné realtime s jinou hodnotou =
   konflikt ⇒ obs neplatné. Žádná imputace.
-- Sjednocený seřazený seznam obs (obě řady). Pár platný ⇔ obě hodnoty, bez konfliktu, oba realtime ≥ obs (jinak
+- Sjednocený seřazený seznam obs (obě řady); řádek **bez hodnoty v obou řadách** = den bez fixingu (svátek), není
+  pozorování a nepřerušuje adjacency. Hodnota jen v jedné řadě = chybějící obs (přerušuje). *Doplněno po fetch běhu
+  53312669976 (SHA 12/12 MATCH): sesouhlasení počtů s referencí Dot (1782 vs 1866 inovací) odhalilo 84 řádků svátků
+  zahrnutých jako obs; změna čistě definiční, otevřeny jen počty řádků/párů, žádná váha, N_eff ani brána.* Pár platný ⇔ obě hodnoty, bez konfliktu, oba realtime ≥ obs (jinak
   `clock_mismatch`), release r = max(realtime obou) ∈ [2019-03-29, 2026-10-01) a r nemá jiné platné obs
   (jinak `multi_obs_release`, neplatné všechny obs toho release — např. 2022-01-03).
 - spread_t = 100·(SOFR99 − SOFR) bp (přesně, Fraction).

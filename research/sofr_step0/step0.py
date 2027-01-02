@@ -175,7 +175,11 @@ def merge_rows(chunks):
 def build_pairs(p99, med):
     """Seřazené obs (sjednocení obou řad) s platností páru. Pár platný ⇔ obě hodnoty, bez konfliktu,
     realtime ≥ obs (jinak clock mismatch), r = max(realtime) ∈ [VINTAGE_START, VINTAGE_END)."""
-    obs_all = sorted(set(p99) | set(med))
+    # Řádek bez hodnoty v OBOU řadách (a bez konfliktu) = den bez fixingu (svátek SIFMA), ne pozorování: nepočítá se
+    # do seznamu obs a nepřerušuje adjacency (fetch 53312669976: 84 takových řádků; 2 obs jen bez SOFR99 = chybí).
+    obs_all = sorted(d for d in set(p99) | set(med)
+                     if p99.get(d, (None, None, False))[0] is not None or med.get(d, (None, None, False))[0] is not None
+                     or p99.get(d, (None, None, False))[2] or med.get(d, (None, None, False))[2])
     rel_count = {}
     tmp = []
     for d in obs_all:
@@ -326,7 +330,7 @@ def evaluate(pairs, inn, sha_ok):
     cal = [e for e in extreme if e['month_end'] or e['quarter_end'] or e['post_period_end'] or e['policy_move']]
     cal_share = len(cal) / len(extreme) if extreme else 1.0
     summ = {
-        'obs_union': len(pairs), 'valid_pairs': valid_pairs, 'invalid_reasons': reasons,
+        'obs_union_with_value': len(pairs), 'valid_pairs': valid_pairs, 'invalid_reasons': reasons,
         'lag_days_valid_pairs': {str(k): v for k, v in sorted(lags.items())},
         'negative_spread_valid_pairs': neg_spread, 'clock_mismatch': reasons.get('clock_mismatch', 0),
         'innovations': len(inn), 'warmup': sum(e['segment'] == 'warmup' for e in inn),

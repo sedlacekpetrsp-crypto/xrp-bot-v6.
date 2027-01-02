@@ -170,3 +170,17 @@ def test_calendar_overlap_gate():
     inn = s0.calendar_flags(pairs, s0.add_weights(s0.innovations(pairs)))
     s = s0.evaluate(pairs, inn, True)
     assert s['status'] == 'OVERLAP_NO-GO' and s['extreme_dev_calendar_or_policy_share'] >= 0.5
+
+
+def test_holiday_rows_do_not_break_adjacency():
+    hi, med = _series(6)
+    o = sorted(med)
+    hi2, med2 = dict(hi), dict(med)
+    d = date(2019, 4, 19)   # Velký pátek 2019 (řádek bez hodnot)
+    hi2[d], med2[d] = (None, None, False), (None, None, False)
+    pairs = s0.build_pairs(hi2, med2)
+    assert d not in [p['obs'] for p in pairs] and len(s0.innovations(pairs)) == len(s0.innovations(s0.build_pairs(hi, med)))
+    # chybí jen SOFR99 ⇒ obs zůstává a přerušuje adjacency
+    hi3 = dict(hi); hi3[o[2]] = (None, None, False)
+    p3 = s0.build_pairs(hi3, med)
+    assert p3[2]['reason'] == 'missing_p99' and len(s0.innovations(p3)) == 5 - 2
