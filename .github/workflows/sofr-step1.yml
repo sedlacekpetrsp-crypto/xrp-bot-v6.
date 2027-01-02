@@ -57,6 +57,7 @@ jobs:
           TMP=$(mktemp -d); mkdir -p "$TMP/out"; echo "TMPOUT=$TMP/out" >> "$GITHUB_ENV"
           python -I research/sofr_step1/bt.py run --outdir "$TMP/out"
           python -I research/sofr_step1/bt.py recount --outdir "$TMP/out"
+          python -I research/sofr_step1/bt.py verify-sources --outdir "$TMP/out"
           printf 'trigger_sha=%s\nfrozen=%s\ngo=%s\nrun_id=%s\n' "$GITHUB_SHA" "$FROZEN" "$GO" "$GITHUB_RUN_ID" > "$TMP/out/PROVENANCE"
       - uses: actions/upload-artifact@v4
         if: always()

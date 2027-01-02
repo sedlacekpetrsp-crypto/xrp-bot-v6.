@@ -549,6 +549,11 @@ def run(outdir, getter=http_get, raw_dir=RAW_DIR):
     res.update({'status': status, 'G1': g1, 'segments_eval': strip(ev) if ev else {}, 'sources': recs})
     if sim is not None:
         write_trades(os.path.join(outdir, 'trades.csv.gz'), sim)
+        with open(os.path.join(outdir, 'marks.csv'), 'w', newline='') as f:   # evidence značek (R3) pro source recount
+            w = csv.writer(f)
+            w.writerow(['D', 'ts', 'price', 'forced'])
+            for D in sorted(px):
+                w.writerow([D, px[D][1], repr(px[D][0]), px[D][2]])
     with open(os.path.join(outdir, 'days.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['D', 'decision', 'seg', 'stale', 't_primary', 't_rate_change', 't_calendar'])
@@ -576,13 +581,15 @@ def _same(a, b, tol=1e-12):
 
 def main():   # pragma: no cover
     ap = argparse.ArgumentParser()
-    ap.add_argument('mode', choices=['run', 'recount'])
+    ap.add_argument('mode', choices=['run', 'recount', 'verify-sources'])
     ap.add_argument('--outdir', required=True)
     a = ap.parse_args()
     if a.mode == 'run':
         run(a.outdir)
         return 0
     from research.sofr_step1 import recount as RC
+    if a.mode == 'verify-sources':
+        return RC.verify_sources(a.outdir)
     return RC.recount(a.outdir)
 
 

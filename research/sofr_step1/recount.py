@@ -6,17 +6,28 @@ DSR, brány G0/G0R/G2–G9, G1 (dny/forced/stale/N_eff) a verdikt. Z bt se přeb
 (stejný seed) na nezávisle přepočtené řadě a konstanty protokolu. MATCH ⇔ vše shodné (|Δ| ≤ 1e-9, bool/str přesně).
     python -I research/sofr_step1/bt.py recount --outdir DIR
 """
+import bisect
+import calendar
 import csv
 import gzip
+import hashlib
+import io
 import json
 import math
 import os
-from datetime import date, datetime, timezone
+import re
+import urllib.request
+import zipfile
+from datetime import date, datetime, timedelta, timezone
+from fractions import Fraction
 from statistics import NormalDist
 
-from research.sofr_step1 import bt as B   # jen konstanty + block_boot_p
+from research.sofr_step0 import step0 as S0   # FROZEN krok 0 (parser, páry, inovace, w)
+from research.sofr_step1 import bt as B      # jen konstanty + block_boot_p
 
 TOL = 1e-9
+HOUR = 3_600_000
+KEYS = [(v, k) for v in ('primary', 'rate_change', 'calendar') for k in (1, 2, 3)]
 
 
 def _f(s):
@@ -63,6 +74,161 @@ def check_ledger(led, days, errs):
                     errs.append(f'{v}/{k} {D}: {name}')
             drift = t * (1 + R) / (1 + g) if 1 + g > 0 else 0.0
             prev = r
+
+
+# ---------------------------------------------------------------- R3: integrita evidence (Dot 8310825324)
+def own_months(d0, d1):
+    out, y, m = [], d0.year, d0.month
+    while (y, m) <= (d1.year, d1.month):
+        out.append(f'{y:04d}-{m:02d}')
+        m += 1
+        if m == 13:
+            y, m = y + 1, 1
+    return out
+
+
+def expected_days():
+    """Nezávislý plán P/L dnů a cílů ze zmrazených raw CSV kroku 0 (vlastní kontrola SHA, vlastní w_rc, vlastní
+    výběr řídicího rozhodnutí, stale, segment/purge a kalendářní okno). Vrací seřazený seznam (D, řádek)."""
+    raw = {}
+    for s in S0.SERIES:
+        for n, _, _ in S0.CHUNKS:
+            data = open(os.path.join(B.RAW_DIR, f'{s}_{n}.csv'), 'rb').read()
+            if hashlib.sha256(data).hexdigest() != S0.REF_SHA[(s, n)]:
+                raise ValueError(f'SOURCE {s}/{n}')
+            raw[(s, n)] = data
+    merged = [S0.merge_rows([S0.parse_csv(raw[(s, n)], s) for n, _, _ in S0.CHUNKS])[0] for s in S0.SERIES]
+    inn = S0.add_weights(S0.innovations(S0.build_pairs(*merged)))
+    hist, dec = [], []
+    for e in inn:
+        if len(hist) >= S0.WARMUP:
+            win = hist[-S0.WARMUP:]
+            below = sum(1 for h in win if h < e['dmed_bps'])
+            eq = sum(1 for h in win if h == e['dmed_bps'])
+            wrc = 1 - Fraction(2 * below + eq, 2 * S0.WARMUP)
+            dec.append((e['decision'], float(e['w']), float(wrc)))
+        hist.append(e['dmed_bps'])
+
+    def seg(d):
+        return 'lad' if d < B.LAD_END else ('val' if d < B.CUT else 'hold')
+
+    out, j, D = [], 0, dec[0][0]
+    while D <= B.END_D:
+        while j + 1 < len(dec) and dec[j + 1][0] <= D:
+            j += 1
+        dd, wp, wr = dec[j]
+        stale = (D - dd).days > B.STALE_MAX
+        sg = seg(dd) if seg(dd) == seg(D) else 'purge'
+        n_last = calendar.monthrange(D.year, D.month)[1]
+        win = D.day <= 2 or D.day > n_last - (4 if D.month % 3 == 0 else 2)
+        out.append((str(D), {'decision': str(dd), 'seg': sg, 'stale': str(stale),
+                             't_primary': 0.0 if stale else wp, 't_rate_change': 0.0 if stale else wr,
+                             't_calendar': 0.0 if win else 1.0}))
+        D += timedelta(days=1)
+    return out
+
+
+def _fin(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def scan_finite(o, path, errs):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            scan_finite(v, f'{path}.{k}', errs)
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            scan_finite(v, f'{path}[{i}]', errs)
+    elif isinstance(o, float) and not math.isfinite(o):
+        errs.append(f'{path}: nekonečné/NaN')
+
+
+def check_days(days_rows, exp, errs):
+    got = [(r['D'], r) for r in days_rows]
+    if [d for d, _ in got] != [d for d, _ in exp]:
+        errs.append('days.csv: množina/pořadí dní ≠ nezávislý plán')
+        return
+    for (d, r), (_, e) in zip(got, exp):
+        if r['decision'] != e['decision'] or r['seg'] != e['seg'] or r['stale'] != e['stale'] or any(
+                _fin(r[c]) != e[c] for c in ('t_primary', 't_rate_change', 't_calendar')):
+            errs.append(f'days.csv {d}: ≠ nezávislý plán')
+
+
+def load_marks(outdir, errs):
+    marks = {}
+    p = os.path.join(outdir, 'marks.csv')
+    if not os.path.exists(p):
+        errs.append('marks.csv chybí')
+        return marks
+    for r in csv.DictReader(open(p)):
+        D = r['D']
+        if D in marks:
+            errs.append(f'marks {D}: duplicita')
+        price, ts = _fin(r['price']), int(r['ts']) if r['ts'].isdigit() else None
+        forced = r['forced']
+        if price is None or price <= 0 or ts is None or ts % HOUR or forced not in ('True', 'False'):
+            errs.append(f'marks {D}: neplatná hodnota')
+            continue
+        dt = datetime.fromtimestamp(ts / 1000, timezone.utc)
+        if str(dt.date()) != D or dt.hour < B.EXEC_H or (dt.hour != B.EXEC_H) != (forced == 'True'):
+            errs.append(f'marks {D}: čas značky')
+        marks[D] = (r['price'], r['ts'], forced)
+    return marks
+
+
+def check_sources(res, first_d, errs):
+    want = own_months(first_d, B.LAD_END)
+    if res.get('phase2') is not None:
+        want += [m for m in own_months(B.LAD_END, B.END_D + timedelta(days=1)) if m not in want]
+    keys = [r.get('key') for r in res.get('sources', [])]
+    ok = keys == [B.KEY.format(m) for m in want]
+    if not ok:
+        errs.append('sources: seznam měsíců ≠ očekávaný (pořadí, duplicity, chybějící)')
+    for r in res.get('sources', []):
+        sha = r.get('sha256') or ''
+        if not (r.get('status') == 200 and r.get('match') is True and re.fullmatch(r'[0-9a-f]{64}', sha)
+                and sha == r.get('checksum')):
+            ok = False
+            errs.append(f'sources {r.get("key")}: CHECKSUM/stav')
+    return ok
+
+
+def _same12(a, b):
+    if not isinstance(a, dict) or not isinstance(b, dict) or set(a) != set(b):
+        return False
+    for k in a:
+        x, y = a[k], b[k]
+        if isinstance(x, bool) or isinstance(y, bool) or isinstance(x, str) or isinstance(y, str):
+            if x != y:
+                return False
+        elif not (isinstance(x, (int, float)) and isinstance(y, (int, float)) and abs(x - y) <= 1e-12):
+            return False
+    return True
+
+
+def check_ledger_shape(led, days_order, marks, errs):
+    if sorted(led) != sorted(KEYS):
+        errs.append(f'kniha: řetězce {sorted(led)} ≠ 9 očekávaných')
+    for key in KEYS:
+        rows = led.get(key, [])
+        if [r['D'] for r in rows] != days_order:
+            errs.append(f'{key}: množina/pořadí dní ≠ očekávané (chybí/duplicita/navíc)')
+        for r in rows:
+            D = r['D']
+            D1 = str(date.fromisoformat(D) + timedelta(days=1))
+            for c in ('t', 'drift_in', 'p0', 'p1', 'R', 'gross', 'turn', 'cost', 'net'):
+                if _fin(r[c]) is None:
+                    errs.append(f'{key} {D}: {c} není konečné číslo')
+            t = _fin(r['t'])
+            if t is None or not 0 <= t <= 1:
+                errs.append(f'{key} {D}: váha mimo [0,1]')
+            if D not in marks or D1 not in marks or (r['p0'], r['ts0'], r['f0']) != marks[D] \
+                    or (r['p1'], r['ts1'], r['f1']) != marks[D1]:
+                errs.append(f'{key} {D}: značka ≠ marks.csv')
 
 
 def em_path(Rs, wbar, k):
@@ -277,6 +443,17 @@ def recount(outdir):
         ok = res['status'] == 'INCONCLUSIVE' and not led and res['segments_eval'] == {}
         out = {'match': ok, 'note': 'INCONCLUSIVE bez měření (chybí značky/CHECKSUM)', 'errors': [] if ok else ['stav']}
     else:
+        exp = expected_days()
+        check_days(list(csv.DictReader(open(os.path.join(outdir, 'days.csv')))), exp, errs)   # vč. duplicit
+        phase2 = res.get('phase2') is not None
+        order = [d for d, _ in exp if phase2 or date.fromisoformat(d) < B.LAD_END]
+        need = set(order) | {str(date.fromisoformat(d) + timedelta(days=1)) for d in order}
+        marks = load_marks(outdir, errs)
+        if set(marks) != need:
+            errs.append('marks.csv: množina dní ≠ potřebné D a D+1')
+        check_ledger_shape(led, order, marks, errs)
+        src_ok = check_sources(res, date.fromisoformat(exp[0][0]), errs)
+        scan_finite(res, 'results', errs)
         check_ledger(led, days, errs)
         segs = [s for s in ('lad', 'val', 'hold') if s in res['segments_eval']]
         ev, ser = {}, {}
@@ -287,14 +464,55 @@ def recount(outdir):
         diff(g0, res['phase2']['G0'] if res['phase2'] else res['G0'], 'G0', errs)
         diff(g0r, res['phase2']['G0R'] if res['phase2'] else res['G0R'], 'G0R', errs)
         diff(later, res['later'], 'later', errs)
-        g1 = {'checksum_all': True, 'marks_complete': True, **g1_of(ev)}
+        g1 = {'checksum_all': src_ok, 'marks_complete': set(marks) == need, **g1_of(ev)}
         if res['phase2']:
-            g1['phase_consistent'] = res['G1'].get('phase_consistent')
+            g1['phase_consistent'] = _same12(res['G0'], res['phase2']['G0']) and _same12(res['G0R'], res['phase2']['G0R'])
             diff(res['G0'], res['phase2']['G0'], 'phase1_vs_phase2.G0', errs)
             diff(res['G0R'], res['phase2']['G0R'], 'phase1_vs_phase2.G0R', errs)
         diff(g1, res['G1'], 'G1', errs)
         diff(status_of(g1, g0, g0r, later), res['status'], 'status', errs)
-        out = {'match': not errs, 'errors': errs[:50], 'n_errors': len(errs), 'ledger_rows': sum(map(len, led.values()))}
+        out = {'match': not errs, 'errors': errs[:50], 'n_errors': len(errs), 'ledger_rows': sum(map(len, led.values())),
+               'marks': len(marks), 'sources': len(res.get('sources', []))}
     json.dump(out, open(os.path.join(outdir, 'recount.json'), 'w'), indent=1)
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+    return 0 if out['match'] else 1
+
+
+# ---------------------------------------------------------------- nezávislý source recount po běhu (síť, jen CI)
+def verify_sources(outdir, getter=None):
+    """Znovu stáhne každý zip z manifestu results.json, ověří SHA-256 = manifest = .CHECKSUM, vlastním parserem
+    přečte 1h open a nezávisle odvodí značku každého dne marks.csv (06:00, jinak první další hodina téhož dne).
+    MATCH ⇔ vše shodné. Výstup source_recount.json."""
+    res = json.load(open(os.path.join(outdir, 'results.json')))
+    errs, opens = [], {}
+    get = getter or (lambda u: (200, urllib.request.urlopen(u, timeout=120).read()))
+    for r in res.get('sources', []):
+        st, z = get(B.VISION + r['key'])
+        st2, ck = get(B.VISION + r['key'] + '.CHECKSUM')
+        sha = hashlib.sha256(z).hexdigest()
+        if st != 200 or sha != r.get('sha256') or st2 != 200 or ck.decode().split()[0] != sha:
+            errs.append(f'{r["key"]}: SHA/stav')
+            continue
+        with zipfile.ZipFile(io.BytesIO(z)) as zf:
+            for line in io.TextIOWrapper(zf.open(zf.namelist()[0])):
+                c = line.strip().split(',')
+                if len(c) > 4 and c[0].isdigit():
+                    t = int(c[0])
+                    t = t // 1000 if t >= 10 ** 15 else t
+                    if t % HOUR == 0 and float(c[1]) > 0:
+                        opens.setdefault(t, set()).add(float(c[1]))
+    if any(len(v) > 1 for v in opens.values()):
+        errs.append('konfliktní 1h open')
+    n = 0
+    p = os.path.join(outdir, 'marks.csv')
+    for r in (csv.DictReader(open(p)) if os.path.exists(p) else []):
+        n += 1
+        base = int(datetime.fromisoformat(r['D']).replace(tzinfo=timezone.utc).timestamp()) * 1000
+        hit = next(((h, opens[base + h * HOUR]) for h in range(B.EXEC_H, 24) if base + h * HOUR in opens), None)
+        if hit is None or float(r['price']) not in hit[1] or int(r['ts']) != base + hit[0] * HOUR \
+                or (r['forced'] == 'True') != (hit[0] != B.EXEC_H):
+            errs.append(f'marks {r["D"]}: ≠ zdroj')
+    out = {'match': not errs, 'marks_checked': n, 'zips': len(res.get('sources', [])), 'errors': errs[:50]}
+    json.dump(out, open(os.path.join(outdir, 'source_recount.json'), 'w'), indent=1)
     print(json.dumps(out, indent=1, ensure_ascii=False))
     return 0 if out['match'] else 1

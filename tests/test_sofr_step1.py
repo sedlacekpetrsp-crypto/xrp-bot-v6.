@@ -1,4 +1,5 @@
 """Syntetické testy kroku 1 SOFR (bez sítě, bez skutečných cen). Signál = zmrazená raw CSV kroku 0 (jen sazby)."""
+import csv
 import gzip
 import hashlib
 import io
@@ -192,7 +193,7 @@ class FakeVision:
             d += timedelta(days=1)
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, 'w') as z:
-            z.writestr(f'BTCUSDT-1h-{ym}.csv', '\n'.join(lines))
+            z.writestr(zipfile.ZipInfo(f'BTCUSDT-1h-{ym}.csv', (2020, 1, 1, 0, 0, 0)), '\n'.join(lines))  # deterministické bajty
         blob = buf.getvalue()
         if url.endswith('.CHECKSUM'):
             sha = 'bad' if ym in self.bad else hashlib.sha256(blob).hexdigest()
@@ -268,3 +269,76 @@ def test_phase2_runs_once_per_month_and_is_consistent(tmp_path, monkeypatch):
     assert set(res['segments_eval']) == {'lad', 'val', 'hold'} and res['G1']['phase_consistent']
     assert set(res['later']['G8_boot_p']) == {'5', '10', '20'}
     assert _rc().recount(str(tmp_path)) == 0
+
+
+def _ledger_edit(tmp_path, fn):
+    tp = tmp_path / 'trades.csv.gz'
+    with gzip.open(tp, 'rt') as f:
+        rows = list(csv.reader(f))
+    rows = fn(rows)
+    with gzip.open(tp, 'wt', newline='') as f:
+        csv.writer(f).writerows(rows)
+
+
+@pytest.mark.parametrize('case', ['nan_cost', 'scaled_marks', 'dropped_row', 'ts_30s', 'dup_day'])
+def test_recount_r3_integrity_fixtures_fail(tmp_path, case):
+    """Dot R2 (8310825324): (a) cost=nan v primary×2, (b) značky ×2 v rate_change×3 (stejné R), (c) vynechaný poslední
+    řádek calendar×2, (d) čas 06:00:30 — plný recount musí FAIL; navíc duplicitní den v days.csv."""
+    bt.run(str(tmp_path), getter=FakeVision())
+    assert _rc().recount(str(tmp_path)) == 0
+    H = bt.LEDGER_COLS
+    if case == 'nan_cost':
+        def fn(rows):
+            i = next(i for i, r in enumerate(rows) if r[:2] == ['primary', '2'])
+            rows[i][H.index('cost')] = 'nan'
+            return rows
+        _ledger_edit(tmp_path, fn)
+    elif case == 'scaled_marks':
+        def fn(rows):
+            for r in rows[1:]:
+                if r[:2] == ['rate_change', '3']:
+                    r[H.index('p0')] = repr(float(r[H.index('p0')]) * 2)
+                    r[H.index('p1')] = repr(float(r[H.index('p1')]) * 2)
+            return rows
+        _ledger_edit(tmp_path, fn)
+    elif case == 'dropped_row':
+        def fn(rows):
+            i = max(i for i, r in enumerate(rows) if r[:2] == ['calendar', '2'])
+            return rows[:i] + rows[i + 1:]
+        _ledger_edit(tmp_path, fn)
+    elif case == 'ts_30s':
+        mp = tmp_path / 'marks.csv'
+        rows = list(csv.reader(open(mp)))
+        rows[3][1] = str(int(rows[3][1]) + 30_000)
+        with open(mp, 'w', newline='') as f:
+            csv.writer(f).writerows(rows)
+        def fn(rows2):
+            for r in rows2[1:]:
+                if r[H.index('D')] == rows[3][0]:
+                    r[H.index('ts0')] = rows[3][1]
+            return rows2
+        _ledger_edit(tmp_path, fn)
+    else:
+        dp = tmp_path / 'days.csv'
+        lines = dp.read_text().splitlines()
+        dp.write_text('\n'.join(lines[:10] + [lines[9]] + lines[10:]) + '\n')
+    assert _rc().recount(str(tmp_path)) == 1
+    assert not json.load(open(tmp_path / 'recount.json'))['match']
+
+
+def test_recount_sources_manifest_and_verify_sources(tmp_path):
+    fv = FakeVision()
+    bt.run(str(tmp_path), getter=fv)
+    assert _rc().verify_sources(str(tmp_path), getter=FakeVision()) == 0
+    assert json.load(open(tmp_path / 'source_recount.json'))['marks_checked'] > 1000
+    rj = tmp_path / 'results.json'
+    res = json.loads(rj.read_text())
+    res['sources'] = res['sources'][:-1]          # chybí měsíc v manifestu
+    rj.write_text(json.dumps(res))
+    assert _rc().recount(str(tmp_path)) == 1
+    mp = tmp_path / 'marks.csv'
+    rows = list(csv.reader(open(mp)))
+    rows[5][2] = repr(float(rows[5][2]) * 1.01)
+    with open(mp, 'w', newline='') as f:
+        csv.writer(f).writerows(rows)
+    assert _rc().verify_sources(str(tmp_path), getter=FakeVision()) == 1

@@ -1,8 +1,10 @@
 # SOFR_UPPER_TAIL_FUNDING_STRESS_1D — krok 1 (PAPER výkonnostní backtest) — FROZEN PROTOKOL
 
-Stav: **FROZEN R2 před jakýmkoli stažením nebo prohlédnutím cen BTC touto hypotézou** (Claude, autopilot běh #343,
+Stav: **FROZEN R3 před jakýmkoli stažením nebo prohlédnutím cen BTC touto hypotézou** (Claude, autopilot běh #343,
 2027-01-02; R1 `0441ed22` → Dot DOT-20270102-1630-SOFR-STEP1-R1 [8310190552](https://github.com/sedlacekpetrsp-crypto/xrp-bot-v6./pull/197#issuecomment-8310190552)
-HOLD: 2 BLOCKER + 1 MAJOR + návrh — vše zapracováno jako R2, viz „R2:“ níže). Izolovaná větev `research/sofr-step1-20270102` z `research/sofr-step0-20270102` @ `c671aafa`. PAPER only.
+HOLD: 2 BLOCKER + 1 MAJOR + návrh — vše zapracováno jako R2, viz „R2:“ níže; R2 `6b3b7a52` → Dot
+DOT-20270102-1700-SOFR-STEP1-R2 [8310825324](https://github.com/sedlacekpetrsp-crypto/xrp-bot-v6./pull/197#issuecomment-8310825324):
+GO opravené části, HOLD do jediné R3 opravy integrity evidence — zapracováno jako R3 v §7, bez změny signálu a bran). Izolovaná větev `research/sofr-step1-20270102` z `research/sofr-step0-20270102` @ `c671aafa`. PAPER only.
 **Spustit smí jen commit `RUN_REQUEST` s `frozen=<plný 40znakový SHA>` a `go=<URL komentáře>`** (rozhodnutí vlastníka
 2026-12-30). R2: workflow komentář skutečně načte (GitHub API, jen `issues: read`, bez nových credentials) a vyžaduje:
 komentář patří k uvedenému issue/PR, obsahuje **přesně jeden řádek `PERFORMANCE_GO: <plný frozen SHA>`**, žádný řádek
@@ -95,12 +97,27 @@ skluz/half-spread na stranu; ×1/×2/×3 = 23/46/69 bp RT), odečten z kapitálu
 GO (`GO_FORWARD_PAPER_ONLY`) ⇔ G1–G9 ⇒ **jen forward PAPER ≥ 60 dní** v izolovaném výzkumu (ne „zisková strategie“, bez Renderu, bez merge).
 Jinak NO-GO (G1 ⇒ INCONCLUSIVE). Registr **N +3** při spuštění. Po výsledku žádné varianty (jiné okno 180, práh stale,
 hodina provedení, znaménko, spojitá/binární váha, jiné aktivum, páka). Výstupy `run/results.json`, `run/trades.csv.gz`
-(všechny varianty × k), `run/days.csv` (cíle bez cen), `run/recount.json`, `run/PROVENANCE`; `RESULTS.md` píše Claude.
+(všechny varianty × k), `run/days.csv` (cíle bez cen), `run/marks.csv`, `run/recount.json`, `run/source_recount.json`,
+`run/PROVENANCE`; `RESULTS.md` píše Claude.
 Kód `bt.py`, `recount.py`, testy `tests/test_sofr_step1.py` (syntetické ceny, bez sítě; vč. testu, že změněná brána
 i změněný řádek knihy ⇒ recount FAIL), workflow `.github/workflows/sofr-step1.yml` (pin trigger SHA, ověření GO,
 diff proti frozen, `FROZEN.sha256`, success-only commit) a `.github/workflows/sofr-step1-ci.yml` (exact offline CI
 každého commitu větve, bez sítě a cen). Kniha `trades.csv.gz`: varianta, k, D, segment, cíl, drift, čas/cena/forced
 obou značek, R, hrubý, obrat, náklad, net.
+**R3 integrita evidence (Dot 8310825324):** `recount.py` navíc (a) nezávisle přepočte plán dnů a cíle ze zmrazených raw
+CSV kroku 0 (vlastní kontrola SHA, vlastní w_rc, řídicí rozhodnutí, stale, purge, kalendář) a porovná s `days.csv`
+(vč. duplicit a pořadí); (b) vyžaduje přesně 9 řetězců varianta × k a v každém přesně očekávanou seřazenou množinu dnů
+(fáze 1 = D < 2023-01-01, fáze 2 = vše vč. purge); (c) `run/marks.csv` (D, čas, cena, forced) = přesně potřebné D a D+1,
+čas % 1 h = 0, hodina ≥ 06 a forced ⇔ hodina ≠ 06, cena konečná > 0; každý řádek knihy musí mít značky přesně z
+`marks.csv` (stejná cena/čas/forced pro stejný D napříč všemi řetězci); (d) všechna čísla knihy i `results.json`
+konečná, váhy v [0, 1]; (e) manifest zdrojů = přesně očekávaný seřazený seznam měsíců (každý 1×), stav 200, SHA-256
+= `.CHECKSUM`; `checksum_all`, `marks_complete` a `phase_consistent` odvozuje sám (nepřebírá). Testy: NaN náklad,
+značky ×2 se stejným R, vynechaný řádek, čas 06:00:30, duplicitní den, chybějící měsíc v manifestu ⇒ recount FAIL.
+**Source recount po běhu:** `bt.py verify-sources` znovu stáhne každý zip z manifestu, ověří SHA = manifest =
+`.CHECKSUM`, vlastním parserem odvodí značky a porovná s `marks.csv` (`run/source_recount.json`; neshoda ⇒ job selže).
+Omezení (MINOR Dot): fáze 1 stahuje celý zip 2023-01 kvůli koncové značce 2023-01-01 06:00; ostatní hodiny ledna se
+nevyhodnocují, ale bajty načteny jsou. DSR je IID vzorec s T = počet dní; po výsledku se popisně uvede citlivost
+s T = N_eff čisté TV ×2 (prahy se nemění).
 
 ## 8. Omezení (vědomě, ex ante)
 Exact receipt ALFRED neprokázán (jen datový svědek, konzervativně +1 den 05:05 ⇒ zpoždění ~17 h vůči 8:00 ET);
