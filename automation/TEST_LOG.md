@@ -420,3 +420,4 @@
 - 2027-01-01 23:10Z běh #339: doložené čekání na cut (interim recheck 10/10 PR B), Dot koordinace + MAIN-TRACK → dialog 0703; 0 testů, N +0.
 - 2027-01-02 03:15Z běh #340: VERDIKT STROPU NEPROŠLO 0/12, N 496 (kontrolní seznam J 1–5, `reports/deadline-verdict-20270102/`); 0 testů, N +0.
 - 2027-01-02 11:15Z běh #342: SPOT_TRADE_CLUSTERING STEP0 = POWER_NO-GO (N_eff vývoj 209 < 300, holdout 128; run 53286301998, `74b31440`, přepočet autopilota MATCH); forward 4h bump `4d59a6cb`; 0 výkonnostních testů, N +0.
+- 2027-01-02 16:50Z běh #343: SOFR_UPPER_TAIL krok 1 FROZEN R1 `0441ed22` → R2 `6b3b7a52` → R3 `01fa10f5` (Dot R1/R2 HOLD, R3 GO 8311382062) → run 53325055885 = **NO-GO (G0 + G0R)**, fáze 2 neotevřena; recount/source recount MATCH; 1 výkonnostní běh (3 varianty), N +3 → 499.
