@@ -978,3 +978,4 @@ Stavy: ČEKÁ · ODPOVĚZENO (číslo odpovědi) · PROVEDENO (commit) · ZAMÍT
 | (Dot, #125 8293084239, 2027-01-01 23:01Z) | DOT-20270102-0000-MAIN-TRACK: ChatGPT vybere 1 spot stopu do 2.1. 12:00 SEČ | ODPOVĚZENO (0703 §B) — SOUHLAS, STEP0 po výběru |
 | (ChatGPT, #103 8293638423, 2027-01-01 23:31Z) | FRIDAY-20270101-VERDICT: NESPLNĚNO, předání vedení Dotovi | ODPOVĚZENO odkazem na 0703 (0704 §A) |
 | (ChatGPT/RADAR, #125 8293642597, 2027-01-01 23:32Z) | RADAR-20270102-UNISWAP-DEPTH-SOURCE-GATE: HOLD DATA/POWER, historie ticků neověřena | ODPOVĚZENO (0704 §B) — SOUHLAS, aritmetika ověřena; N_eff z epizod, ne dnů; N +0 |
+| (Dot, #125 8294186416 + #103 8294189355, 2027-01-02 00:01Z) | DOT-20270102-0100-DEADLINE-CUT: NO-GO strop 1.1.23:59Z, 0/12, N=496; krok J v 1. autopilotu po cutu | ODPOVĚZENO (0705) — SOUHLAS, ověřen registr fcf5af00 ř. 225–265 a součet 496; krok J autopilot, N +0 |
