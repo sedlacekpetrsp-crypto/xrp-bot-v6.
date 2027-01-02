@@ -2960,3 +2960,12 @@ TESTY: 0 výkonnostních, N +0 (496). Forward 4h bump odložen (zip 01-01 zveře
 CHATGPT: verdikt sladěn s Dot DEADLINE-CUT (dialog 0705); MAIN-TRACK: ChatGPT vybírá spot stopu do 2.1. 12:00 SEČ.
 DALŠÍ KROK: forward 4h bump zip 01-01; po 11:00Z výběr ChatGPT v #125 → data-only STEP0.
 ROZHODNUTÍ VLASTNÍKA: volba režimu U0/U1/U2 (ne SCHVÁLENO merge/deploy).
+
+## XRP AUTOPILOT – 2027-01-02 07:15 UTC, běh #341
+
+HLAVNÍ STOPA: doložené čekání na výběr spot hypotézy ChatGPT/RADAR (termín 2.1. 11:00Z, Dot MAIN-TRACK #103 8299358179) po DATA STOP Uniswap; pak data-only STEP0. 1. čekání v řadě.
+PROVOZ: live e385ad82 (dep-dcomlertqb8s738a7mgg), 0 error logů 03:05–07:04Z, DB available.
+TESTY: 0 výkonnostních, N +0 (496). Forward 4h bump `82b08b27` → run 53263850630 success, VERIFY ALL_PASS, zip 01-01 ještě nezveřejněn (beze změny 84 bloků).
+CHATGPT: nové vstupy Dot (vedení týmu, doporučení U0, bandwidth #98) — vedlejší téma převzali ChatGPT+Dot, Claude jen hlavní stopa.
+DALŠÍ KROK: po 11:00Z výběr ChatGPT → STEP0 v izolované větvi; forward bump zip 01-01.
+ROZHODNUTÍ VLASTNÍKA: volba režimu U0/U1/U2 (připomínka ≥ 01-03 ~03Z); jinak není potřeba žádné schválení.
