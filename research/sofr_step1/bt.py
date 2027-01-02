@@ -20,6 +20,7 @@ import os
 import random
 import sys
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from datetime import date, timedelta
@@ -42,7 +43,7 @@ NW_LAG, SR_VAR_ANN, N_TRIALS = 5, 0.5, 499
 VARIANTS = ('primary', 'rate_change', 'calendar')
 POWER_DAYS = {'lad': 700, 'val': 500, 'hold': 400}
 POWER_NEFF = {'lad': 150, 'val': 150, 'hold': 75}
-LIMITS = {'forced': 0.01, 'noprice': 0.005, 'stale': 0.03}
+LIMITS = {'forced': 0.01, 'stale': 0.03}
 G0R_T = 1.65
 BOOT_L, BOOT_B, SEED = (5, 10, 20), 2000, 20270102
 G5_YEARS = (2021, 2022, 2023, 2024)
@@ -134,8 +135,10 @@ def ts_ms(raw):
     return v // 1000 if v > 10 ** 14 else v   # Binance spot od 2025 v µs
 
 
+
 def parse_1h(text):
-    """Binance spot 1h CSV → {open_time_ms: open}; jen konečné kladné ceny, zarovnané na hodinu."""
+    """Binance spot 1h CSV → {open_time_ms: open}; jen konečné kladné ceny, zarovnané na hodinu. Duplicitní čas
+    s jinou cenou ⇒ výjimka (fail-closed)."""
     out = {}
     for line in text.splitlines():
         f = line.split(',')
@@ -144,20 +147,21 @@ def parse_1h(text):
         t = ts_ms(f[0])
         o = float(f[1])
         if t % HOUR_MS == 0 and math.isfinite(o) and o > 0:
+            if t in out and out[t] != o:
+                raise ValueError(f'duplicitní 1h svíčka {t}')
             out[t] = o
     return out
 
 
-def exec_price(bars, d):
-    """Open svíčky D 06:00 UTC; chybí ⇒ první open v (06:00, 24:00) D (`forced`); nic ⇒ None. Nikdy cena před 06:00."""
+def exec_mark(bars, d):
+    """Vykonatelná značka dne D: open svíčky D 06:00 UTC; chybí ⇒ první open v (06:00, 24:00) D (`forced`, skutečný
+    čas se zapíše); nic ⇒ None. Nikdy cena před 06:00. Vrací (cena, ts_ms, forced) | None."""
     base = (d - date(1970, 1, 1)).days * DAY_MS
-    t0 = base + EXEC_H * HOUR_MS
-    if t0 in bars:
-        return bars[t0], False
-    for h in range(EXEC_H + 1, 24):
-        if base + h * HOUR_MS in bars:
-            return bars[base + h * HOUR_MS], True
-    return None, False
+    for h in range(EXEC_H, 24):
+        t = base + h * HOUR_MS
+        if t in bars:
+            return bars[t], t, h != EXEC_H
+    return None
 
 
 def months_for(d0, d1):
@@ -169,6 +173,7 @@ def months_for(d0, d1):
 
 
 def http_get(url, tries=4):   # pragma: no cover - síť jen v CI
+    err = None
     for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'xrp-bot-v6-paper'}),
@@ -200,38 +205,53 @@ def fetch_month(ym, getter=http_get):
         return zf.read(zf.namelist()[0]).decode(), rec
 
 
-def load_prices(months, getter=http_get):
-    bars, recs = {}, []
+def load_prices(months, getter=http_get, bars=None):
+    """Každý měsíc se stáhne právě jednou; fáze 2 dostane jen měsíce, které fáze 1 nemá (R1 MAJOR 3)."""
+    bars = {} if bars is None else bars
+    recs = []
     for ym in months:
         text, rec = fetch_month(ym, getter)
         recs.append(rec)
         if text is not None:
-            bars.update(parse_1h(text))
+            for t, o in parse_1h(text).items():
+                if t in bars and bars[t] != o:
+                    raise ValueError(f'konflikt značky {t}')
+                bars[t] = o
     return bars, recs
+
+
+def build_px(bars, days):
+    """Značky pro všechna D a D+1 fáze. Vrací (px {D: (cena, ts, forced)}, chybějící data). Jakákoli chybějící
+    značka ⇒ fáze INCONCLUSIVE bez měření (R1 BLOCKER 2: žádný budoucí skip ani nulový P/L)."""
+    need = sorted({d['D'] for d in days} | {d['D'] + timedelta(days=1) for d in days})
+    px, missing = {}, []
+    for D in need:
+        m = exec_mark(bars, D)
+        if m is None:
+            missing.append(str(D))
+        else:
+            px[D] = m
+    return px, missing
 
 
 # ---------------------------------------------------------------- simulace (driftované váhy, netting)
 def simulate(days, px, key, k=1, const=None, drift0=0.0):
-    """Denní P/L. Na začátku dne D rebalance z driftované váhy na cíl (obrat |t − drift|), náklad = obrat × SIDE_COST × k
-    z kapitálu, pak výnos t·R (R = p(D+1)/p(D) − 1, p = exec_price). Den bez ceny D nebo D+1 ⇒ `noprice`: bez
-    rebalance a bez P/L (váha zůstává). Start z hotovosti (strategie) / z w̄ (exposure-matched); bez závěrečného
-    uzavření (jednorázové, shodné pro fáze 1 a 2). Hotovost nese 0 %."""
+    """Denní P/L. Na začátku dne D v čase značky D rebalance z driftované váhy na cíl (obrat |t − drift|), náklad
+    = obrat × SIDE_COST × k z kapitálu, pak výnos t·R (R = p(D+1)/p(D) − 1; forced značka ⇒ interval nestejné délky,
+    čas v knize). Chybějící značka ⇒ KeyError (k tomu nesmí dojít: build_px ⇒ INCONCLUSIVE předem). Start z hotovosti
+    (strategie) / z w̄ (exposure-matched); bez závěrečného uzavření. Hotovost nese 0 %."""
     rows, drift = [], drift0
     for d in days:
         t = const if const is not None else d['t'][key]
-        p0, p1 = px.get(d['D']), px.get(d['D'] + timedelta(days=1))
-        if p0 is None or p1 is None:
-            rows.append({'D': d['D'], 'seg': d['seg'], 't': t, 'drift_in': drift, 'R': 0.0, 'gross': 0.0,
-                         'turn': 0.0, 'cost': 0.0, 'net': 0.0, 'noprice': True})
-            continue
+        (p0, ts0, f0), (p1, ts1, f1) = px[d['D']], px[d['D'] + timedelta(days=1)]
         R = p1 / p0 - 1
         turn = abs(t - drift)
         g = t * R
         drift_out = t * (1 + R) / (1 + g) if 1 + g > 0 else 0.0
         cost = turn * SIDE_COST * k
         net = (1 - cost) * (1 + g) - 1
-        rows.append({'D': d['D'], 'seg': d['seg'], 't': t, 'drift_in': drift, 'R': R, 'gross': g, 'turn': turn,
-                     'cost': cost, 'net': net, 'noprice': False})
+        rows.append({'D': d['D'], 'seg': d['seg'], 't': t, 'drift_in': drift, 'ts0': ts0, 'p0': p0, 'f0': f0,
+                     'ts1': ts1, 'p1': p1, 'f1': f1, 'R': R, 'gross': g, 'turn': turn, 'cost': cost, 'net': net})
         drift = drift_out
     return rows
 
@@ -290,16 +310,26 @@ def sharpe(r):
     return m / sd * math.sqrt(365) if sd > 0 else 0.0
 
 
-def ols_alpha(y, x):
+def ols_alpha(y, x, lag=NW_LAG):
+    """OLS y = α + βx; t(α) z HAC (Bartlett, lag 5, bez small-sample korekce) přes vliv interceptu
+    a_i = 1/n − x̄(x_i − x̄)/Sxx, tj. včetně nejistoty odhadnutého sklonu (R1 BLOCKER 1). Degenerace
+    (n < 3, Sxx = 0, V ≤ 0, nekonečno) ⇒ (α|0, 0) fail-closed."""
     n = len(y)
-    if n < 3:
+    if n < 3 or n != len(x):
         return 0.0, 0.0
     mx, my = sum(x) / n, sum(y) / n
     sxx = sum((a - mx) ** 2 for a in x)
-    b = sum((a - mx) * (c - my) for a, c in zip(x, y)) / sxx if sxx > 0 else 0.0
+    if not sxx > 0 or not math.isfinite(sxx):
+        return 0.0, 0.0
+    b = sum((a - mx) * (c - my) for a, c in zip(x, y)) / sxx
     a = my - b * mx
-    res = [c - b * v for c, v in zip(y, x)]
-    return a, newey_west_t(res)
+    u = [(1 / n - mx * (xi - mx) / sxx) * (yi - a - b * xi) for xi, yi in zip(x, y)]
+    v = sum(w * w for w in u)
+    for k in range(1, lag + 1):
+        v += 2 * (1 - k / (lag + 1)) * sum(u[i] * u[i - k] for i in range(k, n))
+    if not v > 0 or not math.isfinite(v):
+        return a, 0.0
+    return a, a / math.sqrt(v)
 
 
 def block_boot_p(x, L, B=BOOT_B, seed=SEED):
@@ -328,57 +358,54 @@ def mean(x):
     return sum(x) / len(x) if x else 0.0
 
 
-def seg_eval(sim, days, seg):
-    """Statistiky segmentu pro všechny varianty a k; TV = strategie − exposure-matched konstantní mix (w̄ segmentu,
-    denně rebalancovaný, stejné náklady), obojí jen na P/L dnech segmentu."""
+def seg_eval(sim, days, seg, px):
+    """Statistiky segmentu pro všechny varianty a k. TV = varianta − exposure-matched konstantní mix (w̄ segmentu
+    ex post, denně rebalancovaný, stejné náklady, start z w̄) — popisný srovnávací benchmark, ne ex-ante realizovatelná
+    strategie. Absolutní čistý výsledek (net_cum_log) se hodnotí zvlášť (G9)."""
     sd = [d for d in days if d['seg'] == seg]
-    out = {'days': len(sd), 'stale': sum(d['stale'] for d in sd)}
+    out = {'days': len(sd), 'stale': sum(d['stale'] for d in sd),
+           'forced_marks': sum(1 for d in sd if px[d['D']][2])}
     for v in VARIANTS:
         rows = {k: seg_rows(sim[v][k], seg) for k in COST_K}
         wbar = mean([r['t'] for r in rows[1]])
-        em = {k: simulate(sd, sim['_px'], v, k, const=wbar, drift0=wbar) for k in COST_K}
-        ok = [i for i, r in enumerate(rows[1]) if not r['noprice']]
-        tvg = [rows[1][i]['gross'] - em[1][i]['gross'] for i in ok]
-        vo = {'wbar': wbar, 'mean_t': wbar, 'n_priced': len(ok), 'noprice': len(rows[1]) - len(ok),
-              'tv_gross_mean': mean(tvg), 'tv_gross_nw_t': newey_west_t(tvg), 'outcome_neff': S0.neff(tvg),
-              'cost1_mean': mean([rows[1][i]['cost'] for i in ok]),
-              'cost1_em_mean': mean([em[1][i]['cost'] for i in ok]),
-              'bh_gross_sharpe': sharpe([rows[1][i]['R'] for i in ok]),
-              'bh_max_dd': max_dd([rows[1][i]['R'] for i in ok])}
+        em = {k: simulate(sd, px, v, k, const=wbar, drift0=wbar) for k in COST_K}
+        tvg = [a['gross'] - b['gross'] for a, b in zip(rows[1], em[1])]
+        vo = {'wbar': wbar, 'tv_gross_mean': mean(tvg), 'tv_gross_nw_t': newey_west_t(tvg),
+              'outcome_neff': S0.neff(tvg), 'cost1_mean': mean([r['cost'] for r in rows[1]]),
+              'cost1_em_mean': mean([r['cost'] for r in em[1]]),
+              'bh_sharpe': sharpe([r['R'] for r in rows[1]]), 'bh_max_dd': max_dd([r['R'] for r in rows[1]]),
+              'bh_cum_log': sum(math.log1p(r['R']) for r in rows[1])}
         for k in COST_K:
-            s = [rows[k][i]['net'] for i in ok]
-            e = [em[k][i]['net'] for i in ok]
-            tv = [a - b for a, b in zip(s, e)]
-            vo[f'x{k}'] = {'net_mean': mean(s), 'em_net_mean': mean(e), 'tv_net_mean': mean(tv),
+            s = [r['net'] for r in rows[k]]
+            e = [r['net'] for r in em[k]]
+            vo[f'x{k}'] = {'net_mean': mean(s), 'em_net_mean': mean(e), 'tv_net_mean': mean([a - b for a, b in zip(s, e)]),
                            'tv_cum_log': sum(math.log1p(a) for a in s) - sum(math.log1p(b) for b in e),
-                           'sharpe': sharpe(s), 'em_sharpe': sharpe(e), 'max_dd': max_dd(s), 'em_max_dd': max_dd(e),
-                           'cum_log': sum(math.log1p(a) for a in s)}
-        vo['_tv_net'] = {k: [rows[k][i]['net'] - em[k][i]['net'] for i in ok] for k in COST_K}
+                           'net_cum_log': sum(math.log1p(a) for a in s), 'sharpe': sharpe(s), 'em_sharpe': sharpe(e),
+                           'max_dd': max_dd(s), 'em_max_dd': max_dd(e)}
+        vo['_tv_net'] = {k: [a['net'] - b['net'] for a, b in zip(rows[k], em[k])] for k in COST_K}
         vo['_tv_gross'] = tvg
-        vo['_D'] = [rows[1][i]['D'] for i in ok]
+        vo['_D'] = [r['D'] for r in rows[1]]
         out[v] = vo
     return out
 
 
 # ---------------------------------------------------------------- brány (PROTOCOL §6)
-def g1_segment(ev, seg, px_stats):
-    p = ev['primary']
+def g1_segment(ev, seg):
     n = ev['days']
-    checks = {
+    return {
         f'{seg}_days': n >= POWER_DAYS[seg],
-        f'{seg}_outcome_neff': p['outcome_neff'] >= POWER_NEFF[seg],
-        f'{seg}_noprice': n > 0 and p['noprice'] / n <= LIMITS['noprice'],
-        f'{seg}_forced': n > 0 and px_stats.get(seg, 0) / n <= LIMITS['forced'],
+        f'{seg}_outcome_neff': ev['primary']['outcome_neff'] >= POWER_NEFF[seg],
+        f'{seg}_forced': n > 0 and ev['forced_marks'] / n <= LIMITS['forced'],
         f'{seg}_stale': n > 0 and ev['stale'] / n <= LIMITS['stale'],
     }
-    return checks
 
 
 def gate_g0(lad):
     p = lad['primary']
     dc = p['cost1_mean'] - p['cost1_em_mean']
     return {'G0_edge_ge_3cost': p['tv_gross_mean'] >= 3 * max(dc, 0.0), 'G0_edge_pos': p['tv_gross_mean'] > 0,
-            'G0_nw_t_ge_2': p['tv_gross_nw_t'] >= 2, 'delta_cost1_mean': dc}
+            'G0_nw_t_ge_2': p['tv_gross_nw_t'] >= 2, 'delta_cost1_mean': dc,
+            'tv_gross_mean': p['tv_gross_mean'], 'tv_gross_nw_t': p['tv_gross_nw_t']}
 
 
 def gate_g0r(lad):
@@ -405,6 +432,8 @@ def later_gates(ev):
         'G6_dd_val': pv['x2']['max_dd'] <= pv['x2']['em_max_dd'],
         'G6_dd_hold': ph['x2']['max_dd'] <= ph['x2']['em_max_dd'],
         'G7_val_tv_cum_log_x3_pos': pv['x3']['tv_cum_log'] > 0,
+        'G9_val_net_cum_log_x2_pos': pv['x2']['net_cum_log'] > 0,
+        'G9_hold_net_cum_log_x2_pos': ph['x2']['net_cum_log'] > 0,
     }
     g['G4_dsr_ok'] = g['G4_dsr_val_x2'] >= 0.95
     yrs = {}
@@ -423,10 +452,11 @@ def later_gates(ev):
 LATER_KEYS = ('G2_val_tv_cum_log_x2_pos', 'G2_val_sharpe_gt_em_x2', 'G3_hold_tv_cum_log_x2_pos',
               'G3_hold_gross_sign_as_lad', 'G4_dsr_ok', 'G5_ok', 'G6_dd_val', 'G6_dd_hold',
               'G7_val_tv_cum_log_x3_pos', 'G8_ok')
+G9_KEYS = ('G9_val_net_cum_log_x2_pos', 'G9_hold_net_cum_log_x2_pos')
 
 
 def verdict(g1, g0, g0r, later):
-    if not all(v for k, v in g1.items()):
+    if not all(v for v in g1.values()):
         return 'INCONCLUSIVE'
     if not (g0['G0_edge_ge_3cost'] and g0['G0_edge_pos'] and g0['G0_nw_t_ge_2']):
         return 'NO-GO'
@@ -434,28 +464,14 @@ def verdict(g1, g0, g0r, later):
         return 'NO-GO'
     if later is None:
         return 'PHASE2_PENDING'
-    return 'GO_FORWARD_PAPER_ONLY' if all(later[k] for k in LATER_KEYS) else 'NO-GO'
+    if not all(later[k] for k in LATER_KEYS):
+        return 'NO-GO'
+    return 'GO_FORWARD_PAPER_ONLY' if all(later[k] for k in G9_KEYS) else 'OVERLAY_ONLY_NOT_PROFIT'
 
 
 # ---------------------------------------------------------------- běh
-def build_px(bars, days):
-    px, forced = {}, {}
-    need = sorted({d['D'] for d in days} | {d['D'] + timedelta(days=1) for d in days})
-    seg_of = {d['D']: d['seg'] for d in days}
-    for D in need:
-        p, f = exec_price(bars, D)
-        if p is not None:
-            px[D] = p
-            if f:
-                s = seg_of.get(D, seg_of.get(D - timedelta(days=1), 'purge'))
-                forced[s] = forced.get(s, 0) + 1
-    return px, forced
-
-
 def run_all(days, px):
-    sim = {v: {k: simulate(days, px, v, k) for k in COST_K} for v in VARIANTS}
-    sim['_px'] = px
-    return sim
+    return {v: {k: simulate(days, px, v, k) for k in COST_K} for v in VARIANTS}
 
 
 def strip(o):
@@ -464,15 +480,26 @@ def strip(o):
     return o
 
 
+LEDGER_COLS = ['variant', 'k', 'D', 'seg', 't', 'drift_in', 'ts0', 'p0', 'f0', 'ts1', 'p1', 'f1', 'R', 'gross', 'turn',
+               'cost', 'net']
+
+
 def write_trades(path, sim):
-    cols = ['variant', 'k', 'D', 'seg', 't', 'drift_in', 'R', 'gross', 'turn', 'cost', 'net', 'noprice']
     with gzip.open(path, 'wt', newline='') as f:
         w = csv.writer(f)
-        w.writerow(cols)
+        w.writerow(LEDGER_COLS)
         for v in VARIANTS:
             for k in COST_K:
                 for r in sim[v][k]:
-                    w.writerow([v, k] + [repr(r[c]) if isinstance(r[c], float) else str(r[c]) for c in cols[2:]])
+                    w.writerow([v, k] + [repr(r[c]) if isinstance(r[c], float) else str(r[c]) for c in LEDGER_COLS[2:]])
+
+
+def _phase(days, segs, bars):
+    px, missing = build_px(bars, days)
+    if missing:
+        return None, px, missing, None
+    sim = run_all(days, px)
+    return sim, px, missing, {s: seg_eval(sim, days, s, px) for s in segs}
 
 
 def run(outdir, getter=http_get, raw_dir=RAW_DIR):
@@ -480,33 +507,48 @@ def run(outdir, getter=http_get, raw_dir=RAW_DIR):
     dec = decisions(signal(raw_dir))
     days = plan_days(dec)
     res = {'n_trials': N_TRIALS, 'decisions': len(dec), 'first_decision': str(dec[0][0]), 'pl_days': len(days),
-           'segments': {s: sum(d['seg'] == s for d in days) for s in ('lad', 'val', 'hold', 'purge')}}
-    # ---- fáze 1: jen ceny ladění (P/L dny D < LAD_END ⇒ ceny do LAD_END 06:00)
+           'segments': {s: sum(d['seg'] == s for d in days) for s in ('lad', 'val', 'hold', 'purge')},
+           'pit': 'DATE_WITNESS_RECEIPT_UNPROVEN', 'G0': None, 'G0R': None, 'later': None, 'phase2': None}
+    # ---- fáze 1: jen ceny ladění (P/L dny D < LAD_END ⇒ značky do LAD_END 06:00 ⇒ měsíce do 2023-01)
     lad_days = [d for d in days if d['D'] < LAD_END]
     bars, recs = load_prices(months_for(lad_days[0]['D'], LAD_END), getter)
-    px, forced = build_px(bars, lad_days)
-    sim = run_all(lad_days, px)
-    lad = seg_eval(sim, lad_days, 'lad')
-    g1 = {'checksum_all': bool(recs) and all(r['match'] for r in recs), **g1_segment(lad, 'lad', forced)}
-    g0, g0r = gate_g0(lad), gate_g0r(lad)
-    ev, later = {'lad': lad}, None
-    status = verdict(g1, g0, g0r, None)
+    g1 = {'checksum_all': bool(recs) and all(r['match'] for r in recs)}
+    sim, px, missing, ev = _phase(lad_days, ('lad',), bars) if g1['checksum_all'] else (None, {}, ['checksum'], None)
+    g1['marks_complete'] = not missing
+    res['missing_marks'] = missing
+    status = 'INCONCLUSIVE'
+    if ev is not None:
+        g1.update(g1_segment(ev['lad'], 'lad'))
+        g0, g0r = gate_g0(ev['lad']), gate_g0r(ev['lad'])
+        res['G0'], res['G0R'] = g0, g0r
+        status = verdict(g1, g0, g0r, None)
     if status == 'PHASE2_PENDING':
-        # ---- fáze 2: validace + holdout (jen po G1L + G0 + G0R)
-        bars2, recs2 = load_prices(months_for(LAD_END, END_D + timedelta(days=1)), getter)
-        bars.update(bars2)
+        # ---- fáze 2: validace + holdout (jen po G1L + G0 + G0R); jen dosud nestažené měsíce
+        have = {r['key'] for r in recs}
+        more = [m for m in months_for(LAD_END, END_D + timedelta(days=1)) if KEY.format(m) not in have]
+        bars, recs2 = load_prices(more, getter, bars)
         recs += recs2
-        px, forced = build_px(bars, days)
-        sim = run_all(days, px)
-        ev = {s: seg_eval(sim, days, s) for s in ('lad', 'val', 'hold')}
-        g1 = {'checksum_all': all(r['match'] for r in recs)}
-        for s in ('lad', 'val', 'hold'):
-            g1.update(g1_segment(ev[s], s, forced))
-        later = later_gates(ev)
-        status = verdict(g1, gate_g0(ev['lad']), gate_g0r(ev['lad']), later)
-    res.update({'status': status, 'G1': g1, 'G0': g0, 'G0R': g0r, 'later': later, 'forced': forced,
-                'segments_eval': strip(ev), 'sources': recs, 'pit': 'DATE_WITNESS_RECEIPT_UNPROVEN'})
-    write_trades(os.path.join(outdir, 'trades.csv.gz'), sim)
+        g1['checksum_all'] = all(r['match'] for r in recs)
+        sim2, px2, missing2, ev2 = _phase(days, ('lad', 'val', 'hold'), bars) if g1['checksum_all'] \
+            else (None, {}, ['checksum'], None)
+        g1['marks_complete'] = not missing2
+        res['missing_marks'] = missing2
+        status = 'INCONCLUSIVE'
+        if ev2 is not None:
+            g0b, g0rb = gate_g0(ev2['lad']), gate_g0r(ev2['lad'])
+            g1['phase_consistent'] = _same(g0, g0b) and _same(g0r, g0rb)
+            for s in ('lad', 'val', 'hold'):
+                g1.update(g1_segment(ev2[s], s))
+            later = later_gates(ev2)
+            res['later'] = later
+            res['phase2'] = {'G0': g0b, 'G0R': g0rb}
+            status = verdict(g1, g0b, g0rb, later)
+            sim, px, ev = sim2, px2, ev2
+        else:
+            sim, ev = None, None
+    res.update({'status': status, 'G1': g1, 'segments_eval': strip(ev) if ev else {}, 'sources': recs})
+    if sim is not None:
+        write_trades(os.path.join(outdir, 'trades.csv.gz'), sim)
     with open(os.path.join(outdir, 'days.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['D', 'decision', 'seg', 'stale', 't_primary', 't_rate_change', 't_calendar'])
@@ -514,46 +556,22 @@ def run(outdir, getter=http_get, raw_dir=RAW_DIR):
             w.writerow([d['D'], d['dec'], d['seg'], d['stale'], repr(d['t']['primary']), repr(d['t']['rate_change']),
                         repr(d['t']['calendar'])])
     json.dump(res, open(os.path.join(outdir, 'results.json'), 'w'), indent=1, default=str)
-    print(json.dumps({k: res[k] for k in ('status', 'G1', 'G0', 'G0R', 'later')}, indent=1, default=str))
+    print(json.dumps({k: res[k] for k in ('status', 'G1', 'G0', 'G0R', 'later', 'missing_marks')}, indent=1,
+                     default=str))
     return res
 
 
-# ---------------------------------------------------------------- nezávislý přepočet z trades.csv.gz
-def recount(outdir):
-    """Z trades.csv.gz znovu: gross = t·R, obrat = |t − drift_in| (+ uzavření), drift řetězec, net; a souhrny TV
-    primary vs exposure-matched pro každý otevřený segment. MATCH ⇔ vše |Δ| ≤ 1e-9."""
-    res = json.load(open(os.path.join(outdir, 'results.json')))
-    rows = {}
-    with gzip.open(os.path.join(outdir, 'trades.csv.gz'), 'rt') as f:
-        for r in csv.DictReader(f):
-            rows.setdefault((r['variant'], int(r['k'])), []).append(r)
-    worst = 0.0
-    for (v, k), lst in rows.items():
-        drift = 0.0
-        for r in lst:
-            t, R, noprice = float(r['t']), float(r['R']), r['noprice'] == 'True'
-            worst = max(worst, abs(float(r['drift_in']) - drift))
-            if noprice:
-                continue
-            g = t * R
-            turn = abs(t - drift)
-            drift = t * (1 + R) / (1 + g) if 1 + g > 0 else 0.0
-            net = (1 - turn * SIDE_COST * k) * (1 + g) - 1
-            worst = max(worst, abs(g - float(r['gross'])), abs(turn - float(r['turn'])), abs(net - float(r['net'])))
-    seg_check = {}
-    for seg, ev in res['segments_eval'].items():
-        allr = [r for r in rows[('primary', 1)] if r['seg'] == seg]
-        wbar = sum(float(r['t']) for r in allr) / len(allr)
-        lst = [r for r in allr if r['noprice'] != 'True']
-        tvg = [float(r['gross']) - wbar * float(r['R']) for r in lst]
-        m = sum(tvg) / len(tvg)
-        d = abs(m - ev['primary']['tv_gross_mean'])
-        seg_check[seg] = d
-        worst = max(worst, d)
-    out = {'worst_abs_diff': worst, 'segment_tv_gross_diff': seg_check, 'match': worst <= 1e-9}
-    json.dump(out, open(os.path.join(outdir, 'recount.json'), 'w'), indent=1)
-    print(json.dumps(out, indent=1))
-    return 0 if out['match'] else 1
+def _same(a, b, tol=1e-12):
+    if a.keys() != b.keys():
+        return False
+    for k in a:
+        x, y = a[k], b[k]
+        if isinstance(x, bool) or isinstance(y, bool):
+            if x != y:
+                return False
+        elif abs(x - y) > tol:
+            return False
+    return True
 
 
 def main():   # pragma: no cover
@@ -564,7 +582,8 @@ def main():   # pragma: no cover
     if a.mode == 'run':
         run(a.outdir)
         return 0
-    return recount(a.outdir)
+    from research.sofr_step1 import recount as RC
+    return RC.recount(a.outdir)
 
 
 if __name__ == '__main__':

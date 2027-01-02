@@ -6,6 +6,7 @@ on:
     paths: ['research/sofr_step1/RUN_REQUEST']
 permissions:
   contents: write
+  issues: read
 concurrency:
   group: sofr-step1
   cancel-in-progress: false
@@ -18,16 +19,35 @@ jobs:
         with: {ref: '${{ github.sha }}', fetch-depth: 0}
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
-      - name: Pin trigger + freeze check + GO odkaz
+      - name: Pin trigger + freeze check + ověření exact GO
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "trigger_sha=${GITHUB_SHA}"; git rev-parse HEAD
           FROZEN=$(sed -n 's/^frozen=//p' research/sofr_step1/RUN_REQUEST)
           GO=$(sed -n 's/^go=//p' research/sofr_step1/RUN_REQUEST)
-          case "$GO" in https://github.com/sedlacekpetrsp-crypto/xrp-bot-v6./issues/*#issuecomment-*) ;; *) echo "chybí odkaz go= na komentář s GO"; exit 1;; esac
+          echo "$FROZEN" | grep -Eqx '[0-9a-f]{40}' || { echo "frozen= musí být plný 40znakový SHA"; exit 1; }
+          echo "$GO" | grep -Eqx 'https://github.com/sedlacekpetrsp-crypto/xrp-bot-v6\./(issues|pull)/[0-9]+#issuecomment-[0-9]+' \
+            || { echo "go= musí být URL komentáře"; exit 1; }
+          NUM=$(echo "$GO" | sed -E 's#.*/(issues|pull)/([0-9]+)\#.*#\2#'); CID=${GO##*-}
+          gh api "repos/${GITHUB_REPOSITORY}/issues/comments/${CID}" > "$RUNNER_TEMP/go.json"
+          python3 - "$RUNNER_TEMP/go.json" "$NUM" "$FROZEN" <<'PY'
+          import json, re, sys
+          c = json.load(open(sys.argv[1])); num, sha = sys.argv[2], sys.argv[3]
+          assert c['issue_url'].endswith('/issues/' + num), 'komentář nepatří k uvedenému issue/PR'
+          lines = [l.strip().strip('*`').strip() for l in c['body'].splitlines()]
+          go = [l for l in lines if l.startswith('PERFORMANCE_GO:')]
+          assert go == ['PERFORMANCE_GO: ' + sha], f'chybí přesně jeden řádek PERFORMANCE_GO: {sha} ({go})'
+          assert not any(l.startswith('PERFORMANCE_HOLD') for l in lines), 'komentář obsahuje PERFORMANCE_HOLD'
+          assert re.search(r'Message_ID:\s*(DOT|GPT)-', c['body']), 'chybí Message_ID DOT-/GPT-'
+          print('GO ověřen:', c['html_url'], c['user']['login'], c['created_at'])
+          PY
           git merge-base --is-ancestor "$FROZEN" HEAD
           git diff --exit-code "$FROZEN" HEAD -- research/sofr_step1/PROTOCOL.md research/sofr_step1/bt.py \
-            research/sofr_step1/FROZEN.sha256 tests/test_sofr_step1.py .github/workflows/sofr-step1.yml \
-            research/sofr_step0/ tests/test_sofr_step0.py
+            research/sofr_step1/recount.py research/sofr_step1/FROZEN.sha256 tests/test_sofr_step1.py \
+            .github/workflows/sofr-step1.yml research/sofr_step0/ tests/test_sofr_step0.py
+          test -z "$(git diff --name-only "$FROZEN" HEAD | grep -v '^research/sofr_step1/RUN_REQUEST$')" \
+            || { echo "po frozen změněno více než RUN_REQUEST"; exit 1; }
           sha256sum -c research/sofr_step1/FROZEN.sha256
           echo "FROZEN=$FROZEN" >> "$GITHUB_ENV"; echo "GO=$GO" >> "$GITHUB_ENV"
       - name: Offline tests
