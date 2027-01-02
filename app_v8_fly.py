@@ -799,8 +799,7 @@ async def start_whale_worker():
         if _whale_task is None or _whale_task.done():
             _whale_task = __import__("asyncio").create_task(whale.bot_loop())
         return _whale_task
-    p1_scan_retirement.launch("WHALE", _start_whale, p1_scan_retirement.whale_check(whale),
-                              on_archive=p1_scan_retirement.whale_mark_archived(whale))
+    p1_scan_retirement.launch("WHALE", _start_whale, p1_scan_retirement.whale_check(whale))
     if not getattr(app.state, "leadlag_task", None) or app.state.leadlag_task.done():
         app.state.leadlag_task = __import__("asyncio").create_task(leadlag.bot_loop())
     if not getattr(app.state, "fast_task", None) or app.state.fast_task.done():
@@ -859,6 +858,7 @@ async def polymarket_paper_status():
 @app.get("/whale/status")
 async def whale_status():
     data={k:v for k,v in whale.state.items() if k not in {"signal_journal","candidate_journal"}}
+    data=p1_scan_retirement.status_overlay("WHALE",data)  # P1 R3: live supervisor, no stale archived flag
     return JSONResponse({**data,"trendline_stats":whale.whale_trendline.snapshot(whale.state)}, headers={"Cache-Control":"no-store"})
 
 

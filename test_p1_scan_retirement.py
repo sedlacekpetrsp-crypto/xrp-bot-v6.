@@ -28,10 +28,9 @@ def test_whale_flat_requires_db_and_memory():
 
 
 @pytest.mark.parametrize("db,mem", [
-    ({"open_positions": [POS]}, whale_mem()),
+    ({"open_positions": [POS], "open_position": POS}, whale_mem()),
     ({"open_positions": []}, whale_mem(open_positions=[POS], open_position=POS)),
-    ({"open_positions": [], "open_position": POS}, whale_mem()),
-    (None, whale_mem(open_positions=[POS])),
+    ({"open_positions": [POS], "open_position": POS}, whale_mem(open_positions=[POS], open_position=POS)),
 ])
 def test_whale_nonflat(db, mem):
     assert p1.classify_whale(db, mem)[0] == p1.NONFLAT
@@ -46,6 +45,11 @@ def test_whale_nonflat(db, mem):
     ({"open_positions": []}, whale_mem(open_positions=None)),
     ({"open_positions": []}, whale_mem(persistence="memory")),
     ({"open_positions": []}, whale_mem(persistence_error="boom")),
+    # R3 B(ii): inconsistent legacy open_position is malformed, never a count / FLAT / start
+    ({"open_positions": [], "open_position": POS}, whale_mem()),
+    # R3: an open position with the other side missing is UNKNOWN (not a start authorisation)
+    (None, whale_mem(open_positions=[POS], open_position=POS)),
+    (None, whale_mem(open_positions=[POS])),
 ])
 def test_whale_unknown_is_never_flat(db, mem):
     assert p1.classify_whale(db, mem)[0] == p1.UNKNOWN
@@ -129,7 +133,7 @@ def make_sup(verdicts, clock=None):
         v = seq.pop(0)
         if isinstance(v, Exception):
             raise v
-        return v, "test"
+        return v, "test", v == p1.NONFLAT and not running   # stopped-path NONFLAT authorises start
 
     sup = p1.Supervisor("T", start, check, interval=0, clock=clock or Clock())
     return sup, started
@@ -214,7 +218,7 @@ def test_launch_supervises_and_shutdown(monkeypatch):
 
     async def go():
         async def check(running=False):
-            return p1.FLAT, "flat"
+            return p1.FLAT, "flat", False
         p1.launch("LX", lambda: pytest.fail("flat must not start"), check, interval=3600)
         await asyncio.sleep(0)
         await asyncio.sleep(0)
@@ -270,6 +274,7 @@ def test_module_has_no_writes():
 import copy
 import hashlib
 import json
+import threading
 import types
 
 
@@ -280,15 +285,16 @@ def _digest(v):
 class FakeDB:
     """Read-only fake of one account; counts reads; can fail on demand."""
 
-    def __init__(self, data, trade_count=None):
+    def __init__(self, data, trade_count=None, history=None):
         self.data, self.trade_count = data, trade_count
+        self.history = history if history is not None else []
         self.fail_full = 0
         self.full_reads = self.digest_reads = self.pos_reads = 0
 
     def reads(self, kind):
         def digest():
             self.digest_reads += 1
-            return None if self.data is None else _digest([self.data, self.trade_count])
+            return None if self.data is None else _digest([self.data, self.history])
 
         def full():
             self.full_reads += 1
@@ -299,8 +305,8 @@ class FakeDB:
                 return None, None
             payload = copy.deepcopy(self.data)
             if kind == "best":
-                payload = dict(state=payload, trade_count=self.trade_count)
-            return payload, _digest([self.data, self.trade_count])
+                payload = dict(state=payload, history=copy.deepcopy(self.history))
+            return payload, _digest([self.data, self.history])
 
         def positions():
             self.pos_reads += 1
@@ -323,16 +329,24 @@ def whale_module(**kw):
 
 
 def whale_persisted(**kw):
+    """Complete persisted payload (all 12 keys of app_blue_whale_mirror._persistent_payload)."""
     d = dict(balance=1000.0, equity=1000.0, open_positions=[XRP_LONG], open_position=XRP_LONG,
-             trades=[dict(signal_id=1, net_pnl=-3.0), dict(signal_id=2, net_pnl=5.0)], seen_signal_ids=[1, 2])
+             trades=[dict(signal_id=1, net_pnl=-3.0), dict(signal_id=2, net_pnl=5.0)], seen_signal_ids=[1, 2],
+             last_scan="2026-11-06T00:00:00+00:00", last_signal=None, trendline_seen_keys=["k1"],
+             trendline_last_candle=None, signal_journal=[{"x": 0}], candidate_journal=[{"x": 1}])
     d.update(kw)
     return d
 
 
 def _payload(state):
     """Same fields as app_blue_whale_mirror._persistent_payload (what save_state would UPSERT)."""
-    return {k: state[k] for k in ("balance", "equity", "open_positions", "open_position")} | {
-        "trades": state["trades"][-100:]}
+    return {"balance": state["balance"], "equity": state["equity"], "open_positions": state["open_positions"],
+            "open_position": state["open_position"], "trades": state["trades"][-100:],
+            "seen_signal_ids": state["seen_signal_ids"][-200:], "last_scan": state.get("last_scan"),
+            "last_signal": state.get("last_signal"), "trendline_seen_keys": state.get("trendline_seen_keys", []),
+            "trendline_last_candle": state.get("trendline_last_candle"),
+            "signal_journal": state.get("signal_journal", [])[-500:],
+            "candidate_journal": state.get("candidate_journal", [])[-1000:]}
 
 
 def test_r2_blocker_db_only_position_rehydrated_before_worker_start():
@@ -407,21 +421,31 @@ def test_r2_running_worker_uses_projection_not_full_state():
         whale = whale_module(persistence="postgres", persistence_error=None)
         db = FakeDB(whale_persisted())
         check = p1.whale_check(whale, db.reads("whale"))
-        whale.state.update(balance=1000.0, open_positions=[XRP_LONG])
+        whale.state.update(balance=1000.0, open_positions=[XRP_LONG], open_position=XRP_LONG)
         assert (await check(True))[0] == p1.NONFLAT
         assert db.pos_reads == 1 and db.full_reads == 0 and db.digest_reads == 0
         assert whale.state["balance"] == 1000.0      # running worker's memory untouched
     asyncio.run(go())
 
 
-def test_r2_whale_archive_marked_not_running():
+def test_r3_minor_status_overlay_is_live_not_stale(monkeypatch):
+    """R3 MINOR: archived shown only while archived_ok(); after UNKNOWN_HOLD it is no longer archived."""
     async def go():
         whale = whale_module(status="running")
         db = FakeDB(whale_persisted(open_positions=[], open_position=None))
         sup = p1.Supervisor("WHALE", lambda: pytest.fail("flat"), p1.whale_check(whale, db.reads("whale")),
-                            interval=0, on_archive=p1.whale_mark_archived(whale))
+                            interval=0)
+        sup.task = asyncio.get_running_loop().create_task(asyncio.sleep(3600))
+        monkeypatch.setitem(p1.supervisors, "WHALE", sup)
         await sup.step()
-        assert whale.state["status"] == "archived" and sup.status["state"] == "ARCHIVED"
+        view = p1.status_overlay("WHALE", dict(whale.state))
+        assert view["status"] == "archived" and view["archived"] and sup.status["state"] == "ARCHIVED"
+        assert whale.state["status"] == "running"            # raw state not mutated by a callback
+        db.data = None                                       # next check UNKNOWN
+        await sup.step()
+        view = p1.status_overlay("WHALE", dict(whale.state))
+        assert view["status"] == "p1_unknown_hold" and not view["archived"]
+        sup.task.cancel()
     asyncio.run(go())
 
 
@@ -430,10 +454,12 @@ def test_r2_whale_archive_marked_not_running():
 def swing_persisted():
     aroon = dict(balance=9899.246096037663, positions={}, count=2, wins=1,
                  trades=[dict(id="a1", pnl=12.0), dict(id="a2", pnl=-112.75)], max_drawdown_pct=1.2,
-                 last_cycle_at="2026-11-06T00:00:00+00:00", activated_at=None)
+                 last_cycle_at="2026-11-06T00:00:00+00:00", activated_at=None, seen={}, cooldown={},
+                 peak=10012.0, equity=9899.246096037663)
     sup = dict(balance=10161.712471334497, positions={}, count=9, wins=5,
                trades=[dict(id=f"s{i}", pnl=1.0) for i in range(9)], max_drawdown_pct=2.0,
-               last_cycle_at="2026-11-06T00:00:00+00:00", activated_at=None)
+               last_cycle_at="2026-11-06T00:00:00+00:00", activated_at=None, seen={}, cooldown={},
+               peak=10200.0, equity=10161.712471334497)
     return {"aroon_1h_4h": aroon, "supertrend_4h": sup}
 
 
@@ -475,52 +501,258 @@ def test_r2_swing_missing_family_unknown():
         swing_paper.runtime.update(runtime_before)
 
 
-# ---------------------------------------------------------------- BEST swallowed history failure (MAJOR 1)
+# ---------------------------------------------------------------- BEST (R2 MAJOR 1 + R3 B/C)
 
-def test_r2_best_swallowed_history_failure_is_unknown_then_retried():
-    persisted = dict(paper_balance=9700.0, positions={}, last_entry_candle={}, cooldown_until={})
-    history = [dict(pnl=1.0)] * 9
-    calls = []
+def best_row(i, pnl=1.0):
+    return {k: None for k in p1.BEST_HISTORY_KEYS} | dict(symbol="XRPUSDT", side="LONG", pnl=pnl, qty=float(i))
+
+
+def best_state(**kw):
+    d = dict(paper_balance=9700.0, positions={}, last_entry_candle={}, cooldown_until={})
+    d.update(kw)
+    return d
+
+
+def best_core(**kw):
     core = types.SimpleNamespace(DATABASE_URL="postgres://fake", PAPER_BALANCE=10000.0, STARTING_BALANCE=10000.0,
-                                 positions={}, trade_history=[])
+                                 positions={}, trade_history=[], last_entry_candle={}, cooldown_until={},
+                                 load_state=lambda: pytest.fail("R3: swallowing loader not used"))
+    for k, v in kw.items():
+        setattr(core, k, v)
+    return core
 
-    def load_state():          # like app_bestof_core.load_state: state OK, history SELECT fails, error swallowed
-        calls.append(1)
-        core.PAPER_BALANCE = persisted["paper_balance"]
-        core.positions = dict(persisted["positions"])
-        if len(calls) >= 2:
-            core.trade_history = list(history)
-    core.load_state = load_state
-    db = FakeDB(persisted, trade_count=9)
+
+def test_r2_best_cold_defaults_rehydrated_from_snapshot_then_flat():
+    history = [best_row(i) for i in range(9)]
+    core = best_core()
+    db = FakeDB(best_state(), history=history)
 
     async def go():
         check = p1.best_check(core, db.reads("best"))
-        assert (await check(False))[0] == p1.UNKNOWN          # cold defaults never become FLAT
-        assert (await check(False))[0] == p1.FLAT             # transient failure -> retry succeeded
+        assert (await check(False))[0] == p1.FLAT
         assert core.trade_history == history and core.PAPER_BALANCE == 9700.0
     asyncio.run(go())
 
 
-def test_r2_best_db_position_rehydrated_before_start():
-    persisted = dict(paper_balance=9700.0, positions={"ETHUSDT": dict(XRP_LONG, symbol="ETHUSDT")})
-    core = types.SimpleNamespace(DATABASE_URL="postgres://fake", PAPER_BALANCE=10000.0, STARTING_BALANCE=10000.0,
-                                 positions={}, trade_history=[])
+def test_r2_best_failed_history_read_is_unknown_then_retried():
+    core = best_core()
+    db = FakeDB(best_state(), history=[best_row(1)])
+    db.fail_full = 1
 
-    def load_state():
-        core.PAPER_BALANCE = persisted["paper_balance"]
-        core.positions = copy.deepcopy(persisted["positions"])
-        core.trade_history = [dict(pnl=1.0)]
-    core.load_state = load_state
+    async def go():
+        check = p1.best_check(core, db.reads("best"))
+        assert (await check(False))[0] == p1.UNKNOWN and core.PAPER_BALANCE == 10000.0   # nothing published
+        assert (await check(False))[0] == p1.FLAT and core.PAPER_BALANCE == 9700.0
+    asyncio.run(go())
+
+
+def test_r2_best_db_position_rehydrated_before_start():
+    persisted = best_state(positions={"ETHUSDT": dict(XRP_LONG, symbol="ETHUSDT")})
+    core = best_core()
 
     async def go():
         started = []
-        sup = p1.Supervisor("BEST", lambda: started.append(copy.deepcopy(core.positions)) or
+        sup = p1.Supervisor("BEST", lambda: started.append((copy.deepcopy(core.positions), core.PAPER_BALANCE)) or
                             asyncio.get_running_loop().create_task(asyncio.sleep(3600)),
-                            p1.best_check(core, FakeDB(persisted, trade_count=1).reads("best")), interval=0)
+                            p1.best_check(core, FakeDB(persisted, history=[best_row(1)]).reads("best")), interval=0)
         assert await sup.step() == p1.NONFLAT
-        assert started == [persisted["positions"]]
+        assert started == [(persisted["positions"], 9700.0)]
         sup.worker.cancel()
     asyncio.run(go())
+
+
+# ---------------------------------------------------------------- R3 BLOCKER B: malformed = fail-closed
+
+@pytest.mark.parametrize("saved", [
+    {"open_positions": []},                                                     # Dot B(i) flat, rest missing
+    {"open_positions": [XRP_LONG], "open_position": XRP_LONG},                  # Dot B(i) nonflat, no balance/trades
+    whale_persisted(open_positions=[], open_position=XRP_LONG, balance=1000.0, trades=[]),   # Dot B(ii)
+    whale_persisted(balance=float("nan")),
+    whale_persisted(balance=True),
+    whale_persisted(trades={"x": 1}),
+    whale_persisted(open_positions=[{"symbol": "XRPUSDT"}], open_position={"symbol": "XRPUSDT"}),
+])
+def test_r3_blocker_b_whale_malformed_never_published_never_started(saved):
+    async def go():
+        whale = whale_module()
+        before = copy.deepcopy(whale.state)
+        sup = p1.Supervisor("WHALE", lambda: pytest.fail("no writer from malformed state"),
+                            p1.whale_check(whale, FakeDB(saved).reads("whale")), interval=0)
+        sup.task = asyncio.get_running_loop().create_task(asyncio.sleep(3600))
+        for _ in range(2):
+            assert await sup.step() == p1.UNKNOWN
+        assert whale.state == before                      # nothing published (persistence stays "memory")
+        assert sup.status["state"] == "UNKNOWN_HOLD" and not sup.archived_ok()
+        sup.task.cancel()
+    asyncio.run(go())
+
+
+@pytest.mark.parametrize("state", [
+    {"positions": {}},                                          # Dot: missing paper_balance (no STARTING_BALANCE)
+    best_state(paper_balance=None),
+    best_state(paper_balance=float("inf")),
+    best_state(positions=[]),
+    {"positions": {"ETHUSDT": dict(XRP_LONG)}},                  # nonflat without balance -> no writer
+])
+def test_r3_blocker_b_best_malformed_unknown(state):
+    async def go():
+        core = best_core()
+        sup = p1.Supervisor("BEST", lambda: pytest.fail("no writer"),
+                            p1.best_check(core, FakeDB(state, history=[]).reads("best")), interval=0)
+        assert await sup.step() == p1.UNKNOWN
+        assert core.PAPER_BALANCE == 10000.0 and core.positions == {}
+    asyncio.run(go())
+
+
+def test_r3_blocker_b_swing_partial_accounts_never_archived(monkeypatch):
+    """Dot B(iii): both SWING rows only {positions:{}} + cold runtime -> R2 gave FLAT/archived and the
+    real swing_paper.snapshot raised KeyError('balance'). R3: UNKNOWN, runtime untouched, snapshot works."""
+    import swing_paper
+    monkeypatch.setattr(swing_paper, "runtime", {})
+    core = types.SimpleNamespace(DATABASE_URL="postgres://fake")
+    db = FakeDB({"aroon_1h_4h": {"positions": {}}, "supertrend_4h": {"positions": {}}})
+
+    async def go():
+        sup = p1.Supervisor("SWING", lambda: pytest.fail("no writer"),
+                            p1.swing_check(core, swing_paper, db.reads("swing")), interval=0)
+        sup.task = asyncio.get_running_loop().create_task(asyncio.sleep(3600))
+        monkeypatch.setitem(p1.supervisors, "SWING", sup)
+        assert await sup.step() == p1.UNKNOWN
+        assert swing_paper.runtime == {} and not sup.archived_ok()
+        snap = swing_paper.snapshot()                    # real endpoint code path, no KeyError
+        assert all(not a["archived"] for a in snap["accounts"])
+        sup.task.cancel()
+    asyncio.run(go())
+
+
+def test_r3_blocker_b_valid_db_only_position_preserved():
+    """Fail-closed must not lose a valid DB-only position: it is rehydrated and the worker drains it."""
+    async def go():
+        whale = whale_module()
+        started = []
+        sup = p1.Supervisor("WHALE", lambda: started.append(_payload(whale.state)) or
+                            asyncio.get_running_loop().create_task(asyncio.sleep(3600)),
+                            p1.whale_check(whale, FakeDB(whale_persisted()).reads("whale")), interval=0)
+        assert await sup.step() == p1.NONFLAT
+        assert started == [whale_persisted()]            # exactly the persisted payload, all 12 keys
+        sup.worker.cancel()
+    asyncio.run(go())
+
+
+# ---------------------------------------------------------------- R3 BLOCKER A: worker ends during check
+
+def test_r3_blocker_a_worker_dies_during_projection_no_stale_writer():
+    """Dot exact replay: supervisor sees running=True, the projection SELECT is blocked on a barrier, the
+    original worker ends before it returns; DB XRP LONG/1000, memory flat/10000 (failed save). R2 started a
+    new writer with positions=[]/10000. R3: verdict discarded, stopped full check rehydrates first."""
+    async def go():
+        whale = whale_module()
+        db = FakeDB(whale_persisted())
+        reads = db.reads("whale")
+        release = threading.Event()
+        inner_positions = reads.positions
+
+        def blocked_positions():
+            release.wait(5)
+            return inner_positions()
+        reads.positions = blocked_positions
+        worker_done = asyncio.Event()
+
+        async def original_worker():
+            await worker_done.wait()
+
+        started = []
+        sup = p1.Supervisor("WHALE", lambda: started.append(_payload(whale.state)) or
+                            asyncio.get_running_loop().create_task(asyncio.sleep(3600)),
+                            p1.whale_check(whale, reads), interval=0)
+        sup.worker = asyncio.get_running_loop().create_task(original_worker())
+        step = asyncio.get_running_loop().create_task(sup.step())
+        await asyncio.sleep(0.05)                       # projection SELECT in flight
+        worker_done.set()                               # original worker ends
+        await asyncio.sleep(0.01)
+        release.set()
+        assert await asyncio.wait_for(step, 2) == p1.NONFLAT
+        assert len(started) == 1
+        assert started[0]["balance"] == 1000.0 and started[0]["open_positions"] == [XRP_LONG]
+        assert db.full_reads == 1                       # fresh stopped full check before start
+        sup.worker.cancel()
+    asyncio.run(go())
+
+
+def test_r3_blocker_a_running_projection_nonflat_never_starts():
+    """Even a (buggy) start_ok from the running path never starts a writer; after the worker ended
+    during the check only the stopped full check decides (here: unavailable -> UNKNOWN_HOLD)."""
+    async def go():
+        calls = []
+
+        async def check(running=False):
+            calls.append(running)
+            if running:
+                await asyncio.sleep(0.05)               # projection in flight; worker ends meanwhile
+                return p1.NONFLAT, "projection", True
+            return p1.UNKNOWN, "full read unavailable", False
+        sup = p1.Supervisor("T", lambda: pytest.fail("no start from running-path verdict"), check, interval=0)
+        sup.worker = asyncio.get_running_loop().create_task(asyncio.sleep(0.01))
+        assert await sup.step() == p1.UNKNOWN
+        assert calls == [True, False] and sup.status["state"] == "UNKNOWN_HOLD"
+    asyncio.run(go())
+
+
+def test_r3_blocker_a_legacy_two_tuple_check_is_fail_closed():
+    async def go():
+        async def check(running=False):
+            return p1.NONFLAT, "old protocol"
+        sup = p1.Supervisor("T", lambda: pytest.fail("no start"), check, interval=0)
+        assert await sup.step() == p1.UNKNOWN and sup.status["state"] == "UNKNOWN_HOLD"
+    asyncio.run(go())
+
+
+# ---------------------------------------------------------------- R3 MAJOR C: full history identity
+
+def test_r3_major_c_whale_journal_only_change_rehydrates():
+    """Dot replay: memory candidate_journal [{x:1}], DB only journal [{x:2}], same balance/pos/trades.
+    R2 matched (FLAT, cache) with stale memory. R3: every persisted key compared -> rehydrated."""
+    async def go():
+        flat = whale_persisted(open_positions=[], open_position=None, candidate_journal=[{"x": 2}])
+        whale = whale_module(**{k: copy.deepcopy(v) for k, v in flat.items()})
+        whale.state.update(persistence="postgres", persistence_error=None, candidate_journal=[{"x": 1}])
+        check = p1.whale_check(whale, FakeDB(flat).reads("whale"))
+        assert (await check(False))[0] == p1.FLAT
+        assert whale.state["candidate_journal"] == [{"x": 2}]
+    asyncio.run(go())
+
+
+def test_r3_major_c_changed_memory_same_digest_is_rechecked():
+    async def go():
+        flat = whale_persisted(open_positions=[], open_position=None)
+        whale = whale_module()
+        db = FakeDB(flat)
+        check = p1.whale_check(whale, db.reads("whale"))
+        assert (await check(False))[0] == p1.FLAT and db.full_reads == 1
+        assert (await check(False))[0] == p1.FLAT and db.full_reads == 1        # digest + memory equal: cheap
+        whale.state["open_positions"] = [XRP_LONG]                             # memory mutated, DB digest same
+        whale.state["open_position"] = XRP_LONG
+        v = await check(False)
+        assert db.full_reads == 2 and v[0] == p1.FLAT                          # re-read, rehydrated from DB
+        assert whale.state["open_positions"] == []
+    asyncio.run(go())
+
+
+def test_r3_major_c_best_equal_count_wrong_history_rehydrated():
+    """Same count and same max id, different P/L content: R2 count-only passed; R3 compares content."""
+    db_hist = [best_row(i, pnl=1.0) for i in range(3)]
+    core = best_core(PAPER_BALANCE=9700.0, trade_history=[best_row(i, pnl=-1.0) for i in range(3)])
+
+    async def go():
+        check = p1.best_check(core, FakeDB(best_state(), history=db_hist).reads("best"))
+        assert (await check(False))[0] == p1.FLAT
+        assert core.trade_history == db_hist
+    asyncio.run(go())
+
+
+def test_r3_best_sql_uses_content_digest_not_count():
+    assert "string_agg(t::text" in p1.BEST_DIGEST and "count(*)" not in p1.BEST_DIGEST
+    assert "max(id)" not in p1.BEST_DIGEST and "ORDER BY id DESC LIMIT 500" in p1.BEST_HISTORY
 
 
 # ---------------------------------------------------------------- shutdown / cancellation (MAJOR 3)
@@ -541,7 +773,8 @@ def test_r2_shutdown_during_worker_cleanup_terminates():
         verdicts = [p1.NONFLAT, p1.FLAT]
 
         async def check(running=False):
-            return verdicts.pop(0), "t"
+            v = verdicts.pop(0)
+            return v, "t", v == p1.NONFLAT and not running
         start = lambda: asyncio.get_running_loop().create_task(_slow_cleanup_worker(barrier, cleaned)())
         sup = p1.Supervisor("T", start, check, interval=0, stop_timeout=5)
         await sup.step()                   # worker running
@@ -563,7 +796,8 @@ def test_r2_own_cancellation_propagates_from_stop_wait():
         verdicts = [p1.NONFLAT, p1.FLAT]
 
         async def check(running=False):
-            return verdicts.pop(0), "t"
+            v = verdicts.pop(0)
+            return v, "t", v == p1.NONFLAT and not running
         start = lambda: asyncio.get_running_loop().create_task(_slow_cleanup_worker(barrier, cleaned)())
         sup = p1.Supervisor("T", start, check, interval=0, stop_timeout=5)
         await sup.step()
@@ -584,7 +818,8 @@ def test_r2_stop_timeout_reports_stopping_not_archived():
         verdicts = [p1.NONFLAT, p1.FLAT]
 
         async def check(running=False):
-            return verdicts.pop(0), "t"
+            v = verdicts.pop(0)
+            return v, "t", v == p1.NONFLAT and not running
         start = lambda: asyncio.get_running_loop().create_task(_slow_cleanup_worker(barrier, cleaned)())
         sup = p1.Supervisor("T", start, check, interval=0, stop_timeout=0.05)
         await sup.step()
@@ -631,3 +866,37 @@ def test_r2_real_whale_persistent_payload_after_rehydrate(monkeypatch):
         assert [t["signal_id"] for t in saved["trades"]] == [1, 2]
         sup.worker.cancel()
     asyncio.run(go())
+
+
+def test_r3_real_whale_module_malformed_state_fail_closed(monkeypatch):
+    """Dot B(i) against the real module: DB {"open_positions":[]} only -> UNKNOWN, no publication,
+    real _persistent_payload unchanged (skipped without app deps)."""
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    pytest.importorskip("psycopg")
+    import app_blue_whale_mirror as whale
+    fresh = copy.deepcopy(whale.state)
+    fresh.update(persistence="memory", persistence_error="init failed")
+    monkeypatch.setattr(whale, "state", fresh)
+    monkeypatch.setattr(whale, "DATABASE_URL", "postgres://fake")
+    before = whale._persistent_payload()
+
+    async def go():
+        sup = p1.Supervisor("WHALE", lambda: pytest.fail("no writer"),
+                            p1.whale_check(whale, FakeDB({"open_positions": []}).reads("whale")), interval=0)
+        assert await sup.step() == p1.UNKNOWN
+        assert whale._persistent_payload() == before and whale.state["persistence"] == "memory"
+    asyncio.run(go())
+
+
+def test_r3_payload_mirror_matches_real_module(monkeypatch):
+    """p1.whale_payload must equal the real app_blue_whale_mirror._persistent_payload."""
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    pytest.importorskip("psycopg")
+    import app_blue_whale_mirror as whale
+    fresh = copy.deepcopy(whale.state)
+    fresh.update(whale_persisted(trades=[dict(signal_id=i) for i in range(150)],
+                                 candidate_journal=[{"x": i} for i in range(1200)]))
+    monkeypatch.setattr(whale, "state", fresh)
+    assert p1.whale_payload(whale.state) == whale._persistent_payload()

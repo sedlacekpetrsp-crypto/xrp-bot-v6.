@@ -20,7 +20,16 @@ Invariants (PAPER only):
   history); otherwise it is rehydrated read-only, and if that fails the verdict is UNKNOWN
   (R2 MAJOR 1: no FLAT from cold defaults).
 - Routine checks of a stopped worker read only a server-side md5 digest; the full state is
-  read only at first check or when the digest changes (R2 MINOR cost).
+  read only at first check, when the digest changes, or when memory no longer equals the cached
+  validated state (R2 MINOR cost; R3 MAJOR C: an unchanged digest never vouches for other memory).
+- R3 BLOCKER A (Dot #145 8307447020): only a STOPPED-path check (full read, schema validation,
+  rehydration, equality) can authorise a start (start_ok). A NONFLAT from the running-worker
+  projection never starts a writer. If the worker task identity/liveness changed while the check
+  was awaiting, the verdict is discarded and a fresh stopped full check runs before any start.
+- R3 BLOCKER B: before anything is published to memory the persisted state must pass a complete
+  schema check (all persisted keys, finite balance/equity, typed positions/ledger, consistent
+  legacy open_position, both SWING accounts complete). Malformed -> UNKNOWN, nothing published,
+  no writer, no ARCHIVED.
 - FLAT -> the worker is stopped; status is an explicit ARCHIVED record, not a fake heartbeat.
   ARCHIVED counts as healthy only while the supervisor is alive and its check is fresh.
 - Shared code (bestof core http_client/get_klines/get_live_price, swing_paper.connect,
@@ -34,7 +43,8 @@ import os
 import time
 from datetime import datetime, timezone
 
-BUILD = "P1-SCAN-RETIREMENT-2027-01-02-2"
+BUILD = "P1-SCAN-RETIREMENT-2027-01-02-3"
+import math
 FLAT, NONFLAT, UNKNOWN = "FLAT", "NONFLAT", "UNKNOWN"
 CHECK_SECONDS = 60.0
 FRESH_SECONDS = 180.0
@@ -61,6 +71,11 @@ def _as_state(value):
 
 # ---------------------------------------------------------------- classification (pure)
 
+def _legacy_consistent(ops, legacy):
+    """app_blue_whale_mirror._sync_legacy_open_position: open_position == open_positions[0] or None."""
+    return _same(legacy, ops[0] if ops else None)
+
+
 def classify_whale(db_state, mem_state):
     """WHALE: open_positions list (+ legacy open_position) in DB and memory, persistence must be healthy."""
     mem = mem_state if isinstance(mem_state, dict) else None
@@ -72,11 +87,14 @@ def classify_whale(db_state, mem_state):
             continue
         ops = s.get("open_positions")
         legacy = s.get("open_position")
-        if not isinstance(ops, list):
-            views.append((label, None))
+        if not isinstance(ops, list) or not _legacy_consistent(ops, legacy):
+            views.append((label, None))     # R3 B(ii): inconsistent legacy is malformed, not a count
             continue
-        views.append((label, len(ops) + (1 if legacy else 0)))
+        views.append((label, len(ops)))
     if any(n for _, n in views if n):
+        if any(n is None for _, n in views):
+            return UNKNOWN, "otevřená pozice, ale druhý stav chybí/poškozený: " + ",".join(
+                l for l, n in views if n is None)
         return NONFLAT, "otevřená pozice: " + ", ".join(f"{l}={n}" for l, n in views if n)
     missing = [l for l, n in views if n is None]
     if missing:
@@ -146,11 +164,15 @@ WHALE_DIGEST = "SELECT md5(state::text) FROM blue_whale_state WHERE id=1"
 WHALE_FULL = "SELECT state, md5(state::text) FROM blue_whale_state WHERE id=1"
 WHALE_POS = ("SELECT jsonb_build_object('open_positions', state->'open_positions', "
              "'open_position', state->'open_position') FROM blue_whale_state WHERE id=1")
-BEST_DIGEST = ("SELECT md5(s.state::text) || ':' || (SELECT count(*) FROM bestof_trades) || ':' || "
-               "coalesce((SELECT max(id) FROM bestof_trades), 0) FROM bestof_state s WHERE s.id=1")
-BEST_FULL = ("SELECT s.state, md5(s.state::text) || ':' || (SELECT count(*) FROM bestof_trades) || ':' || "
-             "coalesce((SELECT max(id) FROM bestof_trades), 0), (SELECT count(*) FROM bestof_trades) "
-             "FROM bestof_state s WHERE s.id=1")
+# R3 MAJOR C: BEST identity = state digest + content digest of the whole trade ledger (not count/max id).
+BEST_TRADES_MD5 = "(SELECT md5(coalesce(string_agg(t::text, ',' ORDER BY t.id), '')) FROM bestof_trades t)"
+BEST_DIGEST = "SELECT md5(s.state::text) || ':' || " + BEST_TRADES_MD5 + " FROM bestof_state s WHERE s.id=1"
+BEST_FULL = "SELECT s.state, md5(s.state::text) || ':' || " + BEST_TRADES_MD5 + " FROM bestof_state s WHERE s.id=1"
+# exactly the history query of app_bestof_core.load_state (same columns, order, limit)
+BEST_HISTORY = ("SELECT symbol, side, setup, entry_market, entry_price, exit_market, exit_price, qty, gross_pnl, "
+                "slippage, fees, pnl, reason, opened_at, closed_at FROM bestof_trades ORDER BY id DESC LIMIT 500")
+BEST_HISTORY_KEYS = ("symbol", "side", "setup", "entry_market", "entry_price", "exit_market", "exit_price", "qty",
+                     "gross_pnl", "slippage", "fees", "pnl", "reason", "opened_at", "closed_at")
 BEST_POS = "SELECT jsonb_build_object('positions', state->'positions') FROM bestof_state WHERE id=1"
 SWING_DIGEST = "SELECT strategy, md5(state::text) FROM swing_paper_accounts ORDER BY strategy"
 SWING_FULL = "SELECT strategy, state, md5(state::text) FROM swing_paper_accounts ORDER BY strategy"
@@ -192,12 +214,25 @@ def best_reads(core):
         row = _one(url(), BEST_DIGEST)
         return row[0] if row else None
     def full():
-        row = _one(url(), BEST_FULL)
-        return (dict(state=row[0], trade_count=int(row[2])), row[1]) if row else (None, None)
+        with _connect_ro(url()) as conn:
+            conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")   # one consistent snapshot
+            row = conn.execute(BEST_FULL).fetchone()
+            if not row:
+                return None, None
+            rows = conn.execute(BEST_HISTORY).fetchall()
+        return dict(state=row[0], history=[best_history_row(r) for r in rows]), row[1]
     def positions():
         row = _one(url(), BEST_POS)
         return row[0] if row else None
     return Reads(url, digest, full, positions)
+
+
+def best_history_row(r):
+    """Same dict as app_bestof_core.load_state builds for trade_history."""
+    out = dict(zip(BEST_HISTORY_KEYS, r))
+    for k in ("opened_at", "closed_at"):
+        out[k] = out[k].isoformat() if out[k] else None
+    return out
 
 
 def swing_reads(core):
@@ -228,57 +263,146 @@ def _same(a, b):
         return False
 
 
-WHALE_KEYS = ("balance", "equity", "trades", "seen_signal_ids", "last_scan", "last_signal",
-              "trendline_seen_keys", "trendline_last_candle", "signal_journal", "candidate_journal")
+WHALE_KEYS = ("balance", "equity", "open_positions", "open_position", "trades", "seen_signal_ids", "last_scan",
+              "last_signal", "trendline_seen_keys", "trendline_last_candle", "signal_journal", "candidate_journal")
+WHALE_LIST_KEYS = ("trades", "seen_signal_ids", "trendline_seen_keys", "signal_journal", "candidate_journal")
+SWING_KEYS = ("balance", "positions", "seen", "cooldown", "trades", "count", "wins", "peak", "max_drawdown_pct",
+              "equity", "activated_at", "last_cycle_at")
+BEST_KEYS = ("paper_balance", "positions", "last_entry_candle", "cooldown_until")
 
 
-def _whale_positions(saved):
-    if isinstance(saved.get("open_positions"), list):
-        return saved["open_positions"]
-    return [saved["open_position"]] if saved.get("open_position") else []
+def _finite(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _position_ok(p, symbol_key="symbol"):
+    return (isinstance(p, dict) and isinstance(p.get(symbol_key), str) and p.get(symbol_key)
+            and p.get("side", p.get("direction")) in ("LONG", "SHORT")
+            and all(_finite(p.get(k)) for k in ("entry", "qty") if k in p))
+
+
+# ---- R3 BLOCKER B: complete schema validation before any publication (returns error text or None)
+
+def validate_whale(saved):
+    if not isinstance(saved, dict):
+        return "stav není objekt"
+    missing = [k for k in WHALE_KEYS if k not in saved]
+    if missing:
+        return "chybí klíče: " + ",".join(missing)
+    if not (_finite(saved["balance"]) and _finite(saved["equity"])):
+        return "balance/equity není konečné číslo"
+    ops = saved["open_positions"]
+    if not isinstance(ops, list) or not all(_position_ok(p) for p in ops):
+        return "open_positions není seznam platných pozic"
+    if not _legacy_consistent(ops, saved["open_position"]):
+        return "open_position (legacy) nesouhlasí s open_positions"
+    bad = [k for k in WHALE_LIST_KEYS if not isinstance(saved[k], list)]
+    if bad:
+        return "nejsou seznamy: " + ",".join(bad)
+    if not all(isinstance(t, dict) for t in saved["trades"]):
+        return "trades obsahuje neplatný záznam"
+    return None
+
+
+def validate_best(full):
+    state = full.get("state") if isinstance(full, dict) else None
+    if not isinstance(state, dict):
+        return "stav není objekt"
+    missing = [k for k in BEST_KEYS if k not in state]
+    if missing:
+        return "chybí klíče: " + ",".join(missing)
+    if not _finite(state["paper_balance"]):
+        return "paper_balance není konečné číslo"
+    pos = state["positions"]
+    if not isinstance(pos, dict) or not all(isinstance(k, str) and isinstance(v, dict) for k, v in pos.items()):
+        return "positions není mapa pozic"
+    if not isinstance(state["last_entry_candle"], dict) or not isinstance(state["cooldown_until"], dict):
+        return "last_entry_candle/cooldown_until nejsou mapy"
+    hist = full.get("history")
+    if not isinstance(hist, list) or not all(isinstance(t, dict) and set(t) == set(BEST_HISTORY_KEYS) for t in hist):
+        return "historie obchodů nenačtena/neplatná"
+    return None
+
+
+def validate_swing(full, families=SWING_FAMILIES):
+    if not isinstance(full, dict):
+        return "stav není objekt"
+    for fam in families:
+        s = full.get(fam)
+        if not isinstance(s, dict):
+            return f"{fam}: účet chybí"
+        missing = [k for k in SWING_KEYS if k not in s]
+        if missing:
+            return f"{fam}: chybí klíče: " + ",".join(missing)
+        if not all(_finite(s[k]) for k in ("balance", "equity", "peak", "max_drawdown_pct")):
+            return f"{fam}: balance/equity/peak/drawdown není konečné číslo"
+        if not (isinstance(s["count"], int) and isinstance(s["wins"], int)):
+            return f"{fam}: count/wins nejsou celá čísla"
+        if not isinstance(s["positions"], dict) or not all(
+                isinstance(v, dict) and v.get("direction") in ("LONG", "SHORT") for v in s["positions"].values()):
+            return f"{fam}: positions není mapa platných pozic"
+        if not (isinstance(s["trades"], list) and isinstance(s["seen"], dict) and isinstance(s["cooldown"], dict)):
+            return f"{fam}: trades/seen/cooldown mají špatný typ"
+    return None
+
+
+# ---- equality (R3 MAJOR C: every persisted key, full content) + read-only rehydration
+
+def whale_payload(mem):
+    """Exactly app_blue_whale_mirror._persistent_payload computed from a state dict (no I/O)."""
+    return {
+        "balance": mem["balance"], "equity": mem["equity"], "open_positions": mem["open_positions"],
+        "open_position": mem["open_position"], "trades": mem["trades"][-100:],
+        "seen_signal_ids": mem["seen_signal_ids"][-200:], "last_scan": mem["last_scan"],
+        "last_signal": mem["last_signal"], "trendline_seen_keys": mem.get("trendline_seen_keys", []),
+        "trendline_last_candle": mem.get("trendline_last_candle"),
+        "signal_journal": mem.get("signal_journal", [])[-500:],
+        "candidate_journal": mem.get("candidate_journal", [])[-1000:],
+    }
 
 
 def whale_matches(whale, saved):
-    """Memory equals persisted ledger: balance, equity, open positions, persisted history."""
+    """What the next save_state would persist from memory == the persisted state, key by key."""
     mem = getattr(whale, "state", None)
     if not isinstance(mem, dict) or not isinstance(saved, dict):
         return False
-    if not isinstance(mem.get("trades"), list) or not isinstance(mem.get("open_positions"), list):
-        return False
     if mem.get("persistence") != "postgres" or mem.get("persistence_error"):
         return False
-    return (_same(mem.get("balance"), saved.get("balance", mem.get("balance")))
-            and _same(mem.get("equity"), saved.get("equity", mem.get("equity")))
-            and _same(mem["open_positions"], _whale_positions(saved))
-            and _same(mem["trades"][-100:], saved.get("trades", mem["trades"][-100:])))
+    try:
+        return _same(whale_payload(mem), {k: saved.get(k) for k in WHALE_KEYS})
+    except Exception:
+        return False
 
 
 def whale_hydrate(whale, saved):
-    """Read-only mirror of app_blue_whale_mirror.init_persistence's load branch (no DDL/INSERT)."""
-    fresh = {key: copy.deepcopy(saved[key]) for key in WHALE_KEYS if key in saved}
-    positions = copy.deepcopy(_whale_positions(saved))
-    fresh.update(open_positions=positions, open_position=positions[0] if positions else None,
-                  persistence="postgres", persistence_error=None)  # persisted state just read OK
+    """Read-only mirror of init_persistence's load branch; only for a validated state."""
+    fresh = {key: copy.deepcopy(saved[key]) for key in WHALE_KEYS}
+    fresh.update(persistence="postgres", persistence_error=None)  # persisted state just read OK
     whale.state.update(fresh)   # single publication on the event loop
 
 
 def best_matches(core, full):
     state = full.get("state") if isinstance(full, dict) else None
-    if not isinstance(state, dict) or not isinstance(state.get("positions"), dict):
-        return False
-    history = getattr(core, "trade_history", None)
-    if not isinstance(history, list) or len(history) != min(500, int(full.get("trade_count", -1))):
+    if not isinstance(state, dict):
         return False
     try:
-        balance_ok = float(getattr(core, "PAPER_BALANCE")) == float(
-            state.get("paper_balance", getattr(core, "STARTING_BALANCE", None)))
+        return (float(getattr(core, "PAPER_BALANCE")) == float(state["paper_balance"])
+                and _same(getattr(core, "positions", None), state["positions"])
+                and _same(getattr(core, "last_entry_candle", None), state["last_entry_candle"])
+                and _same(getattr(core, "cooldown_until", None), state["cooldown_until"])
+                and _same(getattr(core, "trade_history", None), full["history"]))
     except Exception:
         return False
-    return balance_ok and _same(getattr(core, "positions", None), state["positions"])
 
 
 def best_hydrate(core, full):
-    core.load_state()   # original loader, SELECT only; it swallows errors -> result is re-validated
+    """Replaces core.load_state (which swallows errors); values come from one validated snapshot."""
+    state = full["state"]
+    core.PAPER_BALANCE = float(state["paper_balance"])
+    core.positions = copy.deepcopy(state["positions"])
+    core.last_entry_candle = copy.deepcopy(state["last_entry_candle"])
+    core.cooldown_until = copy.deepcopy(state["cooldown_until"])
+    core.trade_history = copy.deepcopy(full["history"])
 
 
 def swing_matches(swing_paper, full, families=SWING_FAMILIES):
@@ -294,9 +418,8 @@ def swing_matches(swing_paper, full, families=SWING_FAMILIES):
 
 def swing_hydrate(swing_paper, full, families=SWING_FAMILIES):
     for fam in families:
-        if fam in full:
-            swing_paper.runtime[fam] = dict(state=copy.deepcopy(full[fam]), quotes={}, checks={}, errors={},
-                                            persistence="postgres", last_error=None)
+        swing_paper.runtime[fam] = dict(state=copy.deepcopy(full[fam]), quotes={}, checks={}, errors={},
+                                        persistence="postgres", last_error=None)
 
 
 # ---------------------------------------------------------------- supervisor
@@ -333,16 +456,33 @@ class Supervisor:
     def worker_running(self):
         return self.worker is not None and not self.worker.done()
 
-    async def step(self):
-        running = self.worker_running()
+    async def _run_check(self, running):
         try:
-            verdict, reason = await self._check(running)
+            result = await self._check(running)
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # unreadable = UNKNOWN, never FLAT
-            verdict, reason = UNKNOWN, "kontrola selhala: " + type(exc).__name__
-        if verdict not in (FLAT, NONFLAT, UNKNOWN):
-            verdict, reason = UNKNOWN, "neplatný verdikt"
+            return UNKNOWN, "kontrola selhala: " + type(exc).__name__, False
+        if not (isinstance(result, tuple) and len(result) == 3 and result[0] in (FLAT, NONFLAT, UNKNOWN)):
+            return UNKNOWN, "neplatný verdikt", False
+        verdict, reason, start_ok = result
+        return verdict, reason, bool(start_ok) and verdict == NONFLAT and not running
+
+    async def step(self):
+        worker, running = self.worker, self.worker_running()
+        verdict, reason, start_ok = await self._run_check(running)
+        if self.worker is not worker or self.worker_running() != running:
+            # R3 BLOCKER A: task identity/liveness changed while the check was awaiting.
+            # The verdict describes a different situation -> discard it; a stopped worker gets a
+            # fresh full (stopped-path) check before anything may start.
+            reason_changed = "worker změnil stav během kontroly"
+            worker, running = self.worker, self.worker_running()
+            if running:
+                verdict, reason, start_ok = UNKNOWN, reason_changed, False
+            else:
+                verdict, reason, start_ok = await self._run_check(False)
+                if self.worker is not worker or self.worker_running():
+                    verdict, reason, start_ok = UNKNOWN, reason_changed, False
         now = self.clock()
         if verdict == FLAT:
             if self.worker_running():
@@ -368,12 +508,15 @@ class Supervisor:
             self.status["archived_at"] = None
             if self.worker_running():
                 self.status["state"] = "RUNNING"
-            elif verdict == NONFLAT:
-                # check() only returns NONFLAT for a stopped worker after validated rehydration.
+            elif verdict == NONFLAT and start_ok:
+                # Only a stopped-path check (validated full state, rehydrated, equal) authorises a
+                # writer; no await between that check's last validation and this start.
                 self.worker = self._start()
                 self.status["state"] = "RUNNING"
             else:
                 self.status["state"] = "UNKNOWN_HOLD"   # fail-closed: no writer from unverified memory
+                if verdict == NONFLAT:
+                    verdict, reason = UNKNOWN, reason + "; start neověřen (čeká na úplnou kontrolu)"
         self.status.update(verdict=verdict, reason=reason, checked_at=_iso(now), checked_ts=now,
                            worker_running=self.worker_running())
         return verdict
@@ -437,48 +580,62 @@ async def shutdown():
 
 # ---------------------------------------------------------------- checks bound to live modules
 
-def make_check(reads, classify_full, classify_positions, matches, hydrate, hydrate_in_thread=False):
-    """Generic check(running).
+def make_check(reads, classify_full, classify_positions, matches, hydrate, validate):
+    """Generic check(running) -> (verdict, reason, start_ok).
 
-    running: cheap positions projection; the live worker owns memory, so no rehydration.
-    stopped: md5 digest; on first check / digest change read the full state, rehydrate memory
-             if it differs, re-validate; anything unverified -> UNKNOWN.
-    DB reads run in a thread; comparison and in-memory publication run on the event loop
-    (atomic w.r.t. other coroutines). BEST's original loader does DB I/O, so it runs in a thread
-    and its result is re-validated on the loop.
+    running: cheap positions projection; the live worker owns memory, so no rehydration and
+             start_ok is always False (R3 BLOCKER A: a projection never authorises a writer).
+    stopped: md5 digest; a cached verdict is reused only if memory still equals the cached
+             validated full state (R3 MAJOR C). Otherwise read the full state, validate its schema
+             (R3 BLOCKER B; malformed -> UNKNOWN, nothing published), rehydrate memory if it differs,
+             re-validate equality; anything unverified -> UNKNOWN. start_ok only for NONFLAT here.
+    DB reads run in a thread; validation, comparison and in-memory publication run on the event
+    loop without awaiting in between (atomic w.r.t. other coroutines).
     """
-    cache = {"digest": None, "verdict": None}
+    cache = {"digest": None, "verdict": None, "full": None}
 
     def _unknown(reason):
-        cache.update(digest=None, verdict=None)
-        return UNKNOWN, reason
+        cache.update(digest=None, verdict=None, full=None)
+        return UNKNOWN, reason, False
+
+    def _out(verdict):
+        return verdict[0], verdict[1], verdict[0] == NONFLAT
 
     async def check(running=False):
+        try:
+            return await _check(running)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:   # unreadable = UNKNOWN; cache dropped so the next check re-reads fully
+            return _unknown("kontrola selhala: " + type(exc).__name__)
+
+    async def _check(running):
         if not reads.url_of():
             return _unknown("DATABASE_URL chybí")
         if running:
-            cache.update(digest=None, verdict=None)
-            return classify_positions(await asyncio.to_thread(reads.positions))
+            cache.update(digest=None, verdict=None, full=None)
+            v, reason = classify_positions(await asyncio.to_thread(reads.positions))
+            return v, reason, False
         digest = await asyncio.to_thread(reads.digest)
         if digest is None:
             return _unknown("chybí persistovaný stav")
-        if digest == cache["digest"] and cache["verdict"] is not None:
-            return cache["verdict"]
+        if digest == cache["digest"] and cache["verdict"] is not None and matches(cache["full"]):
+            return _out(cache["verdict"])
         full, digest = await asyncio.to_thread(reads.full)
         if full is None:
             return _unknown("chybí persistovaný stav")
+        error = validate(full)
+        if error:
+            return _unknown("neplatný persistovaný stav: " + error)
         if not matches(full):
-            if hydrate_in_thread:
-                await asyncio.to_thread(hydrate, full)
-            else:
-                hydrate(full)
+            hydrate(full)
             if not matches(full):
                 return _unknown("paměť ≠ persistovaný účetní stav (rehydratace selhala)")
         verdict = classify_full(full)
         if verdict[0] == UNKNOWN:
             return _unknown(verdict[1])
-        cache.update(digest=digest, verdict=verdict)
-        return verdict
+        cache.update(digest=digest, verdict=verdict, full=full)
+        return _out(verdict)
 
     check.cache = cache
     return check
@@ -489,7 +646,7 @@ def whale_check(whale, reads=None):
                       lambda full: classify_whale(full, whale.state),
                       lambda pos: classify_whale(pos, whale.state),
                       lambda full: whale_matches(whale, full),
-                      lambda full: whale_hydrate(whale, full))
+                      lambda full: whale_hydrate(whale, full), validate_whale)
 
 
 def best_check(core, reads=None):
@@ -497,7 +654,7 @@ def best_check(core, reads=None):
                       lambda full: classify_best(full.get("state"), getattr(core, "positions", None), True),
                       lambda pos: classify_best(pos, getattr(core, "positions", None), True),
                       lambda full: best_matches(core, full),
-                      lambda full: best_hydrate(core, full), hydrate_in_thread=True)
+                      lambda full: best_hydrate(core, full), validate_best)
 
 
 def swing_check(core, swing_paper, reads=None):
@@ -505,12 +662,24 @@ def swing_check(core, swing_paper, reads=None):
                       lambda full: classify_swing(full, getattr(swing_paper, "runtime", None)),
                       lambda pos: classify_swing(pos, getattr(swing_paper, "runtime", None)),
                       lambda full: swing_matches(swing_paper, full),
-                      lambda full: swing_hydrate(swing_paper, full))
+                      lambda full: swing_hydrate(swing_paper, full), validate_swing)
 
 
-def whale_mark_archived(whale):
-    """Display only (not persisted by _persistent_payload): never show an archive as running."""
-    def mark():
-        whale.state["status"] = "archived"
-        whale.state["entry_status"] = "Archivováno (P1): sken ukončen, účet bez pozic, historie zachována"
-    return mark
+def status_overlay(name, data):
+    """R3 MINOR: display status derived on every request from the live supervisor (never a stale
+    flag left by a callback). Archived only while archived_ok(); a stopped worker that is not a
+    verified archive is shown as held, with the supervisor's reason."""
+    out = dict(data)
+    sup = supervisors.get(name)
+    if sup is None:
+        return out
+    snap = sup.snapshot()
+    out["p1"] = snap
+    out["archived"] = snap["archived_ok"]
+    if snap["archived_ok"]:
+        out["status"] = "archived"
+        out["entry_status"] = "Archivováno (P1): sken ukončen, účet bez pozic, historie zachována"
+    elif not snap["worker_running"]:
+        out["status"] = "p1_" + str(snap.get("state", "unknown")).lower()
+        out["entry_status"] = "P1: worker zastaven, archiv neověřen — " + str(snap.get("reason"))
+    return out

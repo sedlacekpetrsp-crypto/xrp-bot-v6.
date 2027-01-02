@@ -63,9 +63,18 @@ ema4h.install(core)
 
 @app.get("/bestof/status")
 async def bestof_status():
-    return JSONResponse({
+    return JSONResponse(_p1_overlay({
       "mode":"PAPER","build":ema4h.BUILD,"ema4h":ema4h.summary(core),"allowed":[{"symbol":s,"setup":u,"side":d} for s,u,d in sorted(ALLOWED)]+[{"symbol":s,"setup":ema4h.SETUP,"side":"LONG"} for s in core.SYMBOLS],
       "balance":core.PAPER_BALANCE,"positions":core.positions,"trades":core.trade_history[:50],
       "last_cycle_at":core.last_cycle_at,"last_error":core.last_error,
       "persistence":"postgres" if core.DATABASE_URL else "memory"
-    },headers={"Cache-Control":"no-store"})
+    }),headers={"Cache-Control":"no-store"})
+
+
+def _p1_overlay(data):
+    # P1 R3 MINOR: live supervisor status (archived only while verified); standalone = no supervisor.
+    try:
+        import p1_scan_retirement
+        return p1_scan_retirement.status_overlay("BEST", data)
+    except Exception:
+        return data
