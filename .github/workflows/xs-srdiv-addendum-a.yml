@@ -1,0 +1,45 @@
+name: XS_SMART_RETAIL_DIVERGENCE krok 0 DODATEK A (přísný parser + A1/A2, bez budoucích výnosů, PAPER research, N +0)
+# research/xs_srdiv_step0/ADDENDUM_A.md (FROZEN). Veřejná Binance Vision. Žádné secrets, Render ani objednávky.
+on:
+  push:
+    branches: [research/xs-srdiv-step0-20261227]
+    paths: ['research/xs_srdiv_step0/RUN_REQUEST_A']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: xs-srdiv-step0
+  cancel-in-progress: false
+jobs:
+  addendum_a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}'}   # A-r2: přesný SHA commitu RUN_REQUEST_A (dispatch = head větve)
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Offline tests
+        run: pip install -q pytest numpy && python -m pytest -q -p no:cacheprovider tests/test_xs_srdiv_step0.py tests/test_xs_srdiv_addendum_a.py
+      - name: Verify frozen hashes (krok 0 + dodatek A)
+        run: sha256sum -c research/xs_srdiv_step0/FROZEN.sha256 && sha256sum -c research/xs_srdiv_step0/FROZEN_A2.sha256
+      - name: Guard (fail-closed před sítí; verdikt kroku 0 = GO, recount MATCH, hash panelu, vazba na run kroku 0)
+        run: echo "RUN_REQUEST_A @ ${GITHUB_SHA}" && python -I research/xs_srdiv_step0/addendum_a.py guard --outdir research/xs_srdiv_step0/run
+      - name: Strict re-parse (same SHA-256) + step-0 gates on strict panel + A1/A2
+        run: python -I research/xs_srdiv_step0/addendum_a.py strict --outdir research/xs_srdiv_step0/run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: xs-srdiv-addendum-a, path: research/xs_srdiv_step0/run/}
+      - name: Commit results (retry on concurrent pushes)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add research/xs_srdiv_step0/run/ || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "XS_SMART_RETAIL_DIVERGENCE krok 0 DODATEK A: výsledek (run ${GITHUB_RUN_ID}) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin research/xs-srdiv-step0-20261227 && git push origin HEAD:research/xs-srdiv-step0-20261227 && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
